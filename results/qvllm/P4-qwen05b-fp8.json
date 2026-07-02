@@ -1,0 +1,19 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "quantization": "fp8",
+  "label": "fp8",
+  "task": "generate",
+  "prompt_len": 256,
+  "gen_len": 128,
+  "n_prompts": 64,
+  "kind": "vllm",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "compute_cap": "12.0",
+  "engine_init_s": 23.50435733795166,
+  "bs1_total_s": 0.28236985206604004,
+  "bs1_decode_tok_s": 453.30618358670824,
+  "batch_gen_tok_s": 20124.625072334406,
+  "batch_s": 0.40706348419189453,
+  "gen_tokens": 8192
+}

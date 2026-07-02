@@ -1,0 +1,14 @@
+{
+  "label": "p1-draft-gated",
+  "kind": "llama-server-http",
+  "n_requests": 8,
+  "concurrency": 1,
+  "gen_len": 128,
+  "wall_s": 10.060935974121094,
+  "gen_tokens": 1024,
+  "aggregate_gen_tok_s": 101.77979490516088,
+  "latency_p50_s": 1.2710273265838623,
+  "latency_p95_s": 1.5124046802520752,
+  "per_stream_tok_s_median": 109.80404105912916,
+  "ok": true
+}

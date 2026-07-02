@@ -1,0 +1,7 @@
+# matrix configs/probe.json | 5 configs | start
+[1/5] probe-mmbert-bf16-cmp              OK              560,152 tok/s  (28s)
+[2/5] probe-mmbert-int8dyn-cmp           OK              681,279 tok/s  (68s)
+[3/5] probe-mmbert-int4w                 ERR ImportError: Requires mslk >= 1.0.0          0 tok/s  (7s)
+[4/5] probe-xlmr-bf16-cmp                ERR OSError: facebookAI/xlm-roberta-base does not appe          0 tok/s  (6s)
+[5/5] probe-xlmr-int8dyn-cmp             ERR OSError: facebookAI/xlm-roberta-base does not appe          0 tok/s  (7s)
+DONE

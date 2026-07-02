@@ -1,0 +1,15 @@
+{
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "ao-int4w",
+  "compile": "none",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256,
+  "ok": false,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "error": "ImportError: Requires mslk >= 1.0.0",
+  "trace": "r(\n        child,\n    ...<4 lines>...\n        extra_args,\n    )\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/quantization/quant_api.py\", line 179, in _replace_with_custom_fn_if_matches_filter\n    new_child = _replace_with_custom_fn_if_matches_filter(\n        child,\n    ...<4 lines>...\n        extra_args,\n    )\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/quantization/quant_api.py\", line 179, in _replace_with_custom_fn_if_matches_filter\n    new_child = _replace_with_custom_fn_if_matches_filter(\n        child,\n    ...<4 lines>...\n        extra_args,\n    )\n  [Previous line repeated 1 more time]\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/quantization/quant_api.py\", line 174, in _replace_with_custom_fn_if_matches_filter\n    model = replacement_fn(model, *extra_args)\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/quantization/quant_api.py\", line 806, in _int4_weight_only_transform\n    new_weight = _int4_weight_only_quantize_tensor(\n        getattr(module, parameter_name), config\n    )\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/quantization/quant_api.py\", line 769, in _int4_weight_only_quantize_tensor\n    new_weight = Int4Tensor.from_hp(\n        weight,\n        block_size,\n    )\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/quantization/quantize_/workflows/int4/int4_tensor.py\", line 140, in from_hp\n    raise ImportError(\"Requires mslk >= 1.0.0\")\nImportError: Requires mslk >= 1.0.0\n",
+  "gpu_label": "PRO6000",
+  "wall_run_s": 7.4
+}

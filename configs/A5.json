@@ -1,0 +1,112 @@
+[
+ {
+  "id": "A5-mm-fp32-none-eager-b32-s256",
+  "gpu_uuid": "GPU-c15a4c9a-8c2c-7fb9-a46b-fe4dff5dacf4",
+  "gpu_label": "RTX 5000 Ada",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "fp32",
+  "compile": "none",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "A5-mm-bf16-none-eager-b32-s256",
+  "gpu_uuid": "GPU-c15a4c9a-8c2c-7fb9-a46b-fe4dff5dacf4",
+  "gpu_label": "RTX 5000 Ada",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "bf16",
+  "compile": "none",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "A5-mm-fp16-none-eager-b32-s256",
+  "gpu_uuid": "GPU-c15a4c9a-8c2c-7fb9-a46b-fe4dff5dacf4",
+  "gpu_label": "RTX 5000 Ada",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "fp16",
+  "compile": "none",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "A5-mm-fp8-ft-none-eager-b32-s256",
+  "gpu_uuid": "GPU-c15a4c9a-8c2c-7fb9-a46b-fe4dff5dacf4",
+  "gpu_label": "RTX 5000 Ada",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "fp8-ft",
+  "compile": "none",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "A5-mm-ao-int8w-none-eager-b32-s256",
+  "gpu_uuid": "GPU-c15a4c9a-8c2c-7fb9-a46b-fe4dff5dacf4",
+  "gpu_label": "RTX 5000 Ada",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "ao-int8w",
+  "compile": "none",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "A5-mm-ao-int8dyn-none-eager-b32-s256",
+  "gpu_uuid": "GPU-c15a4c9a-8c2c-7fb9-a46b-fe4dff5dacf4",
+  "gpu_label": "RTX 5000 Ada",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "ao-int8dyn",
+  "compile": "none",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "A5-mm-ao-fp8w-none-eager-b32-s256",
+  "gpu_uuid": "GPU-c15a4c9a-8c2c-7fb9-a46b-fe4dff5dacf4",
+  "gpu_label": "RTX 5000 Ada",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "ao-fp8w",
+  "compile": "none",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "A5-mm-ao-fp8dyn-none-eager-b32-s256",
+  "gpu_uuid": "GPU-c15a4c9a-8c2c-7fb9-a46b-fe4dff5dacf4",
+  "gpu_label": "RTX 5000 Ada",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "ao-fp8dyn",
+  "compile": "none",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "A5-mm-bf16-default-eager-b32-s256",
+  "gpu_uuid": "GPU-c15a4c9a-8c2c-7fb9-a46b-fe4dff5dacf4",
+  "gpu_label": "RTX 5000 Ada",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "bf16",
+  "compile": "default",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "A5-mm-ao-int8dyn-default-eager-b32-s256",
+  "gpu_uuid": "GPU-c15a4c9a-8c2c-7fb9-a46b-fe4dff5dacf4",
+  "gpu_label": "RTX 5000 Ada",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "ao-int8dyn",
+  "compile": "default",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ }
+]

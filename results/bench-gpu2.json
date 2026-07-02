@@ -1,0 +1,42 @@
+{
+  "device": "NVIDIA RTX 5000 Ada Generation",
+  "compute_cap": "8.9",
+  "precision": "fp8",
+  "load_s": 0.8686630725860596,
+  "num_chunks": 115,
+  "chunk_tokens": 256,
+  "runs": [
+    {
+      "batch_size": 8,
+      "chunks_per_s": 161.84539115813078,
+      "tokens_per_s": 41432.42013648148,
+      "ms_per_batch": 47.370311948988174,
+      "ms_per_chunk": 6.17873634117237,
+      "peak_vram_mib": 962
+    },
+    {
+      "batch_size": 16,
+      "chunks_per_s": 255.44955566618296,
+      "tokens_per_s": 65395.08625054284,
+      "ms_per_batch": 56.27334117889404,
+      "ms_per_chunk": 3.914667212444803,
+      "peak_vram_mib": 1053
+    },
+    {
+      "batch_size": 32,
+      "chunks_per_s": 302.83523544296486,
+      "tokens_per_s": 77525.820273399,
+      "ms_per_batch": 94.93611256281535,
+      "ms_per_chunk": 3.3021256543587945,
+      "peak_vram_mib": 1241
+    },
+    {
+      "batch_size": 64,
+      "chunks_per_s": 288.29990436722983,
+      "tokens_per_s": 73804.77551801084,
+      "ms_per_batch": 199.4450887044271,
+      "ms_per_chunk": 3.4686102383378623,
+      "peak_vram_mib": 1618
+    }
+  ]
+}

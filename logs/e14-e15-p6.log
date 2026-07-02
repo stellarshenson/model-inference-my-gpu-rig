@@ -1,0 +1,22 @@
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int4w compile=default b1
+W0702 11:24:20.533000 118602 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:24:20.578000 118602 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK TTFT 31.78ms | decode 30.5 tok/s
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int8w compile=default b1
+W0702 11:26:28.647000 120773 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:26:28.691000 120773 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK TTFT 34.82ms | decode 30.2 tok/s
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int4a8 compile=default b1
+W0702 11:28:23.013000 122867 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:28:23.055000 122867 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK TTFT 43.21ms | decode 21.7 tok/s
+[driver] gemlite CC-fix retries done
+[trt] FAILED ImportError: cannot import name 'BytesFromPath' from 'polygraphy.backend.trt' (/home/lab/venvs/trt/lib/python3.12/site-packages/polygraphy/backend/trt/__init__.py)
+[trt] FAILED ImportError: cannot import name 'BytesFromPath' from 'polygraphy.backend.trt' (/home/lab/venvs/trt/lib/python3.12/site-packages/polygraphy/backend/trt/__init__.py)
+[driver] TRT P6 done

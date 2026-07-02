@@ -1,0 +1,130 @@
+[driver] starting server: p8 (--parallel 8 --ctx-size 16384)
+[srv] p8: aggregate 495.8 tok/s | p50 2.01s p95 2.23s | per-stream 69.9 tok/s
+[driver] starting server: p16 (--parallel 16 --ctx-size 32768)
+[srv] p16: aggregate 831.5 tok/s | p50 2.74s p95 3.16s | per-stream 59.4 tok/s
+[driver] starting server: p32 (--parallel 32 --ctx-size 65536)
+[srv] p32: aggregate 1,140.2 tok/s | p50 3.55s p95 4.02s | per-stream 41.3 tok/s
+[driver] starting server: p16-kvq8 (--parallel 16 --ctx-size 32768 --cache-type-k q8_0 --cache-type-v q8_0)
+[srv] p16-kvq8: aggregate 780.4 tok/s | p50 2.94s p95 3.29s | per-stream 59.1 tok/s
+[driver] starting server: p32-kvq8 (--parallel 32 --ctx-size 65536 --cache-type-k q8_0 --cache-type-v q8_0)
+[srv] p32-kvq8: aggregate 1,099.4 tok/s | p50 3.67s p95 4.48s | per-stream 40.1 tok/s
+[driver] starting server: p1-base (--parallel 1 --ctx-size 8192)
+[srv] p1-base: aggregate 193.4 tok/s | p50 0.65s p95 0.68s | per-stream 213.2 tok/s
+[driver] starting server: p1-spec (--parallel 1 --ctx-size 8192 --model-draft models/gguf/qwen2.5-0.5b/qwen2.5-0.5b-instruct-q8_0.gguf --gpu-layers-draft 99 --draft-max 16 --draft-min 1)
+Traceback (most recent call last):
+  File [35m"/opt/conda/lib/python3.13/site-packages/urllib3/connection.py"[0m, line [35m204[0m, in [35m_new_conn[0m
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File [35m"/opt/conda/lib/python3.13/site-packages/urllib3/util/connection.py"[0m, line [35m85[0m, in [35mcreate_connection[0m
+    raise err
+  File [35m"/opt/conda/lib/python3.13/site-packages/urllib3/util/connection.py"[0m, line [35m73[0m, in [35mcreate_connection[0m
+    [31msock.connect[0m[1;31m(sa)[0m
+    [31m~~~~~~~~~~~~[0m[1;31m^^^^[0m
+[1;35mConnectionRefusedError[0m: [35m[Errno 111] Connection refused[0m
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File [35m"/opt/conda/lib/python3.13/site-packages/urllib3/connectionpool.py"[0m, line [35m788[0m, in [35murlopen[0m
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File [35m"/opt/conda/lib/python3.13/site-packages/urllib3/connectionpool.py"[0m, line [35m493[0m, in [35m_make_request[0m
+    [31mconn.request[0m[1;31m([0m
+    [31m~~~~~~~~~~~~[0m[1;31m^[0m
+        [1;31mmethod,[0m
+        [1;31m^^^^^^^[0m
+    ...<6 lines>...
+        [1;31menforce_content_length=enforce_content_length,[0m
+        [1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1;31m)[0m
+    [1;31m^[0m
+  File [35m"/opt/conda/lib/python3.13/site-packages/urllib3/connection.py"[0m, line [35m500[0m, in [35mrequest[0m
+    [31mself.endheaders[0m[1;31m()[0m
+    [31m~~~~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"/opt/conda/lib/python3.13/http/client.py"[0m, line [35m1362[0m, in [35mendheaders[0m
+    [31mself._send_output[0m[1;31m(message_body, encode_chunked=encode_chunked)[0m
+    [31m~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/opt/conda/lib/python3.13/http/client.py"[0m, line [35m1122[0m, in [35m_send_output[0m
+    [31mself.send[0m[1;31m(msg)[0m
+    [31m~~~~~~~~~[0m[1;31m^^^^^[0m
+  File [35m"/opt/conda/lib/python3.13/http/client.py"[0m, line [35m1066[0m, in [35msend[0m
+    [31mself.connect[0m[1;31m()[0m
+    [31m~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"/opt/conda/lib/python3.13/site-packages/urllib3/connection.py"[0m, line [35m331[0m, in [35mconnect[0m
+    self.sock = [31mself._new_conn[0m[1;31m()[0m
+                [31m~~~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"/opt/conda/lib/python3.13/site-packages/urllib3/connection.py"[0m, line [35m219[0m, in [35m_new_conn[0m
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+[1;35murllib3.exceptions.NewConnectionError[0m: [35mHTTPConnection(host='127.0.0.1', port=8090): Failed to establish a new connection: [Errno 111] Connection refused[0m
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File [35m"/opt/conda/lib/python3.13/site-packages/requests/adapters.py"[0m, line [35m696[0m, in [35msend[0m
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File [35m"/opt/conda/lib/python3.13/site-packages/urllib3/connectionpool.py"[0m, line [35m842[0m, in [35murlopen[0m
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File [35m"/opt/conda/lib/python3.13/site-packages/urllib3/util/retry.py"[0m, line [35m543[0m, in [35mincrement[0m
+    [1;31mraise MaxRetryError(_pool, url, reason) from reason[0m  # type: ignore[arg-type]
+    [1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;35murllib3.exceptions.MaxRetryError[0m: [35mHTTPConnectionPool(host='127.0.0.1', port=8090): Max retries exceeded with url: /completion (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8090): Failed to establish a new connection: [Errno 111] Connection refused"))[0m
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File [35m"/home/lab/workspace/test-gpu/qbench_llamaserver.py"[0m, line [35m63[0m, in [35m<module>[0m
+    [31mmain[0m[1;31m()[0m
+    [31m~~~~[0m[1;31m^^[0m
+  File [35m"/home/lab/workspace/test-gpu/qbench_llamaserver.py"[0m, line [35m40[0m, in [35mmain[0m
+    [31mlist[0m[1;31m(ex.map(lambda _: one_request(a.url, prompt, 8), range(a.concurrency)))[0m
+    [31m~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/opt/conda/lib/python3.13/concurrent/futures/_base.py"[0m, line [35m625[0m, in [35mresult_iterator[0m
+    yield [31m_result_or_cancel[0m[1;31m(fs.pop())[0m
+          [31m~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^[0m
+  File [35m"/opt/conda/lib/python3.13/concurrent/futures/_base.py"[0m, line [35m318[0m, in [35m_result_or_cancel[0m
+    return [31mfut.result[0m[1;31m(timeout)[0m
+           [31m~~~~~~~~~~[0m[1;31m^^^^^^^^^[0m
+  File [35m"/opt/conda/lib/python3.13/concurrent/futures/_base.py"[0m, line [35m460[0m, in [35mresult[0m
+    return [31mself.__get_result[0m[1;31m()[0m
+           [31m~~~~~~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"/opt/conda/lib/python3.13/concurrent/futures/_base.py"[0m, line [35m402[0m, in [35m__get_result[0m
+    raise self._exception
+  File [35m"/opt/conda/lib/python3.13/concurrent/futures/thread.py"[0m, line [35m59[0m, in [35mrun[0m
+    result = self.fn(*self.args, **self.kwargs)
+  File [35m"/home/lab/workspace/test-gpu/qbench_llamaserver.py"[0m, line [35m40[0m, in [35m<lambda>[0m
+    list(ex.map(lambda _: [31mone_request[0m[1;31m(a.url, prompt, 8)[0m, range(a.concurrency)))
+                          [31m~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/home/lab/workspace/test-gpu/qbench_llamaserver.py"[0m, line [35m11[0m, in [35mone_request[0m
+    r = requests.post(f"{url}/completion",
+                      json={"prompt": prompt, "n_predict": gen_len, "temperature": 0,
+                            "cache_prompt": False},
+                      timeout=timeout)
+  File [35m"/opt/conda/lib/python3.13/site-packages/requests/api.py"[0m, line [35m134[0m, in [35mpost[0m
+    return request("post", url, data=data, json=json, **kwargs)
+  File [35m"/opt/conda/lib/python3.13/site-packages/requests/api.py"[0m, line [35m71[0m, in [35mrequest[0m
+    return [31msession.request[0m[1;31m(method=method, url=url, **kwargs)[0m
+           [31m~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/opt/conda/lib/python3.13/site-packages/requests/sessions.py"[0m, line [35m651[0m, in [35mrequest[0m
+    resp = self.send(prep, **send_kwargs)
+  File [35m"/opt/conda/lib/python3.13/site-packages/requests/sessions.py"[0m, line [35m784[0m, in [35msend[0m
+    r = adapter.send(request, **kwargs)
+  File [35m"/opt/conda/lib/python3.13/site-packages/requests/adapters.py"[0m, line [35m729[0m, in [35msend[0m
+    raise ConnectionError(e, request=request)
+[1;35mrequests.exceptions.ConnectionError[0m: [35mHTTPConnectionPool(host='127.0.0.1', port=8090): Max retries exceeded with url: /completion (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8090): Failed to establish a new connection: [Errno 111] Connection refused"))[0m
+[driver] p1-spec client failed
+environment: line 28: kill: (139178) - No such process
+[driver] E17 llama-server matrix done

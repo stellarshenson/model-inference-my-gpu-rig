@@ -1,0 +1,15 @@
+# matrix configs/P4.json | 13 configs | start
+[1/13] P4-mm-fp32-none-eager-b32-s256     OK               37,853 tok/s  (20s)
+[2/13] P4-mm-bf16-none-eager-b32-s256     OK               98,098 tok/s  (16s)
+[3/13] P4-mm-fp16-none-eager-b32-s256     OK              105,390 tok/s  (15s)
+[4/13] P4-mm-fp8-ft-none-eager-b32-s256   OK               55,435 tok/s  (18s)
+[5/13] P4-mm-ao-int8w-none-eager-b32-s256 OK               71,196 tok/s  (17s)
+[6/13] P4-mm-ao-int8dyn-none-eager-b32-s256 OK               18,363 tok/s  (28s)
+[7/13] P4-mm-ao-fp8w-none-eager-b32-s256  OK               95,347 tok/s  (15s)
+[8/13] P4-mm-ao-fp8dyn-none-eager-b32-s256 OK               83,333 tok/s  (17s)
+[9/13] P4-mm-bf16-default-eager-b32-s256  OK              204,312 tok/s  (27s)
+[10/13] P4-mm-ao-int8dyn-default-eager-b32-s256 OK              230,508 tok/s  (81s)
+[11/13] P4-bge-bf16-none-eager-b64-s512    OK               61,132 tok/s  (33s)
+[12/13] P4-bge-ao-int8w-none-eager-b64-s512 OK               47,471 tok/s  (37s)
+[13/13] P4-bge-ao-int8dyn-default-eager-b64-s512 OK               88,647 tok/s  (109s)
+DONE

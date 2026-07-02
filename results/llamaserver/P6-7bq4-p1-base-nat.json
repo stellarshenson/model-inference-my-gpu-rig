@@ -1,0 +1,14 @@
+{
+  "label": "p1-base-nat",
+  "kind": "llama-server-http",
+  "n_requests": 8,
+  "concurrency": 1,
+  "gen_len": 128,
+  "wall_s": 5.242565870285034,
+  "gen_tokens": 1024,
+  "aggregate_gen_tok_s": 195.32420294498388,
+  "latency_p50_s": 0.6093301773071289,
+  "latency_p95_s": 0.734285831451416,
+  "per_stream_tok_s_median": 226.24844875643947,
+  "ok": true
+}

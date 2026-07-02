@@ -1,0 +1,14 @@
+0.00.143.868 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.420.835 I srv    load_model: loading model 'models/gguf/qwen2.5-7b/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf'
+0.00.758.825 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.405.175 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+0.01.408.146 I srv  llama_server: model loaded
+0.01.408.167 I srv  llama_server: listening on http://127.0.0.1:8099
+0.40.090.033 I slot get_availabl: id  3 | task -1 | selected slot by LRU, t_last = -1
+0.40.090.095 I slot launch_slot_: id  3 | task 0 | processing task, is_child = 0
+0.42.119.931 I slot print_timing: id  3 | task 0 | prompt eval time =     247.23 ms /    52 tokens (    4.75 ms per token,   210.33 tokens per second)
+0.42.119.953 I slot print_timing: id  3 | task 0 |        eval time =    1782.56 ms /   400 tokens (    4.46 ms per token,   224.40 tokens per second)
+0.42.119.954 I slot print_timing: id  3 | task 0 |       total time =    2029.79 ms /   452 tokens
+0.42.119.955 I slot print_timing: id  3 | task 0 |    graphs reused =        398
+0.42.119.992 I slot      release: id  3 | task 0 | stop processing: n_tokens = 451, truncated = 0
+1.20.514.255 I srv    operator(): operator(): cleaning up before exit...

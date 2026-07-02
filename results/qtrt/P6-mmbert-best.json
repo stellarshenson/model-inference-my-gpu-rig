@@ -1,0 +1,11 @@
+{
+  "onnx": "models/onnx/mmbert-base.onnx",
+  "precision": "best",
+  "batch": 32,
+  "seq": 256,
+  "kind": "trt",
+  "ok": false,
+  "tensorrt": "11.1.0.106",
+  "error": "PolygraphyException: fp16 in CreateConfig is not available on TensorRT version 11.1.0.106.",
+  "trace": "n wrapped\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/venvs/trt/lib/python3.12/site-packages/polygraphy/backend/trt/config.py\", line 664, in call_impl\n    self._configure_flags(builder, network, config)\n  File \"/home/lab/venvs/trt/lib/python3.12/site-packages/polygraphy/backend/trt/config.py\", line 567, in _configure_flags\n    try_set_flag(\"FP16\")\n  File \"/home/lab/venvs/trt/lib/python3.12/site-packages/polygraphy/backend/trt/config.py\", line 554, in try_set_flag\n    return try_run(\n           ^^^^^^^^\n  File \"/home/lab/venvs/trt/lib/python3.12/site-packages/polygraphy/backend/trt/config.py\", line 551, in try_run\n    trt_util.fail_unavailable(f\"{name} in CreateConfig\")\n  File \"/home/lab/venvs/trt/lib/python3.12/site-packages/polygraphy/backend/trt/util.py\", line 84, in fail_unavailable\n    G_LOGGER.critical(f\"{what} is not available on TensorRT version {trt.__version__}.\")\n  File \"/home/lab/venvs/trt/lib/python3.12/site-packages/polygraphy/logger/logger.py\", line 627, in critical\n    raise ExceptionType(message) from None\npolygraphy.exception.exception.PolygraphyException: fp16 in CreateConfig is not available on TensorRT version 11.1.0.106.\n"
+}

@@ -1,0 +1,20 @@
+Using CPython 3.12.3 interpreter at: [36m/usr/bin/python3.12[39m
+Creating virtual environment at: [36m/home/lab/venvs/trt[39m
+Activate with: [32msource /home/lab/venvs/trt/bin/activate[39m
+[2mUsing Python 3.12.3 environment at: /home/lab/venvs/trt[0m
+   [36m[1mBuilding[0m[39m tensorrt-cu13-libs[2m==11.1.0.106[0m
+      [32m[1mBuilt[0m[39m tensorrt-cu13-libs[2m==11.1.0.106[0m
+[2mResolved [1m5 packages[0m [2min 3m 21s[0m[0m
+   [36m[1mBuilding[0m[39m tensorrt-cu13[2m==11.1.0.106[0m
+   [36m[1mBuilding[0m[39m tensorrt[2m==11.1.0.106[0m
+[36m[1mDownloading[0m[39m tensorrt-cu13-bindings [2m(1.2MiB)[0m
+ [36m[1mDownloaded[0m[39m tensorrt-cu13-bindings
+      [32m[1mBuilt[0m[39m tensorrt-cu13[2m==11.1.0.106[0m
+      [32m[1mBuilt[0m[39m tensorrt[2m==11.1.0.106[0m
+[2mPrepared [1m5 packages[0m [2min 2.27s[0m[0m
+[2mInstalled [1m5 packages[0m [2min 1.57s[0m[0m
+ [32m+[39m [1mpolygraphy[0m[2m==0.50.3[0m
+ [32m+[39m [1mtensorrt[0m[2m==11.1.0.106[0m
+ [32m+[39m [1mtensorrt-cu13[0m[2m==11.1.0.106[0m
+ [32m+[39m [1mtensorrt-cu13-bindings[0m[2m==11.1.0.106[0m
+ [32m+[39m [1mtensorrt-cu13-libs[0m[2m==11.1.0.106[0m

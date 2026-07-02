@@ -1,0 +1,16 @@
+{
+  "model": "jhu-clsp/mmBERT-base",
+  "kind": "encoder",
+  "method": "ao-int8dyn",
+  "compile": "default",
+  "batch": 32,
+  "seq": 256,
+  "prompt_len": 256,
+  "gen_len": 128,
+  "ok": true,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "compute_cap": "12.0",
+  "mem_after_load_mib": 481,
+  "median_ms": 30.053951263427734,
+  "tok_s": 272576.4718321328
+}

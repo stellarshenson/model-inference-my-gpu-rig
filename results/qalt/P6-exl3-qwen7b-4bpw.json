@@ -1,0 +1,8 @@
+{
+  "kind": "exl3",
+  "model": "Qwen2.5-7B-exl3-4bpw",
+  "device": "PRO6000",
+  "attn": "triton-paged/sdpa (flash_attn unavailable)",
+  "gen_tok_s_incl_prefill": 82.67075531040939,
+  "ok": true
+}

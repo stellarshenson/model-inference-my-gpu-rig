@@ -1,0 +1,186 @@
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int4w compile=none b1
+W0702 11:18:42.056000 112444 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:18:42.098000 112444 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[alt] OK TTFT 42.75ms | decode 19.1 tok/s
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int4w compile=default b1
+W0702 11:19:56.605000 114118 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:19:56.649000 114118 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] FAILED InductorError: SubprocException: An exception occurred in a subprocess:
+
+Name=triton_per_fused__to_copy_add_embedding_mean_mul_pow_rsqrt_0
+Traceback (most recent call last):
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/compile_worker/subproc_pool.py", line 457, in do_job
+    result = job()
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/compile_tasks.py", line 139, in _worker_compile_triton
+    kernel = load_kernel()
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 4044, in _load_triton_kernel_from_source
+    return getattr(PyCodeCache.load(source_code), kernel_name)
+                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 3958, in load
+    return cls.load_by_key_path(key, path)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 3976, in load_by_key_path
+    mod = _reload_python_module(key, path, set_sys_modules=in_toplevel)
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/compile_tasks.py", line 35, in _reload_python_module
+    exec(code, mod.__dict__, mod.__dict__)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_lab/qe/cqe6ta72ryblx4nrvk6l5ibxgwb36qlo5j52fuounomh4f6gxnqe.py", line 8, in <module>
+    triton_helpers.set_driver_to_gpu()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/triton_helpers.py", line 61, in set_driver_to_gpu
+    isinstance(driver.active, backend.driver)
+               ^^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 39, in active
+    self._active = self.default
+                   ^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 33, in default
+    self._default = _create_driver()
+                    ~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 21, in _create_driver
+    return active_drivers[0]()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/backends/nvidia/driver.py", line 336, in __init__
+    self.utils = CudaUtils()  # TODO: make static
+                 ~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/backends/nvidia/driver.py", line 66, in __init__
+    mod = compile_module_from_src(
+        src=Path(os.path.join(dirname, "driver.c")).read_text(),
+    ...<3 lines>...
+        libraries=libraries,
+    )
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/build.py", line 93, in compile_module_from_src
+    so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [])
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/build.py", line 32, in _build
+    raise RuntimeError(
+        "Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.")
+RuntimeError: Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.
+
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int8w compile=default b1
+W0702 11:20:55.207000 115394 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:20:55.253000 115394 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] FAILED InductorError: SubprocException: An exception occurred in a subprocess:
+
+Name=triton_per_fused__to_copy_add_embedding_mean_mul_pow_rsqrt_0
+Traceback (most recent call last):
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/compile_worker/subproc_pool.py", line 457, in do_job
+    result = job()
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/compile_tasks.py", line 139, in _worker_compile_triton
+    kernel = load_kernel()
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 4044, in _load_triton_kernel_from_source
+    return getattr(PyCodeCache.load(source_code), kernel_name)
+                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 3958, in load
+    return cls.load_by_key_path(key, path)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 3976, in load_by_key_path
+    mod = _reload_python_module(key, path, set_sys_modules=in_toplevel)
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/compile_tasks.py", line 35, in _reload_python_module
+    exec(code, mod.__dict__, mod.__dict__)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_lab/qe/cqe6ta72ryblx4nrvk6l5ibxgwb36qlo5j52fuounomh4f6gxnqe.py", line 8, in <module>
+    triton_helpers.set_driver_to_gpu()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/triton_helpers.py", line 61, in set_driver_to_gpu
+    isinstance(driver.active, backend.driver)
+               ^^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 39, in active
+    self._active = self.default
+                   ^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 33, in default
+    self._default = _create_driver()
+                    ~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 21, in _create_driver
+    return active_drivers[0]()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/backends/nvidia/driver.py", line 336, in __init__
+    self.utils = CudaUtils()  # TODO: make static
+                 ~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/backends/nvidia/driver.py", line 66, in __init__
+    mod = compile_module_from_src(
+        src=Path(os.path.join(dirname, "driver.c")).read_text(),
+    ...<3 lines>...
+        libraries=libraries,
+    )
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/build.py", line 93, in compile_module_from_src
+    so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [])
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/build.py", line 32, in _build
+    raise RuntimeError(
+        "Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.")
+RuntimeError: Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.
+
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int4a8 compile=default b1
+W0702 11:21:57.052000 116914 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:21:57.096000 116914 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] FAILED InductorError: SubprocException: An exception occurred in a subprocess:
+
+Name=triton_per_fused__to_copy_add_embedding_forward_functional_mean_mul_pow_rsqrt_0
+Traceback (most recent call last):
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/compile_worker/subproc_pool.py", line 457, in do_job
+    result = job()
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/compile_tasks.py", line 139, in _worker_compile_triton
+    kernel = load_kernel()
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 4044, in _load_triton_kernel_from_source
+    return getattr(PyCodeCache.load(source_code), kernel_name)
+                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 3958, in load
+    return cls.load_by_key_path(key, path)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 3976, in load_by_key_path
+    mod = _reload_python_module(key, path, set_sys_modules=in_toplevel)
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/compile_tasks.py", line 35, in _reload_python_module
+    exec(code, mod.__dict__, mod.__dict__)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_lab/do/cdor3iycu5ofesqzlcfropezkv6nrziebne2ykumqiza3eznpofp.py", line 8, in <module>
+    triton_helpers.set_driver_to_gpu()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/triton_helpers.py", line 61, in set_driver_to_gpu
+    isinstance(driver.active, backend.driver)
+               ^^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 39, in active
+    self._active = self.default
+                   ^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 33, in default
+    self._default = _create_driver()
+                    ~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 21, in _create_driver
+    return active_drivers[0]()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/backends/nvidia/driver.py", line 336, in __init__
+    self.utils = CudaUtils()  # TODO: make static
+                 ~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/backends/nvidia/driver.py", line 66, in __init__
+    mod = compile_module_from_src(
+        src=Path(os.path.join(dirname, "driver.c")).read_text(),
+    ...<3 lines>...
+        libraries=libraries,
+    )
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/build.py", line 93, in compile_module_from_src
+    so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [])
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/build.py", line 32, in _build
+    raise RuntimeError(
+        "Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.")
+RuntimeError: Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.
+
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+[driver] gemlite fp16 reruns done
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 97886 MiB):
+  Device 0: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, compute capability 12.0, VMM: yes, VRAM: 97886 MiB
+[driver] llama-bench P6 done
+0.00.450.704 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.431.200 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.440.929 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[driver] batched-bench P6 done

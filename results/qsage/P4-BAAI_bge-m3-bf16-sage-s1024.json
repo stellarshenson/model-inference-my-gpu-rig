@@ -1,0 +1,13 @@
+{
+  "model": "BAAI/bge-m3",
+  "method": "bf16",
+  "sage": true,
+  "batch": 8,
+  "seq": 1024,
+  "kind": "sage-encoder",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "cosine_vs_bf16": 0.9976593255996704,
+  "median_ms": 95.01577758789062,
+  "tok_s": 86217.25999581818
+}

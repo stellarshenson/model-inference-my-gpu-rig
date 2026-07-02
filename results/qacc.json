@@ -1,0 +1,34 @@
+{
+  "model": "BAAI/bge-m3",
+  "device": "NVIDIA RTX 5000 Ada Generation",
+  "rows": [
+    {
+      "method": "bf16",
+      "recall@1": 0.7125,
+      "mrr": 0.7681897379409249,
+      "top1_agree_vs_bf16": 1.0,
+      "n": 80
+    },
+    {
+      "method": "ao-int8dyn",
+      "recall@1": 0.725,
+      "mrr": 0.7823966488110397,
+      "top1_agree_vs_bf16": 0.9375,
+      "n": 80
+    },
+    {
+      "method": "ao-fp8dyn",
+      "recall@1": 0.7375,
+      "mrr": 0.7834994380425055,
+      "top1_agree_vs_bf16": 0.8625,
+      "n": 80
+    },
+    {
+      "method": "ao-int8w",
+      "recall@1": 0.725,
+      "mrr": 0.7795083941309995,
+      "top1_agree_vs_bf16": 0.9875,
+      "n": 80
+    }
+  ]
+}

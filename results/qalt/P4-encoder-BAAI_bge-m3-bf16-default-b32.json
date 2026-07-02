@@ -1,0 +1,16 @@
+{
+  "model": "BAAI/bge-m3",
+  "kind": "encoder",
+  "method": "bf16",
+  "compile": "default",
+  "batch": 32,
+  "seq": 256,
+  "prompt_len": 256,
+  "gen_len": 128,
+  "ok": true,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "compute_cap": "12.0",
+  "mem_after_load_mib": 1083,
+  "median_ms": 75.54547119140625,
+  "tok_s": 108438.0025805159
+}

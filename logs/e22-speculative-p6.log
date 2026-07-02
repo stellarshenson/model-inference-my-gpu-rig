@@ -1,0 +1,13 @@
+[driver] starting server: p1-base-nat
+[srv] p1-base-nat: aggregate 195.3 tok/s | p50 0.61s p95 0.73s | per-stream 226.2 tok/s
+[driver] starting server: p1-draft
+[srv] p1-draft: aggregate 54.9 tok/s | p50 2.68s p95 3.13s | per-stream 57.5 tok/s
+[driver] starting server: p1-draft-gated
+[srv] p1-draft-gated: aggregate 101.8 tok/s | p50 1.27s p95 1.51s | per-stream 109.8 tok/s
+[driver] starting server: p1-ngram
+[srv] p1-ngram: aggregate 208.0 tok/s | p50 0.61s p95 0.71s | per-stream 228.3 tok/s
+[driver] starting server: p8-base-nat
+[srv] p8-base-nat: aggregate 435.0 tok/s | p50 2.52s p95 2.58s | per-stream 66.8 tok/s
+[driver] starting server: p8-draft
+[srv] p8-draft: aggregate 105.6 tok/s | p50 9.28s p95 11.15s | per-stream 14.5 tok/s
+[driver] E22 speculative matrix done

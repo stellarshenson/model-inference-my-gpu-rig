@@ -1,0 +1,8 @@
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: MXTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: NVFP4Tensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+NVFP4 default(use_triton_kernel=True): OK
+bf16     eager   0.961 ms   compiled   0.956 ms   (M=2048,K=8192,N=8192)
+mxfp8    eager   0.920 ms   compiled   0.610 ms   (M=2048,K=8192,N=8192)
+nvfp4    eager   1.515 ms   compiled   0.370 ms   (M=2048,K=8192,N=8192)

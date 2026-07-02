@@ -1,0 +1,19 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct-GPTQ-Int4",
+  "quantization": null,
+  "label": "gptq-int4",
+  "task": "generate",
+  "prompt_len": 256,
+  "gen_len": 128,
+  "n_prompts": 64,
+  "kind": "vllm",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "compute_cap": "12.0",
+  "engine_init_s": 22.004565238952637,
+  "bs1_total_s": 0.27244114875793457,
+  "bs1_decode_tok_s": 469.8262380097681,
+  "batch_gen_tok_s": 18451.619371770204,
+  "batch_s": 0.4439718723297119,
+  "gen_tokens": 8192
+}

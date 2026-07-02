@@ -1,0 +1,10 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 97886 MiB):
+  Device 0: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, compute capability 12.0, VMM: yes, VRAM: 97886 MiB
+[driver] 72B llama-bench done
+[driver] starting server: p1-base
+[srv] 72b-p1-base: aggregate 25.8 tok/s | p50 3.74s p95 3.74s | per-stream 28.2 tok/s
+[driver] starting server: p1-draft-gated
+[srv] 72b-p1-draft-gated: aggregate 25.8 tok/s | p50 3.86s p95 3.86s | per-stream 27.7 tok/s
+[driver] starting server: p8
+[srv] 72b-p8: aggregate 56.0 tok/s | p50 14.11s p95 14.12s | per-stream 8.8 tok/s
+[driver] 72B matrix done

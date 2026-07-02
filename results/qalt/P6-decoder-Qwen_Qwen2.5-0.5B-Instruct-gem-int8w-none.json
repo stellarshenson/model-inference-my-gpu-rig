@@ -1,0 +1,17 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "kind": "decoder",
+  "method": "gem-int8w",
+  "compile": "none",
+  "batch": 1,
+  "seq": 256,
+  "prompt_len": 256,
+  "gen_len": 128,
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "mem_after_load_mib": 732,
+  "ttft_ms": 43.95127296447754,
+  "decode_ms_per_step": 49.73471446300116,
+  "decode_tok_s": 20.106680229237544
+}

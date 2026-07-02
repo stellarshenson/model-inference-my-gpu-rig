@@ -1,0 +1,15 @@
+W0702 09:46:40.405000 68159 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 09:46:40.419000 68159 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[acc]        bf16: R@1=0.713 MRR=0.768 agree_vs_bf16=1.000
+/home/lab/.local/lib/python3.13/site-packages/torchao/dtypes/utils.py:89: UserWarning: Deprecation: PlainLayout is deprecated and will be removed in a future release of torchao, see https://github.com/pytorch/ao/issues/2752 for more details
+  warnings.warn(
+/home/lab/.local/lib/python3.13/site-packages/torchao/dtypes/uintx/plain_layout.py:82: UserWarning: Deprecation: PlainAQTTensorImpl is deprecated and will be removed in a future release of torchao, see https://github.com/pytorch/ao/issues/2752 for more details
+  warnings.warn(
+/home/lab/.local/lib/python3.13/site-packages/torchao/dtypes/affine_quantized_tensor.py:116: UserWarning: Deprecation: AffineQuantizedTensor is deprecated and will be removed in a future release of torchao, see https://github.com/pytorch/ao/issues/2752 for more details
+  warnings.warn(
+[acc]  ao-int8dyn: R@1=0.725 MRR=0.782 agree_vs_bf16=0.938
+[acc]   ao-fp8dyn: R@1=0.738 MRR=0.783 agree_vs_bf16=0.863
+/home/lab/.local/lib/python3.13/site-packages/torchao/quantization/quant_api.py:936: UserWarning: Config Deprecation: version 1 of Int8WeightOnlyConfig is deprecated and will no longer be supported in a future release, please use version 2, see https://github.com/pytorch/ao/issues/2752 for more details
+  warnings.warn(
+[acc]    ao-int8w: R@1=0.725 MRR=0.780 agree_vs_bf16=0.988
+[acc] wrote results/qacc.json

@@ -1,0 +1,35 @@
+{
+  "model": "jhu-clsp/mmBERT-base",
+  "pool": "mean",
+  "device": "NVIDIA RTX 5000 Ada Generation",
+  "rows": [
+    {
+      "method": "bf16",
+      "recall@1": 0.2375,
+      "mrr": 0.35375436592063375,
+      "top1_agree_vs_bf16": 1.0,
+      "n": 80
+    },
+    {
+      "method": "ao-int8dyn",
+      "recall@1": 0.225,
+      "mrr": 0.35040417769094706,
+      "top1_agree_vs_bf16": 0.7125,
+      "n": 80
+    },
+    {
+      "method": "ao-fp8dyn",
+      "recall@1": 0.2375,
+      "mrr": 0.3394773450420304,
+      "top1_agree_vs_bf16": 0.8,
+      "n": 80
+    },
+    {
+      "method": "ao-int8w",
+      "recall@1": 0.25,
+      "mrr": 0.3619202161782336,
+      "top1_agree_vs_bf16": 0.85,
+      "n": 80
+    }
+  ]
+}

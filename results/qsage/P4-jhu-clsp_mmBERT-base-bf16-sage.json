@@ -1,0 +1,13 @@
+{
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "bf16",
+  "sage": true,
+  "batch": 32,
+  "seq": 256,
+  "kind": "sage-encoder",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "cosine_vs_bf16": 0.8492957353591919,
+  "median_ms": 42.7127685546875,
+  "tok_s": 191792.76542356025
+}

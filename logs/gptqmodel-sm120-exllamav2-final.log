@@ -1,0 +1,72 @@
+device: NVIDIA RTX PRO 4000 Blackwell (12, 0)
+
+[33mWARN[0m  Python GIL is enabled: Multi-gpu quant acceleration for MoE models is sub-optimal and multi-core accelerated cpu packing is also disabled. We recommend Python >= 3.13.3t with Pytorch > 2.8 for mult-gpu quantization and multi-cpu packing with env `PYTHON_GIL=0`.
+W0702 12:25:28.612000 183350 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 12:25:28.650000 183350 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[32mINFO[0m  ENV: Auto setting PYTORCH_ALLOC_CONF='expandable_segments:True,max_split_size_mb:256,garbage_collection_threshold:0.7' for memory saving.                    
+[32mINFO[0m  ENV: Auto setting CUDA_DEVICE_ORDER=PCI_BUS_ID for correctness.                                                                                              
+fatal: Needed a single revision
+[32mINFO[0m  
+
+┌─────────────┐    ┌────────────────────────┐    ┌────────────┐    ┌─────────┐
+│ GPT-QModel  │ -> │ ▓▓▓▓▓▓▓▓▓▓▓▓ 16bit     │ -> │ ▒▒▒▒ 8bit  │ -> │ ░░ 4bit │
+└─────────────┘    └────────────────────────┘    └────────────┘    └─────────┘
+GPT-QModel   : 7.1.0
+Transformers : 5.12.1
+Torch        : 2.12.1+cu130
+Triton       : 3.7.1
+from_quantized: adapter: None
+[32mINFO[0m  Loader: Auto dtype (native float16): `torch.float16`                                                                                                         
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: batch_size.                                                                    
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: block_name_to_quantize.                                                        
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: cache_block_outputs.                                                           
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: dataset.                                                                       
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: exllama_config.                                                                
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: max_input_length.                                                              
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: model_seqlen.                                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: module_name_preceding_first_block.                                             
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: modules_in_block_to_quantize.                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: pad_token_id.                                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: tokenizer.                                                                     
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: use_cuda_fp16.                                                                 
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: use_exllama.                                                                   
+[32mINFO[0m  QuantizeConfig: `format` is missing from the quantization configuration and is automatically inferred to FORMAT.GPTQ                                         
+[32mINFO[0m  QuantizeConfig: offload_to_disk_path auto set to temporary dir `/tmp/gptqmodel_3uuofx02`                                                                     
+[32mINFO[0m  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]                                                                
+[32mINFO[0m  ExLlamaV2 GPTQ: compiling torch.ops JIT extension in `/home/lab/.cache/gptqmodel/torch_extensions/exllamav2/f04b9ff087dc8493`.                               
+[0 of 100] [38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:00 / 0:00:00 [0/100] 0.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 0.0s / estimated ~35s [38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:00 / 0:00:00 [0/100] 0.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 1.0s / estimated ~35s [38;2;47;107;85m█[0m[38;2;152;214;173m▎[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:01 / 0:00:50 [2/100] 2.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 2.0s / estimated ~35s [38;2;47;107;85m███[0m[38;2;152;214;173m▏[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:02 / 0:00:40 [5/100] 5.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 3.0s / estimated ~35s [38;2;47;107;85m████[0m[38;2;152;214;173m█[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:03 / 0:00:37 [8/100] 8.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 4.0s / estimated ~35s [38;2;47;107;85m█████[0m[38;2;152;214;173m█[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:04 / 0:00:40 [10/100] 10.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 5.0s / estimated ~35s [38;2;47;107;85m███████[0m[38;2;152;214;173m▉[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:05 / 0:00:38 [13/100] 13.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 6.0s / estimated ~35s [38;2;47;107;85m█████████[0m[38;2;152;214;173m▊[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:06 / 0:00:37 [16/100] 16.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 7.0s / estimated ~35s [38;2;47;107;85m███████████[0m[38;2;152;214;173m▌[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:07 / 0:00:36 [19/100] 19.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 8.0s / estimated ~35s [38;2;47;107;85m████████████[0m[38;2;152;214;173m▊[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:08 / 0:00:38 [21/100] 21.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 9.0s / estimated ~35s [38;2;47;107;85m██████████████[0m[38;2;152;214;173m▋[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:09 / 0:00:37 [24/100] 24.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 10s / estimated ~35s  [38;2;47;107;85m████████████████[0m[38;2;152;214;173m▍[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:10 / 0:00:37 [27/100] 27.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 11s / estimated ~35s  [38;2;47;107;85m█████████████████[0m[38;2;152;214;173m▋[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:11 / 0:00:37 [29/100] 29.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 12s / estimated ~35s  [38;2;47;107;85m███████████████████[0m[38;2;152;214;173m▌[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:12 / 0:00:37 [32/100] 32.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 13s / estimated ~35s  [38;2;47;107;85m█████████████████████[0m[38;2;152;214;173m▎[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:13 / 0:00:37 [35/100] 35.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 14s / estimated ~35s  [38;2;47;107;85m██████████████████████[0m[38;2;152;214;173m▌[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:14 / 0:00:37 [37/100] 37.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 15s / estimated ~35s  [38;2;47;107;85m████████████████████████[0m[38;2;152;214;173m▍[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:15 / 0:00:37 [40/100] 40.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 16s / estimated ~35s  [38;2;47;107;85m██████████████████████████[0m[38;2;152;214;173m▏[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:16 / 0:00:37 [43/100] 43.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 17s / estimated ~35s  [38;2;47;107;85m███████████████████████████[0m[38;2;152;214;173m█[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:17 / 0:00:36 [46/100] 46.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 18s / estimated ~35s  [38;2;47;107;85m█████████████████████████████[0m[38;2;152;214;173m▎[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:18 / 0:00:37 [48/100] 48.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 19s / estimated ~35s  [38;2;47;107;85m██████████████████████████████[0m[38;2;152;214;173m█[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:19 / 0:00:37 [51/100] 51.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 20s / estimated ~35s  [38;2;47;107;85m████████████████████████████████[0m[38;2;152;214;173m▉[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:20 / 0:00:37 [54/100] 54.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 21s / estimated ~35s  [38;2;47;107;85m██████████████████████████████████[0m[38;2;152;214;173m▏[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:21 / 0:00:37 [56/100] 56.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 22s / estimated ~35s  [38;2;47;107;85m███████████████████████████████████[0m[38;2;152;214;173m▉[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:22 / 0:00:37 [59/100] 59.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 23s / estimated ~35s  [38;2;47;107;85m█████████████████████████████████████[0m[38;2;152;214;173m▊[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:23 / 0:00:37 [62/100] 62.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 24s / estimated ~35s  [38;2;47;107;85m███████████████████████████████████████[0m[38;2;152;214;173m▋[0m[38;5;240m░░░░░░░░░░░░░░░░░░░░░[0m| 0:00:24 / 0:00:36 [65/100] 65.0%Compiling extension: ExLlamaV2 GPTQ... elapsed 25s / estimated ~35s  [38;2;47;107;85m██████████████████████████████████████████████████████████[0m[38;2;152;214;173m█[0m| 0:00:24 / 0:00:24 [100/100] 100.0%                                                                                                                                                                    [32mINFO[0m  ExLlamaV2 GPTQ: torch.ops JIT extension ready in 25s (estimated ~35s, -9.9s).                                                                                
+[32mINFO[0m  Kernel: selected: `ExllamaV2Linear`                                                                                                                          
+[32mINFO[0m  Kernel: candidates -> `[ExllamaV2Linear]`                                                                                                                    
+[32mINFO[0m  Kernel: selected -> `ExllamaV2Linear`.                                                                                                                       
+[32mINFO[0m  Loader: device = DEVICE.CUDA                                                                                                                                 
+[32mINFO[0m  Loader: honoring explicit device_map request: {'': 'cuda:0'}                                                                                                 
+[32mINFO[0m  Loader: device_map = {'': 'cuda:0'}                                                                                                                          
+WARNING:accelerate.utils.modeling:The model weights are not tied. Please use the `tie_weights` method before using the `infer_auto_device` function.
+[32mINFO[0m  Format: Converting `format` from `FORMAT.GPTQ` to internal `FORMAT.GPTQ_V2`.                                                                                 
+[32mINFO[0m  Format: Converting GPTQ v1 to v2                                                                                                                             
+[32mINFO[0m  Kernel: selected: `ExllamaV2Linear`                                                                                                                          
+[32mINFO[0m  gc.collect() reclaimed 10 objects in 0.320s                                                                                                                  
+[32mINFO[0m  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 151643,
+  "eos_token_id": 151645,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": true
+}
+
+[32mINFO[0m  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.                                                                   
+[32mINFO[0m  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 151643,
+  "do_sample": true,
+  "eos_token_id": [
+    151645,
+    151643
+  ],
+  "repetition_penalty": 1.1,
+  "temperature": 0.7,
+  "top_k": 20,
+  "top_p": 0.8
+}
+
+[32mINFO[0m  Kernel: loaded -> `[ExllamaV2Linear]`                                                                                                                        
+EXLLAMA_V2: OK (28s) -> 'The capital of France is Paris. It has a population of 1,032,54'

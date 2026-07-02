@@ -1,0 +1,12 @@
+>>> bf16
+[stat] NVIDIA RTX PRO 4000 Blackwell | Qwen/Qwen2.5-0.5B-Instruct bf16 compile=reduce-overhead b1
+>>> ao-int8w
+[stat] NVIDIA RTX PRO 4000 Blackwell | Qwen/Qwen2.5-0.5B-Instruct ao-int8w compile=reduce-overhead b1
+[stat] FAILED InductorError: SubprocException: An exception occurred in a subprocess:
+>>> ao-int8dyn
+[stat] NVIDIA RTX PRO 4000 Blackwell | Qwen/Qwen2.5-0.5B-Instruct ao-int8dyn compile=reduce-overhead b1
+[stat] FAILED RuntimeError: self.size(0) needs to be greater than 16, but got 1
+>>> ao-fp8w
+[stat] NVIDIA RTX PRO 4000 Blackwell | Qwen/Qwen2.5-0.5B-Instruct ao-fp8w compile=reduce-overhead b1
+[stat] FAILED InductorError: SubprocException: An exception occurred in a subprocess:
+E08 DONE

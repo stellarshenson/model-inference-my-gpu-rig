@@ -1,0 +1,18 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "method": "bf16",
+  "compile": "none",
+  "batch": 1,
+  "prompt_len": 256,
+  "gen_len": 64,
+  "kind": "decoder",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "compute_cap": "12.0",
+  "mem_after_load_mib": 950,
+  "prefill_ms": 25.395327758789062,
+  "prefill_tok_s": 10080.594447590896,
+  "decode_ms_per_step": 19.930493086576462,
+  "decode_tok_s": 50.17437329102096,
+  "peak_vram_mib": 1062
+}

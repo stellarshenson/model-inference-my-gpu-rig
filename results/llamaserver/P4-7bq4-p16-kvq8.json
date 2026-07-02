@@ -1,0 +1,14 @@
+{
+  "label": "p4node-p16-kvq8",
+  "kind": "llama-server-http",
+  "n_requests": 64,
+  "concurrency": 16,
+  "gen_len": 128,
+  "wall_s": 16.222182750701904,
+  "gen_tokens": 8192,
+  "aggregate_gen_tok_s": 504.9875300933561,
+  "latency_p50_s": 4.032106637954712,
+  "latency_p95_s": 4.916143417358398,
+  "per_stream_tok_s_median": 37.41737059733996,
+  "ok": true
+}

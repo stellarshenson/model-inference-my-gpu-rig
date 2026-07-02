@@ -1,0 +1,438 @@
+[vllm] NVIDIA RTX PRO 4000 Blackwell | Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4 quant=None task=generate
+WARNING 07-02 11:28:03 [model.py:2063] Casting torch.float16 to torch.bfloat16.
+WARNING 07-02 11:28:05 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=122647) Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+(EngineCore pid=122647) Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:00<00:00,  1.84it/s]
+(EngineCore pid=122647) Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:00<00:00,  2.45it/s]
+(EngineCore pid=122647) Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:00<00:00,  2.33it/s]
+(EngineCore pid=122647) 
+(EngineCore pid=122647) 2026-07-02 11:28:33,022 - INFO - autotuner.py:622 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=122647) 2026-07-02 11:28:33,061 - INFO - autotuner.py:641 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore pid=122647) Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   4%|▍         | 2/51 [00:00<00:04, 10.46it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   8%|▊         | 4/51 [00:00<00:04, 10.34it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  12%|█▏        | 6/51 [00:00<00:04, 11.05it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  16%|█▌        | 8/51 [00:00<00:03, 11.41it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  20%|█▉        | 10/51 [00:00<00:03, 11.98it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  24%|██▎       | 12/51 [00:01<00:03, 12.09it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  27%|██▋       | 14/51 [00:01<00:02, 12.68it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  31%|███▏      | 16/51 [00:01<00:03, 11.19it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  35%|███▌      | 18/51 [00:01<00:02, 12.58it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  39%|███▉      | 20/51 [00:01<00:02, 13.82it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  43%|████▎     | 22/51 [00:01<00:01, 14.74it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 15.25it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  51%|█████     | 26/51 [00:01<00:01, 16.37it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  55%|█████▍    | 28/51 [00:02<00:01, 15.90it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  59%|█████▉    | 30/51 [00:02<00:01, 16.36it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  65%|██████▍   | 33/51 [00:02<00:01, 13.67it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  71%|███████   | 36/51 [00:02<00:00, 15.66it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  75%|███████▍  | 38/51 [00:02<00:00, 13.59it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  80%|████████  | 41/51 [00:02<00:00, 16.33it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  86%|████████▋ | 44/51 [00:03<00:00, 16.66it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  92%|█████████▏| 47/51 [00:03<00:00, 19.35it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  98%|█████████▊| 50/51 [00:03<00:00, 21.76it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 51/51 [00:03<00:00, 15.19it/s]
+(EngineCore pid=122647) Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):   6%|▌         | 2/35 [00:00<00:01, 18.44it/s]Capturing CUDA graphs (decode, FULL):  11%|█▏        | 4/35 [00:00<00:02, 12.82it/s]Capturing CUDA graphs (decode, FULL):  17%|█▋        | 6/35 [00:00<00:01, 15.13it/s]Capturing CUDA graphs (decode, FULL):  23%|██▎       | 8/35 [00:00<00:01, 15.94it/s]Capturing CUDA graphs (decode, FULL):  31%|███▏      | 11/35 [00:00<00:01, 17.68it/s]Capturing CUDA graphs (decode, FULL):  40%|████      | 14/35 [00:00<00:01, 19.51it/s]Capturing CUDA graphs (decode, FULL):  46%|████▌     | 16/35 [00:00<00:00, 19.54it/s]Capturing CUDA graphs (decode, FULL):  54%|█████▍    | 19/35 [00:01<00:00, 21.35it/s]Capturing CUDA graphs (decode, FULL):  63%|██████▎   | 22/35 [00:01<00:00, 22.53it/s]Capturing CUDA graphs (decode, FULL):  71%|███████▏  | 25/35 [00:01<00:00, 23.99it/s]Capturing CUDA graphs (decode, FULL):  83%|████████▎ | 29/35 [00:01<00:00, 27.70it/s]Capturing CUDA graphs (decode, FULL):  94%|█████████▍| 33/35 [00:01<00:00, 28.89it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:01<00:00, 22.86it/s]
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 143.12it/s]
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s](EngineCore pid=122647) WARNING 07-02 11:28:40 [jit_monitor.py:106] Triton kernel JIT compilation during inference: _compute_slot_mapping_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.24s/it, est. speed input: 205.92 toks/s, output: 102.96 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.24s/it, est. speed input: 205.92 toks/s, output: 102.96 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.24s/it, est. speed input: 205.92 toks/s, output: 102.96 toks/s]
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 893.74it/s]
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.12s/it, est. speed input: 228.83 toks/s, output: 114.41 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.12s/it, est. speed input: 228.83 toks/s, output: 114.41 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.12s/it, est. speed input: 228.83 toks/s, output: 114.41 toks/s]
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 985.04it/s]
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.12s/it, est. speed input: 228.88 toks/s, output: 114.44 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.12s/it, est. speed input: 228.88 toks/s, output: 114.44 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.12s/it, est. speed input: 228.88 toks/s, output: 114.44 toks/s]
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 930.21it/s]
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.10s/it, est. speed input: 231.82 toks/s, output: 115.91 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.10s/it, est. speed input: 231.82 toks/s, output: 115.91 toks/s]Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.10s/it, est. speed input: 231.82 toks/s, output: 115.91 toks/s]
+Rendering prompts:   0%|          | 0/32 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 32/32 [00:00<00:00, 1794.64it/s]
+Processed prompts:   0%|          | 0/32 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   3%|▎         | 1/32 [00:01<00:44,  1.43s/it, est. speed input: 178.61 toks/s, output: 89.30 toks/s]Processed prompts: 100%|██████████| 32/32 [00:01<00:00,  1.43s/it, est. speed input: 5642.82 toks/s, output: 2821.41 toks/s]Processed prompts: 100%|██████████| 32/32 [00:01<00:00, 22.04it/s, est. speed input: 5642.82 toks/s, output: 2821.41 toks/s]
+[vllm] OK bs1 115.7 tok/s | batch32 2,786.2 tok/s
+[vllm] NVIDIA RTX PRO 4000 Blackwell | Qwen/Qwen2.5-7B-Instruct quant=None task=generate
+WARNING 07-02 11:28:59 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=123760) Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+(EngineCore pid=123760) Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:00<00:00,  4.09it/s]
+(EngineCore pid=123760) Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:00<00:00,  3.95it/s]
+(EngineCore pid=123760) Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:00<00:00,  3.93it/s]
+(EngineCore pid=123760) Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:01<00:00,  3.95it/s]
+(EngineCore pid=123760) Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:01<00:00,  3.96it/s]
+(EngineCore pid=123760) 
+In file included from /usr/include/python3.12/Python.h:12,
+                 from /tmp/tmp_37ow7of/__triton_launcher.c:7:
+/usr/include/python3.12/pyconfig.h:3:12: fatal error: x86_64-linux-gnu/python3.12/pyconfig.h: No such file or directory
+    3 | #  include <x86_64-linux-gnu/python3.12/pyconfig.h>
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231] EngineCore failed to start.
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231] Traceback (most recent call last):
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1200, in run_engine_core
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 966, in __init__
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     super().__init__(
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 133, in __init__
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 283, in _initialize_kv_caches
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 147, in determine_available_memory
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 92, in collective_rpc
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/serial_utils.py", line 510, in run_method
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 438, in determine_available_memory
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     self.model_runner.profile_run()
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6306, in profile_run
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     output = self._dummy_sampler_run(last_hidden_states)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6100, in _dummy_sampler_run
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     self.sampler(
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return forward_call(*args, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 102, in forward
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     sampled, processed_logprobs = self.sample(logits, sampling_metadata)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 286, in sample
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     random_sampled, processed_logprobs = self.topk_topp_sampler(
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]                                          ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return forward_call(*args, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 165, in forward_cuda
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return self.forward_native(logits, generators, k, p)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 135, in forward_native
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     logits = apply_top_k_top_p(logits, k, p)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 357, in apply_top_k_top_p
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return apply_top_k_top_p_triton(logits, k, p)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_triton.py", line 941, in apply_top_k_top_p_triton
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     _topk_topp_kernel[(NUM_PROGRAMS,)](
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/jit.py", line 743, in run
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     launch_metadata = kernel.launch_metadata(grid, stream, *bound_args.values())
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/compiler/compiler.py", line 482, in launch_metadata
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     self._init_handles()
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/compiler/compiler.py", line 452, in _init_handles
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     self._run = driver.active.launcher_cls(self.src, self.metadata)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/driver.py", line 683, in __init__
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     mod = compile_module_from_src(
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]           ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/build.py", line 93, in compile_module_from_src
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [])
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/build.py", line 48, in _build
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     subprocess.check_call(cc_cmd, stdout=subprocess.DEVNULL)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]   File "/usr/lib/python3.12/subprocess.py", line 413, in check_call
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231]     raise CalledProcessError(retcode, cmd)
+(EngineCore pid=123760) ERROR 07-02 11:29:38 [core.py:1231] subprocess.CalledProcessError: Command '['/opt/conda/envs/cudabuild/bin/gcc', '/tmp/tmp_37ow7of/__triton_launcher.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp_37ow7of/__triton_launcher.cpython-312-x86_64-linux-gnu.so', '-l:libcuda.so.1', '-L/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmp_37ow7of', '-I/usr/include/python3.12']' returned non-zero exit status 1.
+(EngineCore pid=123760) Process EngineCore:
+(EngineCore pid=123760) Traceback (most recent call last):
+(EngineCore pid=123760)   File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore pid=123760)     self.run()
+(EngineCore pid=123760)   File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+(EngineCore pid=123760)     self._target(*self._args, **self._kwargs)
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1235, in run_engine_core
+(EngineCore pid=123760)     raise e
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1200, in run_engine_core
+(EngineCore pid=123760)     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=123760)                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=123760)     return func(*args, **kwargs)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 966, in __init__
+(EngineCore pid=123760)     super().__init__(
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 133, in __init__
+(EngineCore pid=123760)     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=123760)                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=123760)     return func(*args, **kwargs)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 283, in _initialize_kv_caches
+(EngineCore pid=123760)     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=123760)                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 147, in determine_available_memory
+(EngineCore pid=123760)     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 92, in collective_rpc
+(EngineCore pid=123760)     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=123760)              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/serial_utils.py", line 510, in run_method
+(EngineCore pid=123760)     return func(*args, **kwargs)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=123760)     return func(*args, **kwargs)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 438, in determine_available_memory
+(EngineCore pid=123760)     self.model_runner.profile_run()
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6306, in profile_run
+(EngineCore pid=123760)     output = self._dummy_sampler_run(last_hidden_states)
+(EngineCore pid=123760)              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=123760)     return func(*args, **kwargs)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6100, in _dummy_sampler_run
+(EngineCore pid=123760)     self.sampler(
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=123760)     return self._call_impl(*args, **kwargs)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=123760)     return forward_call(*args, **kwargs)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 102, in forward
+(EngineCore pid=123760)     sampled, processed_logprobs = self.sample(logits, sampling_metadata)
+(EngineCore pid=123760)                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 286, in sample
+(EngineCore pid=123760)     random_sampled, processed_logprobs = self.topk_topp_sampler(
+(EngineCore pid=123760)                                          ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=123760)     return self._call_impl(*args, **kwargs)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=123760)     return forward_call(*args, **kwargs)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 165, in forward_cuda
+(EngineCore pid=123760)     return self.forward_native(logits, generators, k, p)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 135, in forward_native
+(EngineCore pid=123760)     logits = apply_top_k_top_p(logits, k, p)
+(EngineCore pid=123760)              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 357, in apply_top_k_top_p
+(EngineCore pid=123760)     return apply_top_k_top_p_triton(logits, k, p)
+(EngineCore pid=123760)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_triton.py", line 941, in apply_top_k_top_p_triton
+(EngineCore pid=123760)     _topk_topp_kernel[(NUM_PROGRAMS,)](
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+(EngineCore pid=123760)     return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+(EngineCore pid=123760)                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/jit.py", line 743, in run
+(EngineCore pid=123760)     launch_metadata = kernel.launch_metadata(grid, stream, *bound_args.values())
+(EngineCore pid=123760)                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/compiler/compiler.py", line 482, in launch_metadata
+(EngineCore pid=123760)     self._init_handles()
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/compiler/compiler.py", line 452, in _init_handles
+(EngineCore pid=123760)     self._run = driver.active.launcher_cls(self.src, self.metadata)
+(EngineCore pid=123760)                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/driver.py", line 683, in __init__
+(EngineCore pid=123760)     mod = compile_module_from_src(
+(EngineCore pid=123760)           ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/build.py", line 93, in compile_module_from_src
+(EngineCore pid=123760)     so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [])
+(EngineCore pid=123760)          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=123760)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/build.py", line 48, in _build
+(EngineCore pid=123760)     subprocess.check_call(cc_cmd, stdout=subprocess.DEVNULL)
+(EngineCore pid=123760)   File "/usr/lib/python3.12/subprocess.py", line 413, in check_call
+(EngineCore pid=123760)     raise CalledProcessError(retcode, cmd)
+(EngineCore pid=123760) subprocess.CalledProcessError: Command '['/opt/conda/envs/cudabuild/bin/gcc', '/tmp/tmp_37ow7of/__triton_launcher.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp_37ow7of/__triton_launcher.cpython-312-x86_64-linux-gnu.so', '-l:libcuda.so.1', '-L/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmp_37ow7of', '-I/usr/include/python3.12']' returned non-zero exit status 1.
+[rank0]:[W702 11:29:38.678592609 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[vllm] FAILED RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+[vllm] NVIDIA RTX PRO 4000 Blackwell | Qwen/Qwen2.5-7B-Instruct quant=fp8 task=generate
+WARNING 07-02 11:29:52 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=124503) Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+(EngineCore pid=124503) Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:00<00:01,  2.72it/s]
+(EngineCore pid=124503) Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:00<00:00,  2.97it/s]
+(EngineCore pid=124503) Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:01<00:00,  2.91it/s]
+(EngineCore pid=124503) Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:01<00:00,  3.15it/s]
+(EngineCore pid=124503) Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:01<00:00,  3.05it/s]
+(EngineCore pid=124503) 
+In file included from /usr/include/python3.12/Python.h:12,
+                 from /tmp/tmp1lhu_2d9/__triton_launcher.c:7:
+/usr/include/python3.12/pyconfig.h:3:12: fatal error: x86_64-linux-gnu/python3.12/pyconfig.h: No such file or directory
+    3 | #  include <x86_64-linux-gnu/python3.12/pyconfig.h>
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231] EngineCore failed to start.
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231] Traceback (most recent call last):
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1200, in run_engine_core
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 966, in __init__
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     super().__init__(
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 133, in __init__
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 283, in _initialize_kv_caches
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 147, in determine_available_memory
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 92, in collective_rpc
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/serial_utils.py", line 510, in run_method
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 438, in determine_available_memory
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     self.model_runner.profile_run()
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6306, in profile_run
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     output = self._dummy_sampler_run(last_hidden_states)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6100, in _dummy_sampler_run
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     self.sampler(
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return forward_call(*args, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 102, in forward
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     sampled, processed_logprobs = self.sample(logits, sampling_metadata)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 286, in sample
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     random_sampled, processed_logprobs = self.topk_topp_sampler(
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]                                          ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return forward_call(*args, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 165, in forward_cuda
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return self.forward_native(logits, generators, k, p)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 135, in forward_native
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     logits = apply_top_k_top_p(logits, k, p)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 357, in apply_top_k_top_p
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return apply_top_k_top_p_triton(logits, k, p)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_triton.py", line 941, in apply_top_k_top_p_triton
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     _topk_topp_kernel[(NUM_PROGRAMS,)](
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/jit.py", line 743, in run
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     launch_metadata = kernel.launch_metadata(grid, stream, *bound_args.values())
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/compiler/compiler.py", line 482, in launch_metadata
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     self._init_handles()
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/compiler/compiler.py", line 452, in _init_handles
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     self._run = driver.active.launcher_cls(self.src, self.metadata)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/driver.py", line 683, in __init__
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     mod = compile_module_from_src(
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]           ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/build.py", line 93, in compile_module_from_src
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [])
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/build.py", line 48, in _build
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     subprocess.check_call(cc_cmd, stdout=subprocess.DEVNULL)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]   File "/usr/lib/python3.12/subprocess.py", line 413, in check_call
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231]     raise CalledProcessError(retcode, cmd)
+(EngineCore pid=124503) ERROR 07-02 11:30:39 [core.py:1231] subprocess.CalledProcessError: Command '['/opt/conda/envs/cudabuild/bin/gcc', '/tmp/tmp1lhu_2d9/__triton_launcher.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp1lhu_2d9/__triton_launcher.cpython-312-x86_64-linux-gnu.so', '-l:libcuda.so.1', '-L/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmp1lhu_2d9', '-I/usr/include/python3.12']' returned non-zero exit status 1.
+(EngineCore pid=124503) Process EngineCore:
+(EngineCore pid=124503) Traceback (most recent call last):
+(EngineCore pid=124503)   File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore pid=124503)     self.run()
+(EngineCore pid=124503)   File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+(EngineCore pid=124503)     self._target(*self._args, **self._kwargs)
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1235, in run_engine_core
+(EngineCore pid=124503)     raise e
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1200, in run_engine_core
+(EngineCore pid=124503)     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=124503)                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=124503)     return func(*args, **kwargs)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 966, in __init__
+(EngineCore pid=124503)     super().__init__(
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 133, in __init__
+(EngineCore pid=124503)     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=124503)                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=124503)     return func(*args, **kwargs)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 283, in _initialize_kv_caches
+(EngineCore pid=124503)     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=124503)                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 147, in determine_available_memory
+(EngineCore pid=124503)     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 92, in collective_rpc
+(EngineCore pid=124503)     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=124503)              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/serial_utils.py", line 510, in run_method
+(EngineCore pid=124503)     return func(*args, **kwargs)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=124503)     return func(*args, **kwargs)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 438, in determine_available_memory
+(EngineCore pid=124503)     self.model_runner.profile_run()
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6306, in profile_run
+(EngineCore pid=124503)     output = self._dummy_sampler_run(last_hidden_states)
+(EngineCore pid=124503)              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=124503)     return func(*args, **kwargs)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6100, in _dummy_sampler_run
+(EngineCore pid=124503)     self.sampler(
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=124503)     return self._call_impl(*args, **kwargs)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=124503)     return forward_call(*args, **kwargs)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 102, in forward
+(EngineCore pid=124503)     sampled, processed_logprobs = self.sample(logits, sampling_metadata)
+(EngineCore pid=124503)                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 286, in sample
+(EngineCore pid=124503)     random_sampled, processed_logprobs = self.topk_topp_sampler(
+(EngineCore pid=124503)                                          ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=124503)     return self._call_impl(*args, **kwargs)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=124503)     return forward_call(*args, **kwargs)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 165, in forward_cuda
+(EngineCore pid=124503)     return self.forward_native(logits, generators, k, p)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 135, in forward_native
+(EngineCore pid=124503)     logits = apply_top_k_top_p(logits, k, p)
+(EngineCore pid=124503)              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 357, in apply_top_k_top_p
+(EngineCore pid=124503)     return apply_top_k_top_p_triton(logits, k, p)
+(EngineCore pid=124503)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_triton.py", line 941, in apply_top_k_top_p_triton
+(EngineCore pid=124503)     _topk_topp_kernel[(NUM_PROGRAMS,)](
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+(EngineCore pid=124503)     return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+(EngineCore pid=124503)                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/jit.py", line 743, in run
+(EngineCore pid=124503)     launch_metadata = kernel.launch_metadata(grid, stream, *bound_args.values())
+(EngineCore pid=124503)                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/compiler/compiler.py", line 482, in launch_metadata
+(EngineCore pid=124503)     self._init_handles()
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/compiler/compiler.py", line 452, in _init_handles
+(EngineCore pid=124503)     self._run = driver.active.launcher_cls(self.src, self.metadata)
+(EngineCore pid=124503)                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/driver.py", line 683, in __init__
+(EngineCore pid=124503)     mod = compile_module_from_src(
+(EngineCore pid=124503)           ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/build.py", line 93, in compile_module_from_src
+(EngineCore pid=124503)     so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [])
+(EngineCore pid=124503)          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=124503)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/runtime/build.py", line 48, in _build
+(EngineCore pid=124503)     subprocess.check_call(cc_cmd, stdout=subprocess.DEVNULL)
+(EngineCore pid=124503)   File "/usr/lib/python3.12/subprocess.py", line 413, in check_call
+(EngineCore pid=124503)     raise CalledProcessError(retcode, cmd)
+(EngineCore pid=124503) subprocess.CalledProcessError: Command '['/opt/conda/envs/cudabuild/bin/gcc', '/tmp/tmp1lhu_2d9/__triton_launcher.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp1lhu_2d9/__triton_launcher.cpython-312-x86_64-linux-gnu.so', '-l:libcuda.so.1', '-L/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/home/lab/venvs/vllm/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmp1lhu_2d9', '-I/usr/include/python3.12']' returned non-zero exit status 1.
+[rank0]:[W702 11:30:41.044632860 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[vllm] FAILED RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}

@@ -1,0 +1,572 @@
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+Until VB Transform - The Fastest-Moving Conversation in Enterprise AI.
+
+See the Agenda
+
+VB Transform 2026 | July 14–15 | SF
+
+DeepSeek open sources DSpark, a new framework to
+speed up LLM inference by up to 85%
+Carl Franzen
+1:36 pm, PT, June 29, 2026
+
+DeepSeek whale swimming in sea of orange sparks
+
+Even as the geopolitical conversation around AI continues to grow more fraught
+following the U.S. government's actions to limit the new models from Anthropic and
+OpenAI, Chinese open source darling DeepSeek is back with yet another open release
+that could once again change AI development around the globe.
+Over the weekend, the firm released DSpark, a new, MIT-Licensed system designed to
+make large language models answer faster without changing what the underlying
+model is trying to say.
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai-r…
+
+1/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+The easiest way to think about it is this: most AI chatbots write like someone crossing a
+river one stepping stone at a time. They choose one small chunk of text, then the next,
+then the next.
+DSpark gives the system a scout that runs a few steps ahead, guesses the likely path,
+and lets the larger model quickly check which steps are safe. When the guesses are
+good, the model moves faster. When the guesses are weak, DSpark tries not to waste
+time checking them.
+DeepSeek published the work with a technical paper, model checkpoints and DeepSpec,
+a codebase for training and evaluating speculative decoding systems. The release is
+available through DeepSeek’s public GitHub and Hugging Face pages, both under the
+permissive, friendly, commonplace MIT license, making the new technique broadly
+usable by developers, researchers and commercial enterprise operations that want to
+study or adapt the approach.
+The system is aimed at one of the most expensive problems in AI deployment: serving
+large models quickly enough for real users, while using hardware efficiently enough to
+make the economics work. That matters for consumer chatbots, coding assistants,
+agentic workflows and enterprise AI systems where users expect long answers to
+stream quickly rather than crawl out word by word.
+DeepSeek is applying DSpark to its own latest frontier open model, DeepSeek-V4.
+Specifically, DeepSeek used its new DSpark framework on DeepSeek-V4-Flash, its
+already speed-optimized 284-billion-parameter mixture-of-experts model with 13
+billion active parameters, and DeepSeek-V4-Pro, its more thoughtful and powerful 1.6trillion-parameter model with 49 billion active parameters (Both support context
+windows up to one million tokens).
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai-r…
+
+2/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+But the broader significance is that DSpark is not conceptually limited to DeepSeek-V4.
+DeepSeek’s own tests and released checkpoints cover other open model families,
+including Alibaba's open weights Qwen and Google's open weights Gemma.
+That means enterprise teams running open-weight models could, in principle, train or
+fine-tune DSpark-style draft modules for their own target models. It is not a switch
+that any API customer can flip from the outside, but it is a method that can travel to
+other models when the operator controls the weights and serving stack.
+VB TRANSFORM · JULY 14–15 · MENLO PARK · AGENTIC ORCHESTRATION
+
+Intuit rebuilt its multi-agent system in 60 days. What did they change — and why?
+At Transform, engineering leaders from Intuit, Target, and Instacart break down how they redesigned their
+orchestration architectures for reliability, scale, and real customers.
+See the full agenda
+
+→
+
+Staggering speed increases for
+generating tokens during inference
+In DeepSeek’s live production tests, DSpark improved aggregate throughput by 51% for
+DeepSeek-V4-Flash at an 80-token-per-second-per-user service target, and by 52% for
+DeepSeek-V4-Pro at a 35-token-per-second-per-user target. At matched system
+capacity, DeepSeek reports per-user generation speedups of 60% to 85% for V4-Flash
+and 57% to 78% for V4-Pro over its prior MTP-1 production baseline.
+The different speed claims measure different things. The 60% to 85% figure for V4Flash, and the 57% to 78% figure for V4-Pro, describe how much faster individual users
+receive generated tokens when DeepSeek compares DSpark with MTP-1 at matched
+practical system capacity.
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai-r…
+
+3/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+Credit: DeepSeek, 'DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation'
+
+Those are the cleaner “generation speed” numbers. DeepSeek also reports much larger
+661% and 406% increases, but these measure aggregate throughput under very strict
+speed targets: 120 tokens per second per user for V4-Flash and 50 tokens per second
+per user for V4-Pro.
+At those targets, DeepSeek says its older MTP-1 baseline approaches an operational
+cliff, meaning it can keep only a small number of concurrent requests running while
+preserving that level of responsiveness.
+DSpark avoids more of that collapse, so the percentage difference in total system output
+becomes much larger. Put simply: the 85% number is closer to “how much faster the
+ride feels for a user” under comparable conditions, while the 661% and 406% figures
+are closer to “how much more traffic the road can still carry” when the old system is
+already bottlenecking.
+
+Why speculative decoding matters
+LLMs usually generate text one token at a time. A token can be a word, part of a word,
+punctuation mark or other small piece of text. Every new token depends on the text
+already produced, so the model has to keep pausing, checking the full context and
+choosing the next piece.
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai-r…
+
+4/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+That is accurate, but slow. It is like having a senior editor approve every word before a
+writer can move to the next one. The editor may be excellent, but the process creates a
+bottleneck.
+Speculative decoding, developed in the early Transfomer era, tries to fix that
+bottleneck. Instead of asking the large model to produce every token one by one, the
+system uses a smaller or lighter draft component to suggest several likely next tokens.
+The large model then checks that batch of guesses in parallel. If the draft guessed
+correctly, the system moves ahead several tokens at once. If the draft made a bad guess,
+the system rejects the bad token and anything after it, adds a corrected token, and tries
+again.
+The point is speed without changing the larger model’s intended output. In the
+standard speculative decoding setup, the draft model is not replacing the target model.
+It is acting more like an assistant who prepares a rough next sentence for the senior
+editor to approve or reject.
+The idea did not appear out of nowhere with today’s large language models. A key
+precursor came in 2018, when Mitchell Stern, Noam Shazeer and Jakob Uszkoreit
+proposed blockwise parallel decoding for deep autoregressive models. Their method
+predicted multiple future steps in parallel, then kept the longest prefix validated by the
+main model. That paper established much of the draft-and-check intuition behind later
+speculative decoding work.
+The research line became more explicit in 2022. Heming Xia, Tao Ge and co-authors
+introduced SpecDec, a draft-and-verify approach for sequence-to-sequence generation.
+Later that year, Yaniv Leviathan, Matan Kalman and Yossi Matias posted “Fast
+Inference from Transformers via Speculative Decoding,” which helped define the
+modern version of the technique for transformer-based language models. DeepMind
+researchers followed in 2023 with a closely related method called speculative sampling.
+Those 2022 and 2023 papers are the clearest ancestors of how speculative decoding is
+discussed in current LLM inference work: a faster draft process proposes tokens, and
+the larger target model verifies them in a way designed to preserve the target model’s
+output distribution.
+Since then, the field has moved quickly through several variants, including separate
+draft models, multi-token prediction heads, tree-based verification, feature-level
+methods such as EAGLE, self-speculation, Medusa-style extra heads and
+parallel/blockwise drafters such as DFlash.
+The key metric is not how many tokens a draft model can guess. It is how many of
+those guesses the larger model actually accepts. Long speculative blocks help only if
+enough of the proposed tokens survive verification. Otherwise, the system spends
+compute checking guesses that it throws away.
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai-r…
+
+5/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+That is the context for DSpark. Speculative decoding is already an established inference
+technique before DeepSeek’s release, with support in major serving stacks and multiple
+competing research approaches. But it is still not a solved problem. Speedups depend
+heavily on the draft model, the workload, the serving setup and the current traffic level.
+DSpark’s contribution is to improve both sides of the trade-off: it tries to draft more
+coherent token blocks and then verify only the parts of those blocks that are likely to
+pay off under real serving conditions.
+
+What DSpark changes
+DSpark tackles two related problems: bad guesses and wasted checking.
+First, the system uses what DeepSeek calls semi-autoregressive generation. In plain
+English, that means DSpark tries to combine speed with a bit more awareness of
+sequence.
+A fully parallel drafter can guess several tokens at once, which is fast, but its later
+guesses can become less coherent because each position is predicted too independently.
+A purely step-by-step drafter can keep better track of how one token leads to the next,
+but it loses much of the speed advantage.
+DSpark tries to keep the best of both. It uses a parallel backbone for most of the
+drafting work, then adds a lightweight sequential head that lets the draft take nearby
+token relationships into account. In the paper’s example, a parallel drafter might
+confuse likely phrase endings such as “of course” and “no problem,” producing
+awkward combinations because it is guessing positions too separately. DSpark’s
+sequential component helps the system make the later tokens fit the earlier ones.
+Second, DSpark adds confidence-scheduled verification. Rather than always asking the
+target model to check the same number of draft tokens, DSpark estimates which prefix
+of the draft is likely to survive. A hardware-aware scheduler then adjusts how much of
+each draft should be verified based on both model confidence and current serving load.
+A simple analogy: when a restaurant is quiet, the head chef can inspect more of the prep
+cook’s work. When the kitchen is slammed, the chef spends attention only on the
+dishes most likely to be ready. DSpark applies a similar idea to AI serving. Under lighter
+traffic, the system can afford to check longer draft prefixes. Under heavier traffic, it
+trims low-confidence trailing guesses before they consume batch capacity that could
+be used for other users.
+DeepSeek frames this as an answer to a common production trade-off. Static multitoken drafting can look attractive in isolation, but can hurt throughput under high
+concurrency because the system keeps checking tokens that are likely to be rejected.
+DSpark’s scheduler makes the verification budget flexible instead of fixed.
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai-r…
+
+6/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+Offline results: better draft acceptance
+across Qwen and Gemma
+DeepSeek tested DSpark offline on Qwen3-4B, Qwen3-8B, Qwen3-14B and Gemma412B target models across math, coding and chat benchmarks.
+In those tests, the team compared DSpark with DFlash, a parallel drafter, and Eagle3, an
+autoregressive drafter. The paper reports accepted length per decoding round, a
+measure of how many tokens survive verification on average.
+
+DSpark model speed improvement over Eagle3 and DFlash on Qwen3-4B, Qwen3-8B, Qwen3-14B, and Gemma4-12B. Credit:
+DeepSeek, 'DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation'
+
+Across the three Qwen3 model sizes, DSpark improved macro-average accepted length
+over Eagle3 by 30.9%, 26.7% and 30.0%, respectively. Compared with DFlash, it
+improved accepted length by 16.3%, 18.4% and 18.3%. The paper also says the gains
+generalized to Gemma4-12B.
+That supports a point raised by developer Daniel Han, who highlighted on X that
+DeepSeek showed DSpark working beyond DeepSeek’s own V4 models, including
+Gemma and Qwen. I would include Han as community reaction, not as the sole
+evidence for the claim. The stronger support comes from DeepSeek’s own benchmarks
+and released checkpoints.
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai-r…
+
+7/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+The offline results also show why workload matters. Structured tasks such as math and
+code tend to have higher accepted lengths than open-ended chat. That makes intuitive
+sense: a code completion or math step often has fewer reasonable next moves than a
+free-form conversation.
+
+For enterprises, this means DSpark-style methods may be especially attractive for
+coding assistants, data analysis agents, structured workflow automation and other
+settings where outputs follow more predictable patterns.
+
+How enterprises could use DSpark
+without DeepSeek-V4
+One of the most important questions is whether DSpark is a DeepSeek-only
+optimization or a broader method that can be applied to other models. The answer is:
+broader method, but not automatic plug-in.
+For open-weight models, the path is relatively clear. An enterprise running Qwen,
+Gemma, Llama, Mistral, Granite, Command-style open weights or another model it
+hosts itself could train or fine-tune a DSpark-style draft module against that target
+model.
+The team would then measure acceptance on its own workloads and integrate the
+verification scheduler into its inference stack.
+That is different from simply downloading DeepSeek’s DSpark module and attaching it
+to any model. Speculative decoding depends on alignment between the draft module
+and the target model. The draft has to learn what the target model is likely to accept. A
+drafter trained for DeepSeek-V4 will not automatically be the right drafter for a
+different model, especially one fine-tuned on a company’s internal data or configured
+for different reasoning behavior.
+DeepSpec’s workflow reflects this. The process involves preparing data, regenerating
+target-model answers, building a target cache, training the draft model and evaluating
+speculative-decoding acceptance. For domain-specific use, the draft model may need
+additional fine-tuning, especially if the target model runs in a thinking or reasoning
+mode.
+For proprietary models, the answer depends on what the enterprise controls. If a
+company owns or fully hosts the model weights and serving stack, it could
+theoretically train and deploy a DSpark-style drafter. If the model is available only
+through a hosted API from a vendor, the customer cannot directly add DSpark from the
+outside. The API provider could implement a similar optimization internally, but the
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai-r…
+
+8/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+customer generally cannot access the token verification loop, logits, batching behavior
+or serving scheduler needed to make DSpark work.
+That distinction matters for enterprise buyers. DSpark strengthens the case for open or
+self-hosted AI infrastructure because it gives advanced teams another lever to improve
+speed and cost. But it also shows why model serving is becoming a specialized
+discipline. The value is not just in picking a model, but in how intelligently that model
+is run.
+
+What developers get from DeepSpec
+For developers, DeepSpec gives a concrete implementation path for training and
+evaluating speculative decoding draft models. It includes data preparation, training and
+benchmark evaluation steps, along with released checkpoints for several open model
+families. That makes the release useful not only for running DeepSeek-V4 with DSpark,
+but also for researchers and infrastructure teams studying how to add faster decoding
+to other open models.
+There are real deployment caveats. DeepSpec’s own README says the default Qwen34B data preparation setup can require roughly 38 TB of target cache storage, and the
+default scripts assume a single node with eight GPUs. That makes the release more
+immediately relevant to AI labs, cloud teams and sophisticated enterprise AI
+infrastructure groups than to ordinary application developers.
+Still, releasing the training pipeline matters. Many inference optimizations appear only
+as papers, vague benchmarks or closed production claims. DeepSpec gives developers
+something closer to a set of blueprints: not a finished enterprise product, but a way to
+reproduce, adapt and evaluate the method.
+
+Early community testing
+The release has already drawn fast developer attention. Developer Rafael Caricio
+published a GitHub pull request documenting single-stream DeepSeek-V4-Flash
+DSpark work, reporting warmed benchmark anchors of 26.33 tokens per second
+without speculative decoding, 39.88 tokens per second with MTP-1, and roughly 60
+tokens per second with DSpark — about 1.5x over MTP-1 and 2.3x over no-spec
+decoding.
+A later commit in the same thread recorded a five-run mean of 60.31 tokens per second,
+with a 1.51x gain over MTP-1 and 2.29x over non-speculative decoding.
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai-r…
+
+9/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+The same work also points to an important practical limit: in realistic multi-turn
+coding sessions, performance can degrade as draft acceptance falls with growing
+context. In other words, DSpark can make decoding faster, but acceptance quality still
+determines how much speed the system actually realizes.
+That is a useful reality check. DSpark is not magic. It still depends on how predictable
+the next tokens are and how well the drafter stays aligned with the target model. But
+the early implementation work suggests DeepSeek’s claims are not purely academic.
+Developers are already testing the method in practical serving environments and
+reporting gains close to the paper’s single-stream expectations.
+
+The bottom line
+DSpark shows how much performance remains available in the inference layer, even
+when the underlying model architecture stays the same. As AI companies compete on
+model quality, context length and pricing, decoding efficiency is becoming another
+major battleground.
+Faster generation means lower latency for users, higher throughput for providers and
+better economics for teams serving open models at scale.
+DeepSeek’s release is notable because it combines a production-tested method, open
+code, public checkpoints and a detailed paper. The main innovation is not just drafting
+more tokens. It is making the system more selective about which speculative work is
+worth verifying.
+For enterprise teams, the broader lesson is that the next wave of AI performance gains
+will not come only from larger models. It will also come from smarter ways to run the
+models companies already have — especially when those companies control enough of
+the stack to tune the model, train a compatible draft module and optimize the serving
+engine around real workloads.
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+10/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+More
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+11/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+Morgan Stanley cut its riskiest reconciliation job in half — by
+making its agents less autonomous
+Fewer probabilistic decisions, more fixed rules, human sign-off on every call — Morgan
+Stanley's playbook for agents in a job with zero room for error.
+Taryn Plumb
+July 1, 2026
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+12/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+New agentic memory framework uses 118K tokens per query.
+LangMem burns through 3.26M.
+MRAgent cuts AI agent memory token use by up to 27x and halves runtime by reconstructing
+memory through active reasoning.
+Ben Dickson
+June 27, 2026
+
+Most companies think they're building a software factory.
+They're actually just shipping bugs faster.
+Faros AI data shows bugs and incidents surging as teams race to build AI-powered
+development systems — without the platform to support them.
+Benjamin Rogojan
+June 26, 2026
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+13/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+Your enterprise AI agents should automatically remember
+which model is right for which task. Mindstone built the
+capability with Rebel
+The marquee features are its simplicity and extensive customizability to fit any given team, no
+matter how unique or specific the workflows, all based around the common, open source
+standard file format markdown,.
+Carl Franzen
+June 25, 2026
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+14/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+Xiaomi's HarnessX rewrites its own AI scaffolding mid-task —
+and smaller models gain the most
+Static harnesses are a hidden bottleneck in enterprise AI. Xiaomi's new framework diagnoses
+failures and rewrites its own scaffolding automatically.
+Ben Dickson
+June 24, 2026
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+15/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+How Shopify built an AI stack that doesn't care which models
+survive
+Farhan Thawar on the proxy, distillation strategy, and circuit breakers keeping Shopify's AI
+stack stable no matter which models survive.
+Taryn Plumb
+June 24, 2026
+
+Amazon will present its framework for engineering trustworthy
+AI agents at VB Transform 2026
+AI agents are increasingly proficient at executing business tasks autonomously, but IT
+leaders are cautious about granting permissions to access enterprise systems.
+Bridget Botelho
+June 24, 2026
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+16/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+Intuit will show off how it rebuilt its AI infrastructure to
+support fast and complex tasks at VB Transform 2026
+Customer expectations have shifted from simple, fast conversational interactions to
+complex agentic AI-powered tasks that legacy IT architectures simply can’t handle.
+Bridget Botelho
+June 24, 2026
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+17/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+PARTNER CONTENT
+A proof of concept forgives a fragile data path. Operational AI
+does not.
+Presented by F5
+VB Staff
+June 23, 2026
+
+No Claude Fable 5? No problem: Sakana achieves frontier
+performance with new Fugu multi-model, auto synthesis
+system
+As enterprises increasingly demand fail-safes against single-vendor reliance, Sakana is
+proving that packaging collective intelligence into a single API endpoint is a highly viable
+commercial path.
+Carl Franzen
+June 22, 2026
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+18/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+Subscribe to get latest news!
+Deep insights for enterprise AI, data, and security leaders
+
+VB Daily
+AI Weekly
+AGI Weekly
+Security Weekly
+PARTNER CONTENT
+Why agentic enterprises need to become learning systems
+Presented by Splunk
+
+Data Infrastructure Weekly
+
+All of them
+
+Hao Yang, Splunk, a Cisco Company
+June 22, 2026
+
+Enter Your Email
+By submitting your email, you agree to our Terms and Privacy Notice.
+
+Get updates
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+19/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+Researchers introduce Self-Harness, a framework that lets AI
+agents rewrite their own rules, boosting performance up to
+60%
+Moving beyond manual debugging, Self-Harness empowers AI agents to test, evaluate, and
+rewrite the very logic that governs their behavior.
+Ben Dickson
+June 22, 2026
+
+Press Releases
+Contact Us
+Advertise
+Share a News Tip
+Contribute
+
+Privacy Policy
+Terms of Service
+Consent Preferences
+Do Not Sell or Share My Personal Information
+Limit the Use Of My Sensitive Personal Information
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+20/21
+
+7/1/26, 10:50 AM
+
+DeepSeek open sources DSpark, a new framework to speed up LLM inference by up to 85% | VentureBeat
+
+© 2026 VentureBeat. All rights reserved.
+
+https://venturebeat.com/orchestration/deepseek-open-sources-dspark-a-new-framework-to-speed-up-llm-inference-by-up-to-85?utm_source=ai…
+
+21/21
+
+

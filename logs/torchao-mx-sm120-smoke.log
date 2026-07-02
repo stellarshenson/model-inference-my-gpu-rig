@@ -1,0 +1,7 @@
+torch 2.12.0+cu130, torchao 0.17.0
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, cc (12, 0)
+
+MXFP8                OK sqnr=28.9 dB
+MXFP4                FAIL: NotImplementedError: MXFP4 scaling only supported in CUDA for B200/B300
+NVFP4-dynamic        OK sqnr=17.1 dB
+NVFP4-weightonly     OK sqnr=19.9 dB

@@ -1,0 +1,21 @@
+[sage] NVIDIA RTX PRO 4000 Blackwell | BAAI/bge-m3 bf16 sage=False
+W0702 12:36:43.333000 190671 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 12:36:43.381000 190671 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[sage] OK 89,019 tok/s (92.03 ms) cosine 1.0000
+[sage] NVIDIA RTX PRO 4000 Blackwell | BAAI/bge-m3 bf16 sage=True
+W0702 12:37:06.567000 191957 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 12:37:06.613000 191957 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[sage] OK 86,217 tok/s (95.02 ms) cosine 0.9977
+[sage] NVIDIA RTX PRO 4000 Blackwell | BAAI/bge-m3 ao-fp8dyn sage=False
+W0702 12:37:36.772000 192799 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 12:37:36.820000 192799 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: Float8Tensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[sage] OK 122,929 tok/s (66.64 ms) cosine 0.9790
+[sage] NVIDIA RTX PRO 4000 Blackwell | BAAI/bge-m3 ao-fp8dyn sage=True
+W0702 12:38:19.492000 193894 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 12:38:19.541000 193894 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: Float8Tensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[sage] OK 126,824 tok/s (64.59 ms) cosine 0.9772
+[driver] sage long-seq done

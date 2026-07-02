@@ -1,0 +1,15 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "method": "ao-int8dyn",
+  "compile": "reduce-overhead",
+  "batch": 1,
+  "prompt_len": 256,
+  "gen_len": 128,
+  "kind": "decode-static",
+  "ok": false,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "compute_cap": "12.0",
+  "mem_after_load_mib": 732,
+  "error": "RuntimeError: self.size(0) needs to be greater than 16, but got 1",
+  "trace": ", line 54, in inner\n    return disable_fn(*args, **kwargs)\n  File \"/home/lab/.local/lib/python3.13/site-packages/torch/_dynamo/eval_frame.py\", line 1298, in _fn\n    return fn(*args, **kwargs)\n  File \"/home/lab/.local/lib/python3.13/site-packages/torch/_higher_order_ops/cudagraph_conditional_nodes.py\", line 91, in __torch_dispatch__\n    return func(*args, **kwargs)\n  File \"/home/lab/.local/lib/python3.13/site-packages/torch/_ops.py\", line 871, in __call__\n    return self._op(*args, **kwargs)\n           ~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/home/lab/.local/lib/python3.13/site-packages/torch/_compile.py\", line 54, in inner\n    return disable_fn(*args, **kwargs)\n  File \"/home/lab/.local/lib/python3.13/site-packages/torch/_dynamo/eval_frame.py\", line 1298, in _fn\n    return fn(*args, **kwargs)\n  File \"/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py\", line 421, in __torch_dispatch__\n    res = func(*args, **kwargs)\n  File \"/home/lab/.local/lib/python3.13/site-packages/torch/_ops.py\", line 871, in __call__\n    return self._op(*args, **kwargs)\n           ~~~~~~~~^^^^^^^^^^^^^^^^^\nRuntimeError: self.size(0) needs to be greater than 16, but got 1\n"
+}

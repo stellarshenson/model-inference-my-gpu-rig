@@ -1,0 +1,2 @@
+[srv] p4node-p16-kvq8: aggregate 505.0 tok/s | p50 4.03s p95 4.92s | per-stream 37.4 tok/s
+[driver] H68 P4 serving-node test done

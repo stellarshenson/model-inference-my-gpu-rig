@@ -1,0 +1,227 @@
+
+[33mWARN[0m  Python GIL is enabled: Multi-gpu quant acceleration for MoE models is sub-optimal and multi-core accelerated cpu packing is also disabled. We recommend Python >= 3.13.3t with Pytorch > 2.8 for mult-gpu quantization and multi-cpu packing with env `PYTHON_GIL=0`.
+W0702 12:26:20.198000 183721 venv-gptqmodel/lib/python3.13/site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 12:26:20.238000 183721 venv-gptqmodel/lib/python3.13/site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[32mINFO[0m  ENV: Auto setting PYTORCH_ALLOC_CONF='expandable_segments:True,max_split_size_mb:256,garbage_collection_threshold:0.7' for memory saving.                    
+[32mINFO[0m  ENV: Auto setting CUDA_DEVICE_ORDER=PCI_BUS_ID for correctness.                                                                                              
+fatal: Needed a single revision
+[32mINFO[0m  
+
+┌─────────────┐    ┌────────────────────────┐    ┌────────────┐    ┌─────────┐
+│ GPT-QModel  │ -> │ ▓▓▓▓▓▓▓▓▓▓▓▓ 16bit     │ -> │ ▒▒▒▒ 8bit  │ -> │ ░░ 4bit │
+└─────────────┘    └────────────────────────┘    └────────────┘    └─────────┘
+GPT-QModel   : 7.1.0
+Transformers : 5.12.1
+Torch        : 2.12.1+cu130
+Triton       : 3.7.1
+device: NVIDIA RTX PRO 4000 Blackwell (12, 0)
+from_quantized: adapter: None
+[32mINFO[0m  Loader: Auto dtype (native float16): `torch.float16`                                                                                                         
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: batch_size.                                                                    
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: block_name_to_quantize.                                                        
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: cache_block_outputs.                                                           
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: dataset.                                                                       
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: exllama_config.                                                                
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: max_input_length.                                                              
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: model_seqlen.                                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: module_name_preceding_first_block.                                             
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: modules_in_block_to_quantize.                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: pad_token_id.                                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: tokenizer.                                                                     
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: use_cuda_fp16.                                                                 
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: use_exllama.                                                                   
+[32mINFO[0m  QuantizeConfig: `format` is missing from the quantization configuration and is automatically inferred to FORMAT.GPTQ                                         
+[32mINFO[0m  QuantizeConfig: offload_to_disk_path auto set to temporary dir `/tmp/gptqmodel_vtb3ujsz`                                                                     
+[32mINFO[0m  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]                                                                
+[32mINFO[0m  Kernel: selected: `MarlinLinear`                                                                                                                             
+[32mINFO[0m  Kernel: candidates -> `[MarlinLinear]`                                                                                                                       
+[32mINFO[0m  Kernel: selected -> `MarlinLinear`.                                                                                                                          
+[32mINFO[0m  Loader: device = DEVICE.CUDA                                                                                                                                 
+[32mINFO[0m  Loader: honoring explicit device_map request: {'': 'cuda:0'}                                                                                                 
+[32mINFO[0m  Loader: device_map = {'': 'cuda:0'}                                                                                                                          
+WARNING:accelerate.utils.modeling:The model weights are not tied. Please use the `tie_weights` method before using the `infer_auto_device` function.
+[32mINFO[0m  Kernel: selected: `MarlinLinear`                                                                                                                             
+[32mINFO[0m  gc.collect() reclaimed 385 objects in 0.277s                                                                                                                 
+[32mINFO[0m  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 151643,
+  "eos_token_id": 151645,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": true
+}
+
+[32mINFO[0m  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.                                                                   
+[32mINFO[0m  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 151643,
+  "do_sample": true,
+  "eos_token_id": [
+    151645,
+    151643
+  ],
+  "repetition_penalty": 1.1,
+  "temperature": 0.7,
+  "top_k": 20,
+  "top_p": 0.8
+}
+
+[32mINFO[0m  Kernel: loaded -> `[MarlinLinear]`                                                                                                                           
+MARLIN: 32.6 tok/s (128 tokens in 3.92s)
+from_quantized: adapter: None
+[32mINFO[0m  Loader: Auto dtype (native float16): `torch.float16`                                                                                                         
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: batch_size.                                                                    
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: block_name_to_quantize.                                                        
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: cache_block_outputs.                                                           
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: dataset.                                                                       
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: exllama_config.                                                                
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: max_input_length.                                                              
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: model_seqlen.                                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: module_name_preceding_first_block.                                             
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: modules_in_block_to_quantize.                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: pad_token_id.                                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: tokenizer.                                                                     
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: use_cuda_fp16.                                                                 
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: use_exllama.                                                                   
+[32mINFO[0m  QuantizeConfig: `format` is missing from the quantization configuration and is automatically inferred to FORMAT.GPTQ                                         
+[32mINFO[0m  QuantizeConfig: offload_to_disk_path auto set to temporary dir `/tmp/gptqmodel_3b1n8d6n`                                                                     
+[32mINFO[0m  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]                                                                
+[32mINFO[0m  Kernel: selected: `TritonV2Linear`                                                                                                                           
+[32mINFO[0m  Kernel: candidates -> `[TritonV2Linear]`                                                                                                                     
+[32mINFO[0m  Kernel: selected -> `TritonV2Linear`.                                                                                                                        
+[32mINFO[0m  Loader: device = DEVICE.CUDA                                                                                                                                 
+[32mINFO[0m  Loader: honoring explicit device_map request: {'': 'cuda:0'}                                                                                                 
+[32mINFO[0m  Loader: device_map = {'': 'cuda:0'}                                                                                                                          
+WARNING:accelerate.utils.modeling:The model weights are not tied. Please use the `tie_weights` method before using the `infer_auto_device` function.
+[32mINFO[0m  Format: Converting `format` from `FORMAT.GPTQ` to internal `FORMAT.GPTQ_V2`.                                                                                 
+[32mINFO[0m  Format: Converting GPTQ v1 to v2                                                                                                                             
+[32mINFO[0m  Kernel: selected: `TritonV2Linear`                                                                                                                           
+[32mINFO[0m  Optimize: `TritonV2Linear` compilation triggered.                                                                                                            
+[32mINFO[0m  gc.collect() reclaimed 360 objects in 0.285s                                                                                                                 
+[32mINFO[0m  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 151643,
+  "eos_token_id": 151645,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": true
+}
+
+[32mINFO[0m  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.                                                                   
+[32mINFO[0m  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 151643,
+  "do_sample": true,
+  "eos_token_id": [
+    151645,
+    151643
+  ],
+  "repetition_penalty": 1.1,
+  "temperature": 0.7,
+  "top_k": 20,
+  "top_p": 0.8
+}
+
+[32mINFO[0m  Kernel: loaded -> `[TritonV2Linear]`                                                                                                                         
+TRITON: 23.1 tok/s (128 tokens in 5.53s)
+from_quantized: adapter: None
+[32mINFO[0m  Loader: Auto dtype (native float16): `torch.float16`                                                                                                         
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: batch_size.                                                                    
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: block_name_to_quantize.                                                        
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: cache_block_outputs.                                                           
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: dataset.                                                                       
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: exllama_config.                                                                
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: max_input_length.                                                              
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: model_seqlen.                                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: module_name_preceding_first_block.                                             
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: modules_in_block_to_quantize.                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: pad_token_id.                                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: tokenizer.                                                                     
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: use_cuda_fp16.                                                                 
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: use_exllama.                                                                   
+[32mINFO[0m  QuantizeConfig: `format` is missing from the quantization configuration and is automatically inferred to FORMAT.GPTQ                                         
+[32mINFO[0m  QuantizeConfig: offload_to_disk_path auto set to temporary dir `/tmp/gptqmodel_xoxy0uyp`                                                                     
+[32mINFO[0m  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]                                                                
+[32mINFO[0m  Kernel: selected: `TorchLinear`                                                                                                                              
+[32mINFO[0m  Kernel: candidates -> `[TorchLinear]`                                                                                                                        
+[32mINFO[0m  Kernel: selected -> `TorchLinear`.                                                                                                                           
+[32mINFO[0m  Loader: device = DEVICE.CUDA                                                                                                                                 
+[32mINFO[0m  Loader: honoring explicit device_map request: {'': 'cuda:0'}                                                                                                 
+[32mINFO[0m  Loader: device_map = {'': 'cuda:0'}                                                                                                                          
+WARNING:accelerate.utils.modeling:The model weights are not tied. Please use the `tie_weights` method before using the `infer_auto_device` function.
+[32mINFO[0m  Format: Converting `format` from `FORMAT.GPTQ` to internal `FORMAT.GPTQ_V2`.                                                                                 
+[32mINFO[0m  Kernel: selected: `TorchLinear`                                                                                                                              
+[32mINFO[0m  Optimize: `TorchLinear` compilation triggered.                                                                                                               
+[32mINFO[0m  gc.collect() reclaimed 348 objects in 0.292s                                                                                                                 
+[32mINFO[0m  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 151643,
+  "eos_token_id": 151645,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": true
+}
+
+[32mINFO[0m  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.                                                                   
+[32mINFO[0m  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 151643,
+  "do_sample": true,
+  "eos_token_id": [
+    151645,
+    151643
+  ],
+  "repetition_penalty": 1.1,
+  "temperature": 0.7,
+  "top_k": 20,
+  "top_p": 0.8
+}
+
+[32mINFO[0m  Kernel: loaded -> `[TorchLinear]`                                                                                                                            
+TORCH: 17.5 tok/s (128 tokens in 7.33s)
+from_quantized: adapter: None
+[32mINFO[0m  Loader: Auto dtype (native float16): `torch.float16`                                                                                                         
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: batch_size.                                                                    
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: block_name_to_quantize.                                                        
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: cache_block_outputs.                                                           
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: dataset.                                                                       
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: exllama_config.                                                                
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: max_input_length.                                                              
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: model_seqlen.                                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: module_name_preceding_first_block.                                             
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: modules_in_block_to_quantize.                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: pad_token_id.                                                                  
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: tokenizer.                                                                     
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: use_cuda_fp16.                                                                 
+[32mINFO[0m  QuantizeConfig: Ignoring unknown parameter in the quantization configuration: use_exllama.                                                                   
+[32mINFO[0m  QuantizeConfig: `format` is missing from the quantization configuration and is automatically inferred to FORMAT.GPTQ                                         
+[32mINFO[0m  QuantizeConfig: offload_to_disk_path auto set to temporary dir `/tmp/gptqmodel_meg9d5ey`                                                                     
+[32mINFO[0m  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]                                                                
+[32mINFO[0m  Kernel: selected: `ExllamaV2Linear`                                                                                                                          
+[32mINFO[0m  Kernel: candidates -> `[ExllamaV2Linear]`                                                                                                                    
+[32mINFO[0m  Kernel: selected -> `ExllamaV2Linear`.                                                                                                                       
+[32mINFO[0m  Loader: device = DEVICE.CUDA                                                                                                                                 
+[32mINFO[0m  Loader: honoring explicit device_map request: {'': 'cuda:0'}                                                                                                 
+[32mINFO[0m  Loader: device_map = {'': 'cuda:0'}                                                                                                                          
+WARNING:accelerate.utils.modeling:The model weights are not tied. Please use the `tie_weights` method before using the `infer_auto_device` function.
+[32mINFO[0m  Format: Converting `format` from `FORMAT.GPTQ` to internal `FORMAT.GPTQ_V2`.                                                                                 
+[32mINFO[0m  Kernel: selected: `ExllamaV2Linear`                                                                                                                          
+[32mINFO[0m  gc.collect() reclaimed 10 objects in 0.296s                                                                                                                  
+[32mINFO[0m  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 151643,
+  "eos_token_id": 151645,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": true
+}
+
+[32mINFO[0m  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.                                                                   
+[32mINFO[0m  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 151643,
+  "do_sample": true,
+  "eos_token_id": [
+    151645,
+    151643
+  ],
+  "repetition_penalty": 1.1,
+  "temperature": 0.7,
+  "top_k": 20,
+  "top_p": 0.8
+}
+
+[32mINFO[0m  Kernel: loaded -> `[ExllamaV2Linear]`                                                                                                                        
+EXLLAMA_V2: 41.8 tok/s (128 tokens in 3.06s)

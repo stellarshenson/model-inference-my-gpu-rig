@@ -1,0 +1,7 @@
+[
+ {"id":"probe-mmbert-bf16-cmp","gpu_uuid":"GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5","gpu_label":"PRO6000","model":"jhu-clsp/mmBERT-base","method":"bf16","compile":"default","attn":"eager","batch":32,"seq":256},
+ {"id":"probe-mmbert-int8dyn-cmp","gpu_uuid":"GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5","gpu_label":"PRO6000","model":"jhu-clsp/mmBERT-base","method":"ao-int8dyn","compile":"default","attn":"eager","batch":32,"seq":256},
+ {"id":"probe-mmbert-int4w","gpu_uuid":"GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5","gpu_label":"PRO6000","model":"jhu-clsp/mmBERT-base","method":"ao-int4w","compile":"none","attn":"eager","batch":32,"seq":256},
+ {"id":"probe-xlmr-bf16-cmp","gpu_uuid":"GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5","gpu_label":"PRO6000","model":"facebookAI/xlm-roberta-base","method":"bf16","compile":"default","attn":"eager","batch":32,"seq":256},
+ {"id":"probe-xlmr-int8dyn-cmp","gpu_uuid":"GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5","gpu_label":"PRO6000","model":"facebookAI/xlm-roberta-base","method":"ao-int8dyn","compile":"default","attn":"eager","batch":32,"seq":256}
+]

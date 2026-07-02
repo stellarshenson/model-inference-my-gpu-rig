@@ -1,0 +1,15 @@
+{
+  "model": "facebookAI/xlm-roberta-base",
+  "method": "bf16",
+  "compile": "default",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256,
+  "ok": false,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "error": "OSError: facebookAI/xlm-roberta-base does not appear to have a file named pytorch_model.bin or model.safetensors.",
+  "trace": "_worker.py\", line 29, in build_model\n    m = AutoModel.from_pretrained(model_name, torch_dtype=dtype, **common).to(\"cuda:0\").eval()\n        ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/.local/lib/python3.13/site-packages/transformers/models/auto/auto_factory.py\", line 372, in from_pretrained\n    return model_class.from_pretrained(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        pretrained_model_name_or_path, *model_args, config=config, **hub_kwargs, **kwargs\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/lab/.local/lib/python3.13/site-packages/transformers/modeling_utils.py\", line 4038, in from_pretrained\n    checkpoint_files, sharded_metadata = _get_resolved_checkpoint_files(\n                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        pretrained_model_name_or_path=pretrained_model_name_or_path,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<6 lines>...\n        transformers_explicit_filename=getattr(config, \"transformers_weights\", None),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/lab/.local/lib/python3.13/site-packages/transformers/modeling_utils.py\", line 710, in _get_resolved_checkpoint_files\n    raise OSError(\n    ...<2 lines>...\n    )\nOSError: facebookAI/xlm-roberta-base does not appear to have a file named pytorch_model.bin or model.safetensors.\n",
+  "gpu_label": "PRO6000",
+  "wall_run_s": 6.4
+}

@@ -1,0 +1,224 @@
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder bf16 compile=none b1
+W0702 11:05:29.560000 96494 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:05:29.607000 96494 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[alt] OK TTFT 20.37ms | decode 44.4 tok/s
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder bf16 compile=default b1
+W0702 11:05:54.192000 96765 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:05:54.238000 96765 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[alt] OK TTFT 10.14ms | decode 95.1 tok/s
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int4w compile=none b1
+W0702 11:07:02.348000 98128 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:07:02.392000 98128 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[alt] FAILED CompilationError: at 136:14:
+
+        if(A_load_order == 2): #Mid load
+            a = tl.load(a_ptrs, mask=a_mask, other=0., eviction_policy=a_evict)
+
+        # Unpack and dequantize
+        b = dequantize(b, scales, zeros, q_shift, meta_dtype, unpack_mask, elements_per_sample, W_group_mode, zero_is_scalar)
+
+        if(A_load_order == 3): #Late load 
+            a = tl.load(a_ptrs, mask=a_mask, other=0., eviction_policy=a_evict)
+
+        #Dot
+        acc = tl.dot(a, b.to(input_dtype), acc=acc, out_dtype=acc_dtype) 
+              ^
+Both operands must be same dtype. Got bf16 and fp16
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int4w compile=default b1
+W0702 11:07:13.443000 98338 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:07:13.490000 98338 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] FAILED CompilationError: at 136:14:
+
+        if(A_load_order == 2): #Mid load
+            a = tl.load(a_ptrs, mask=a_mask, other=0., eviction_policy=a_evict)
+
+        # Unpack and dequantize
+        b = dequantize(b, scales, zeros, q_shift, meta_dtype, unpack_mask, elements_per_sample, W_group_mode, zero_is_scalar)
+
+        if(A_load_order == 3): #Late load 
+            a = tl.load(a_ptrs, mask=a_mask, other=0., eviction_policy=a_evict)
+
+        #Dot
+        acc = tl.dot(a, b.to(input_dtype), acc=acc, out_dtype=acc_dtype) 
+              ^
+Both operands must be same dtype. Got bf16 and fp16
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int8w compile=none b1
+W0702 11:07:42.971000 98875 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:07:43.015000 98875 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[alt] OK TTFT 43.95ms | decode 20.1 tok/s
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int8w compile=default b1
+W0702 11:08:43.565000 99949 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:08:43.610000 99949 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] FAILED InductorError: SubprocException: An exception occurred in a subprocess:
+
+Name=triton_per_fused__to_copy_add_embedding_mean_mul_pow_rsqrt_0
+Traceback (most recent call last):
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/compile_worker/subproc_pool.py", line 457, in do_job
+    result = job()
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/compile_tasks.py", line 139, in _worker_compile_triton
+    kernel = load_kernel()
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 4044, in _load_triton_kernel_from_source
+    return getattr(PyCodeCache.load(source_code), kernel_name)
+                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 3958, in load
+    return cls.load_by_key_path(key, path)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 3976, in load_by_key_path
+    mod = _reload_python_module(key, path, set_sys_modules=in_toplevel)
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/compile_tasks.py", line 35, in _reload_python_module
+    exec(code, mod.__dict__, mod.__dict__)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_lab/vy/cvyobrzplfg3fkz4npzsnigblrbxr65yevlpnrn6smlujndrmf6k.py", line 8, in <module>
+    triton_helpers.set_driver_to_gpu()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/triton_helpers.py", line 61, in set_driver_to_gpu
+    isinstance(driver.active, backend.driver)
+               ^^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 39, in active
+    self._active = self.default
+                   ^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 33, in default
+    self._default = _create_driver()
+                    ~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 21, in _create_driver
+    return active_drivers[0]()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/backends/nvidia/driver.py", line 336, in __init__
+    self.utils = CudaUtils()  # TODO: make static
+                 ~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/backends/nvidia/driver.py", line 66, in __init__
+    mod = compile_module_from_src(
+        src=Path(os.path.join(dirname, "driver.c")).read_text(),
+    ...<3 lines>...
+        libraries=libraries,
+    )
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/build.py", line 93, in compile_module_from_src
+    so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [])
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/build.py", line 32, in _build
+    raise RuntimeError(
+        "Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.")
+RuntimeError: Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.
+
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int4a8 compile=none b1
+W0702 11:10:02.804000 101313 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:10:02.845000 101313 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[alt] OK TTFT 60.89ms | decode 16.6 tok/s
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder gem-int4a8 compile=default b1
+W0702 11:11:26.435000 102831 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:11:26.481000 102831 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] FAILED InductorError: SubprocException: An exception occurred in a subprocess:
+
+Name=triton_per_fused__to_copy_add_embedding_mean_mul_pow_rsqrt_0
+Traceback (most recent call last):
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/compile_worker/subproc_pool.py", line 457, in do_job
+    result = job()
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/compile_tasks.py", line 139, in _worker_compile_triton
+    kernel = load_kernel()
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 4044, in _load_triton_kernel_from_source
+    return getattr(PyCodeCache.load(source_code), kernel_name)
+                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 3958, in load
+    return cls.load_by_key_path(key, path)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/codecache.py", line 3976, in load_by_key_path
+    mod = _reload_python_module(key, path, set_sys_modules=in_toplevel)
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/compile_tasks.py", line 35, in _reload_python_module
+    exec(code, mod.__dict__, mod.__dict__)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_lab/qe/cqe6ta72ryblx4nrvk6l5ibxgwb36qlo5j52fuounomh4f6gxnqe.py", line 8, in <module>
+    triton_helpers.set_driver_to_gpu()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/_inductor/runtime/triton_helpers.py", line 61, in set_driver_to_gpu
+    isinstance(driver.active, backend.driver)
+               ^^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 39, in active
+    self._active = self.default
+                   ^^^^^^^^^^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 33, in default
+    self._default = _create_driver()
+                    ~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/driver.py", line 21, in _create_driver
+    return active_drivers[0]()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/backends/nvidia/driver.py", line 336, in __init__
+    self.utils = CudaUtils()  # TODO: make static
+                 ~~~~~~~~~^^
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/backends/nvidia/driver.py", line 66, in __init__
+    mod = compile_module_from_src(
+        src=Path(os.path.join(dirname, "driver.c")).read_text(),
+    ...<3 lines>...
+        libraries=libraries,
+    )
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/build.py", line 93, in compile_module_from_src
+    so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [])
+  File "/home/lab/.local/lib/python3.13/site-packages/triton/runtime/build.py", line 32, in _build
+    raise RuntimeError(
+        "Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.")
+RuntimeError: Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.
+
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder bnb-int8 compile=none b1
+W0702 11:12:49.495000 104656 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:12:49.539000 104656 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/opt/conda/lib/python3.13/site-packages/bitsandbytes/autograd/_functions.py:123: UserWarning: MatMul8bitLt: inputs will be cast from torch.bfloat16 to float16 during quantization
+  warnings.warn(f"MatMul8bitLt: inputs will be cast from {A.dtype} to float16 during quantization")
+[alt] OK TTFT 129.09ms | decode 6.9 tok/s
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen2.5-0.5B-Instruct decoder bnb-nf4 compile=none b1
+W0702 11:14:37.866000 106265 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:14:38.089000 106265 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/opt/conda/lib/python3.13/site-packages/bitsandbytes/backends/cuda/ops.py:468: FutureWarning: _check_is_size will be removed in a future PyTorch release along with guard_size_oblivious.     Use _check(i >= 0) instead.
+  torch._check_is_size(blocksize)
+[alt] OK TTFT 36.03ms | decode 34.8 tok/s
+[driver] decoder matrix done
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | jhu-clsp/mmBERT-base encoder bf16 compile=default b32
+W0702 11:15:08.423000 106774 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:15:08.472000 106774 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[alt] OK 602,962 tok/s (13.59 ms)
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | jhu-clsp/mmBERT-base encoder gem-int4w compile=default b32
+W0702 11:15:23.767000 107475 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:15:23.813000 107475 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK 529,095 tok/s (15.48 ms)
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | jhu-clsp/mmBERT-base encoder gem-int8w compile=default b32
+W0702 11:16:14.077000 109219 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:16:14.122000 109219 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK 466,997 tok/s (17.54 ms)
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | jhu-clsp/mmBERT-base encoder gem-int4a8 compile=default b32
+W0702 11:17:09.757000 110489 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:17:09.800000 110489 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: UIntxBitPackedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK 424,600 tok/s (19.29 ms)
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | jhu-clsp/mmBERT-base encoder ao-int8dyn compile=default b32
+W0702 11:17:44.724000 111658 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 11:17:44.767000 111658 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torchao/dtypes/utils.py:89: UserWarning: Deprecation: PlainLayout is deprecated and will be removed in a future release of torchao, see https://github.com/pytorch/ao/issues/2752 for more details
+  warnings.warn(
+/home/lab/.local/lib/python3.13/site-packages/torchao/dtypes/uintx/plain_layout.py:82: UserWarning: Deprecation: PlainAQTTensorImpl is deprecated and will be removed in a future release of torchao, see https://github.com/pytorch/ao/issues/2752 for more details
+  warnings.warn(
+/home/lab/.local/lib/python3.13/site-packages/torchao/dtypes/affine_quantized_tensor.py:116: UserWarning: Deprecation: AffineQuantizedTensor is deprecated and will be removed in a future release of torchao, see https://github.com/pytorch/ao/issues/2752 for more details
+  warnings.warn(
+/home/lab/.local/lib/python3.13/site-packages/torchao/dtypes/uintx/plain_layout.py:82: UserWarning: Deprecation: PlainAQTTensorImpl is deprecated and will be removed in a future release of torchao, see https://github.com/pytorch/ao/issues/2752 for more details
+  warnings.warn(
+/home/lab/.local/lib/python3.13/site-packages/torchao/dtypes/affine_quantized_tensor.py:116: UserWarning: Deprecation: AffineQuantizedTensor is deprecated and will be removed in a future release of torchao, see https://github.com/pytorch/ao/issues/2752 for more details
+  warnings.warn(
+/home/lab/.local/lib/python3.13/site-packages/torchao/dtypes/utils.py:89: UserWarning: Deprecation: PlainLayout is deprecated and will be removed in a future release of torchao, see https://github.com/pytorch/ao/issues/2752 for more details
+  warnings.warn(
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: LinearActivationQuantizedTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK 664,875 tok/s (12.32 ms)
+[driver] encoder matrix done

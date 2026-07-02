@@ -1,0 +1,13 @@
+{
+  "model": "BAAI/bge-m3",
+  "method": "ao-nvfp4",
+  "sage": false,
+  "batch": 32,
+  "seq": 256,
+  "kind": "sage-encoder",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "cosine_vs_bf16": 0.9128057956695557,
+  "median_ms": 29.88319969177246,
+  "tok_s": 274133.96438452497
+}

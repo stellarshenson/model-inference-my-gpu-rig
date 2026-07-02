@@ -1,0 +1,12 @@
+{
+  "model": "BAAI/bge-m3",
+  "method": "ao-mxfp8",
+  "sage": false,
+  "batch": 32,
+  "seq": 256,
+  "kind": "sage-encoder",
+  "ok": false,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "error": "AssertionError: unsupported",
+  "trace": ", args, kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/utils.py\", line 430, in wrapper\n    return _func(f, types, args, kwargs)\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/prototype/mx_formats/mx_tensor.py\", line 785, in mx_addmm\n    return _addmm_mx_dispatch(a, b, func, bias=bias)\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/prototype/mx_formats/mx_tensor.py\", line 690, in _addmm_mx_dispatch\n    a = MXTensor.to_mx(\n        a,\n    ...<4 lines>...\n        k.is_swizzled_scales,\n    )\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/prototype/mx_formats/mx_tensor.py\", line 603, in to_mx\n    scale_e8m0_biased, data_lp = to_mx(\n                                 ~~~~~^\n        data_hp, elem_dtype, block_size, scaling_mode, is_swizzled_scales\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/lab/.local/lib/python3.13/site-packages/torchao/prototype/mx_formats/mx_tensor.py\", line 174, in to_mx\n    assert data_hp.is_contiguous(), \"unsupported\"\n           ~~~~~~~~~~~~~~~~~~~~~^^\nAssertionError: unsupported\n"
+}

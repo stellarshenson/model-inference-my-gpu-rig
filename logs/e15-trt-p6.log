@@ -1,0 +1,22 @@
+[trt] building engine (fp16) ...
+[W] 'colored' module is not installed, will not use colors when logging. To enable colors, please install the 'colored' module: python3 -m pip install colored
+[I] TF32 is disabled by default. Turn on TF32 for better performance with minor accuracy differences.
+[W] ModelImporter.cpp:826: Make sure input input_ids has Int64 binding.
+[W] ModelImporter.cpp:826: Make sure input attention_mask has Int64 binding.
+[I] Configuring with profiles:[
+        Profile 0:
+            {input_ids [min=(1, 16), opt=(32, 256), max=(64, 512)],
+             attention_mask [min=(1, 16), opt=(32, 256), max=(64, 512)]}
+    ]
+[I] Building engine with configuration:
+    Flags                  | [STRONGLY_TYPED]
+    Engine Capability      | EngineCapability.STANDARD
+    Memory Pools           | [WORKSPACE: 97886.56 MiB, TACTIC_DRAM: 97886.56 MiB, TACTIC_SHARED_MEMORY: 1024.00 MiB]
+    Tactic Sources         | [EDGE_MASK_CONVOLUTIONS, JIT_CONVOLUTIONS]
+    Profiling Verbosity    | ProfilingVerbosity.DETAILED
+[I] Finished engine building in 17.450 seconds
+[I] Saving engine to models/trt/mmbert-fp16-P6.plan
+[trt] engine built in 22s
+[I] Loading bytes from models/trt/mmbert-fp16-P6.plan
+[trt] OK 671,771 tok/s (12.19 ms)
+[driver] TRT done

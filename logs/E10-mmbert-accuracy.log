@@ -1,0 +1,5 @@
+[acc]        bf16: R@1=0.237 MRR=0.354 agree_vs_bf16=1.000
+[acc]  ao-int8dyn: R@1=0.225 MRR=0.350 agree_vs_bf16=0.713
+[acc]   ao-fp8dyn: R@1=0.237 MRR=0.339 agree_vs_bf16=0.800
+[acc]    ao-int8w: R@1=0.250 MRR=0.362 agree_vs_bf16=0.850
+[acc] wrote results/qacc-mmbert.json

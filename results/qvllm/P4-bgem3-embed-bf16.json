@@ -1,0 +1,17 @@
+{
+  "model": "BAAI/bge-m3",
+  "quantization": null,
+  "label": "embed-bf16",
+  "task": "embed",
+  "prompt_len": 256,
+  "gen_len": 128,
+  "n_prompts": 256,
+  "kind": "vllm",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "compute_cap": "12.0",
+  "engine_init_s": 34.82006335258484,
+  "embed_tok_s": 81790.66478850784,
+  "embed_s": 0.8075249195098877,
+  "n_tokens": 66048
+}

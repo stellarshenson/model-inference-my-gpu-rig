@@ -1,0 +1,37 @@
+[2mUsing Python 3.12.3 environment at: /home/lab/venvs/sglang[0m
+[2mChecked [1m1 package[0m [2min 2m 43s[0m[0m
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/sglang/__init__.py", line 29, in <module>
+    from sglang.srt.utils.hf_transformers_patches import apply_all as _apply_hf_patches
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/sglang/srt/utils/__init__.py", line 2, in <module>
+    from sglang.srt.utils.common import *
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/sglang/srt/utils/common.py", line 92, in <module>
+    from torchvision.io import decode_jpeg
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torchvision/__init__.py", line 8, in <module>
+    from torchvision import _meta_registrations, datasets, io, models, ops, transforms, utils  # usort:skip
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torchvision/models/__init__.py", line 2, in <module>
+    from .convnext import *
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torchvision/models/convnext.py", line 9, in <module>
+    from ..ops.misc import Conv2dNormActivation, Permute
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torchvision/ops/__init__.py", line 23, in <module>
+    from .poolers import MultiScaleRoIAlign
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torchvision/ops/poolers.py", line 10, in <module>
+    from .roi_align import roi_align
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torchvision/ops/roi_align.py", line 7, in <module>
+    from torch._dynamo.utils import is_compile_supported
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torch/_dynamo/__init__.py", line 13, in <module>
+    from . import (
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torch/_dynamo/aot_compile.py", line 15, in <module>
+    from torch._dynamo.convert_frame import GraphRuntimeEnv
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py", line 62, in <module>
+    from torch._dynamo.symbolic_convert import TensorifyState
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torch/_dynamo/symbolic_convert.py", line 54, in <module>
+    from torch._dynamo.exc import ObservedException, TensorifyScalarRestartAnalysis
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torch/_dynamo/exc.py", line 44, in <module>
+    from .utils import counters
+  File "/home/lab/venvs/sglang/lib/python3.12/site-packages/torch/_dynamo/utils.py", line 2628, in <module>
+    common_constant_types.add(triton.language.dtype)
+                              ^^^^^^^^^^^^^^^
+AttributeError: module 'triton' has no attribute 'language'

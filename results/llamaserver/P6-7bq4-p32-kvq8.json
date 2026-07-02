@@ -1,0 +1,14 @@
+{
+  "label": "p32-kvq8",
+  "kind": "llama-server-http",
+  "n_requests": 128,
+  "concurrency": 32,
+  "gen_len": 128,
+  "wall_s": 14.902085065841675,
+  "gen_tokens": 16384,
+  "aggregate_gen_tok_s": 1099.4434622813385,
+  "latency_p50_s": 3.665531873703003,
+  "latency_p95_s": 4.48282790184021,
+  "per_stream_tok_s_median": 40.141668747396594,
+  "ok": true
+}

@@ -1,0 +1,19 @@
+{
+  "model": "RedHatAI/Qwen3-8B-NVFP4",
+  "quantization": null,
+  "label": "8b-nvfp4-P6",
+  "task": "generate",
+  "prompt_len": 256,
+  "gen_len": 128,
+  "n_prompts": 128,
+  "kind": "vllm",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "engine_init_s": 248.37067937850952,
+  "bs1_total_s": 0.6982026100158691,
+  "bs1_decode_tok_s": 183.32787383463196,
+  "batch_gen_tok_s": 12527.995732573383,
+  "batch_s": 1.307790994644165,
+  "gen_tokens": 16384
+}

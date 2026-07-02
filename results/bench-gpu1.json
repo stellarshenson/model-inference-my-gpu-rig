@@ -1,0 +1,42 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "precision": "fp8",
+  "load_s": 0.8728408813476562,
+  "num_chunks": 115,
+  "chunk_tokens": 256,
+  "runs": [
+    {
+      "batch_size": 8,
+      "chunks_per_s": 263.4149293138434,
+      "tokens_per_s": 67434.22190434391,
+      "ms_per_batch": 29.10490565829807,
+      "ms_per_chunk": 3.7962920423867046,
+      "peak_vram_mib": 985
+    },
+    {
+      "batch_size": 16,
+      "chunks_per_s": 434.1122004488018,
+      "tokens_per_s": 111132.72331489326,
+      "ms_per_batch": 33.113559087117515,
+      "ms_per_chunk": 2.3035519364951313,
+      "peak_vram_mib": 1078
+    },
+    {
+      "batch_size": 32,
+      "chunks_per_s": 612.0813054487036,
+      "tokens_per_s": 156692.81419486812,
+      "ms_per_batch": 46.970884005228676,
+      "ms_per_chunk": 1.6337698784427368,
+      "peak_vram_mib": 1266
+    },
+    {
+      "batch_size": 64,
+      "chunks_per_s": 703.5585395702027,
+      "tokens_per_s": 180110.9861299719,
+      "ms_per_batch": 81.72738552093506,
+      "ms_per_chunk": 1.4213458351466968,
+      "peak_vram_mib": 1642
+    }
+  ]
+}

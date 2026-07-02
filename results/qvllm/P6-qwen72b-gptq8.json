@@ -1,0 +1,19 @@
+{
+  "model": "Qwen/Qwen2.5-72B-Instruct-GPTQ-Int8",
+  "quantization": null,
+  "label": "72b-gptq-int8",
+  "task": "generate",
+  "prompt_len": 256,
+  "gen_len": 128,
+  "n_prompts": 16,
+  "kind": "vllm",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "engine_init_s": 181.3438274860382,
+  "bs1_total_s": 7.153405427932739,
+  "bs1_decode_tok_s": 17.893575485066656,
+  "batch_gen_tok_s": 255.1438563995482,
+  "batch_s": 8.026844263076782,
+  "gen_tokens": 2048
+}

@@ -1,0 +1,14 @@
+{
+  "label": "p1-ngram",
+  "kind": "llama-server-http",
+  "n_requests": 8,
+  "concurrency": 1,
+  "gen_len": 128,
+  "wall_s": 4.922224521636963,
+  "gen_tokens": 1024,
+  "aggregate_gen_tok_s": 208.03602019752094,
+  "latency_p50_s": 0.6079471111297607,
+  "latency_p95_s": 0.7050621509552002,
+  "per_stream_tok_s_median": 228.32860967231304,
+  "ok": true
+}

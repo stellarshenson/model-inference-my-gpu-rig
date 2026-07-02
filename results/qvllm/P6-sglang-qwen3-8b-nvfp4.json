@@ -1,0 +1,9 @@
+{
+  "label": "sglang-qwen3-8b-nvfp4",
+  "kind": "sglang-http",
+  "bs1_tok_s": 128.84211294274627,
+  "c64_aggregate_tok_s": 1031.4920390183147,
+  "c64_total_tokens": 8192,
+  "c64_wall_s": 7.941893577575684,
+  "ok": true
+}

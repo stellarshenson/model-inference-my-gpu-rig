@@ -1,0 +1,14 @@
+{
+  "label": "72b-p1-base",
+  "kind": "llama-server-http",
+  "n_requests": 4,
+  "concurrency": 1,
+  "gen_len": 96,
+  "wall_s": 14.890580892562866,
+  "gen_tokens": 384,
+  "aggregate_gen_tok_s": 25.78811416227487,
+  "latency_p50_s": 3.7369980812072754,
+  "latency_p95_s": 3.7369980812072754,
+  "per_stream_tok_s_median": 28.162959082660514,
+  "ok": true
+}

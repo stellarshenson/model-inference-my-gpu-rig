@@ -1,0 +1,42 @@
+{
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "compute_cap": "12.0",
+  "precision": "fp8",
+  "load_s": 1.5325345993041992,
+  "num_chunks": 115,
+  "chunk_tokens": 256,
+  "runs": [
+    {
+      "batch_size": 8,
+      "chunks_per_s": 214.30445219726374,
+      "tokens_per_s": 54861.93976249952,
+      "ms_per_batch": 35.77464951409234,
+      "ms_per_chunk": 4.666258632272914,
+      "peak_vram_mib": 986
+    },
+    {
+      "batch_size": 16,
+      "chunks_per_s": 263.1997552501356,
+      "tokens_per_s": 67379.13734403471,
+      "ms_per_batch": 54.616312185923256,
+      "ms_per_chunk": 3.799395630325096,
+      "peak_vram_mib": 1078
+    },
+    {
+      "batch_size": 32,
+      "chunks_per_s": 283.203128272072,
+      "tokens_per_s": 72500.00083765043,
+      "ms_per_batch": 101.51724020640056,
+      "ms_per_chunk": 3.5310344419617588,
+      "peak_vram_mib": 1266
+    },
+    {
+      "batch_size": 64,
+      "chunks_per_s": 271.18471881896,
+      "tokens_per_s": 69423.28801765376,
+      "ms_per_batch": 212.03259627024332,
+      "ms_per_chunk": 3.687523413395536,
+      "peak_vram_mib": 1642
+    }
+  ]
+}

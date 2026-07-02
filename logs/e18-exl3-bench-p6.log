@@ -1,0 +1,5 @@
+[exl3] attn candidates: ['fn_bighead_scalar_attn', 'fn_triton_paged_attn', 'fn_triton_paged_attn_longq']
+[exl3] run0: 71.6 tok/s (incl prefill)
+[exl3] run1: 82.7 tok/s (incl prefill)
+[exl3] run2: 62.8 tok/s (incl prefill)
+[exl3] sample: azy dog and keeps running through the quiet forest while the morning light rises

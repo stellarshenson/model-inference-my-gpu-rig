@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File [35m"/tmp/gptqmodel_smoke.py"[0m, line [35m5[0m, in [35m<module>[0m
+    import torch
+  File [35m"/tmp/venv-gptqmodel/lib/python3.13/site-packages/torch/__init__.py"[0m, line [35m444[0m, in [35m<module>[0m
+    [1;31mfrom torch._C import *[0m  # noqa: F403
+    [1;31m^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;35mImportError[0m: [35mlibcudnn.so.9: cannot open shared object file: No such file or directory[0m

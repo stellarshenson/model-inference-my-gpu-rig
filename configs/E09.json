@@ -1,0 +1,46 @@
+[
+ {
+  "id": "E09-mdeberta-bf16-default",
+  "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5",
+  "gpu_label": "RTX PRO 6000 Blackwell",
+  "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "method": "bf16",
+  "compile": "default",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "E09-mdeberta-ao-int8dyn-default",
+  "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5",
+  "gpu_label": "RTX PRO 6000 Blackwell",
+  "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "method": "ao-int8dyn",
+  "compile": "default",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "E09-mdeberta-ao-fp8dyn-default",
+  "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5",
+  "gpu_label": "RTX PRO 6000 Blackwell",
+  "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "method": "ao-fp8dyn",
+  "compile": "default",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ },
+ {
+  "id": "E09-mdeberta-bf16-none",
+  "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5",
+  "gpu_label": "RTX PRO 6000 Blackwell",
+  "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "method": "bf16",
+  "compile": "none",
+  "attn": "eager",
+  "batch": 32,
+  "seq": 256
+ }
+]

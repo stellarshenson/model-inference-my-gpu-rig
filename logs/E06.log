@@ -1,0 +1,14 @@
+# matrix configs/E06.json | 12 configs | start
+[1/12] E06-mm-int8dyn-cmp-sdpa-b32        OK              748,662 tok/s  (63s)
+[2/12] E06-mm-int8dyn-cmp-sdpa-b128       OK              654,348 tok/s  (67s)
+[3/12] E06-mm-int8dyn-maxauto-b32         ERR InductorError: SubprocException: An exception occu          0 tok/s  (67s)
+[4/12] E06-mm-bf16-maxauto-b32            ERR InductorError: SubprocException: An exception occu          0 tok/s  (47s)
+[5/12] E06-mm-bf16-cmp-b4                 OK              141,125 tok/s  (27s)
+[6/12] E06-mm-int8dyn-cmp-b4              OK               42,732 tok/s  (88s)
+[7/12] E06-mm-bf16-cmp-b8                 OK              360,598 tok/s  (28s)
+[8/12] E06-mm-int8dyn-cmp-b8              OK              358,507 tok/s  (106s)
+[9/12] E06-mm-bf16-cmp-b16                OK              576,940 tok/s  (29s)
+[10/12] E06-mm-int8dyn-cmp-b16             OK              627,594 tok/s  (87s)
+[11/12] E06-mm-bf16-cmp-b64                OK              533,773 tok/s  (31s)
+[12/12] E06-mm-int8dyn-cmp-b64             OK              629,836 tok/s  (103s)
+DONE

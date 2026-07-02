@@ -1,0 +1,5 @@
+/home/lab/.local/lib/python3.13/site-packages/huggingface_hub/cli/download.py:152: UserWarning: Ignoring `--include` since filenames have being explicitly set.
+  warnings.warn("Ignoring `--include` since filenames have being explicitly set.")
+Still waiting to acquire lock on models/gguf/qwen2.5-7b/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+path=/home/lab/workspace/test-gpu/models/gguf/qwen2.5-7b

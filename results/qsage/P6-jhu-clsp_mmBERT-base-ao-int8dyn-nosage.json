@@ -1,0 +1,13 @@
+{
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "ao-int8dyn",
+  "sage": false,
+  "batch": 32,
+  "seq": 256,
+  "kind": "sage-encoder",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "cosine_vs_bf16": 0.9754716157913208,
+  "median_ms": 12.651776313781738,
+  "tok_s": 647498.0110955924
+}
