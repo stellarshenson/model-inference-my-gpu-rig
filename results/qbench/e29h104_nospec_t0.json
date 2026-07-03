@@ -1,0 +1,117 @@
+{
+  "label": "E29H104-nospec-t0",
+  "temperature": 0.0,
+  "kind": "llama-server-p1-seq-prose",
+  "n_requests": 16,
+  "gen_len": 128,
+  "wall_s": 9.553510189056396,
+  "per_stream_tok_s_median": 233.6847428558036,
+  "per_stream_tok_s_mean": 233.72846823694653,
+  "per_stream_min": 231.82484184293506,
+  "per_stream_max": 235.13764737435753,
+  "draft_n_total": 0,
+  "draft_n_accepted_total": 0,
+  "draft_acceptance_rate": null,
+  "gen_tokens": 2048,
+  "mean_accepted_per_round": 0.0,
+  "tokens_per_target_pass": 1.0,
+  "per_request": [
+    {
+      "tps": 235.1082783828959,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 233.73232171062844,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 235.13764737435753,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 234.93480559144837,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 233.186862835115,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 233.6858094292224,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 233.2387015893031,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 234.36141092893175,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 231.82484184293506,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 233.6836762823848,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 233.36031561982685,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 232.3588782875151,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 234.8080994118791,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 234.25975746794484,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 232.4225878439355,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 233.5514971928205,
+      "predicted_n": 128,
+      "draft_n": null,
+      "draft_acc": null
+    }
+  ],
+  "ok": true
+}

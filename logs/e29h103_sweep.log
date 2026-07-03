@@ -1,0 +1,21 @@
+===== ARM baseline : extra=[] =====
+ARM baseline ready, running qbench...
+[srv] e29h103_baseline: total 388.0 tok/s | gen 128.0 tok/s | p50 1.04s p95 1.13s | per-stream 130.0 tok/s
+ARM baseline done.
+===== ARM poll : extra=[--spec-draft-poll 1] =====
+ARM poll ready, running qbench...
+[srv] e29h103_poll: total 385.3 tok/s | gen 127.1 tok/s | p50 1.04s p95 1.12s | per-stream 129.3 tok/s
+ARM poll done.
+===== ARM prio : extra=[--spec-draft-prio 2] =====
+ARM prio ready, running qbench...
+[srv] e29h103_prio: total 387.8 tok/s | gen 127.9 tok/s | p50 1.04s p95 1.11s | per-stream 130.0 tok/s
+ARM prio done.
+===== ARM affinity : extra=[--spec-draft-threads 8 --spec-draft-cpu-mask FF --cpu-mask FFFFFFFFFFFFFF00] =====
+ARM affinity ready, running qbench...
+[srv] e29h103_affinity: total 386.0 tok/s | gen 127.3 tok/s | p50 1.05s p95 1.13s | per-stream 129.1 tok/s
+ARM affinity done.
+===== ARM combined : extra=[--spec-draft-poll 1 --spec-draft-prio 2 --spec-draft-threads 8 --spec-draft-cpu-mask FF --cpu-mask FFFFFFFFFFFFFF00] =====
+ARM combined ready, running qbench...
+[srv] e29h103_combined: total 385.6 tok/s | gen 127.2 tok/s | p50 1.05s p95 1.13s | per-stream 129.1 tok/s
+ARM combined done.
+ALL ARMS COMPLETE

@@ -1,0 +1,85 @@
+[p2p] can_device_access_peer(0,1)=False  can_device_access_peer(1,0)=False
+[init] NCCL (2, 29, 7) torch 2.12.0+cu130 rank0=NVIDIA RTX PRO 4000 Blackwell rank1=NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+[rank0]:[W702 15:48:14.786680031 ProcessGroupNCCL.cpp:1647] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+W0702 15:48:14.864000 247121 torch/multiprocessing/spawn.py:165] Terminating process 247192 via signal SIGTERM
+Traceback (most recent call last):
+  File [35m"/home/lab/workspace/test-gpu/qbench_nccl.py"[0m, line [35m125[0m, in [35m<module>[0m
+    [31mmain[0m[1;31m()[0m
+    [31m~~~~[0m[1;31m^^[0m
+  File [35m"/home/lab/workspace/test-gpu/qbench_nccl.py"[0m, line [35m81[0m, in [35mmain[0m
+    [31mmp.spawn[0m[1;31m(worker, args=(tmp_out,), nprocs=WORLD, join=True)[0m
+    [31m~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/home/lab/.local/lib/python3.13/site-packages/torch/multiprocessing/spawn.py"[0m, line [35m340[0m, in [35mspawn[0m
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+  File [35m"/home/lab/.local/lib/python3.13/site-packages/torch/multiprocessing/spawn.py"[0m, line [35m296[0m, in [35mstart_processes[0m
+    while not [31mcontext.join[0m[1;31m()[0m:
+              [31m~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"/home/lab/.local/lib/python3.13/site-packages/torch/multiprocessing/spawn.py"[0m, line [35m211[0m, in [35mjoin[0m
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+[1;35mtorch.multiprocessing.spawn.ProcessRaisedException[0m: [35m
+
+-- Process 0 terminated with the following error:
+Traceback (most recent call last):
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/multiprocessing/spawn.py", line 87, in _wrap
+    fn(i, *args)
+    ~~^^^^^^^^^^
+  File "/home/lab/workspace/test-gpu/qbench_nccl.py", line 42, in worker
+    dist.all_reduce(t)
+    ~~~~~~~~~~~~~~~^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/distributed/distributed_c10d.py", line 3174, in all_reduce
+    work = group.allreduce([tensor], opts)
+torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.cpp:93, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.29.7
+ncclUnhandledCudaError: Call to CUDA function failed.
+Last error:
+Cuda failure 999 'unknown error'
+[0m
+[p2p] can_device_access_peer(0,1)=False  can_device_access_peer(1,0)=False
+[init] NCCL (2, 29, 7) torch 2.12.0+cu130 rank0=NVIDIA RTX PRO 4000 Blackwell rank1=NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+[rank0]:[W702 15:48:44.009853082 ProcessGroupNCCL.cpp:1647] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+W0702 15:48:45.171000 247659 torch/multiprocessing/spawn.py:165] Terminating process 247732 via signal SIGTERM
+Traceback (most recent call last):
+  File [35m"/home/lab/workspace/test-gpu/qbench_nccl.py"[0m, line [35m125[0m, in [35m<module>[0m
+    [31mmain[0m[1;31m()[0m
+    [31m~~~~[0m[1;31m^^[0m
+  File [35m"/home/lab/workspace/test-gpu/qbench_nccl.py"[0m, line [35m81[0m, in [35mmain[0m
+    [31mmp.spawn[0m[1;31m(worker, args=(tmp_out,), nprocs=WORLD, join=True)[0m
+    [31m~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/home/lab/.local/lib/python3.13/site-packages/torch/multiprocessing/spawn.py"[0m, line [35m340[0m, in [35mspawn[0m
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+  File [35m"/home/lab/.local/lib/python3.13/site-packages/torch/multiprocessing/spawn.py"[0m, line [35m296[0m, in [35mstart_processes[0m
+    while not [31mcontext.join[0m[1;31m()[0m:
+              [31m~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"/home/lab/.local/lib/python3.13/site-packages/torch/multiprocessing/spawn.py"[0m, line [35m211[0m, in [35mjoin[0m
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+[1;35mtorch.multiprocessing.spawn.ProcessRaisedException[0m: [35m
+
+-- Process 1 terminated with the following error:
+Traceback (most recent call last):
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/multiprocessing/spawn.py", line 87, in _wrap
+    fn(i, *args)
+    ~~^^^^^^^^^^
+  File "/home/lab/workspace/test-gpu/qbench_nccl.py", line 42, in worker
+    dist.all_reduce(t)
+    ~~~~~~~~~~~~~~~^^^
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+  File "/home/lab/.local/lib/python3.13/site-packages/torch/distributed/distributed_c10d.py", line 3174, in all_reduce
+    work = group.allreduce([tensor], opts)
+torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.cpp:93, unhandled system error (run with NCCL_DEBUG=INFO for details), NCCL version 2.29.7
+ncclSystemError: System call (e.g. socket, malloc) or external library call failed or device error. 
+Last error:
+Error while creating shared memory segment /dev/shm/nccl-Hy61zQ (size 34210176), error: No space left on device (28)
+[0m
+[p2p] can_device_access_peer(0,1)=False  can_device_access_peer(1,0)=False
+[init] NCCL (2, 29, 7) torch 2.12.0+cu130 rank0=NVIDIA RTX PRO 4000 Blackwell rank1=NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+/home/lab/.local/lib/python3.13/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[sweep]   16KiB        74.0 us/op  algbw   0.221 GB/s  busbw   0.221 GB/s
+[sweep]    1MiB        73.8 us/op  algbw  14.214 GB/s  busbw  14.214 GB/s
+[sweep]   64MiB      2629.9 us/op  algbw  25.518 GB/s  busbw  25.518 GB/s
+[sweep]  256MiB     10434.3 us/op  algbw  25.726 GB/s  busbw  25.726 GB/s
+[sweep]    1GiB     41652.7 us/op  algbw  25.778 GB/s  busbw  25.778 GB/s
+[done] transport=SHM peak_busbw=25.778 GB/s lat16K=74.0 us per_token_comm=21.997 ms
+[done] wrote results/qbench/e23_h74_nccl.json

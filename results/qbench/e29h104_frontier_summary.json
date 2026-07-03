@@ -1,0 +1,352 @@
+{
+  "hypothesis": "E29-H104",
+  "no_spec_greedy_tok_s": 233.7,
+  "no_spec_default_tok_s": 231.7,
+  "no_spec_registered": 226,
+  "best_point": {
+    "p_min": 0.0,
+    "n_max": 4,
+    "sampling": "greedy",
+    "tok_s": 121.2,
+    "x_nospec_tempmatched": 0.519,
+    "x_nospec_226": 0.536,
+    "accept_rate": 0.442,
+    "mean_accepted_len": 2.82
+  },
+  "singleton_0.75_16_default": {
+    "tok_s": 93.0,
+    "x_226": 0.412,
+    "recorded_x": 0.49
+  },
+  "anchor_0_16_greedy": {
+    "tok_s": 96.0,
+    "x_226": 0.425
+  },
+  "anchor_0_16_default": {
+    "tok_s": 53.9,
+    "x_226": 0.239,
+    "recorded_x": 0.25
+  },
+  "grid": [
+    {
+      "p_min": 0.0,
+      "n_max": 4,
+      "sampling": "greedy",
+      "tok_s": 121.2,
+      "x_nospec_tempmatched": 0.519,
+      "x_nospec_226": 0.536,
+      "accept_rate": 0.442,
+      "mean_accepted_len": 2.82
+    },
+    {
+      "p_min": 0.0,
+      "n_max": 4,
+      "sampling": "default",
+      "tok_s": 93.3,
+      "x_nospec_tempmatched": 0.402,
+      "x_nospec_226": 0.413,
+      "accept_rate": 0.284,
+      "mean_accepted_len": 2.15
+    },
+    {
+      "p_min": 0.0,
+      "n_max": 8,
+      "sampling": "greedy",
+      "tok_s": 120.3,
+      "x_nospec_tempmatched": 0.515,
+      "x_nospec_226": 0.532,
+      "accept_rate": 0.291,
+      "mean_accepted_len": 3.56
+    },
+    {
+      "p_min": 0.0,
+      "n_max": 8,
+      "sampling": "default",
+      "tok_s": 73.6,
+      "x_nospec_tempmatched": 0.318,
+      "x_nospec_226": 0.326,
+      "accept_rate": 0.149,
+      "mean_accepted_len": 2.2
+    },
+    {
+      "p_min": 0.0,
+      "n_max": 16,
+      "sampling": "greedy",
+      "tok_s": 96.0,
+      "x_nospec_tempmatched": 0.411,
+      "x_nospec_226": 0.425,
+      "accept_rate": 0.163,
+      "mean_accepted_len": 4.01
+    },
+    {
+      "p_min": 0.0,
+      "n_max": 16,
+      "sampling": "default",
+      "tok_s": 53.9,
+      "x_nospec_tempmatched": 0.233,
+      "x_nospec_226": 0.239,
+      "accept_rate": 0.078,
+      "mean_accepted_len": 2.21
+    },
+    {
+      "p_min": 0.0,
+      "n_max": 24,
+      "sampling": "greedy",
+      "tok_s": 75.6,
+      "x_nospec_tempmatched": 0.323,
+      "x_nospec_226": 0.334,
+      "accept_rate": 0.114,
+      "mean_accepted_len": 4.15
+    },
+    {
+      "p_min": 0.0,
+      "n_max": 24,
+      "sampling": "default",
+      "tok_s": 38.0,
+      "x_nospec_tempmatched": 0.164,
+      "x_nospec_226": 0.168,
+      "accept_rate": 0.052,
+      "mean_accepted_len": 2.23
+    },
+    {
+      "p_min": 0.5,
+      "n_max": 4,
+      "sampling": "greedy",
+      "tok_s": 109.7,
+      "x_nospec_tempmatched": 0.469,
+      "x_nospec_226": 0.485,
+      "accept_rate": 0.803,
+      "mean_accepted_len": 2.87
+    },
+    {
+      "p_min": 0.5,
+      "n_max": 4,
+      "sampling": "default",
+      "tok_s": 94.9,
+      "x_nospec_tempmatched": 0.41,
+      "x_nospec_226": 0.42,
+      "accept_rate": 0.684,
+      "mean_accepted_len": 2.32
+    },
+    {
+      "p_min": 0.5,
+      "n_max": 8,
+      "sampling": "greedy",
+      "tok_s": 101.9,
+      "x_nospec_tempmatched": 0.436,
+      "x_nospec_226": 0.451,
+      "accept_rate": 0.792,
+      "mean_accepted_len": 3.39
+    },
+    {
+      "p_min": 0.5,
+      "n_max": 8,
+      "sampling": "default",
+      "tok_s": 95.4,
+      "x_nospec_tempmatched": 0.412,
+      "x_nospec_226": 0.422,
+      "accept_rate": 0.622,
+      "mean_accepted_len": 2.5
+    },
+    {
+      "p_min": 0.5,
+      "n_max": 16,
+      "sampling": "greedy",
+      "tok_s": 101.3,
+      "x_nospec_tempmatched": 0.433,
+      "x_nospec_226": 0.448,
+      "accept_rate": 0.758,
+      "mean_accepted_len": 3.68
+    },
+    {
+      "p_min": 0.5,
+      "n_max": 16,
+      "sampling": "default",
+      "tok_s": 86.8,
+      "x_nospec_tempmatched": 0.375,
+      "x_nospec_226": 0.384,
+      "accept_rate": 0.62,
+      "mean_accepted_len": 2.27
+    },
+    {
+      "p_min": 0.5,
+      "n_max": 24,
+      "sampling": "greedy",
+      "tok_s": 102.3,
+      "x_nospec_tempmatched": 0.438,
+      "x_nospec_226": 0.453,
+      "accept_rate": 0.752,
+      "mean_accepted_len": 3.79
+    },
+    {
+      "p_min": 0.5,
+      "n_max": 24,
+      "sampling": "default",
+      "tok_s": 88.0,
+      "x_nospec_tempmatched": 0.38,
+      "x_nospec_226": 0.389,
+      "accept_rate": 0.658,
+      "mean_accepted_len": 2.45
+    },
+    {
+      "p_min": 0.75,
+      "n_max": 4,
+      "sampling": "greedy",
+      "tok_s": 104.2,
+      "x_nospec_tempmatched": 0.446,
+      "x_nospec_226": 0.461,
+      "accept_rate": 0.963,
+      "mean_accepted_len": 2.86
+    },
+    {
+      "p_min": 0.75,
+      "n_max": 4,
+      "sampling": "default",
+      "tok_s": 91.8,
+      "x_nospec_tempmatched": 0.396,
+      "x_nospec_226": 0.406,
+      "accept_rate": 0.899,
+      "mean_accepted_len": 2.35
+    },
+    {
+      "p_min": 0.75,
+      "n_max": 8,
+      "sampling": "greedy",
+      "tok_s": 101.1,
+      "x_nospec_tempmatched": 0.433,
+      "x_nospec_226": 0.448,
+      "accept_rate": 0.964,
+      "mean_accepted_len": 3.2
+    },
+    {
+      "p_min": 0.75,
+      "n_max": 8,
+      "sampling": "default",
+      "tok_s": 90.2,
+      "x_nospec_tempmatched": 0.39,
+      "x_nospec_226": 0.399,
+      "accept_rate": 0.873,
+      "mean_accepted_len": 2.29
+    },
+    {
+      "p_min": 0.75,
+      "n_max": 16,
+      "sampling": "greedy",
+      "tok_s": 95.1,
+      "x_nospec_tempmatched": 0.407,
+      "x_nospec_226": 0.421,
+      "accept_rate": 0.965,
+      "mean_accepted_len": 3.37
+    },
+    {
+      "p_min": 0.75,
+      "n_max": 16,
+      "sampling": "default",
+      "tok_s": 93.0,
+      "x_nospec_tempmatched": 0.401,
+      "x_nospec_226": 0.412,
+      "accept_rate": 0.855,
+      "mean_accepted_len": 2.43
+    },
+    {
+      "p_min": 0.75,
+      "n_max": 24,
+      "sampling": "greedy",
+      "tok_s": 93.8,
+      "x_nospec_tempmatched": 0.401,
+      "x_nospec_226": 0.415,
+      "accept_rate": 0.965,
+      "mean_accepted_len": 3.48
+    },
+    {
+      "p_min": 0.75,
+      "n_max": 24,
+      "sampling": "default",
+      "tok_s": 88.2,
+      "x_nospec_tempmatched": 0.381,
+      "x_nospec_226": 0.39,
+      "accept_rate": 0.916,
+      "mean_accepted_len": 2.42
+    },
+    {
+      "p_min": 0.9,
+      "n_max": 4,
+      "sampling": "greedy",
+      "tok_s": 95.1,
+      "x_nospec_tempmatched": 0.407,
+      "x_nospec_226": 0.421,
+      "accept_rate": 0.987,
+      "mean_accepted_len": 2.89
+    },
+    {
+      "p_min": 0.9,
+      "n_max": 4,
+      "sampling": "default",
+      "tok_s": 87.1,
+      "x_nospec_tempmatched": 0.376,
+      "x_nospec_226": 0.385,
+      "accept_rate": 0.962,
+      "mean_accepted_len": 2.15
+    },
+    {
+      "p_min": 0.9,
+      "n_max": 8,
+      "sampling": "greedy",
+      "tok_s": 88.7,
+      "x_nospec_tempmatched": 0.38,
+      "x_nospec_226": 0.393,
+      "accept_rate": 0.988,
+      "mean_accepted_len": 3.37
+    },
+    {
+      "p_min": 0.9,
+      "n_max": 8,
+      "sampling": "default",
+      "tok_s": 85.2,
+      "x_nospec_tempmatched": 0.368,
+      "x_nospec_226": 0.377,
+      "accept_rate": 0.99,
+      "mean_accepted_len": 2.48
+    },
+    {
+      "p_min": 0.9,
+      "n_max": 16,
+      "sampling": "greedy",
+      "tok_s": 93.4,
+      "x_nospec_tempmatched": 0.4,
+      "x_nospec_226": 0.413,
+      "accept_rate": 0.988,
+      "mean_accepted_len": 3.72
+    },
+    {
+      "p_min": 0.9,
+      "n_max": 16,
+      "sampling": "default",
+      "tok_s": 87.8,
+      "x_nospec_tempmatched": 0.379,
+      "x_nospec_226": 0.389,
+      "accept_rate": 0.989,
+      "mean_accepted_len": 2.38
+    },
+    {
+      "p_min": 0.9,
+      "n_max": 24,
+      "sampling": "greedy",
+      "tok_s": 89.6,
+      "x_nospec_tempmatched": 0.383,
+      "x_nospec_226": 0.396,
+      "accept_rate": 0.988,
+      "mean_accepted_len": 3.83
+    },
+    {
+      "p_min": 0.9,
+      "n_max": 24,
+      "sampling": "default",
+      "tok_s": 84.9,
+      "x_nospec_tempmatched": 0.367,
+      "x_nospec_226": 0.376,
+      "accept_rate": 0.942,
+      "mean_accepted_len": 2.28
+    }
+  ]
+}

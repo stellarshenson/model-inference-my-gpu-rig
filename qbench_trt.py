@@ -12,10 +12,13 @@ def main():
     ap.add_argument("--precision", default="fp16")          # fp16 | bf16 | best
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--seq", type=int, default=256)
+    ap.add_argument("--strongly-typed", action="store_true")  # QDQ int8: precision from ONNX dtypes
+    ap.add_argument("--int8-flag", action="store_true")        # fallback: set builder INT8 flag
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     rec = {"onnx": a.onnx, "precision": a.precision, "batch": a.batch, "seq": a.seq,
+           "strongly_typed": a.strongly_typed, "int8_flag": a.int8_flag,
            "kind": "trt", "ok": False}
     try:
         import tensorrt as trt
@@ -33,8 +36,11 @@ def main():
             # TRT 11 is strongly typed: precision comes from the ONNX dtypes
             # (pass an fp16-exported ONNX for an fp16 engine), not builder flags
             cfg_kwargs = {"profiles": [profile]}
+            if a.int8_flag:
+                cfg_kwargs["int8"] = True
             t0 = time.time()
-            build = EngineFromNetwork(NetworkFromOnnxPath(a.onnx), config=CreateConfig(**cfg_kwargs))
+            net = NetworkFromOnnxPath(a.onnx, strongly_typed=True if a.strongly_typed else None)
+            build = EngineFromNetwork(net, config=CreateConfig(**cfg_kwargs))
             SaveEngine(build, a.engine)()
             rec["build_s"] = time.time() - t0
             print(f"[trt] engine built in {rec['build_s']:.0f}s", flush=True)

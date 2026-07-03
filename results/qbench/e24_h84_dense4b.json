@@ -1,0 +1,53 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "quantization": "fp8",
+  "label": "e24_h84_dense4b",
+  "prompt_len": 512,
+  "gen_len": 128,
+  "batches": [
+    1,
+    8,
+    32,
+    64,
+    128
+  ],
+  "kind": "vllm_sweep",
+  "ok": true,
+  "points": {
+    "1": {
+      "batch": 1,
+      "gen_tokens": 128,
+      "batch_s": 0.6075308322906494,
+      "gen_tok_s": 210.6888954382539
+    },
+    "8": {
+      "batch": 8,
+      "gen_tokens": 1024,
+      "batch_s": 0.6290686130523682,
+      "gen_tok_s": 1627.803356825172
+    },
+    "32": {
+      "batch": 32,
+      "gen_tokens": 4096,
+      "batch_s": 0.7732889652252197,
+      "gen_tok_s": 5296.855618270776
+    },
+    "64": {
+      "batch": 64,
+      "gen_tokens": 8192,
+      "batch_s": 0.9869909286499023,
+      "gen_tok_s": 8299.974966543792
+    },
+    "128": {
+      "batch": 128,
+      "gen_tokens": 16384,
+      "batch_s": 1.4970779418945312,
+      "gen_tok_s": 10943.985975283476
+    }
+  },
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "engine_init_s": 22.9387047290802,
+  "ratio_bN_b1": 51.943819594852854,
+  "ratio_label": "b128/b1"
+}

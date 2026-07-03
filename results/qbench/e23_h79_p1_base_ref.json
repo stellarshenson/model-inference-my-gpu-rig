@@ -1,0 +1,14 @@
+{
+  "label": "E23-H79-p1-base-ref",
+  "kind": "llama-server-http",
+  "n_requests": 8,
+  "concurrency": 1,
+  "gen_len": 128,
+  "wall_s": 4.91845178604126,
+  "gen_tokens": 1024,
+  "aggregate_gen_tok_s": 208.19559579828518,
+  "latency_p50_s": 0.6157557964324951,
+  "latency_p95_s": 0.6168348789215088,
+  "per_stream_tok_s_median": 225.78037976093557,
+  "ok": true
+}

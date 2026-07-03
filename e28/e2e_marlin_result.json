@@ -1,0 +1,16 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "method": "marlin_int4",
+  "compile": "none",
+  "batch": 1,
+  "prompt_len": 256,
+  "gen_len": 64,
+  "ok": true,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "mem_after_load_mib": 436,
+  "prefill_ms": 40.54710464477539,
+  "decode_ms_per_step": 37.415213882923126,
+  "decode_tok_s": 26.72709564427788,
+  "peak_vram_mib": 549,
+  "n_marlin_linears": 168
+}

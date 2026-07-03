@@ -1,0 +1,19 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "quantization": null,
+  "label": "h75-solo-p6-d",
+  "task": "generate",
+  "prompt_len": 256,
+  "gen_len": 128,
+  "n_prompts": 128,
+  "kind": "vllm",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "engine_init_s": 24.273651599884033,
+  "bs1_total_s": 0.5860762596130371,
+  "bs1_decode_tok_s": 218.40161224840145,
+  "batch_gen_tok_s": 9704.426059180785,
+  "batch_s": 1.6883018016815186,
+  "gen_tokens": 16384
+}

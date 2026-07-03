@@ -1,0 +1,43 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "kv_cache_dtype": "fp8_e4m3",
+  "label": "e26_h91_kvfp8_triton",
+  "prompt_len": 512,
+  "gen_len": 128,
+  "n_prompts": 128,
+  "gpu_mem": 0.92,
+  "kind": "vllm-kvdtype",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "calculate_kv_scales": true,
+  "engine_init_s": 23.942734956741333,
+  "prompt_mode": "unique",
+  "prompt_tokens_actual": 517,
+  "bs1_total_s": 0.5678291320800781,
+  "bs1_decode_tok_s": 225.41992435490047,
+  "batch_gen_tok_s": 2940.9823852986738,
+  "batch_s": 5.570927619934082,
+  "gen_tokens": 16384,
+  "quality_samples": [
+    {
+      "prompt_tail": "t the benefits, I think it is important to discuss risks in a careful and well-considered manner. In particular, I think",
+      "output": " to be it is a matter to be it in in a careful and well-consider to be it is a try to be it it is a try to be it it is a try to be it it is a try to be try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to try to"
+    },
+    {
+      "prompt_tail": "tic social media accounts. These voices used off-putting language reminiscent of religion or science fiction, and called",
+      "output": " for a more careful and careful consideration and compassion to the least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least least"
+    },
+    {
+      "prompt_tail": "ber, fact-based, and well equipped to survive changing tides. Acknowledge uncertainty. There are plenty of ways in which",
+      "output": " we are in  is it a matter of of in  is less a matter of of in  is less a matter of of in  is less a matter matter of of in  is less a matter of of in  is less a matter matter matter in  is less a matter matter matter in  is less a matter matter in  is less a matter of in  is less a matter of in  is less a matter matter in in  is less a matter matter in  is less a matter matter matter in  is less a matter matter in  is less a matter matter in  is less a matter matter in  is less"
+    },
+    {
+      "prompt_tail": "lso be required to some extent , but these interventions are different in character because they can potentially destroy",
+      "output": " the economy and cause be required to be the extent) may be required to be the extent) may be required to be the extent) may be required to be the extent) may be required to may the extent) may be required to may the extent) may be required to may the extent) may be required to may the extent) may be required to may the extent) may be required to may the extent) may be required to may the extent) may be required to may the extent) may be required to may the extent) may be required to may the extent) may be required to may the extent) may be required to may"
+    },
+    {
+      "prompt_tail": "have a chance of addressing it. The most constructive thing we can do today is advocate for limited rules while we learn",
+      "output": " to do be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we learn to be we"
+    }
+  ]
+}

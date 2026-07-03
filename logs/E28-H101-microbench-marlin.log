@@ -1,0 +1,13 @@
+W0702 19:28:15.499000 333474 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+GPU: NVIDIA RTX PRO 4000 Blackwell
+mm_Wqkv_768x2304 M=1 {'bf16_ms': 0.0201, 'marlin_ms': 0.0832, 'marlin_speedup': 0.2415}
+mm_Wqkv_768x2304 M=8192 {'bf16_ms': 0.2755, 'marlin_ms': 0.3144, 'marlin_speedup': 0.8762}
+mm_attnout_768x768 M=1 {'bf16_ms': 0.038, 'marlin_ms': 0.0866, 'marlin_speedup': 0.4396}
+mm_attnout_768x768 M=8192 {'bf16_ms': 0.126, 'marlin_ms': 0.0994, 'marlin_speedup': 1.2671}
+mm_Wi_768x2304 M=1 {'bf16_ms': 0.0395, 'marlin_ms': 0.0852, 'marlin_speedup': 0.4639}
+mm_Wi_768x2304 M=8192 {'bf16_ms': 0.2775, 'marlin_ms': 0.3186, 'marlin_speedup': 0.871}
+mm_Wo_1152x768 M=1 {'bf16_ms': 0.0315, 'marlin_ms': 0.0868, 'marlin_speedup': 0.3626}
+mm_Wo_1152x768 M=8192 {'bf16_ms': 0.1792, 'marlin_ms': 0.1342, 'marlin_speedup': 1.3347}
+sq_4096x4096 M=1 {'bf16_ms': 0.0585, 'marlin_ms': 0.0887, 'marlin_speedup': 0.6595}
+sq_4096x4096 M=8192 {'bf16_ms': 3.0023, 'marlin_ms': 2.6141, 'marlin_speedup': 1.1485}
+saved /home/lab/workspace/test-gpu/e28/microbench_results.json

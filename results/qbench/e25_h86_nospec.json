@@ -1,0 +1,24 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "label": "e25_h86_nospec",
+  "spec_tokens": 0,
+  "gen_len": 128,
+  "n_prompts": 8,
+  "kind": "eagle3",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "engine_init_s": 52.33422327041626,
+  "per_prompt_tok_s": [
+    87.17,
+    87.33,
+    87.19,
+    87.2,
+    87.24,
+    87.05,
+    87.01,
+    86.99
+  ],
+  "mean_tok_s": 87.14681082130149,
+  "median_tok_s": 87.19442730994922,
+  "aggregate_tok_s": 87.14657727639043
+}

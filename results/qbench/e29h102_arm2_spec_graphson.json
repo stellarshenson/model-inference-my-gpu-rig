@@ -1,0 +1,17 @@
+{
+  "label": "e29h102_arm2_spec_graphson",
+  "kind": "llama-server-http",
+  "n_requests": 16,
+  "concurrency": 1,
+  "gen_len": 128,
+  "wall_s": 16.06286358833313,
+  "gen_tokens": 2048,
+  "prompt_tokens": 4176,
+  "total_tokens": 6224,
+  "aggregate_gen_tok_s": 127.49905947576589,
+  "aggregate_total_tok_s": 387.47761043806975,
+  "latency_p50_s": 1.0542476177215576,
+  "latency_p95_s": 1.1011755466461182,
+  "per_stream_tok_s_median": 128.42579255103846,
+  "ok": true
+}

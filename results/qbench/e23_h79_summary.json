@@ -1,0 +1,57 @@
+{
+  "hypothesis": "E23-H79",
+  "title": "speculative draft isolated on the second GPU",
+  "date": "2026-07-02",
+  "build": "llama.cpp 4fc4ec5 (2026-07-01)",
+  "server_config": {
+    "target": "models/gguf/qwen2.5-7b/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf on CUDA1 (RTX PRO 6000, PCI idx 1)",
+    "draft": "models/gguf/qwen2.5-0.5b/qwen2.5-0.5b-instruct-q8_0.gguf on CUDA0 (RTX PRO 4000, PCI idx 0) via -devd CUDA0 -ngld all",
+    "common_flags": "-dev CUDA1 -ngl all -c 16384 -np 8 -lv 3 (fa default/auto; matches E22 n_slots=8 n_ctx_slot=2048)",
+    "spec_flags": "--spec-type draft-simple --spec-draft-n-max 16 --spec-draft-p-min 0.75",
+    "workload": "qbench_llamaserver.py, natural essay-continuation chunks (results/chunks.json), 512-token prompts, 128-token generations"
+  },
+  "arms": {
+    "p8_base": {
+      "runs_aggregate_gen_tok_s": [503.7, 491.8],
+      "mean_aggregate_gen_tok_s": 497.8,
+      "p95_s": [2.06, 2.14],
+      "per_stream_tok_s_median": [77.0, 76.2],
+      "files": ["e23_h79_p8_base.json", "e23_h79_p8_base_2.json"]
+    },
+    "p8_draft_isolated": {
+      "runs_aggregate_gen_tok_s": [137.5, 134.8],
+      "mean_aggregate_gen_tok_s": 136.2,
+      "p95_s": [8.75, 8.55],
+      "per_stream_tok_s_median": [18.0, 17.7],
+      "ratio_vs_in_session_p8_base": 0.274,
+      "ratio_vs_e22_shared_draft_105_6": 1.29,
+      "files": ["e23_h79_p8_draft_isolated.json", "e23_h79_p8_draft_isolated_2.json"]
+    },
+    "p1_draft_isolated_nondiscriminating": {
+      "per_stream_tok_s_median": 127.3,
+      "p95_s": 1.15,
+      "ratio_vs_in_session_p1_base": 0.564,
+      "file": "e23_h79_p1_draft_isolated.json"
+    },
+    "p1_base_ref": {
+      "per_stream_tok_s_median": 225.8,
+      "p95_s": 0.62,
+      "file": "e23_h79_p1_base_ref.json"
+    }
+  },
+  "draft_acceptance": {
+    "weighted_acceptance": 0.932,
+    "total_accepted": 3050,
+    "total_draft_generated": 3273,
+    "mean_draft_len": 3.27,
+    "fraction_of_gen_tokens_from_drafts": 0.33,
+    "note": "aggregated over all runs on the draft server (2x p8 + 1x p1, 9216 gen tokens); gate p-min 0.75 suppresses most drafting, high acceptance on the surviving drafts"
+  },
+  "baselines_used": {
+    "E22-H71_p8_base": 435.0,
+    "E22-H71_p8_shared_draft": 105.6,
+    "E22-H70_p1_gated_shared_draft_per_stream": 109.8,
+    "E22_p1_base_per_stream": 226.2
+  },
+  "verdict_vs_preregistration": "REFUTED - kill criterion hit: p8+isolated-draft aggregate 136.2 tok/s < 300 (predicted 370-440, 0.85-1.01x). Contention was not the dominant mechanism: freeing the target GPU lifts p8+draft only 1.29x over the shared-GPU 105.6, still 0.27x the no-draft baseline. p1 flag: 127.3 per-stream exceeds the pre-registered <=109.8 expectation (0.56x vs E22's 0.49x shared) - isolation helps slightly at p1 too, the anomaly the pre-registration said to flag."
+}

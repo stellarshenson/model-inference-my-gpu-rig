@@ -1,0 +1,81 @@
+{
+  "hypothesis": "E28-H101",
+  "title": "local kernel rebuild unlocks fused int4 in plain torch on sm_120",
+  "card": "NVIDIA RTX PRO 4000 Blackwell (sm_120, cc 12.0)",
+  "device_order": "PCI_BUS_ID, CUDA_VISIBLE_DEVICES=0",
+  "env": {
+    "python": "3.13.14",
+    "torch": "2.12.0+cu130",
+    "torchao": "0.17.0",
+    "transformers": "5.0.0",
+    "toolchain": "pip-CUDA 13 nvcc + conda gcc 13 (cudabuild env), per docs/llamacpp-build-recipe.md"
+  },
+  "status": "refuted",
+  "tier_reached": 3,
+  "tier_outcomes": {
+    "tier1_mslk_source_sm120a": {
+      "outcome": "refuted - source-level Sm90 wall",
+      "build": "compiles for arch=compute_120a,code=sm_120a",
+      "runtime": "torch.ops.mslk.bf16i4bf16_rowwise -> RuntimeError('cutlass cannot initialize')",
+      "evidence": "ptxas advisories: '.multicast::cluster' on cp.async.bulk (TMA multicast) is Hopper sm_90a/sm_100a-only; kernel uses wgmma/TMA -> CUTLASS Sm90 collective cannot init on sm_120. Confirms E11-H32: source-level, not packaging.",
+      "log": "logs/E28-H101-tier1-build.log, logs/E28-H101-tier1-test-repro.log"
+    },
+    "tier2_cutlass_mixed_input_gemm": {
+      "outcome": "not attempted",
+      "reason": "stop-at-first-working-tier; tier 3 already produced a correct runnable fused int4 kernel on sm_120"
+    },
+    "tier3_vllm_marlin_w4a16_custom_op": {
+      "outcome": "kernel builds + correct + runs, but not competitive at M=1 (kill criterion hit)",
+      "build": "marlin_sm120.so built for sm_120a in 40s (Marlin uses sm80-class mma/ldmatrix, no Hopper wgmma) -> compiles and runs natively on consumer Blackwell",
+      "correctness": "PASS - rel_fro vs dequantized reference GEMM 0.00000-0.00013 across M=1/32/8192, fp16 and bf16 (int4 rtol 1e-2 class satisfied)",
+      "log": "logs/E28-H101-tier3-build.log, logs/E28-H101-tier3-test-repro.log, logs/E28-H101-microbench-marlin-repro.log, logs/E28-H101-e2e-marlin.log"
+    }
+  },
+  "measurements": {
+    "correctness": "PASS (rel_fro <= 1.3e-4 vs dequantized reference; kernel numerically correct on sm_120)",
+    "microbench_M1_gemv_speedup_vs_bf16": {
+      "mm_Wqkv_768x2304": 0.266,
+      "mm_attnout_768x768": 0.345,
+      "mm_Wi_768x2304": 0.212,
+      "mm_Wo_1152x768": 0.361,
+      "sq_4096x4096": 0.676,
+      "range": "0.21x - 0.68x (all <= 1.0x bf16 -> kill criterion met)",
+      "note": "M=1 eager launch overhead dominates; Marlin fixed cost ~0.085 ms/call swamps the int4 bandwidth win at these small shapes"
+    },
+    "microbench_M8192_encoder_b32s256_speedup_vs_bf16": {
+      "mm_Wqkv_768x2304": 0.888,
+      "mm_attnout_768x768": 1.268,
+      "mm_Wi_768x2304": 0.833,
+      "mm_Wo_1152x768": 1.315,
+      "sq_4096x4096": 1.150,
+      "range": "0.83x - 1.32x (wins on attn-out/Wo/square, loses on fat-K MLP)"
+    },
+    "e2e_decode_qwen2p5_0p5b_instruct": {
+      "method": "marlin_int4 (168 Linear layers replaced), bs=1, prompt 256, gen 64, eager",
+      "decode_tok_s": 26.7,
+      "prefill_ms": 40.5,
+      "peak_vram_mib": 549,
+      "vs_bf16_eager_anchor_50p2": "0.53x",
+      "vs_bf16_compiled_anchor_95": "0.28x",
+      "vs_llamacpp_584": "21.9x below",
+      "note": "decode is a regression vs bf16, not the predicted <=1.5x gain; consistent with M=1 GEMV < 1.0x"
+    }
+  },
+  "prediction_vs_result": {
+    "tier1_fails": "correct (source-level Sm90 wall)",
+    "tier2_or_3_yields_kernel": "correct (tier 3 Marlin: builds + correct)",
+    "M1_gemv_2to3x_bf16": "WRONG - 0.21-0.68x (<= 1.0x)",
+    "e2e_le_1p5x_and_ge_3x_below_llamacpp": "held numerically (0.53x is <= 1.5x; 21.9x below llama.cpp) but it is a regression, not a gain"
+  },
+  "kill_criterion": "MET - working kernel M=1 GEMV <= 1.0x bf16 on every shape (buildable but pointless for decode in eager torch)",
+  "verdict_reasoning": "Two-sided result. Mechanism: the torch sm_120 int4 wall splits by source - MSLK/torchao's CUTLASS int4mm is a SOURCE-level Sm90 wall (wgmma/TMA, 'cutlass cannot initialize' after a clean sm_120a compile), so a from-source rebuild cannot fix it; but vLLM's Marlin W4A16 (sm80-class mma) builds, is numerically correct, and runs as a standalone torch custom op on consumer Blackwell - proving a correct fused int4 GEMM IS locally buildable in plain torch on sm_120. Utility: the built kernel loses. Every M=1 GEMV is 0.21-0.68x bf16 (Marlin's ~0.085 ms/call fixed cost dominates at decode shapes), and end-to-end 0.5B decode falls to 26.7 tok/s = 0.53x bf16 eager. This fires the pre-registered kill (working GEMV <= 1.0x) and matches the standing lesson: fused low-bit decode pays off only inside a persistent/graph-captured serving engine (llama.cpp/vLLM), never as per-call eager torch ops. int4-on-sm_120 remains 'llama.cpp/vLLM territory'.",
+  "artifacts": [
+    "e28/build_tier1_120a/mslk_local_120a.so",
+    "e28/build_tier3/marlin_sm120.so",
+    "e28/marlin_helpers.py",
+    "e28/microbench_results.json",
+    "e28/e2e_marlin_result.json",
+    "results/qbench/e28_h101_kernel.json"
+  ],
+  "anomalies": "e2e_marlin.py initially crashed: marlin_workspace() under-allocated for small-N layers (k/v_proj N=128 -> 32 ints, kernel needs >= sms=70); fixed by flooring workspace at 512 ints (harmless over-allocation, per-tile lock array). Tier-1 build log also shows an unrelated first-attempt ImportError (PyInit name mismatch) that was resolved before the recorded tier1_test load."
+}

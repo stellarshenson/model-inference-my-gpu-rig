@@ -1,0 +1,13 @@
+{
+  "target": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "draft": "Qwen/Qwen2.5-0.5B-Instruct",
+  "label": "vllm_dm_prose_k4",
+  "workload": "prose",
+  "spec_tokens": 4,
+  "gen_len": 128,
+  "kind": "vllm-draft_model",
+  "ok": false,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "error": "ValidationError: 1 validation error for SpeculativeConfig\n  Value error, Target and draft model should have the same vocabulary size. Target model vocab_size=152064. Draft model vocab_size=151936. Using models with different tokenizers can cause out-of-bounds errors during speculative decoding. [type=value_error, input_value=ArgsKwargs((), {'method':..., _api_process_rank=0)}), input_type=ArgsKwargs]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+  "trace": "Traceback (most recent call last):\n  File \"/home/lab/workspace/test-gpu/qbench_draftmodel_vllm.py\", line 67, in main\n    llm = LLM(**kwargs)\n          ^^^^^^^^^^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/entrypoints/llm.py\", line 349, in __init__\n    self.llm_engine = LLMEngine.from_engine_args(\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py\", line 171, in from_engine_args\n    vllm_config = engine_args.create_engine_config(usage_context)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/engine/arg_utils.py\", line 2095, in create_engine_config\n    speculative_config = self.create_speculative_config(\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/engine/arg_utils.py\", line 1733, in create_speculative_config\n    return SpeculativeConfig(**self.speculative_config)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/pydantic/_internal/_dataclasses.py\", line 121, in __init__\n    s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)\npydantic_core._pydantic_core.ValidationError: 1 validation error for SpeculativeConfig\n  Value error, Target and draft model should have the same vocabulary size. Target model vocab_size=152064. Draft model vocab_size=151936. Using models with different tokenizers can cause out-of-bounds errors during speculative decoding. [type=value_error, input_value=ArgsKwargs((), {'method':..., _api_process_rank=0)}), input_type=ArgsKwargs]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error\n"
+}

@@ -1,0 +1,8 @@
+        input_tensor,
+    ...<2 lines>...
+        weight_tensor.zero_point,
+    )
+  File [35m"/home/lab/.local/lib/python3.13/site-packages/torch/_ops.py"[0m, line [35m1275[0m, in [35m__call__[0m
+    return [31mself._op[0m[1;31m(*args, **kwargs)[0m
+           [31m~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^[0m
+[1;35mRuntimeError[0m: [35mcutlass cannot initialize[0m

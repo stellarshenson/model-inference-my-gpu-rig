@@ -1,0 +1,172 @@
+{
+  "label": "e25_h87_ngram_prose",
+  "workload": "prose",
+  "kind": "llama-server-p1-seq",
+  "n_requests": 24,
+  "gen_len": 128,
+  "wall_s": 15.013354301452637,
+  "per_stream_tok_s_median": 218.69596672809803,
+  "per_stream_tok_s_mean": 224.14409410962708,
+  "per_stream_min": 203.73892766472213,
+  "per_stream_max": 329.60722663844405,
+  "draft_n_total": 181,
+  "draft_n_accepted_total": 86,
+  "draft_acceptance_rate": 0.47513812154696133,
+  "gen_tokens": 3072,
+  "by_template": {
+    "prose": {
+      "median": 218.69596672809803,
+      "mean": 224.14409410962708,
+      "min": 203.73892766472213,
+      "max": 329.60722663844405,
+      "n": 24
+    }
+  },
+  "per_request": [
+    {
+      "tps": 215.0064417945647,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 219.4648144750762,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 218.77237930344927,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 218.61955415274676,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 260.5014653207424,
+      "template": "prose",
+      "draft_n": 27,
+      "draft_acc": 27
+    },
+    {
+      "tps": 329.60722663844405,
+      "template": "prose",
+      "draft_n": 54,
+      "draft_acc": 54
+    },
+    {
+      "tps": 214.92196485690056,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 217.20390695527635,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 215.98089918922796,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 216.54981999296214,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 218.99396226802466,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 220.06853071589327,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 203.73892766472213,
+      "template": "prose",
+      "draft_n": 64,
+      "draft_acc": 0
+    },
+    {
+      "tps": 220.42248791550932,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 218.0148386349546,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 219.0704225834222,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 219.75003433594287,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 219.5826557149817,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 218.41810686105876,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 218.33241792918525,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 222.82803594494757,
+      "template": "prose",
+      "draft_n": 36,
+      "draft_acc": 5
+    },
+    {
+      "tps": 218.38829438742084,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 219.10342195039706,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 216.117649045199,
+      "template": "prose",
+      "draft_n": null,
+      "draft_acc": null
+    }
+  ],
+  "ok": true
+}

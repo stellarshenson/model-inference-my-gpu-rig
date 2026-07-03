@@ -1,0 +1,35 @@
+{
+  "model": "Qwen/Qwen3-30B-A3B-FP8",
+  "quantization": null,
+  "label": "e24_h85_b_tp2_ep",
+  "prompt_len": 512,
+  "gen_len": 128,
+  "batches": [
+    1,
+    64
+  ],
+  "tensor_parallel_size": 2,
+  "enable_expert_parallel": true,
+  "kind": "vllm_sweep",
+  "ok": true,
+  "points": {
+    "1": {
+      "batch": 1,
+      "gen_tokens": 128,
+      "batch_s": 1.6326572895050049,
+      "gen_tok_s": 78.3997969584955
+    },
+    "64": {
+      "batch": 64,
+      "gen_tokens": 8192,
+      "batch_s": 2.580855369567871,
+      "gen_tok_s": 3174.141448062484
+    }
+  },
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "n_visible_gpus": 2,
+  "compute_cap": "12.0",
+  "engine_init_s": 44.225143909454346,
+  "ratio_bN_b1": 40.4866029148374,
+  "ratio_label": "b64/b1"
+}

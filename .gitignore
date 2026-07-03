@@ -3,3 +3,6 @@ vendor/
 __pycache__/
 .ipynb_checkpoints/
 *.pyc
+e26/*.pt2
+e28/build_tier1_120a/
+e28/build_tier3/

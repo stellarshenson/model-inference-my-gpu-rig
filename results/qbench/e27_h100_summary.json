@@ -1,0 +1,27 @@
+{
+  "hypothesis": "E27-H100",
+  "corpus": {
+    "n": 247,
+    "mean_len": 136.54,
+    "total_real_tokens": 33726,
+    "in_scope_120_180": true
+  },
+  "torch_padded_tok_s": 416470.9,
+  "torch_padded_anchor": 386240,
+  "torch_real_tok_s": 222132.7,
+  "bar_1p2x_real_tok_s": 266559.3,
+  "vllm_real_tok_s": {
+    "32": 150479.3,
+    "64": 185635.5,
+    "128": 189095.2
+  },
+  "vllm_peak": 189095.2,
+  "vllm_peak_over_torch_real": 0.851,
+  "vllm_peak_over_bar": 0.709,
+  "cross_stack_cosine_cls": {
+    "mean": 0.9973,
+    "min": 0.9961
+  },
+  "verdict": "refuted",
+  "kill_clause": "torch_real >= vllm at EVERY tested concurrency (padding waste cheaper than serving overhead)"
+}

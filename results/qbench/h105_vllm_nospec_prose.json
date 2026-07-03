@@ -1,0 +1,29 @@
+{
+  "target": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "draft": "Qwen/Qwen2.5-0.5B-Instruct",
+  "label": "vllm_nospec_prose",
+  "workload": "prose",
+  "spec_tokens": 0,
+  "gen_len": 128,
+  "kind": "vllm-draft_model",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "engine_init_s": 43.216996908187866,
+  "spec_method_resolved": null,
+  "bs1_per_prompt_tok_s": [
+    225.14,
+    225.22,
+    225.27,
+    225.57,
+    225.73,
+    225.6,
+    225.6,
+    224.47
+  ],
+  "bs1_mean_tok_s": 225.32671510309333,
+  "bs1_median_tok_s": 225.5725066459051,
+  "b32_n": 32,
+  "b32_gen_tokens": 4096,
+  "b32_aggregate_tok_s": 3618.258059583771,
+  "b32_wall_s": 1.1320364475250244
+}

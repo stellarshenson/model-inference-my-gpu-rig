@@ -1,0 +1,13 @@
+[vllm-tp] 2 GPUs, rank0=NVIDIA RTX PRO 4000 Blackwell | Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4 quant=None tp=2
+WARNING 07-02 16:31:42 [model.py:2063] Casting torch.float16 to torch.bfloat16.
+WARNING 07-02 16:31:43 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=265104) WARNING 07-02 16:31:48 [multiproc_executor.py:1063] Reducing Torch parallelism from 32 threads to 1 to avoid unnecessary CPU contention. Set OMP_NUM_THREADS in the external environment to tune this value as needed.
+(Worker pid=265239) WARNING 07-02 16:31:55 [symm_mem.py:66] SymmMemCommunicator: Device capability 12.0 not supported, communicator is not available.
+(Worker pid=265240) WARNING 07-02 16:31:55 [symm_mem.py:66] SymmMemCommunicator: Device capability 12.0 not supported, communicator is not available.
+(Worker pid=265239) WARNING 07-02 16:31:55 [custom_all_reduce.py:162] Custom allreduce is disabled because your platform lacks GPU P2P capability or P2P test failed. To silence this warning, specify disable_custom_all_reduce=True explicitly.
+(Worker pid=265240) WARNING 07-02 16:31:55 [custom_all_reduce.py:162] Custom allreduce is disabled because your platform lacks GPU P2P capability or P2P test failed. To silence this warning, specify disable_custom_all_reduce=True explicitly.
+(Worker_TP0 pid=265239) Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+(Worker_TP0 pid=265239) Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:00<00:00,  1.02it/s]
+(Worker_TP0 pid=265239) Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:01<00:00,  1.21it/s]
+(Worker_TP0 pid=265239) Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:01<00:00,  1.18it/s]
+(Worker_TP0 pid=265239) 

@@ -1,0 +1,679 @@
+0.00.073.120 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.252.103 I srv    load_model: loading model 'models/gguf/qwen2.5-7b/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf'
+0.00.527.544 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.152.616 I srv    load_model: initializing, n_slots = 32, n_ctx_slot = 2048, kv_unified = 'false'
+0.01.155.528 I srv  llama_server: model loaded
+0.01.155.549 I srv  llama_server: listening on http://127.0.0.1:8090
+0.02.061.077 I slot get_availabl: id 31 | task -1 | selected slot by LRU, t_last = -1
+0.02.061.126 I slot launch_slot_: id 31 | task 0 | processing task, is_child = 0
+0.02.108.588 I slot get_availabl: id 30 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.631 I slot launch_slot_: id 30 | task 2 | processing task, is_child = 0
+0.02.108.634 I slot get_availabl: id 29 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.644 I slot launch_slot_: id 29 | task 3 | processing task, is_child = 0
+0.02.108.645 I slot get_availabl: id 28 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.655 I slot launch_slot_: id 28 | task 4 | processing task, is_child = 0
+0.02.108.657 I slot get_availabl: id 27 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.671 I slot launch_slot_: id 27 | task 5 | processing task, is_child = 0
+0.02.108.692 I slot get_availabl: id 26 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.712 I slot launch_slot_: id 26 | task 6 | processing task, is_child = 0
+0.02.108.730 I slot get_availabl: id 25 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.747 I slot launch_slot_: id 25 | task 7 | processing task, is_child = 0
+0.02.108.749 I slot get_availabl: id 24 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.759 I slot launch_slot_: id 24 | task 8 | processing task, is_child = 0
+0.02.108.777 I slot get_availabl: id 23 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.791 I slot launch_slot_: id 23 | task 9 | processing task, is_child = 0
+0.02.108.793 I slot get_availabl: id 22 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.802 I slot launch_slot_: id 22 | task 10 | processing task, is_child = 0
+0.02.108.819 I slot get_availabl: id 21 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.833 I slot launch_slot_: id 21 | task 11 | processing task, is_child = 0
+0.02.108.835 I slot get_availabl: id 20 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.843 I slot launch_slot_: id 20 | task 12 | processing task, is_child = 0
+0.02.108.845 I slot get_availabl: id 19 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.856 I slot launch_slot_: id 19 | task 13 | processing task, is_child = 0
+0.02.108.873 I slot get_availabl: id 18 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.885 I slot launch_slot_: id 18 | task 14 | processing task, is_child = 0
+0.02.108.887 I slot get_availabl: id 17 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.903 I slot launch_slot_: id 17 | task 15 | processing task, is_child = 0
+0.02.108.920 I slot get_availabl: id 16 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.933 I slot launch_slot_: id 16 | task 16 | processing task, is_child = 0
+0.02.108.935 I slot get_availabl: id 15 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.945 I slot launch_slot_: id 15 | task 17 | processing task, is_child = 0
+0.02.108.962 I slot get_availabl: id 14 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.975 I slot launch_slot_: id 14 | task 18 | processing task, is_child = 0
+0.02.108.977 I slot get_availabl: id 13 | task -1 | selected slot by LRU, t_last = -1
+0.02.108.990 I slot launch_slot_: id 13 | task 19 | processing task, is_child = 0
+0.02.108.993 I slot get_availabl: id 12 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.002 I slot launch_slot_: id 12 | task 20 | processing task, is_child = 0
+0.02.109.019 I slot get_availabl: id 11 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.033 I slot launch_slot_: id 11 | task 21 | processing task, is_child = 0
+0.02.109.035 I slot get_availabl: id 10 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.044 I slot launch_slot_: id 10 | task 22 | processing task, is_child = 0
+0.02.109.045 I slot get_availabl: id  9 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.056 I slot launch_slot_: id  9 | task 23 | processing task, is_child = 0
+0.02.109.057 I slot get_availabl: id  8 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.067 I slot launch_slot_: id  8 | task 24 | processing task, is_child = 0
+0.02.109.084 I slot get_availabl: id  7 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.098 I slot launch_slot_: id  7 | task 25 | processing task, is_child = 0
+0.02.109.100 I slot get_availabl: id  6 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.108 I slot launch_slot_: id  6 | task 26 | processing task, is_child = 0
+0.02.109.126 I slot get_availabl: id  5 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.140 I slot launch_slot_: id  5 | task 27 | processing task, is_child = 0
+0.02.109.141 I slot get_availabl: id  4 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.155 I slot launch_slot_: id  4 | task 28 | processing task, is_child = 0
+0.02.109.156 I slot get_availabl: id  3 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.166 I slot launch_slot_: id  3 | task 29 | processing task, is_child = 0
+0.02.109.183 I slot get_availabl: id  2 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.197 I slot launch_slot_: id  2 | task 30 | processing task, is_child = 0
+0.02.109.198 I slot get_availabl: id  1 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.213 I slot launch_slot_: id  1 | task 31 | processing task, is_child = 0
+0.02.109.232 I slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = -1
+0.02.109.247 I slot launch_slot_: id  0 | task 32 | processing task, is_child = 0
+0.03.177.483 I slot print_timing: id 31 | task 0 | prompt eval time =      47.43 ms /   264 tokens (    0.18 ms per token,  5566.10 tokens per second)
+0.03.177.517 I slot print_timing: id 31 | task 0 |        eval time =    1068.91 ms /     8 tokens (  133.61 ms per token,     7.48 tokens per second)
+0.03.177.517 I slot print_timing: id 31 | task 0 |       total time =    1116.34 ms /   272 tokens
+0.03.177.518 I slot print_timing: id 31 | task 0 |    graphs reused =         15
+0.03.178.091 I slot      release: id 31 | task 0 | stop processing: n_tokens = 271, truncated = 0
+0.03.190.415 I slot print_timing: id  0 | task 32 | prompt eval time =     488.25 ms /   258 tokens (    1.89 ms per token,   528.42 tokens per second)
+0.03.190.436 I slot print_timing: id  0 | task 32 |        eval time =     592.90 ms /     8 tokens (   74.11 ms per token,    13.49 tokens per second)
+0.03.190.436 I slot print_timing: id  0 | task 32 |       total time =    1081.15 ms /   266 tokens
+0.03.190.437 I slot print_timing: id  0 | task 32 |    graphs reused =         15
+0.03.190.917 I slot      release: id  0 | task 32 | stop processing: n_tokens = 265, truncated = 0
+0.03.191.087 I slot print_timing: id  1 | task 31 | prompt eval time =     489.54 ms /   260 tokens (    1.88 ms per token,   531.11 tokens per second)
+0.03.191.104 I slot print_timing: id  1 | task 31 |        eval time =     592.25 ms /     8 tokens (   74.03 ms per token,    13.51 tokens per second)
+0.03.191.105 I slot print_timing: id  1 | task 31 |       total time =    1081.79 ms /   268 tokens
+0.03.191.105 I slot print_timing: id  1 | task 31 |    graphs reused =         15
+0.03.191.385 I slot      release: id  1 | task 31 | stop processing: n_tokens = 267, truncated = 0
+0.03.191.556 I slot print_timing: id  2 | task 30 | prompt eval time =     490.41 ms /   254 tokens (    1.93 ms per token,   517.93 tokens per second)
+0.03.191.576 I slot print_timing: id  2 | task 30 |        eval time =     591.82 ms /     8 tokens (   73.98 ms per token,    13.52 tokens per second)
+0.03.191.577 I slot print_timing: id  2 | task 30 |       total time =    1082.23 ms /   262 tokens
+0.03.191.577 I slot print_timing: id  2 | task 30 |    graphs reused =         15
+0.03.191.762 I slot      release: id  2 | task 30 | stop processing: n_tokens = 261, truncated = 0
+0.03.191.932 I slot print_timing: id  3 | task 29 | prompt eval time =     491.26 ms /   257 tokens (    1.91 ms per token,   523.14 tokens per second)
+0.03.191.951 I slot print_timing: id  3 | task 29 |        eval time =     591.31 ms /     8 tokens (   73.91 ms per token,    13.53 tokens per second)
+0.03.191.951 I slot print_timing: id  3 | task 29 |       total time =    1082.57 ms /   265 tokens
+0.03.191.951 I slot print_timing: id  3 | task 29 |    graphs reused =         15
+0.03.192.121 I slot      release: id  3 | task 29 | stop processing: n_tokens = 264, truncated = 0
+0.03.192.292 I slot print_timing: id  4 | task 28 | prompt eval time =     492.20 ms /   261 tokens (    1.89 ms per token,   530.27 tokens per second)
+0.03.192.317 I slot print_timing: id  4 | task 28 |        eval time =     590.70 ms /     8 tokens (   73.84 ms per token,    13.54 tokens per second)
+0.03.192.318 I slot print_timing: id  4 | task 28 |       total time =    1082.90 ms /   269 tokens
+0.03.192.318 I slot print_timing: id  4 | task 28 |    graphs reused =         15
+0.03.192.561 I slot      release: id  4 | task 28 | stop processing: n_tokens = 268, truncated = 0
+0.03.192.727 I slot print_timing: id  5 | task 27 | prompt eval time =     493.05 ms /   254 tokens (    1.94 ms per token,   515.16 tokens per second)
+0.03.192.746 I slot print_timing: id  5 | task 27 |        eval time =     590.26 ms /     8 tokens (   73.78 ms per token,    13.55 tokens per second)
+0.03.192.747 I slot print_timing: id  5 | task 27 |       total time =    1083.31 ms /   262 tokens
+0.03.192.747 I slot print_timing: id  5 | task 27 |    graphs reused =         15
+0.03.192.956 I slot      release: id  5 | task 27 | stop processing: n_tokens = 261, truncated = 0
+0.03.193.121 I slot print_timing: id  6 | task 26 | prompt eval time =     494.15 ms /   263 tokens (    1.88 ms per token,   532.23 tokens per second)
+0.03.193.140 I slot print_timing: id  6 | task 26 |        eval time =     589.52 ms /     8 tokens (   73.69 ms per token,    13.57 tokens per second)
+0.03.193.140 I slot print_timing: id  6 | task 26 |       total time =    1083.67 ms /   271 tokens
+0.03.193.141 I slot print_timing: id  6 | task 26 |    graphs reused =         15
+0.03.193.360 I slot      release: id  6 | task 26 | stop processing: n_tokens = 270, truncated = 0
+0.03.193.530 I slot print_timing: id  7 | task 25 | prompt eval time =     495.09 ms /   258 tokens (    1.92 ms per token,   521.12 tokens per second)
+0.03.193.549 I slot print_timing: id  7 | task 25 |        eval time =     588.96 ms /     8 tokens (   73.62 ms per token,    13.58 tokens per second)
+0.03.193.549 I slot print_timing: id  7 | task 25 |       total time =    1084.05 ms /   266 tokens
+0.03.193.550 I slot print_timing: id  7 | task 25 |    graphs reused =         15
+0.03.193.754 I slot      release: id  7 | task 25 | stop processing: n_tokens = 265, truncated = 0
+0.03.193.917 I slot print_timing: id  8 | task 24 | prompt eval time =     495.78 ms /   258 tokens (    1.92 ms per token,   520.40 tokens per second)
+0.03.193.935 I slot print_timing: id  8 | task 24 |        eval time =     588.56 ms /     8 tokens (   73.57 ms per token,    13.59 tokens per second)
+0.03.193.936 I slot print_timing: id  8 | task 24 |       total time =    1084.34 ms /   266 tokens
+0.03.193.936 I slot print_timing: id  8 | task 24 |    graphs reused =         15
+0.03.194.137 I slot      release: id  8 | task 24 | stop processing: n_tokens = 265, truncated = 0
+0.03.194.313 I slot print_timing: id  9 | task 23 | prompt eval time =     496.64 ms /   260 tokens (    1.91 ms per token,   523.51 tokens per second)
+0.03.194.333 I slot print_timing: id  9 | task 23 |        eval time =     588.06 ms /     8 tokens (   73.51 ms per token,    13.60 tokens per second)
+0.03.194.334 I slot print_timing: id  9 | task 23 |       total time =    1084.70 ms /   268 tokens
+0.03.194.334 I slot print_timing: id  9 | task 23 |    graphs reused =         15
+0.03.194.660 I slot      release: id  9 | task 23 | stop processing: n_tokens = 267, truncated = 0
+0.03.194.882 I slot print_timing: id 10 | task 22 | prompt eval time =     497.84 ms /   259 tokens (    1.92 ms per token,   520.25 tokens per second)
+0.03.194.903 I slot print_timing: id 10 | task 22 |        eval time =     587.39 ms /     8 tokens (   73.42 ms per token,    13.62 tokens per second)
+0.03.194.904 I slot print_timing: id 10 | task 22 |       total time =    1085.23 ms /   267 tokens
+0.03.194.904 I slot print_timing: id 10 | task 22 |    graphs reused =         15
+0.03.195.120 I slot      release: id 10 | task 22 | stop processing: n_tokens = 266, truncated = 0
+0.03.195.291 I slot print_timing: id 11 | task 21 | prompt eval time =     498.65 ms /   263 tokens (    1.90 ms per token,   527.42 tokens per second)
+0.03.195.311 I slot print_timing: id 11 | task 21 |        eval time =     586.96 ms /     8 tokens (   73.37 ms per token,    13.63 tokens per second)
+0.03.195.311 I slot print_timing: id 11 | task 21 |       total time =    1085.61 ms /   271 tokens
+0.03.195.311 I slot print_timing: id 11 | task 21 |    graphs reused =         15
+0.03.195.488 I slot      release: id 11 | task 21 | stop processing: n_tokens = 270, truncated = 0
+0.03.195.648 I slot print_timing: id 12 | task 20 | prompt eval time =     499.43 ms /   257 tokens (    1.94 ms per token,   514.59 tokens per second)
+0.03.195.667 I slot print_timing: id 12 | task 20 |        eval time =     586.51 ms /     8 tokens (   73.31 ms per token,    13.64 tokens per second)
+0.03.195.667 I slot print_timing: id 12 | task 20 |       total time =    1085.94 ms /   265 tokens
+0.03.195.667 I slot print_timing: id 12 | task 20 |    graphs reused =         15
+0.03.195.876 I slot      release: id 12 | task 20 | stop processing: n_tokens = 264, truncated = 0
+0.03.196.042 I slot print_timing: id 13 | task 19 | prompt eval time =     500.29 ms /   263 tokens (    1.90 ms per token,   525.69 tokens per second)
+0.03.196.061 I slot print_timing: id 13 | task 19 |        eval time =     586.00 ms /     8 tokens (   73.25 ms per token,    13.65 tokens per second)
+0.03.196.062 I slot print_timing: id 13 | task 19 |       total time =    1086.29 ms /   271 tokens
+0.03.196.062 I slot print_timing: id 13 | task 19 |    graphs reused =         15
+0.03.196.350 I slot      release: id 13 | task 19 | stop processing: n_tokens = 270, truncated = 0
+0.03.196.516 I slot print_timing: id 14 | task 18 | prompt eval time =     501.18 ms /   256 tokens (    1.96 ms per token,   510.79 tokens per second)
+0.03.196.537 I slot print_timing: id 14 | task 18 |        eval time =     585.54 ms /     8 tokens (   73.19 ms per token,    13.66 tokens per second)
+0.03.196.537 I slot print_timing: id 14 | task 18 |       total time =    1086.73 ms /   264 tokens
+0.03.196.537 I slot print_timing: id 14 | task 18 |    graphs reused =         15
+0.03.196.648 I slot      release: id 14 | task 18 | stop processing: n_tokens = 263, truncated = 0
+0.03.210.523 I slot print_timing: id 15 | task 17 | prompt eval time =     976.79 ms /   254 tokens (    3.85 ms per token,   260.03 tokens per second)
+0.03.210.544 I slot print_timing: id 15 | task 17 |        eval time =     123.90 ms /     8 tokens (   15.49 ms per token,    64.57 tokens per second)
+0.03.210.545 I slot print_timing: id 15 | task 17 |       total time =    1100.70 ms /   262 tokens
+0.03.210.545 I slot print_timing: id 15 | task 17 |    graphs reused =         15
+0.03.210.867 I slot      release: id 15 | task 17 | stop processing: n_tokens = 261, truncated = 0
+0.03.211.042 I slot print_timing: id 16 | task 16 | prompt eval time =     476.36 ms /   264 tokens (    1.80 ms per token,   554.20 tokens per second)
+0.03.211.063 I slot print_timing: id 16 | task 16 |        eval time =     123.48 ms /     8 tokens (   15.43 ms per token,    64.79 tokens per second)
+0.03.211.064 I slot print_timing: id 16 | task 16 |       total time =     599.84 ms /   272 tokens
+0.03.211.064 I slot print_timing: id 16 | task 16 |    graphs reused =         15
+0.03.211.329 I slot      release: id 16 | task 16 | stop processing: n_tokens = 271, truncated = 0
+0.03.211.507 I slot print_timing: id 17 | task 15 | prompt eval time =     477.29 ms /   256 tokens (    1.86 ms per token,   536.36 tokens per second)
+0.03.211.526 I slot print_timing: id 17 | task 15 |        eval time =     122.98 ms /     8 tokens (   15.37 ms per token,    65.05 tokens per second)
+0.03.211.526 I slot print_timing: id 17 | task 15 |       total time =     600.27 ms /   264 tokens
+0.03.211.526 I slot print_timing: id 17 | task 15 |    graphs reused =         15
+0.03.211.779 I slot      release: id 17 | task 15 | stop processing: n_tokens = 263, truncated = 0
+0.03.211.954 I slot print_timing: id 18 | task 14 | prompt eval time =     478.19 ms /   257 tokens (    1.86 ms per token,   537.44 tokens per second)
+0.03.211.975 I slot print_timing: id 18 | task 14 |        eval time =     122.49 ms /     8 tokens (   15.31 ms per token,    65.31 tokens per second)
+0.03.211.976 I slot print_timing: id 18 | task 14 |       total time =     600.69 ms /   265 tokens
+0.03.211.976 I slot print_timing: id 18 | task 14 |    graphs reused =         15
+0.03.212.199 I slot      release: id 18 | task 14 | stop processing: n_tokens = 264, truncated = 0
+0.03.212.362 I slot print_timing: id 19 | task 13 | prompt eval time =     479.16 ms /   262 tokens (    1.83 ms per token,   546.79 tokens per second)
+0.03.212.383 I slot print_timing: id 19 | task 13 |        eval time =     121.90 ms /     8 tokens (   15.24 ms per token,    65.63 tokens per second)
+0.03.212.384 I slot print_timing: id 19 | task 13 |       total time =     601.06 ms /   270 tokens
+0.03.212.384 I slot print_timing: id 19 | task 13 |    graphs reused =         15
+0.03.212.601 I slot      release: id 19 | task 13 | stop processing: n_tokens = 269, truncated = 0
+0.03.212.788 I slot print_timing: id 20 | task 12 | prompt eval time =     480.14 ms /   267 tokens (    1.80 ms per token,   556.08 tokens per second)
+0.03.212.810 I slot print_timing: id 20 | task 12 |        eval time =     121.31 ms /     8 tokens (   15.16 ms per token,    65.95 tokens per second)
+0.03.212.811 I slot print_timing: id 20 | task 12 |       total time =     601.46 ms /   275 tokens
+0.03.212.811 I slot print_timing: id 20 | task 12 |    graphs reused =         15
+0.03.212.989 I slot      release: id 20 | task 12 | stop processing: n_tokens = 274, truncated = 0
+0.03.213.175 I slot print_timing: id 21 | task 11 | prompt eval time =     481.00 ms /   265 tokens (    1.82 ms per token,   550.94 tokens per second)
+0.03.213.196 I slot print_timing: id 21 | task 11 |        eval time =     120.81 ms /     8 tokens (   15.10 ms per token,    66.22 tokens per second)
+0.03.213.196 I slot print_timing: id 21 | task 11 |       total time =     601.81 ms /   273 tokens
+0.03.213.197 I slot print_timing: id 21 | task 11 |    graphs reused =         15
+0.03.213.371 I slot      release: id 21 | task 11 | stop processing: n_tokens = 272, truncated = 0
+0.03.213.538 I slot print_timing: id 22 | task 10 | prompt eval time =     482.00 ms /   261 tokens (    1.85 ms per token,   541.49 tokens per second)
+0.03.213.557 I slot print_timing: id 22 | task 10 |        eval time =     120.14 ms /     8 tokens (   15.02 ms per token,    66.59 tokens per second)
+0.03.213.558 I slot print_timing: id 22 | task 10 |       total time =     602.14 ms /   269 tokens
+0.03.213.558 I slot print_timing: id 22 | task 10 |    graphs reused =         15
+0.03.213.718 I slot      release: id 22 | task 10 | stop processing: n_tokens = 268, truncated = 0
+0.03.213.867 I slot print_timing: id 23 | task 9 | prompt eval time =     482.82 ms /   258 tokens (    1.87 ms per token,   534.36 tokens per second)
+0.03.213.886 I slot print_timing: id 23 | task 9 |        eval time =     119.62 ms /     8 tokens (   14.95 ms per token,    66.88 tokens per second)
+0.03.213.887 I slot print_timing: id 23 | task 9 |       total time =     602.44 ms /   266 tokens
+0.03.213.887 I slot print_timing: id 23 | task 9 |    graphs reused =         15
+0.03.214.031 I slot      release: id 23 | task 9 | stop processing: n_tokens = 265, truncated = 0
+0.03.214.184 I slot print_timing: id 24 | task 8 | prompt eval time =     483.67 ms /   258 tokens (    1.87 ms per token,   533.43 tokens per second)
+0.03.214.202 I slot print_timing: id 24 | task 8 |        eval time =     119.06 ms /     8 tokens (   14.88 ms per token,    67.19 tokens per second)
+0.03.214.203 I slot print_timing: id 24 | task 8 |       total time =     602.72 ms /   266 tokens
+0.03.214.203 I slot print_timing: id 24 | task 8 |    graphs reused =         15
+0.03.214.328 I slot      release: id 24 | task 8 | stop processing: n_tokens = 265, truncated = 0
+0.03.214.479 I slot print_timing: id 25 | task 7 | prompt eval time =     484.56 ms /   260 tokens (    1.86 ms per token,   536.57 tokens per second)
+0.03.214.498 I slot print_timing: id 25 | task 7 |        eval time =     118.43 ms /     8 tokens (   14.80 ms per token,    67.55 tokens per second)
+0.03.214.498 I slot print_timing: id 25 | task 7 |       total time =     602.99 ms /   268 tokens
+0.03.214.499 I slot print_timing: id 25 | task 7 |    graphs reused =         15
+0.03.214.609 I slot      release: id 25 | task 7 | stop processing: n_tokens = 267, truncated = 0
+0.03.214.811 I slot print_timing: id 26 | task 6 | prompt eval time =     485.62 ms /   265 tokens (    1.83 ms per token,   545.69 tokens per second)
+0.03.214.831 I slot print_timing: id 26 | task 6 |        eval time =     117.67 ms /     8 tokens (   14.71 ms per token,    67.99 tokens per second)
+0.03.214.832 I slot print_timing: id 26 | task 6 |       total time =     603.29 ms /   273 tokens
+0.03.214.832 I slot print_timing: id 26 | task 6 |    graphs reused =         15
+0.03.214.931 I slot      release: id 26 | task 6 | stop processing: n_tokens = 272, truncated = 0
+0.03.215.083 I slot print_timing: id 27 | task 5 | prompt eval time =     486.55 ms /   265 tokens (    1.84 ms per token,   544.65 tokens per second)
+0.03.215.101 I slot print_timing: id 27 | task 5 |        eval time =     116.98 ms /     8 tokens (   14.62 ms per token,    68.39 tokens per second)
+0.03.215.102 I slot print_timing: id 27 | task 5 |       total time =     603.53 ms /   273 tokens
+0.03.215.102 I slot print_timing: id 27 | task 5 |    graphs reused =         15
+0.03.215.186 I slot      release: id 27 | task 5 | stop processing: n_tokens = 272, truncated = 0
+0.03.215.336 I slot print_timing: id 28 | task 4 | prompt eval time =     487.48 ms /   262 tokens (    1.86 ms per token,   537.46 tokens per second)
+0.03.215.354 I slot print_timing: id 28 | task 4 |        eval time =     116.27 ms /     8 tokens (   14.53 ms per token,    68.81 tokens per second)
+0.03.215.355 I slot print_timing: id 28 | task 4 |       total time =     603.75 ms /   270 tokens
+0.03.215.355 I slot print_timing: id 28 | task 4 |    graphs reused =         15
+0.03.215.428 I slot      release: id 28 | task 4 | stop processing: n_tokens = 269, truncated = 0
+0.03.215.579 I slot print_timing: id 29 | task 3 | prompt eval time =     488.43 ms /   259 tokens (    1.89 ms per token,   530.27 tokens per second)
+0.03.215.597 I slot print_timing: id 29 | task 3 |        eval time =     115.53 ms /     8 tokens (   14.44 ms per token,    69.25 tokens per second)
+0.03.215.598 I slot print_timing: id 29 | task 3 |       total time =     603.96 ms /   267 tokens
+0.03.215.598 I slot print_timing: id 29 | task 3 |    graphs reused =         15
+0.03.215.660 I slot      release: id 29 | task 3 | stop processing: n_tokens = 266, truncated = 0
+0.03.215.865 I slot print_timing: id 30 | task 2 | prompt eval time =     489.33 ms /   263 tokens (    1.86 ms per token,   537.47 tokens per second)
+0.03.215.884 I slot print_timing: id 30 | task 2 |        eval time =     114.89 ms /     8 tokens (   14.36 ms per token,    69.63 tokens per second)
+0.03.215.884 I slot print_timing: id 30 | task 2 |       total time =     604.22 ms /   271 tokens
+0.03.215.885 I slot print_timing: id 30 | task 2 |    graphs reused =         15
+0.03.215.919 I slot      release: id 30 | task 2 | stop processing: n_tokens = 270, truncated = 0
+0.03.227.149 I slot get_availabl: id 31 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.227.255 I slot launch_slot_: id 31 | task 42 | processing task, is_child = 0
+0.03.550.169 I slot get_availabl: id 29 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.550.225 I slot launch_slot_: id 29 | task 43 | processing task, is_child = 0
+0.03.551.406 I slot get_availabl: id 27 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.551.439 I slot launch_slot_: id 27 | task 44 | processing task, is_child = 0
+0.03.552.465 I slot get_availabl: id 26 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.552.496 I slot launch_slot_: id 26 | task 45 | processing task, is_child = 0
+0.03.553.576 I slot get_availabl: id 25 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.553.605 I slot launch_slot_: id 25 | task 46 | processing task, is_child = 0
+0.03.554.545 I slot get_availabl: id 24 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.554.573 I slot launch_slot_: id 24 | task 47 | processing task, is_child = 0
+0.03.555.508 I slot get_availabl: id 21 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.555.540 I slot launch_slot_: id 21 | task 48 | processing task, is_child = 0
+0.03.556.392 I slot get_availabl: id 28 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.556.418 I slot launch_slot_: id 28 | task 49 | processing task, is_child = 0
+0.03.557.344 I slot get_availabl: id 30 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.557.372 I slot launch_slot_: id 30 | task 50 | processing task, is_child = 0
+0.03.558.195 I slot get_availabl: id 20 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.558.222 I slot launch_slot_: id 20 | task 51 | processing task, is_child = 0
+0.03.558.997 I slot get_availabl: id 22 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.559.024 I slot launch_slot_: id 22 | task 52 | processing task, is_child = 0
+0.03.559.758 I slot get_availabl: id 19 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.559.794 I slot launch_slot_: id 19 | task 53 | processing task, is_child = 0
+0.03.560.645 I slot get_availabl: id 15 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.973
+0.03.560.673 I slot launch_slot_: id 15 | task 54 | processing task, is_child = 0
+0.03.561.404 I slot get_availabl: id 14 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.973
+0.03.561.431 I slot launch_slot_: id 14 | task 55 | processing task, is_child = 0
+0.03.562.091 I slot get_availabl: id 18 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.973
+0.03.562.117 I slot launch_slot_: id 18 | task 56 | processing task, is_child = 0
+0.03.562.809 I slot get_availabl: id 23 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.562.834 I slot launch_slot_: id 23 | task 57 | processing task, is_child = 0
+0.03.563.440 I slot get_availabl: id 17 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.973
+0.03.563.465 I slot launch_slot_: id 17 | task 58 | processing task, is_child = 0
+0.03.564.010 I slot get_availabl: id 16 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.564.035 I slot launch_slot_: id 16 | task 59 | processing task, is_child = 0
+0.03.564.569 I slot get_availabl: id 12 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.973
+0.03.564.593 I slot launch_slot_: id 12 | task 60 | processing task, is_child = 0
+0.03.565.061 I slot get_availabl: id  6 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.565.088 I slot launch_slot_: id  6 | task 61 | processing task, is_child = 0
+0.03.565.569 I slot get_availabl: id 10 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.565.596 I slot launch_slot_: id 10 | task 62 | processing task, is_child = 0
+0.03.566.009 I slot get_availabl: id 13 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.566.035 I slot launch_slot_: id 13 | task 63 | processing task, is_child = 0
+0.03.566.375 I slot get_availabl: id  9 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.566.401 I slot launch_slot_: id  9 | task 64 | processing task, is_child = 0
+0.03.566.764 I slot get_availabl: id 11 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.566.774 I slot launch_slot_: id 11 | task 65 | processing task, is_child = 0
+0.03.567.078 I slot get_availabl: id  8 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.567.104 I slot launch_slot_: id  8 | task 66 | processing task, is_child = 0
+0.03.567.364 I slot get_availabl: id  7 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.567.389 I slot launch_slot_: id  7 | task 67 | processing task, is_child = 0
+0.03.567.622 I slot get_availabl: id  5 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.973
+0.03.567.648 I slot launch_slot_: id  5 | task 68 | processing task, is_child = 0
+0.03.567.836 I slot get_availabl: id  1 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.567.863 I slot launch_slot_: id  1 | task 69 | processing task, is_child = 0
+0.03.568.019 I slot get_availabl: id  3 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.973
+0.03.568.049 I slot launch_slot_: id  3 | task 70 | processing task, is_child = 0
+0.03.568.167 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.568.192 I slot launch_slot_: id  0 | task 71 | processing task, is_child = 0
+0.03.568.271 I slot get_availabl: id  2 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.973
+0.03.568.296 I slot launch_slot_: id  2 | task 72 | processing task, is_child = 0
+0.03.568.337 I slot get_availabl: id  4 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.974
+0.03.568.362 I slot launch_slot_: id  4 | task 73 | processing task, is_child = 0
+0.06.299.221 I slot print_timing: id  0 | task 71 | prompt eval time =     461.67 ms /   258 tokens (    1.79 ms per token,   558.85 tokens per second)
+0.06.299.245 I slot print_timing: id  0 | task 71 |        eval time =    2269.18 ms /   128 tokens (   17.73 ms per token,    56.41 tokens per second)
+0.06.299.245 I slot print_timing: id  0 | task 71 |       total time =    2730.84 ms /   386 tokens
+0.06.299.246 I slot print_timing: id  0 | task 71 |    graphs reused =        147
+0.06.299.753 I slot      release: id  0 | task 71 | stop processing: n_tokens = 385, truncated = 0
+0.06.299.923 I slot print_timing: id  1 | task 69 | prompt eval time =     461.80 ms /   260 tokens (    1.78 ms per token,   563.01 tokens per second)
+0.06.299.941 I slot print_timing: id  1 | task 69 |        eval time =    2269.68 ms /   128 tokens (   17.73 ms per token,    56.40 tokens per second)
+0.06.299.941 I slot print_timing: id  1 | task 69 |       total time =    2731.48 ms /   388 tokens
+0.06.299.941 I slot print_timing: id  1 | task 69 |    graphs reused =        147
+0.06.300.214 I slot      release: id  1 | task 69 | stop processing: n_tokens = 387, truncated = 0
+0.06.300.388 I slot print_timing: id  2 | task 72 | prompt eval time =     461.93 ms /   254 tokens (    1.82 ms per token,   549.86 tokens per second)
+0.06.300.409 I slot print_timing: id  2 | task 72 |        eval time =    2269.95 ms /   128 tokens (   17.73 ms per token,    56.39 tokens per second)
+0.06.300.409 I slot print_timing: id  2 | task 72 |       total time =    2731.88 ms /   382 tokens
+0.06.300.409 I slot print_timing: id  2 | task 72 |    graphs reused =        147
+0.06.301.157 I slot      release: id  2 | task 72 | stop processing: n_tokens = 381, truncated = 0
+0.06.301.349 I slot print_timing: id  3 | task 70 | prompt eval time =     462.06 ms /   257 tokens (    1.80 ms per token,   556.20 tokens per second)
+0.06.301.369 I slot print_timing: id  3 | task 70 |        eval time =    2270.72 ms /   128 tokens (   17.74 ms per token,    56.37 tokens per second)
+0.06.301.369 I slot print_timing: id  3 | task 70 |       total time =    2732.78 ms /   385 tokens
+0.06.301.369 I slot print_timing: id  3 | task 70 |    graphs reused =        147
+0.06.301.590 I slot      release: id  3 | task 70 | stop processing: n_tokens = 384, truncated = 0
+0.06.301.757 I slot print_timing: id  4 | task 73 | prompt eval time =     462.22 ms /   261 tokens (    1.77 ms per token,   564.66 tokens per second)
+0.06.301.776 I slot print_timing: id  4 | task 73 |        eval time =    2270.90 ms /   128 tokens (   17.74 ms per token,    56.37 tokens per second)
+0.06.301.776 I slot print_timing: id  4 | task 73 |       total time =    2733.12 ms /   389 tokens
+0.06.301.777 I slot print_timing: id  4 | task 73 |    graphs reused =        147
+0.06.301.985 I slot      release: id  4 | task 73 | stop processing: n_tokens = 388, truncated = 0
+0.06.302.151 I slot print_timing: id  5 | task 68 | prompt eval time =     462.38 ms /   254 tokens (    1.82 ms per token,   549.33 tokens per second)
+0.06.302.170 I slot print_timing: id  5 | task 68 |        eval time =    2271.09 ms /   128 tokens (   17.74 ms per token,    56.36 tokens per second)
+0.06.302.170 I slot print_timing: id  5 | task 68 |       total time =    2733.47 ms /   382 tokens
+0.06.302.171 I slot print_timing: id  5 | task 68 |    graphs reused =        147
+0.06.302.362 I slot      release: id  5 | task 68 | stop processing: n_tokens = 381, truncated = 0
+0.06.302.536 I slot print_timing: id  6 | task 61 | prompt eval time =     462.54 ms /   263 tokens (    1.76 ms per token,   568.60 tokens per second)
+0.06.302.554 I slot print_timing: id  6 | task 61 |        eval time =    2271.26 ms /   128 tokens (   17.74 ms per token,    56.36 tokens per second)
+0.06.302.554 I slot print_timing: id  6 | task 61 |       total time =    2733.80 ms /   391 tokens
+0.06.302.555 I slot print_timing: id  6 | task 61 |    graphs reused =        147
+0.06.302.770 I slot      release: id  6 | task 61 | stop processing: n_tokens = 390, truncated = 0
+0.06.302.934 I slot print_timing: id  7 | task 67 | prompt eval time =     462.67 ms /   258 tokens (    1.79 ms per token,   557.63 tokens per second)
+0.06.302.956 I slot print_timing: id  7 | task 67 |        eval time =    2271.47 ms /   128 tokens (   17.75 ms per token,    56.35 tokens per second)
+0.06.302.957 I slot print_timing: id  7 | task 67 |       total time =    2734.14 ms /   386 tokens
+0.06.302.957 I slot print_timing: id  7 | task 67 |    graphs reused =        147
+0.06.303.275 I slot      release: id  7 | task 67 | stop processing: n_tokens = 385, truncated = 0
+0.06.303.442 I slot print_timing: id  8 | task 66 | prompt eval time =     462.81 ms /   258 tokens (    1.79 ms per token,   557.47 tokens per second)
+0.06.303.460 I slot print_timing: id  8 | task 66 |        eval time =    2271.79 ms /   128 tokens (   17.75 ms per token,    56.34 tokens per second)
+0.06.303.460 I slot print_timing: id  8 | task 66 |       total time =    2734.59 ms /   386 tokens
+0.06.303.460 I slot print_timing: id  8 | task 66 |    graphs reused =        147
+0.06.303.649 I slot      release: id  8 | task 66 | stop processing: n_tokens = 385, truncated = 0
+0.06.303.817 I slot print_timing: id  9 | task 64 | prompt eval time =     462.94 ms /   260 tokens (    1.78 ms per token,   561.63 tokens per second)
+0.06.303.837 I slot print_timing: id  9 | task 64 |        eval time =    2271.97 ms /   128 tokens (   17.75 ms per token,    56.34 tokens per second)
+0.06.303.838 I slot print_timing: id  9 | task 64 |       total time =    2734.91 ms /   388 tokens
+0.06.303.838 I slot print_timing: id  9 | task 64 |    graphs reused =        147
+0.06.304.178 I slot      release: id  9 | task 64 | stop processing: n_tokens = 387, truncated = 0
+0.06.304.347 I slot print_timing: id 10 | task 62 | prompt eval time =     463.08 ms /   259 tokens (    1.79 ms per token,   559.30 tokens per second)
+0.06.304.364 I slot print_timing: id 10 | task 62 |        eval time =    2272.30 ms /   128 tokens (   17.75 ms per token,    56.33 tokens per second)
+0.06.304.365 I slot print_timing: id 10 | task 62 |       total time =    2735.38 ms /   387 tokens
+0.06.304.365 I slot print_timing: id 10 | task 62 |    graphs reused =        147
+0.06.304.676 I slot      release: id 10 | task 62 | stop processing: n_tokens = 386, truncated = 0
+0.06.304.846 I slot print_timing: id 11 | task 65 | prompt eval time =     463.21 ms /   263 tokens (    1.76 ms per token,   567.78 tokens per second)
+0.06.304.868 I slot print_timing: id 11 | task 65 |        eval time =    2272.61 ms /   128 tokens (   17.75 ms per token,    56.32 tokens per second)
+0.06.304.868 I slot print_timing: id 11 | task 65 |       total time =    2735.82 ms /   391 tokens
+0.06.304.868 I slot print_timing: id 11 | task 65 |    graphs reused =        147
+0.06.305.168 I slot      release: id 11 | task 65 | stop processing: n_tokens = 390, truncated = 0
+0.06.305.337 I slot print_timing: id 12 | task 60 | prompt eval time =     463.34 ms /   257 tokens (    1.80 ms per token,   554.67 tokens per second)
+0.06.305.357 I slot print_timing: id 12 | task 60 |        eval time =    2272.91 ms /   128 tokens (   17.76 ms per token,    56.32 tokens per second)
+0.06.305.358 I slot print_timing: id 12 | task 60 |       total time =    2736.25 ms /   385 tokens
+0.06.305.358 I slot print_timing: id 12 | task 60 |    graphs reused =        147
+0.06.305.600 I slot      release: id 12 | task 60 | stop processing: n_tokens = 384, truncated = 0
+0.06.305.763 I slot print_timing: id 13 | task 63 | prompt eval time =     463.47 ms /   263 tokens (    1.76 ms per token,   567.45 tokens per second)
+0.06.305.782 I slot print_timing: id 13 | task 63 |        eval time =    2273.14 ms /   128 tokens (   17.76 ms per token,    56.31 tokens per second)
+0.06.305.783 I slot print_timing: id 13 | task 63 |       total time =    2736.62 ms /   391 tokens
+0.06.305.783 I slot print_timing: id 13 | task 63 |    graphs reused =        147
+0.06.305.981 I slot      release: id 13 | task 63 | stop processing: n_tokens = 390, truncated = 0
+0.06.306.139 I slot print_timing: id 14 | task 55 | prompt eval time =     464.29 ms /   256 tokens (    1.81 ms per token,   551.38 tokens per second)
+0.06.306.158 I slot print_timing: id 14 | task 55 |        eval time =    2272.64 ms /   128 tokens (   17.76 ms per token,    56.32 tokens per second)
+0.06.306.158 I slot print_timing: id 14 | task 55 |       total time =    2736.93 ms /   384 tokens
+0.06.306.159 I slot print_timing: id 14 | task 55 |    graphs reused =        147
+0.06.306.419 I slot      release: id 14 | task 55 | stop processing: n_tokens = 383, truncated = 0
+0.06.320.533 I slot print_timing: id 15 | task 54 | prompt eval time =     946.40 ms /   254 tokens (    3.73 ms per token,   268.38 tokens per second)
+0.06.320.557 I slot print_timing: id 15 | task 54 |        eval time =    1804.86 ms /   128 tokens (   14.10 ms per token,    70.92 tokens per second)
+0.06.320.557 I slot print_timing: id 15 | task 54 |       total time =    2751.26 ms /   382 tokens
+0.06.320.558 I slot print_timing: id 15 | task 54 |    graphs reused =        147
+0.06.321.055 I slot      release: id 15 | task 54 | stop processing: n_tokens = 381, truncated = 0
+0.06.321.210 I slot print_timing: id 16 | task 59 | prompt eval time =     483.02 ms /   264 tokens (    1.83 ms per token,   546.56 tokens per second)
+0.06.321.229 I slot print_timing: id 16 | task 59 |        eval time =    1804.62 ms /   128 tokens (   14.10 ms per token,    70.93 tokens per second)
+0.06.321.229 I slot print_timing: id 16 | task 59 |       total time =    2287.64 ms /   392 tokens
+0.06.321.230 I slot print_timing: id 16 | task 59 |    graphs reused =        147
+0.06.321.410 I slot      release: id 16 | task 59 | stop processing: n_tokens = 391, truncated = 0
+0.06.321.562 I slot print_timing: id 17 | task 58 | prompt eval time =     483.85 ms /   256 tokens (    1.89 ms per token,   529.09 tokens per second)
+0.06.321.581 I slot print_timing: id 17 | task 58 |        eval time =    1804.08 ms /   128 tokens (   14.09 ms per token,    70.95 tokens per second)
+0.06.321.581 I slot print_timing: id 17 | task 58 |       total time =    2287.93 ms /   384 tokens
+0.06.321.582 I slot print_timing: id 17 | task 58 |    graphs reused =        147
+0.06.321.772 I slot      release: id 17 | task 58 | stop processing: n_tokens = 383, truncated = 0
+0.06.321.923 I slot print_timing: id 18 | task 56 | prompt eval time =     484.61 ms /   257 tokens (    1.89 ms per token,   530.32 tokens per second)
+0.06.321.944 I slot print_timing: id 18 | task 56 |        eval time =    1803.63 ms /   128 tokens (   14.09 ms per token,    70.97 tokens per second)
+0.06.321.945 I slot print_timing: id 18 | task 56 |       total time =    2288.24 ms /   385 tokens
+0.06.321.945 I slot print_timing: id 18 | task 56 |    graphs reused =        147
+0.06.322.122 I slot      release: id 18 | task 56 | stop processing: n_tokens = 384, truncated = 0
+0.06.322.278 I slot print_timing: id 19 | task 53 | prompt eval time =     485.43 ms /   262 tokens (    1.85 ms per token,   539.73 tokens per second)
+0.06.322.300 I slot print_timing: id 19 | task 53 |        eval time =    1803.11 ms /   128 tokens (   14.09 ms per token,    70.99 tokens per second)
+0.06.322.300 I slot print_timing: id 19 | task 53 |       total time =    2288.54 ms /   390 tokens
+0.06.322.300 I slot print_timing: id 19 | task 53 |    graphs reused =        147
+0.06.322.573 I slot      release: id 19 | task 53 | stop processing: n_tokens = 389, truncated = 0
+0.06.322.762 I slot print_timing: id 20 | task 51 | prompt eval time =     486.16 ms /   267 tokens (    1.82 ms per token,   549.21 tokens per second)
+0.06.322.765 I slot print_timing: id 20 | task 51 |        eval time =    1802.81 ms /   128 tokens (   14.08 ms per token,    71.00 tokens per second)
+0.06.322.766 I slot print_timing: id 20 | task 51 |       total time =    2288.97 ms /   395 tokens
+0.06.322.766 I slot print_timing: id 20 | task 51 |    graphs reused =        147
+0.06.322.965 I slot      release: id 20 | task 51 | stop processing: n_tokens = 394, truncated = 0
+0.06.323.133 I slot print_timing: id 21 | task 48 | prompt eval time =     486.93 ms /   265 tokens (    1.84 ms per token,   544.23 tokens per second)
+0.06.323.152 I slot print_timing: id 21 | task 48 |        eval time =    1802.36 ms /   128 tokens (   14.08 ms per token,    71.02 tokens per second)
+0.06.323.153 I slot print_timing: id 21 | task 48 |       total time =    2289.28 ms /   393 tokens
+0.06.323.153 I slot print_timing: id 21 | task 48 |    graphs reused =        147
+0.06.323.343 I slot      release: id 21 | task 48 | stop processing: n_tokens = 392, truncated = 0
+0.06.323.499 I slot print_timing: id 22 | task 52 | prompt eval time =     487.76 ms /   261 tokens (    1.87 ms per token,   535.10 tokens per second)
+0.06.323.518 I slot print_timing: id 22 | task 52 |        eval time =    1801.84 ms /   128 tokens (   14.08 ms per token,    71.04 tokens per second)
+0.06.323.519 I slot print_timing: id 22 | task 52 |       total time =    2289.60 ms /   389 tokens
+0.06.323.519 I slot print_timing: id 22 | task 52 |    graphs reused =        147
+0.06.323.759 I slot      release: id 22 | task 52 | stop processing: n_tokens = 388, truncated = 0
+0.06.323.934 I slot print_timing: id 23 | task 57 | prompt eval time =     488.49 ms /   258 tokens (    1.89 ms per token,   528.16 tokens per second)
+0.06.323.953 I slot print_timing: id 23 | task 57 |        eval time =    1801.49 ms /   128 tokens (   14.07 ms per token,    71.05 tokens per second)
+0.06.323.953 I slot print_timing: id 23 | task 57 |       total time =    2289.98 ms /   386 tokens
+0.06.323.954 I slot print_timing: id 23 | task 57 |    graphs reused =        147
+0.06.324.247 I slot      release: id 23 | task 57 | stop processing: n_tokens = 385, truncated = 0
+0.06.324.420 I slot print_timing: id 24 | task 47 | prompt eval time =     489.27 ms /   258 tokens (    1.90 ms per token,   527.32 tokens per second)
+0.06.324.440 I slot print_timing: id 24 | task 47 |        eval time =    1801.14 ms /   128 tokens (   14.07 ms per token,    71.07 tokens per second)
+0.06.324.440 I slot print_timing: id 24 | task 47 |       total time =    2290.41 ms /   386 tokens
+0.06.324.440 I slot print_timing: id 24 | task 47 |    graphs reused =        147
+0.06.324.789 I slot      release: id 24 | task 47 | stop processing: n_tokens = 385, truncated = 0
+0.06.324.956 I slot print_timing: id 25 | task 46 | prompt eval time =     490.05 ms /   260 tokens (    1.88 ms per token,   530.56 tokens per second)
+0.06.324.976 I slot print_timing: id 25 | task 46 |        eval time =    1800.84 ms /   128 tokens (   14.07 ms per token,    71.08 tokens per second)
+0.06.324.977 I slot print_timing: id 25 | task 46 |       total time =    2290.89 ms /   388 tokens
+0.06.324.977 I slot print_timing: id 25 | task 46 |    graphs reused =        147
+0.06.325.356 I slot      release: id 25 | task 46 | stop processing: n_tokens = 387, truncated = 0
+0.06.325.521 I slot print_timing: id 26 | task 45 | prompt eval time =     490.77 ms /   265 tokens (    1.85 ms per token,   539.97 tokens per second)
+0.06.325.543 I slot print_timing: id 26 | task 45 |        eval time =    1800.63 ms /   128 tokens (   14.07 ms per token,    71.09 tokens per second)
+0.06.325.543 I slot print_timing: id 26 | task 45 |       total time =    2291.40 ms /   393 tokens
+0.06.325.543 I slot print_timing: id 26 | task 45 |    graphs reused =        147
+0.06.325.849 I slot      release: id 26 | task 45 | stop processing: n_tokens = 392, truncated = 0
+0.06.326.021 I slot print_timing: id 27 | task 44 | prompt eval time =     491.54 ms /   265 tokens (    1.85 ms per token,   539.13 tokens per second)
+0.06.326.040 I slot print_timing: id 27 | task 44 |        eval time =    1800.31 ms /   128 tokens (   14.06 ms per token,    71.10 tokens per second)
+0.06.326.041 I slot print_timing: id 27 | task 44 |       total time =    2291.84 ms /   393 tokens
+0.06.326.041 I slot print_timing: id 27 | task 44 |    graphs reused =        147
+0.06.326.312 I slot      release: id 27 | task 44 | stop processing: n_tokens = 392, truncated = 0
+0.06.326.485 I slot print_timing: id 28 | task 49 | prompt eval time =     492.34 ms /   262 tokens (    1.88 ms per token,   532.15 tokens per second)
+0.06.326.505 I slot print_timing: id 28 | task 49 |        eval time =    1799.91 ms /   128 tokens (   14.06 ms per token,    71.11 tokens per second)
+0.06.326.505 I slot print_timing: id 28 | task 49 |       total time =    2292.26 ms /   390 tokens
+0.06.326.506 I slot print_timing: id 28 | task 49 |    graphs reused =        147
+0.06.326.801 I slot      release: id 28 | task 49 | stop processing: n_tokens = 389, truncated = 0
+0.06.326.980 I slot print_timing: id 29 | task 43 | prompt eval time =     493.19 ms /   259 tokens (    1.90 ms per token,   525.15 tokens per second)
+0.06.326.998 I slot print_timing: id 29 | task 43 |        eval time =    1799.52 ms /   128 tokens (   14.06 ms per token,    71.13 tokens per second)
+0.06.326.999 I slot print_timing: id 29 | task 43 |       total time =    2292.70 ms /   387 tokens
+0.06.326.999 I slot print_timing: id 29 | task 43 |    graphs reused =        147
+0.06.327.295 I slot      release: id 29 | task 43 | stop processing: n_tokens = 386, truncated = 0
+0.06.327.461 I slot print_timing: id 30 | task 50 | prompt eval time =     494.02 ms /   263 tokens (    1.88 ms per token,   532.36 tokens per second)
+0.06.327.482 I slot print_timing: id 30 | task 50 |        eval time =    1799.11 ms /   128 tokens (   14.06 ms per token,    71.15 tokens per second)
+0.06.327.482 I slot print_timing: id 30 | task 50 |       total time =    2293.13 ms /   391 tokens
+0.06.327.482 I slot print_timing: id 30 | task 50 |    graphs reused =        147
+0.06.327.743 I slot      release: id 30 | task 50 | stop processing: n_tokens = 390, truncated = 0
+0.06.327.910 I slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 80937265034
+0.06.342.902 I slot launch_slot_: id  0 | task 203 | processing task, is_child = 0
+0.06.770.540 I slot get_availabl: id  1 | task -1 | selected slot by LRU, t_last = 80937265496
+0.06.770.648 I slot launch_slot_: id  1 | task 204 | processing task, is_child = 0
+0.06.771.852 I slot get_availabl: id  2 | task -1 | selected slot by LRU, t_last = 80937266442
+0.06.771.920 I slot launch_slot_: id  2 | task 205 | processing task, is_child = 0
+0.06.773.080 I slot get_availabl: id  3 | task -1 | selected slot by LRU, t_last = 80937266872
+0.06.773.144 I slot launch_slot_: id  3 | task 206 | processing task, is_child = 0
+0.06.774.226 I slot get_availabl: id  4 | task -1 | selected slot by LRU, t_last = 80937267266
+0.06.774.293 I slot launch_slot_: id  4 | task 207 | processing task, is_child = 0
+0.06.775.364 I slot get_availabl: id  5 | task -1 | selected slot by LRU, t_last = 80937267646
+0.06.775.435 I slot launch_slot_: id  5 | task 208 | processing task, is_child = 0
+0.06.776.447 I slot get_availabl: id  6 | task -1 | selected slot by LRU, t_last = 80937268046
+0.06.776.521 I slot launch_slot_: id  6 | task 209 | processing task, is_child = 0
+0.06.777.446 I slot get_availabl: id  7 | task -1 | selected slot by LRU, t_last = 80937268560
+0.06.777.516 I slot launch_slot_: id  7 | task 210 | processing task, is_child = 0
+0.06.778.443 I slot get_availabl: id  8 | task -1 | selected slot by LRU, t_last = 80937268931
+0.06.778.509 I slot launch_slot_: id  8 | task 211 | processing task, is_child = 0
+0.06.779.399 I slot get_availabl: id  9 | task -1 | selected slot by LRU, t_last = 80937269460
+0.06.779.468 I slot launch_slot_: id  9 | task 212 | processing task, is_child = 0
+0.06.780.300 I slot get_availabl: id 10 | task -1 | selected slot by LRU, t_last = 80937269959
+0.06.780.367 I slot launch_slot_: id 10 | task 213 | processing task, is_child = 0
+0.06.781.184 I slot get_availabl: id 11 | task -1 | selected slot by LRU, t_last = 80937270450
+0.06.781.252 I slot launch_slot_: id 11 | task 214 | processing task, is_child = 0
+0.06.782.029 I slot get_availabl: id 12 | task -1 | selected slot by LRU, t_last = 80937270882
+0.06.782.094 I slot launch_slot_: id 12 | task 215 | processing task, is_child = 0
+0.06.782.860 I slot get_availabl: id 13 | task -1 | selected slot by LRU, t_last = 80937271263
+0.06.782.922 I slot launch_slot_: id 13 | task 216 | processing task, is_child = 0
+0.06.783.599 I slot get_availabl: id 14 | task -1 | selected slot by LRU, t_last = 80937271701
+0.06.783.663 I slot launch_slot_: id 14 | task 217 | processing task, is_child = 0
+0.06.784.262 I slot get_availabl: id 15 | task -1 | selected slot by LRU, t_last = 80937286337
+0.06.784.325 I slot launch_slot_: id 15 | task 218 | processing task, is_child = 0
+0.06.784.897 I slot get_availabl: id 16 | task -1 | selected slot by LRU, t_last = 80937286692
+0.06.784.974 I slot launch_slot_: id 16 | task 219 | processing task, is_child = 0
+0.06.785.574 I slot get_availabl: id 17 | task -1 | selected slot by LRU, t_last = 80937287053
+0.06.785.642 I slot launch_slot_: id 17 | task 220 | processing task, is_child = 0
+0.06.786.208 I slot get_availabl: id 18 | task -1 | selected slot by LRU, t_last = 80937287407
+0.06.786.276 I slot launch_slot_: id 18 | task 221 | processing task, is_child = 0
+0.06.786.824 I slot get_availabl: id 19 | task -1 | selected slot by LRU, t_last = 80937287858
+0.06.786.921 I slot launch_slot_: id 19 | task 222 | processing task, is_child = 0
+0.06.787.413 I slot get_availabl: id 20 | task -1 | selected slot by LRU, t_last = 80937288250
+0.06.787.491 I slot launch_slot_: id 20 | task 223 | processing task, is_child = 0
+0.06.787.942 I slot get_availabl: id 21 | task -1 | selected slot by LRU, t_last = 80937288625
+0.06.788.011 I slot launch_slot_: id 21 | task 224 | processing task, is_child = 0
+0.06.788.419 I slot get_availabl: id 22 | task -1 | selected slot by LRU, t_last = 80937289044
+0.06.788.488 I slot launch_slot_: id 22 | task 225 | processing task, is_child = 0
+0.06.788.805 I slot get_availabl: id 23 | task -1 | selected slot by LRU, t_last = 80937289528
+0.06.788.868 I slot launch_slot_: id 23 | task 226 | processing task, is_child = 0
+0.06.789.159 I slot get_availabl: id 24 | task -1 | selected slot by LRU, t_last = 80937290071
+0.06.789.224 I slot launch_slot_: id 24 | task 227 | processing task, is_child = 0
+0.06.789.473 I slot get_availabl: id 25 | task -1 | selected slot by LRU, t_last = 80937290638
+0.06.789.536 I slot launch_slot_: id 25 | task 228 | processing task, is_child = 0
+0.06.789.752 I slot get_availabl: id 26 | task -1 | selected slot by LRU, t_last = 80937291131
+0.06.789.818 I slot launch_slot_: id 26 | task 229 | processing task, is_child = 0
+0.06.789.979 I slot get_availabl: id 27 | task -1 | selected slot by LRU, t_last = 80937291594
+0.06.790.041 I slot launch_slot_: id 27 | task 230 | processing task, is_child = 0
+0.06.790.178 I slot get_availabl: id 28 | task -1 | selected slot by LRU, t_last = 80937292086
+0.06.790.240 I slot launch_slot_: id 28 | task 231 | processing task, is_child = 0
+0.06.790.335 I slot get_availabl: id 29 | task -1 | selected slot by LRU, t_last = 80937292577
+0.06.790.404 I slot launch_slot_: id 29 | task 232 | processing task, is_child = 0
+0.06.790.459 I slot get_availabl: id 30 | task -1 | selected slot by LRU, t_last = 80937293025
+0.06.790.529 I slot launch_slot_: id 30 | task 233 | processing task, is_child = 0
+0.07.271.604 I slot print_timing: id 31 | task 42 | prompt eval time =     531.89 ms /   264 tokens (    2.01 ms per token,   496.34 tokens per second)
+0.07.271.630 I slot print_timing: id 31 | task 42 |        eval time =    2705.33 ms /   128 tokens (   21.14 ms per token,    47.31 tokens per second)
+0.07.271.631 I slot print_timing: id 31 | task 42 |       total time =    3237.22 ms /   392 tokens
+0.07.271.632 I slot print_timing: id 31 | task 42 |    graphs reused =        152
+0.07.272.175 I slot      release: id 31 | task 42 | stop processing: n_tokens = 391, truncated = 0
+0.07.739.258 I slot get_availabl: id 31 | task -1 | selected slot by LRU, t_last = 80938237457
+0.07.753.906 I slot launch_slot_: id 31 | task 236 | processing task, is_child = 0
+0.09.506.638 I slot print_timing: id  0 | task 203 | prompt eval time =     478.12 ms /   258 tokens (    1.85 ms per token,   539.61 tokens per second)
+0.09.506.664 I slot print_timing: id  0 | task 203 |        eval time =    2237.96 ms /   128 tokens (   17.48 ms per token,    57.20 tokens per second)
+0.09.506.665 I slot print_timing: id  0 | task 203 |       total time =    2716.08 ms /   386 tokens
+0.09.506.666 I slot print_timing: id  0 | task 203 |    graphs reused =        281
+0.09.507.237 I slot      release: id  0 | task 203 | stop processing: n_tokens = 385, truncated = 0
+0.09.507.423 I slot print_timing: id  1 | task 204 | prompt eval time =     478.27 ms /   262 tokens (    1.83 ms per token,   547.81 tokens per second)
+0.09.507.442 I slot print_timing: id  1 | task 204 |        eval time =    2238.53 ms /   128 tokens (   17.49 ms per token,    57.18 tokens per second)
+0.09.507.442 I slot print_timing: id  1 | task 204 |       total time =    2716.80 ms /   390 tokens
+0.09.507.442 I slot print_timing: id  1 | task 204 |    graphs reused =        281
+0.09.507.672 I slot      release: id  1 | task 204 | stop processing: n_tokens = 389, truncated = 0
+0.09.507.847 I slot print_timing: id  2 | task 205 | prompt eval time =     478.41 ms /   256 tokens (    1.87 ms per token,   535.10 tokens per second)
+0.09.507.866 I slot print_timing: id  2 | task 205 |        eval time =    2238.76 ms /   128 tokens (   17.49 ms per token,    57.17 tokens per second)
+0.09.507.866 I slot print_timing: id  2 | task 205 |       total time =    2717.18 ms /   384 tokens
+0.09.507.867 I slot print_timing: id  2 | task 205 |    graphs reused =        281
+0.09.508.069 I slot      release: id  2 | task 205 | stop processing: n_tokens = 383, truncated = 0
+0.09.508.246 I slot print_timing: id  3 | task 206 | prompt eval time =     478.55 ms /   257 tokens (    1.86 ms per token,   537.03 tokens per second)
+0.09.508.265 I slot print_timing: id  3 | task 206 |        eval time =    2238.97 ms /   128 tokens (   17.49 ms per token,    57.17 tokens per second)
+0.09.508.266 I slot print_timing: id  3 | task 206 |       total time =    2717.53 ms /   385 tokens
+0.09.508.266 I slot print_timing: id  3 | task 206 |    graphs reused =        281
+0.09.508.519 I slot      release: id  3 | task 206 | stop processing: n_tokens = 384, truncated = 0
+0.09.508.689 I slot print_timing: id  4 | task 207 | prompt eval time =     478.67 ms /   264 tokens (    1.81 ms per token,   551.53 tokens per second)
+0.09.508.707 I slot print_timing: id  4 | task 207 |        eval time =    2239.22 ms /   128 tokens (   17.49 ms per token,    57.16 tokens per second)
+0.09.508.707 I slot print_timing: id  4 | task 207 |       total time =    2717.89 ms /   392 tokens
+0.09.508.708 I slot print_timing: id  4 | task 207 |    graphs reused =        281
+0.09.508.930 I slot      release: id  4 | task 207 | stop processing: n_tokens = 391, truncated = 0
+0.09.509.098 I slot print_timing: id  5 | task 208 | prompt eval time =     478.81 ms /   258 tokens (    1.86 ms per token,   538.83 tokens per second)
+0.09.509.116 I slot print_timing: id  5 | task 208 |        eval time =    2239.44 ms /   128 tokens (   17.50 ms per token,    57.16 tokens per second)
+0.09.509.117 I slot print_timing: id  5 | task 208 |       total time =    2718.25 ms /   386 tokens
+0.09.509.117 I slot print_timing: id  5 | task 208 |    graphs reused =        281
+0.09.509.497 I slot      release: id  5 | task 208 | stop processing: n_tokens = 385, truncated = 0
+0.09.509.670 I slot print_timing: id  6 | task 209 | prompt eval time =     478.97 ms /   271 tokens (    1.77 ms per token,   565.80 tokens per second)
+0.09.509.689 I slot print_timing: id  6 | task 209 |        eval time =    2239.81 ms /   128 tokens (   17.50 ms per token,    57.15 tokens per second)
+0.09.509.689 I slot print_timing: id  6 | task 209 |       total time =    2718.78 ms /   399 tokens
+0.09.509.690 I slot print_timing: id  6 | task 209 |    graphs reused =        281
+0.09.509.931 I slot      release: id  6 | task 209 | stop processing: n_tokens = 398, truncated = 0
+0.09.510.100 I slot print_timing: id  7 | task 210 | prompt eval time =     479.11 ms /   259 tokens (    1.85 ms per token,   540.58 tokens per second)
+0.09.510.119 I slot print_timing: id  7 | task 210 |        eval time =    2240.03 ms /   128 tokens (   17.50 ms per token,    57.14 tokens per second)
+0.09.510.119 I slot print_timing: id  7 | task 210 |       total time =    2719.14 ms /   387 tokens
+0.09.510.120 I slot print_timing: id  7 | task 210 |    graphs reused =        281
+0.09.510.293 I slot      release: id  7 | task 210 | stop processing: n_tokens = 386, truncated = 0
+0.09.510.461 I slot print_timing: id  8 | task 211 | prompt eval time =     479.26 ms /   263 tokens (    1.82 ms per token,   548.77 tokens per second)
+0.09.510.479 I slot print_timing: id  8 | task 211 |        eval time =    2240.20 ms /   128 tokens (   17.50 ms per token,    57.14 tokens per second)
+0.09.510.480 I slot print_timing: id  8 | task 211 |       total time =    2719.46 ms /   391 tokens
+0.09.510.480 I slot print_timing: id  8 | task 211 |    graphs reused =        281
+0.09.510.775 I slot      release: id  8 | task 211 | stop processing: n_tokens = 390, truncated = 0
+0.09.510.954 I slot print_timing: id  9 | task 212 | prompt eval time =     479.40 ms /   265 tokens (    1.81 ms per token,   552.78 tokens per second)
+0.09.510.976 I slot print_timing: id  9 | task 212 |        eval time =    2240.51 ms /   128 tokens (   17.50 ms per token,    57.13 tokens per second)
+0.09.510.977 I slot print_timing: id  9 | task 212 |       total time =    2719.90 ms /   393 tokens
+0.09.510.977 I slot print_timing: id  9 | task 212 |    graphs reused =        281
+0.09.511.307 I slot      release: id  9 | task 212 | stop processing: n_tokens = 392, truncated = 0
+0.09.511.475 I slot print_timing: id 10 | task 213 | prompt eval time =     479.54 ms /   257 tokens (    1.87 ms per token,   535.93 tokens per second)
+0.09.511.493 I slot print_timing: id 10 | task 213 |        eval time =    2240.83 ms /   128 tokens (   17.51 ms per token,    57.12 tokens per second)
+0.09.511.494 I slot print_timing: id 10 | task 213 |       total time =    2720.37 ms /   385 tokens
+0.09.511.494 I slot print_timing: id 10 | task 213 |    graphs reused =        281
+0.09.511.637 I slot      release: id 10 | task 213 | stop processing: n_tokens = 384, truncated = 0
+0.09.511.807 I slot print_timing: id 11 | task 214 | prompt eval time =     479.73 ms /   260 tokens (    1.85 ms per token,   541.98 tokens per second)
+0.09.511.825 I slot print_timing: id 11 | task 214 |        eval time =    2240.94 ms /   128 tokens (   17.51 ms per token,    57.12 tokens per second)
+0.09.511.826 I slot print_timing: id 11 | task 214 |       total time =    2720.66 ms /   388 tokens
+0.09.511.826 I slot print_timing: id 11 | task 214 |    graphs reused =        281
+0.09.512.122 I slot      release: id 11 | task 214 | stop processing: n_tokens = 387, truncated = 0
+0.09.512.285 I slot print_timing: id 12 | task 215 | prompt eval time =     479.89 ms /   261 tokens (    1.84 ms per token,   543.87 tokens per second)
+0.09.512.303 I slot print_timing: id 12 | task 215 |        eval time =    2241.20 ms /   128 tokens (   17.51 ms per token,    57.11 tokens per second)
+0.09.512.304 I slot print_timing: id 12 | task 215 |       total time =    2721.10 ms /   389 tokens
+0.09.512.304 I slot print_timing: id 12 | task 215 |    graphs reused =        281
+0.09.512.522 I slot      release: id 12 | task 215 | stop processing: n_tokens = 388, truncated = 0
+0.09.512.690 I slot print_timing: id 13 | task 216 | prompt eval time =     480.04 ms /   266 tokens (    1.80 ms per token,   554.13 tokens per second)
+0.09.512.708 I slot print_timing: id 13 | task 216 |        eval time =    2241.42 ms /   128 tokens (   17.51 ms per token,    57.11 tokens per second)
+0.09.512.709 I slot print_timing: id 13 | task 216 |       total time =    2721.46 ms /   394 tokens
+0.09.512.709 I slot print_timing: id 13 | task 216 |    graphs reused =        281
+0.09.513.000 I slot      release: id 13 | task 216 | stop processing: n_tokens = 393, truncated = 0
+0.09.513.158 I slot print_timing: id 14 | task 217 | prompt eval time =     480.18 ms /   259 tokens (    1.85 ms per token,   539.38 tokens per second)
+0.09.513.176 I slot print_timing: id 14 | task 217 |        eval time =    2241.70 ms /   128 tokens (   17.51 ms per token,    57.10 tokens per second)
+0.09.513.177 I slot print_timing: id 14 | task 217 |       total time =    2721.88 ms /   387 tokens
+0.09.513.177 I slot print_timing: id 14 | task 217 |    graphs reused =        281
+0.09.513.444 I slot      release: id 14 | task 217 | stop processing: n_tokens = 386, truncated = 0
+0.09.527.274 I slot print_timing: id 15 | task 218 | prompt eval time =     944.88 ms /   261 tokens (    3.62 ms per token,   276.23 tokens per second)
+0.09.527.296 I slot print_timing: id 15 | task 218 |        eval time =    1791.07 ms /   128 tokens (   13.99 ms per token,    71.47 tokens per second)
+0.09.527.297 I slot print_timing: id 15 | task 218 |       total time =    2735.94 ms /   389 tokens
+0.09.527.297 I slot print_timing: id 15 | task 218 |    graphs reused =        281
+0.09.527.598 I slot      release: id 15 | task 218 | stop processing: n_tokens = 388, truncated = 0
+0.09.527.757 I slot print_timing: id 16 | task 219 | prompt eval time =     464.19 ms /   265 tokens (    1.75 ms per token,   570.89 tokens per second)
+0.09.527.775 I slot print_timing: id 16 | task 219 |        eval time =    1791.32 ms /   128 tokens (   13.99 ms per token,    71.46 tokens per second)
+0.09.527.776 I slot print_timing: id 16 | task 219 |       total time =    2255.50 ms /   393 tokens
+0.09.527.776 I slot print_timing: id 16 | task 219 |    graphs reused =        281
+0.09.528.013 I slot      release: id 16 | task 219 | stop processing: n_tokens = 392, truncated = 0
+0.09.528.171 I slot print_timing: id 17 | task 220 | prompt eval time =     464.31 ms /   259 tokens (    1.79 ms per token,   557.82 tokens per second)
+0.09.528.190 I slot print_timing: id 17 | task 220 |        eval time =    1791.54 ms /   128 tokens (   14.00 ms per token,    71.45 tokens per second)
+0.09.528.190 I slot print_timing: id 17 | task 220 |       total time =    2255.84 ms /   387 tokens
+0.09.528.190 I slot print_timing: id 17 | task 220 |    graphs reused =        281
+0.09.528.412 I slot      release: id 17 | task 220 | stop processing: n_tokens = 386, truncated = 0
+0.09.528.568 I slot print_timing: id 18 | task 221 | prompt eval time =     464.43 ms /   259 tokens (    1.79 ms per token,   557.67 tokens per second)
+0.09.528.586 I slot print_timing: id 18 | task 221 |        eval time =    1791.75 ms /   128 tokens (   14.00 ms per token,    71.44 tokens per second)
+0.09.528.587 I slot print_timing: id 18 | task 221 |       total time =    2256.18 ms /   387 tokens
+0.09.528.587 I slot print_timing: id 18 | task 221 |    graphs reused =        281
+0.09.528.796 I slot      release: id 18 | task 221 | stop processing: n_tokens = 386, truncated = 0
+0.09.528.961 I slot print_timing: id 19 | task 222 | prompt eval time =     464.57 ms /   260 tokens (    1.79 ms per token,   559.66 tokens per second)
+0.09.528.980 I slot print_timing: id 19 | task 222 |        eval time =    1791.95 ms /   128 tokens (   14.00 ms per token,    71.43 tokens per second)
+0.09.528.981 I slot print_timing: id 19 | task 222 |       total time =    2256.52 ms /   388 tokens
+0.09.528.981 I slot print_timing: id 19 | task 222 |    graphs reused =        281
+0.09.529.182 I slot      release: id 19 | task 222 | stop processing: n_tokens = 387, truncated = 0
+0.09.529.340 I slot print_timing: id 20 | task 223 | prompt eval time =     464.72 ms /   261 tokens (    1.78 ms per token,   561.63 tokens per second)
+0.09.529.358 I slot print_timing: id 20 | task 223 |        eval time =    1792.12 ms /   128 tokens (   14.00 ms per token,    71.42 tokens per second)
+0.09.529.358 I slot print_timing: id 20 | task 223 |       total time =    2256.84 ms /   389 tokens
+0.09.529.359 I slot print_timing: id 20 | task 223 |    graphs reused =        281
+0.09.529.547 I slot      release: id 20 | task 223 | stop processing: n_tokens = 388, truncated = 0
+0.09.529.704 I slot print_timing: id 21 | task 224 | prompt eval time =     464.87 ms /   258 tokens (    1.80 ms per token,   554.99 tokens per second)
+0.09.529.723 I slot print_timing: id 21 | task 224 |        eval time =    1792.28 ms /   128 tokens (   14.00 ms per token,    71.42 tokens per second)
+0.09.529.723 I slot print_timing: id 21 | task 224 |       total time =    2257.15 ms /   386 tokens
+0.09.529.724 I slot print_timing: id 21 | task 224 |    graphs reused =        281
+0.09.529.899 I slot      release: id 21 | task 224 | stop processing: n_tokens = 385, truncated = 0
+0.09.530.050 I slot print_timing: id 22 | task 225 | prompt eval time =     465.00 ms /   265 tokens (    1.75 ms per token,   569.89 tokens per second)
+0.09.530.069 I slot print_timing: id 22 | task 225 |        eval time =    1792.43 ms /   128 tokens (   14.00 ms per token,    71.41 tokens per second)
+0.09.530.069 I slot print_timing: id 22 | task 225 |       total time =    2257.43 ms /   393 tokens
+0.09.530.069 I slot print_timing: id 22 | task 225 |    graphs reused =        281
+0.09.530.233 I slot      release: id 22 | task 225 | stop processing: n_tokens = 392, truncated = 0
+0.09.530.401 I slot print_timing: id 23 | task 226 | prompt eval time =     465.14 ms /   256 tokens (    1.82 ms per token,   550.38 tokens per second)
+0.09.530.420 I slot print_timing: id 23 | task 226 |        eval time =    1792.59 ms /   128 tokens (   14.00 ms per token,    71.41 tokens per second)
+0.09.530.421 I slot print_timing: id 23 | task 226 |       total time =    2257.73 ms /   384 tokens
+0.09.530.421 I slot print_timing: id 23 | task 226 |    graphs reused =        281
+0.09.530.574 I slot      release: id 23 | task 226 | stop processing: n_tokens = 383, truncated = 0
+0.09.530.763 I slot print_timing: id 24 | task 227 | prompt eval time =     465.28 ms /   263 tokens (    1.77 ms per token,   565.25 tokens per second)
+0.09.530.778 I slot print_timing: id 24 | task 227 |        eval time =    1792.76 ms /   128 tokens (   14.01 ms per token,    71.40 tokens per second)
+0.09.530.778 I slot print_timing: id 24 | task 227 |       total time =    2258.04 ms /   391 tokens
+0.09.530.778 I slot print_timing: id 24 | task 227 |    graphs reused =        281
+0.09.530.915 I slot      release: id 24 | task 227 | stop processing: n_tokens = 390, truncated = 0
+0.09.531.089 I slot print_timing: id 25 | task 228 | prompt eval time =     465.42 ms /   263 tokens (    1.77 ms per token,   565.08 tokens per second)
+0.09.531.110 I slot print_timing: id 25 | task 228 |        eval time =    1792.89 ms /   128 tokens (   14.01 ms per token,    71.39 tokens per second)
+0.09.531.111 I slot print_timing: id 25 | task 228 |       total time =    2258.31 ms /   391 tokens
+0.09.531.111 I slot print_timing: id 25 | task 228 |    graphs reused =        281
+0.09.531.234 I slot      release: id 25 | task 228 | stop processing: n_tokens = 390, truncated = 0
+0.09.531.403 I slot print_timing: id 26 | task 229 | prompt eval time =     465.56 ms /   264 tokens (    1.76 ms per token,   567.06 tokens per second)
+0.09.531.423 I slot print_timing: id 26 | task 229 |        eval time =    1793.01 ms /   128 tokens (   14.01 ms per token,    71.39 tokens per second)
+0.09.531.424 I slot print_timing: id 26 | task 229 |       total time =    2258.57 ms /   392 tokens
+0.09.531.424 I slot print_timing: id 26 | task 229 |    graphs reused =        281
+0.09.531.535 I slot      release: id 26 | task 229 | stop processing: n_tokens = 391, truncated = 0
+0.09.531.706 I slot print_timing: id 27 | task 230 | prompt eval time =     465.71 ms /   257 tokens (    1.81 ms per token,   551.84 tokens per second)
+0.09.531.724 I slot print_timing: id 27 | task 230 |        eval time =    1793.10 ms /   128 tokens (   14.01 ms per token,    71.38 tokens per second)
+0.09.531.724 I slot print_timing: id 27 | task 230 |       total time =    2258.82 ms /   385 tokens
+0.09.531.725 I slot print_timing: id 27 | task 230 |    graphs reused =        281
+0.09.531.820 I slot      release: id 27 | task 230 | stop processing: n_tokens = 384, truncated = 0
+0.09.531.997 I slot print_timing: id 28 | task 231 | prompt eval time =     465.89 ms /   262 tokens (    1.78 ms per token,   562.36 tokens per second)
+0.09.532.015 I slot print_timing: id 28 | task 231 |        eval time =    1793.16 ms /   128 tokens (   14.01 ms per token,    71.38 tokens per second)
+0.09.532.016 I slot print_timing: id 28 | task 231 |       total time =    2259.05 ms /   390 tokens
+0.09.532.016 I slot print_timing: id 28 | task 231 |    graphs reused =        281
+0.09.532.099 I slot      release: id 28 | task 231 | stop processing: n_tokens = 389, truncated = 0
+0.09.532.270 I slot print_timing: id 29 | task 232 | prompt eval time =     466.03 ms /   265 tokens (    1.76 ms per token,   568.63 tokens per second)
+0.09.532.288 I slot print_timing: id 29 | task 232 |        eval time =    1793.24 ms /   128 tokens (   14.01 ms per token,    71.38 tokens per second)
+0.09.532.289 I slot print_timing: id 29 | task 232 |       total time =    2259.27 ms /   393 tokens
+0.09.532.289 I slot print_timing: id 29 | task 232 |    graphs reused =        281
+0.09.532.355 I slot      release: id 29 | task 232 | stop processing: n_tokens = 392, truncated = 0
+0.09.532.524 I slot print_timing: id 30 | task 233 | prompt eval time =     466.19 ms /   266 tokens (    1.75 ms per token,   570.58 tokens per second)
+0.09.532.542 I slot print_timing: id 30 | task 233 |        eval time =    1793.28 ms /   128 tokens (   14.01 ms per token,    71.38 tokens per second)
+0.09.532.542 I slot print_timing: id 30 | task 233 |       total time =    2259.47 ms /   394 tokens
+0.09.532.542 I slot print_timing: id 30 | task 233 |    graphs reused =        281
+0.09.532.589 I slot      release: id 30 | task 233 | stop processing: n_tokens = 393, truncated = 0
+0.09.539.595 I slot print_timing: id 31 | task 236 | prompt eval time =      43.78 ms /   259 tokens (    0.17 ms per token,  5915.27 tokens per second)
+0.09.539.616 I slot print_timing: id 31 | task 236 |        eval time =    1741.86 ms /   128 tokens (   13.61 ms per token,    73.48 tokens per second)
+0.09.539.616 I slot print_timing: id 31 | task 236 |       total time =    1785.65 ms /   387 tokens
+0.09.539.617 I slot print_timing: id 31 | task 236 |    graphs reused =        281
+0.09.539.652 I slot      release: id 31 | task 236 | stop processing: n_tokens = 386, truncated = 0
+0.09.560.215 I srv    operator(): operator(): cleaning up before exit...

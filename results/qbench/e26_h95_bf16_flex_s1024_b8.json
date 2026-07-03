@@ -1,0 +1,23 @@
+{
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "bf16",
+  "attn": "flex",
+  "compile": "default",
+  "batch": 8,
+  "seq": 1024,
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "n_local": 14,
+  "n_global": 8,
+  "mem_after_load_mib": 596,
+  "load_s": 5.813659429550171,
+  "gpu_ms_per_batch": 11.608802096048992,
+  "wall_ms_per_batch": 11.708903312683105,
+  "host_overhead_ms": 0.10010121663411375,
+  "tokens_per_s": 705671.4320927319,
+  "samples_per_s": 689.1322579030585,
+  "peak_vram_mib": 736,
+  "fidelity_cosine_mean": 0.9999969005584717,
+  "fidelity_cosine_min": 0.999995231628418
+}

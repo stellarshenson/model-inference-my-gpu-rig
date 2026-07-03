@@ -1,0 +1,26 @@
+{
+  "label": "D_spec_p8_prose",
+  "workload": "prose",
+  "concurrency": 8,
+  "n_requests": 32,
+  "gen_len": 128,
+  "wall_s": 16.937338829040527,
+  "per_stream_tok_s_median": 38.09835774020337,
+  "per_stream_tok_s_mean": 40.70658265063695,
+  "aggregate_gen_tok_s": 241.8325594914034,
+  "aggregate_total_tok_s": 732.7597401972187,
+  "gen_tokens": 4096,
+  "prompt_tokens": 8315,
+  "draft_n_total": 6192,
+  "draft_n_accepted_total": 2489,
+  "draft_acceptance_rate": 0.40197028423772607,
+  "mean_accepted_len_per_draftcall": null,
+  "by_template": {
+    "prose": {
+      "median": 38.09835774020337,
+      "mean": 40.70658265063695,
+      "n": 32
+    }
+  },
+  "ok": true
+}

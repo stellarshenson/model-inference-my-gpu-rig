@@ -1,0 +1,14 @@
+{
+  "label": "E23-H79-p1-draft-isolated",
+  "kind": "llama-server-http",
+  "n_requests": 8,
+  "concurrency": 1,
+  "gen_len": 128,
+  "wall_s": 8.192368745803833,
+  "gen_tokens": 1024,
+  "aggregate_gen_tok_s": 124.99437363882055,
+  "latency_p50_s": 1.0699844360351562,
+  "latency_p95_s": 1.147902488708496,
+  "per_stream_tok_s_median": 127.31449730307205,
+  "ok": true
+}

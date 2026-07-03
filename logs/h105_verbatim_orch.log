@@ -1,0 +1,10 @@
+[ready 576347 1x2s]
+[h105] G0_nospec_p1_verbatim [verbatim c1]: per-stream med 228.4 mean 228.3 | agg gen 210.1 total 682.1 | draft_n 0 acc 0 rate None
+[h105] G0_nospec_p8_verbatim [verbatim c8]: per-stream med 75.2 mean 75.1 | agg gen 493.7 total 1599.6 | draft_n 0 acc 0 rate None
+[ready 576803 1x2s]
+[h105] G_spec_p1_verbatim_iso_n16 [verbatim c1]: per-stream med 353.1 mean 347.1 | agg gen 302.2 total 980.9 | draft_n 2941 acc 2851 rate 0.9693981638898334
+[ready 576963 1x2s]
+[h105] G_spec_p1_verbatim_iso_n32 [verbatim c1]: per-stream med 393.5 mean 377.2 | agg gen 319.8 total 1038.2 | draft_n 3137 acc 2944 rate 0.9384762511954097
+[ready 577197 1x2s]
+[h105] H_spec_p8_verbatim_n16 [verbatim c8]: per-stream med 93.3 mean 105.6 | agg gen 598.9 total 1940.5 | draft_n 3899 acc 3803 rate 0.975378302128751
+[VERBATIM DONE]

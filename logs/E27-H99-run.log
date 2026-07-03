@@ -1,0 +1,13 @@
+=== int8dyn 19:55:48 ===
+[hybrid] NVIDIA RTX PRO 4000 Blackwell cc12.0 | jhu-clsp/mmBERT-base int8dyn compile=default attn=sdpa b32 s256
+[hybrid] OK 265,125 tok/s (30.90 ms) | cosine mean 0.9981 min 0.9979
+=== nvfp4-full 19:56:30 ===
+[hybrid] NVIDIA RTX PRO 4000 Blackwell cc12.0 | jhu-clsp/mmBERT-base nvfp4-full compile=default attn=sdpa b32 s256
+[hybrid] OK 338,725 tok/s (24.18 ms) | cosine mean 0.9870 min 0.9854
+=== hybrid 19:57:02 ===
+[hybrid] NVIDIA RTX PRO 4000 Blackwell cc12.0 | jhu-clsp/mmBERT-base hybrid compile=default attn=sdpa b32 s256
+[hybrid] OK 322,480 tok/s (25.40 ms) | cosine mean 0.9894 min 0.9880
+=== mlp-only 19:57:51 ===
+[hybrid] NVIDIA RTX PRO 4000 Blackwell cc12.0 | jhu-clsp/mmBERT-base mlp-only compile=default attn=sdpa b32 s256
+[hybrid] OK 318,370 tok/s (25.73 ms) | cosine mean 0.9917 min 0.9911
+=== DONE 19:58:21 ===

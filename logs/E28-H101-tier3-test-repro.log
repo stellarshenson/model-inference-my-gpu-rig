@@ -1,0 +1,8 @@
+GPU: NVIDIA RTX PRO 4000 Blackwell (12, 0)
+torch.float16   M=    1 K=4096 N=4096: rel_fro=0.00002 OK
+torch.float16   M=   32 K=4096 N=4096: rel_fro=0.00005 OK
+torch.float16   M= 8192 K=768 N=2304: rel_fro=0.00002 OK
+torch.bfloat16  M=    1 K=4096 N=4096: rel_fro=0.00000 OK
+torch.bfloat16  M=   32 K=4096 N=4096: rel_fro=0.00013 OK
+torch.bfloat16  M= 8192 K=768 N=2304: rel_fro=0.00004 OK
+DONE

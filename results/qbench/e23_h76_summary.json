@@ -1,0 +1,51 @@
+{
+  "hypothesis": "E23-H76",
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "setup": {
+    "servers": {
+      "p6": "CUDA_VISIBLE_DEVICES=1 port 8101 gpu_mem 0.90",
+      "p4": "CUDA_VISIBLE_DEVICES=0 port 8100 gpu_mem 0.90"
+    },
+    "load": "128 concurrent essay streams split 99:29, ~280-token prompts (chunk-capped 384-word builder), 128-token gens, 6 waves, OpenAI /v1/completions, ignore_eos, temp 0",
+    "harness": "qbench_dp2.py"
+  },
+  "combined_gen_tok_s": {
+    "run1_cold": 7684.739804679533,
+    "run2": 9425.419699565202,
+    "run3": 9285.973018268476,
+    "best_steady": 9425.419699565202
+  },
+  "per_server_corun_tok_s": {
+    "p6": [
+      7016.139247499854,
+      7290.771871847737,
+      7182.258541993145
+    ],
+    "p4": [
+      1741.1104664151112,
+      2392.6182201942934,
+      2388.7800299294527
+    ]
+  },
+  "solo_http_controls_tok_s": {
+    "p6_conc99": 7176.376827487502,
+    "p4_conc29": 2411.6200171026153,
+    "sum": 9587.996844590118
+  },
+  "baselines": {
+    "recorded_offline_sum": 12141.0,
+    "p6_b128_offline_E17_H53": 9355.0,
+    "p4_offline": 2786.0,
+    "confirm_bar_0p90x": 10926.9,
+    "catastrophic_bar": 9355.0
+  },
+  "ratios": {
+    "best_vs_recorded_sum": 0.7763297668697143,
+    "best_vs_solo_http_sum": 0.9830436797529144,
+    "p6_corun_vs_solo_http": 1.0008195938768314,
+    "p4_corun_vs_solo_http": 0.9905291932347604,
+    "second_card_gain_vs_p6_alone_http": 1.3133953143964299
+  },
+  "h75_tp2_b128": null,
+  "verdict_per_preregistered_bar": "refuted (best steady 9,425 < 10,927)"
+}

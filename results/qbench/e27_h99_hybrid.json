@@ -1,0 +1,26 @@
+{
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "hybrid",
+  "compile": "default",
+  "attn": "sdpa",
+  "batch": 32,
+  "seq": 256,
+  "ok": true,
+  "device": "NVIDIA RTX PRO 4000 Blackwell",
+  "compute_cap": "12.0",
+  "mem_after_load_mib": 489,
+  "cosine_mean": 0.9894077777862549,
+  "cosine_min": 0.9879907369613647,
+  "cosine_per_chunk": [
+    0.9895,
+    0.9891,
+    0.9897,
+    0.9898,
+    0.9901,
+    0.9891,
+    0.988,
+    0.9899
+  ],
+  "median_ms": 25.403135299682617,
+  "tok_s": 322479.8790920249
+}

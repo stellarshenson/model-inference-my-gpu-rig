@@ -1,0 +1,16 @@
+{
+  "model": "jhu-clsp/mmBERT-base",
+  "kind": "encoder",
+  "method": "ao-mxfp8",
+  "compile": "default",
+  "batch": 64,
+  "seq": 256,
+  "prompt_len": 256,
+  "gen_len": 128,
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "mem_after_load_mib": 484,
+  "median_ms": 20.566944122314453,
+  "tok_s": 796618.1024542145
+}

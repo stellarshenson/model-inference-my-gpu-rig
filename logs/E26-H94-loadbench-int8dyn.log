@@ -1,0 +1,2 @@
+[bench] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition cc12.0 | loaded e26/mmbert_int8dyn_b32s256.pt2 in 9.844s (cuda_init 0.373s)
+[bench] OK 748,453 tok/s | gpu 10.95 ms | load 9.844s | first_infer 0.116s | cold_ready 9.96s | finite=True

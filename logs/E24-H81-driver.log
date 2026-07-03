@@ -1,0 +1,5 @@
+=== E24-H81 arm1 llama-bench start 2026-07-02T21:55:13+02:00 ===
+=== arm1 exit 0 2026-07-02T21:55:45+02:00 ===
+=== E24-H81 arm2 llama-server start 2026-07-02T21:55:45+02:00 ===
+[srv] e24_h81_p8: aggregate 387.1 tok/s | p50 2.62s p95 2.73s | per-stream 63.3 tok/s
+=== E24-H81 DRIVER DONE arm1=0 arm2=0 2026-07-02T21:56:15+02:00 ===

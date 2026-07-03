@@ -1,0 +1,2 @@
+[dp2] p4: aggregate 2,411.6 tok/s | 22272 tokens / 9.24s | p50 1.52s p95 1.57s
+[dp2] e23-h76-p4-solo: COMBINED 2,411.6 tok/s (22272 tokens / 9.24s, overlap 1.000)

@@ -1,0 +1,17 @@
+{
+  "label": "e29h103_baseline",
+  "kind": "llama-server-http",
+  "n_requests": 32,
+  "concurrency": 1,
+  "gen_len": 128,
+  "wall_s": 32.006553173065186,
+  "gen_tokens": 4096,
+  "prompt_tokens": 8321,
+  "total_tokens": 12417,
+  "aggregate_gen_tok_s": 127.97379267464984,
+  "aggregate_total_tok_s": 387.9518026467595,
+  "latency_p50_s": 1.0405471324920654,
+  "latency_p95_s": 1.1285946369171143,
+  "per_stream_tok_s_median": 130.04336143067522,
+  "ok": true
+}

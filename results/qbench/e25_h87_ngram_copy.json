@@ -1,0 +1,186 @@
+{
+  "label": "e25_h87_ngram_copy",
+  "workload": "copy",
+  "kind": "llama-server-p1-seq",
+  "n_requests": 24,
+  "gen_len": 128,
+  "wall_s": 11.722951650619507,
+  "per_stream_tok_s_median": 229.75884199289104,
+  "per_stream_tok_s_mean": 422.052211823485,
+  "per_stream_min": 215.28959814850947,
+  "per_stream_max": 894.6169222382197,
+  "draft_n_total": 1178,
+  "draft_n_accepted_total": 868,
+  "draft_acceptance_rate": 0.7368421052631579,
+  "gen_tokens": 3072,
+  "by_template": {
+    "json-entity": {
+      "median": 219.0076424016001,
+      "mean": 219.1475821378545,
+      "min": 217.9869923074434,
+      "max": 220.5257817035961,
+      "n": 8
+    },
+    "summ-cite": {
+      "median": 229.01729154539788,
+      "mean": 234.43851549405224,
+      "min": 215.28959814850947,
+      "max": 280.8600461224857,
+      "n": 8
+    },
+    "verbatim": {
+      "median": 884.5888181112402,
+      "mean": 812.5705378385481,
+      "min": 363.1648683385491,
+      "max": 894.6169222382197,
+      "n": 8
+    }
+  },
+  "per_request": [
+    {
+      "tps": 218.97935093151764,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 239.95515837977777,
+      "template": "summ-cite",
+      "draft_n": 60,
+      "draft_acc": 14
+    },
+    {
+      "tps": 890.5091207613852,
+      "template": "verbatim",
+      "draft_n": 103,
+      "draft_acc": 103
+    },
+    {
+      "tps": 219.03593387168257,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 215.62034647494426,
+      "template": "summ-cite",
+      "draft_n": 30,
+      "draft_acc": 1
+    },
+    {
+      "tps": 884.698856803196,
+      "template": "verbatim",
+      "draft_n": 103,
+      "draft_acc": 103
+    },
+    {
+      "tps": 220.5257817035961,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 219.04268080860976,
+      "template": "summ-cite",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 363.1648683385491,
+      "template": "verbatim",
+      "draft_n": 65,
+      "draft_acc": 56
+    },
+    {
+      "tps": 218.47887497034318,
+      "template": "json-entity",
+      "draft_n": 24,
+      "draft_acc": 2
+    },
+    {
+      "tps": 218.87862325345975,
+      "template": "summ-cite",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 860.3480376671126,
+      "template": "verbatim",
+      "draft_n": 103,
+      "draft_acc": 103
+    },
+    {
+      "tps": 219.3549934964672,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 280.8600461224857,
+      "template": "summ-cite",
+      "draft_n": 98,
+      "draft_acc": 35
+    },
+    {
+      "tps": 892.7699582909036,
+      "template": "verbatim",
+      "draft_n": 103,
+      "draft_acc": 103
+    },
+    {
+      "tps": 219.91540129406468,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 246.86976848244527,
+      "template": "summ-cite",
+      "draft_n": 73,
+      "draft_acc": 22
+    },
+    {
+      "tps": 884.4787794192845,
+      "template": "verbatim",
+      "draft_n": 103,
+      "draft_acc": 103
+    },
+    {
+      "tps": 217.9869923074434,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 215.28959814850947,
+      "template": "summ-cite",
+      "draft_n": 34,
+      "draft_acc": 1
+    },
+    {
+      "tps": 829.9777591897342,
+      "template": "verbatim",
+      "draft_n": 103,
+      "draft_acc": 103
+    },
+    {
+      "tps": 218.90332852772121,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 238.99190228218598,
+      "template": "summ-cite",
+      "draft_n": 73,
+      "draft_acc": 16
+    },
+    {
+      "tps": 894.6169222382197,
+      "template": "verbatim",
+      "draft_n": 103,
+      "draft_acc": 103
+    }
+  ],
+  "ok": true
+}

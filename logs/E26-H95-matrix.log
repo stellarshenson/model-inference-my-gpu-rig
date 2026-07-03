@@ -1,0 +1,53 @@
+=== --attn sdpa --method bf16 --batch 32 --seq 1024 --out results/qbench/e26_h95_bf16_sdpa_s1024_b32.json ===
+W0702 20:44:44.502000 428667 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:44:44.546000 428667 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[worker] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition cc12.0 | jhu-clsp/mmBERT-base bf16 attn=sdpa compile=default b32 s1024
+[worker] OK 473,567 tok/s | gpu 69.194 ms | host -0.20 ms | peak 1252 MiB
+=== --attn flex --method bf16 --batch 32 --seq 1024 --fidelity --out results/qbench/e26_h95_bf16_flex_s1024_b32.json ===
+W0702 20:45:07.032000 429226 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:45:07.078000 429226 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[worker] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition cc12.0 | jhu-clsp/mmBERT-base bf16 attn=flex compile=default b32 s1024
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=89.1% global_sparsity=62.5%
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=89.1% global_sparsity=62.5%
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=89.1% global_sparsity=62.5%
+[worker] OK 701,553 tok/s | gpu 46.708 ms | host -0.17 ms | peak 1063 MiB | cos 1.0000
+=== --attn sdpa --method bf16 --batch 32 --seq 256 --out results/qbench/e26_h95_bf16_sdpa_s256_b32.json ===
+W0702 20:45:41.235000 430006 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:45:41.278000 430006 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[worker] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition cc12.0 | jhu-clsp/mmBERT-base bf16 attn=sdpa compile=default b32 s256
+[worker] OK 634,697 tok/s | gpu 12.907 ms | host 0.14 ms | peak 748 MiB
+=== --attn flex --method bf16 --batch 32 --seq 256 --fidelity --out results/qbench/e26_h95_bf16_flex_s256_b32.json ===
+W0702 20:45:55.551000 430425 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:45:55.597000 430425 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[worker] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition cc12.0 | jhu-clsp/mmBERT-base bf16 attn=flex compile=default b32 s256
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=0.0% global_sparsity=0.0%
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=0.0% global_sparsity=0.0%
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=0.0% global_sparsity=0.0%
+[worker] OK 670,544 tok/s | gpu 12.217 ms | host -0.07 ms | peak 736 MiB | cos 1.0000
+=== --attn sdpa --method bf16 --batch 8 --seq 1024 --out results/qbench/e26_h95_bf16_sdpa_s1024_b8.json ===
+W0702 20:46:26.965000 431279 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:46:27.010000 431279 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[worker] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition cc12.0 | jhu-clsp/mmBERT-base bf16 attn=sdpa compile=default b8 s1024
+[worker] OK 458,475 tok/s | gpu 17.868 ms | host -0.10 ms | peak 784 MiB
+=== --attn flex --method bf16 --batch 8 --seq 1024 --fidelity --out results/qbench/e26_h95_bf16_flex_s1024_b8.json ===
+W0702 20:46:47.998000 431874 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:46:48.045000 431874 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[worker] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition cc12.0 | jhu-clsp/mmBERT-base bf16 attn=flex compile=default b8 s1024
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=89.1% global_sparsity=62.5%
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=89.1% global_sparsity=62.5%
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=89.1% global_sparsity=62.5%
+[worker] OK 705,671 tok/s | gpu 11.609 ms | host 0.10 ms | peak 736 MiB | cos 1.0000
+=== --attn sdpa --method ao-int8dyn --batch 32 --seq 1024 --out results/qbench/e26_h95_int8dyn_sdpa_s1024_b32.json ===
+W0702 20:47:19.364000 432709 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:47:19.423000 432709 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[worker] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition cc12.0 | jhu-clsp/mmBERT-base ao-int8dyn attn=sdpa compile=default b32 s1024
+[worker] OK 482,600 tok/s | gpu 67.899 ms | host 0.90 ms | peak 1110 MiB
+=== --attn flex --method ao-int8dyn --batch 32 --seq 1024 --fidelity --out results/qbench/e26_h95_int8dyn_flex_s1024_b32.json ===
+W0702 20:48:15.029000 433949 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:48:15.073000 433949 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[worker] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition cc12.0 | jhu-clsp/mmBERT-base ao-int8dyn attn=flex compile=default b32 s1024
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=89.1% global_sparsity=62.5%
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=89.1% global_sparsity=62.5%
+[flex] window=64 local_layers=14 global_layers=8 local_sparsity=89.1% global_sparsity=62.5%
+[worker] OK 667,162 tok/s | gpu 49.116 ms | host -0.28 ms | peak 1090 MiB | cos 0.9979
+=== E26-H95 MATRIX DONE ===

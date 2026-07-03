@@ -1,0 +1,17 @@
+{
+  "label": "e29h103_poll",
+  "kind": "llama-server-http",
+  "n_requests": 32,
+  "concurrency": 1,
+  "gen_len": 128,
+  "wall_s": 32.2258939743042,
+  "gen_tokens": 4096,
+  "prompt_tokens": 8321,
+  "total_tokens": 12417,
+  "aggregate_gen_tok_s": 127.10275790226353,
+  "aggregate_total_tok_s": 385.3112658379898,
+  "latency_p50_s": 1.04201340675354,
+  "latency_p95_s": 1.1237101554870605,
+  "per_stream_tok_s_median": 129.26916493760314,
+  "ok": true
+}

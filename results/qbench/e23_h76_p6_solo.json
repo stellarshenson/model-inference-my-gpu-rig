@@ -1,0 +1,30 @@
+{
+  "label": "e23-h76-p6-solo",
+  "kind": "vllm-dp2-http",
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "conc_p6": 99,
+  "conc_p4": 29,
+  "waves": 6,
+  "gen_len": 128,
+  "prompt_words": 384,
+  "combined_wall_s": 10.594761371612549,
+  "combined_gen_tokens": 76032,
+  "combined_gen_tok_s": 7176.376827487502,
+  "overlap_fraction": 1.0,
+  "per_server": {
+    "p6": {
+      "url": "http://127.0.0.1:8101",
+      "n_requests": 594,
+      "concurrency": 99,
+      "t_start": 1783002238.5263395,
+      "t_end": 1783002249.121101,
+      "wall_s": 10.594761371612549,
+      "gen_tokens": 76032,
+      "prompt_tokens": 154424,
+      "aggregate_gen_tok_s": 7176.376827487502,
+      "latency_p50_s": 1.7260792255401611,
+      "latency_p95_s": 1.8642871379852295
+    }
+  },
+  "ok": true
+}

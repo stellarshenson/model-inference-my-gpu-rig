@@ -61,8 +61,7 @@ conda run -n cudabuild bash -c "cmake -S llama.cpp -B llama.cpp/build \
   -DCMAKE_BUILD_RPATH=$CU13/lib \
   -DGGML_CUDA_FA_ALL_QUANTS=ON \
   -DLLAMA_CURL=OFF \
-  && cmake --build llama.cpp/build --config Release -j 60 \
-       --target llama-server llama-cli llama-bench llama-batched-bench llama-quantize llama-embedding"
+  && cmake --build llama.cpp/build --config Release -j 60"
 ```
 
 Flag rationale:
@@ -72,6 +71,7 @@ Flag rationale:
 - `GGML_CUDA_FA_ALL_QUANTS=ON` - flash-attention kernels for all KV-cache quant combos (e.g. `q8_0`/`q4_0` KV), needed for long-context serving with quantized KV; costs ~2x compile time, worth it once
 - `CMAKE_CUDA_HOST_COMPILER=\$GXX` - `$GXX` is set by the conda activation script to the env's g++ 13
 - `LLAMA_CURL=OFF` - avoids a libcurl dev dependency; models are downloaded with `hf download` instead of `-hf` auto-pull
+- no `--target` list - the default target builds every tool llama.cpp ships (`llama-server`, `llama-cli`, `llama-bench`, `llama-batched-bench`, `llama-quantize`, `llama-embedding`, `llama-perplexity`, `llama-imatrix`, `llama-gguf-split`, `llama-tokenize`, ...); pass `--target <names>` to restrict if build time matters (the six-tool subset builds a few minutes faster)
 
 ## 4. Verify
 

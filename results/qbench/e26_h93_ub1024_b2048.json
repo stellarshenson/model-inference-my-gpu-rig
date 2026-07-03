@@ -1,0 +1,17 @@
+{
+  "label": "e26_h93_ub1024_b2048",
+  "kind": "llama-server-http",
+  "n_requests": 64,
+  "concurrency": 32,
+  "gen_len": 128,
+  "wall_s": 6.212159156799316,
+  "gen_tokens": 8192,
+  "prompt_tokens": 16680,
+  "total_tokens": 24872,
+  "aggregate_gen_tok_s": 1318.7041402559228,
+  "aggregate_total_tok_s": 4003.760910210609,
+  "latency_p50_s": 3.141547203063965,
+  "latency_p95_s": 3.713822603225708,
+  "per_stream_tok_s_median": 53.31119843670655,
+  "ok": true
+}

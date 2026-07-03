@@ -1,0 +1,16 @@
+{
+  "phase": "package",
+  "model": "jhu-clsp/mmBERT-base",
+  "method": "ao-int8dyn",
+  "batch": 32,
+  "seq": 256,
+  "pkg": "e26/mmbert_int8dyn_b32s256.pt2",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "export_s": 9.43,
+  "compile_package_s": 42.84,
+  "build_total_s": 52.27,
+  "pkg_path": "e26/mmbert_int8dyn_b32s256.pt2",
+  "pkg_size_mib": 482
+}

@@ -1,0 +1,144 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "label": "e25_h87_vllm_nospec",
+  "spec_tokens": 0,
+  "prompt_lookup_max": 4,
+  "gen_len": 128,
+  "n_batch": 64,
+  "kind": "ngram-vllm",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "engine_init_s": 48.930479526519775,
+  "workloads": {
+    "copy": {
+      "bs1_median_tok_s": 220.64999999999998,
+      "bs1_mean_tok_s": 220.6625,
+      "bs1_max_tok_s": 221.1,
+      "bs1_per": [
+        {
+          "tps": 220.3,
+          "template": "json-entity",
+          "accept_len": null
+        },
+        {
+          "tps": 220.8,
+          "template": "summ-cite",
+          "accept_len": null
+        },
+        {
+          "tps": 220.6,
+          "template": "verbatim",
+          "accept_len": null
+        },
+        {
+          "tps": 220.7,
+          "template": "json-entity",
+          "accept_len": null
+        },
+        {
+          "tps": 221.0,
+          "template": "summ-cite",
+          "accept_len": null
+        },
+        {
+          "tps": 220.3,
+          "template": "verbatim",
+          "accept_len": null
+        },
+        {
+          "tps": 221.1,
+          "template": "json-entity",
+          "accept_len": null
+        },
+        {
+          "tps": 220.5,
+          "template": "summ-cite",
+          "accept_len": null
+        }
+      ],
+      "bs1_by_template": {
+        "json-entity": {
+          "median": 220.7,
+          "mean": 220.7,
+          "max": 221.1,
+          "n": 3
+        },
+        "summ-cite": {
+          "median": 220.8,
+          "mean": 220.76666666666668,
+          "max": 221.0,
+          "n": 3
+        },
+        "verbatim": {
+          "median": 220.45,
+          "mean": 220.45,
+          "max": 220.6,
+          "n": 2
+        }
+      },
+      "b64_aggregate_tok_s": 3859.786500058021,
+      "b64_gen_tokens": 8192,
+      "b64_s": 2.1223971843719482,
+      "b64_spec": null
+    },
+    "prose": {
+      "bs1_median_tok_s": 221.55,
+      "bs1_mean_tok_s": 221.525,
+      "bs1_max_tok_s": 222.2,
+      "bs1_per": [
+        {
+          "tps": 221.0,
+          "template": "prose",
+          "accept_len": null
+        },
+        {
+          "tps": 222.1,
+          "template": "prose",
+          "accept_len": null
+        },
+        {
+          "tps": 221.5,
+          "template": "prose",
+          "accept_len": null
+        },
+        {
+          "tps": 220.9,
+          "template": "prose",
+          "accept_len": null
+        },
+        {
+          "tps": 221.9,
+          "template": "prose",
+          "accept_len": null
+        },
+        {
+          "tps": 221.6,
+          "template": "prose",
+          "accept_len": null
+        },
+        {
+          "tps": 221.0,
+          "template": "prose",
+          "accept_len": null
+        },
+        {
+          "tps": 222.2,
+          "template": "prose",
+          "accept_len": null
+        }
+      ],
+      "bs1_by_template": {
+        "prose": {
+          "median": 221.55,
+          "mean": 221.525,
+          "max": 222.2,
+          "n": 8
+        }
+      },
+      "b64_aggregate_tok_s": 3954.9689934285548,
+      "b64_gen_tokens": 8192,
+      "b64_s": 2.0713183879852295,
+      "b64_spec": null
+    }
+  }
+}

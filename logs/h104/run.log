@@ -1,0 +1,103 @@
+=== BASELINES (no-spec) ===
+[grid] E29H104-nospec-t0 T=0.0: per-stream median 233.7 mean 233.7 tok/s | draft_n 0 acc 0 rate None | mean_acc_len 0.0
+DONE nospec t0
+[grid] E29H104-nospec-t0.8 T=0.8: per-stream median 231.7 mean 231.4 tok/s | draft_n 0 acc 0 rate None | mean_acc_len 0.0
+DONE nospec t0.8
+=== GRID ===
+[grid] E29H104-p0_n4_t0 T=0.0: per-stream median 121.2 mean 125.8 tok/s | draft_n 2918 acc 1289 rate 0.4417409184372858 | mean_acc_len 1.6982872200263504
+   srvlog: accept 1289/2918=0.442 mean_len_avg 2.82 n=16
+DONE p0_n4_t0
+[grid] E29H104-p0_n4_t0.8 T=0.8: per-stream median 93.3 mean 95.9 tok/s | draft_n 3774 acc 1071 rate 0.28378378378378377 | mean_acc_len 1.0962128966223132
+   srvlog: accept 1071/3774=0.284 mean_len_avg 2.15 n=16
+DONE p0_n4_t0.8
+[grid] E29H104-p0_n8_t0 T=0.0: per-stream median 120.3 mean 122.2 tok/s | draft_n 4837 acc 1406 rate 0.2906760388670664 | mean_acc_len 2.190031152647975
+   srvlog: accept 1406/4837=0.291 mean_len_avg 3.56 n=16
+DONE p0_n8_t0
+[grid] E29H104-p0_n8_t0.8 T=0.8: per-stream median 73.6 mean 76.4 tok/s | draft_n 7309 acc 1088 rate 0.14885757285538379 | mean_acc_len 1.1333333333333333
+   srvlog: accept 1088/7309=0.149 mean_len_avg 2.20 n=16
+DONE p0_n8_t0.8
+[grid] E29H104-p0_n16_t0 T=0.0: per-stream median 96.0 mean 98.8 tok/s | draft_n 8844 acc 1445 rate 0.16338760741745817 | mean_acc_len 2.396351575456053
+   srvlog: accept 1445/8844=0.163 mean_len_avg 4.01 n=16
+DONE p0_n16_t0
+[grid] E29H104-p0_n16_t0.8 T=0.8: per-stream median 53.9 mean 55.2 tok/s | draft_n 13944 acc 1094 rate 0.07845668387837063 | mean_acc_len 1.1467505241090146
+   srvlog: accept 1094/13944=0.078 mean_len_avg 2.21 n=16
+DONE p0_n16_t0.8
+[grid] E29H104-p0_n24_t0 T=0.0: per-stream median 75.6 mean 79.8 tok/s | draft_n 12792 acc 1455 rate 0.11374296435272045 | mean_acc_len 2.45362563237774
+   srvlog: accept 1455/12792=0.114 mean_len_avg 4.15 n=16
+DONE p0_n24_t0
+[grid] E29H104-p0_n24_t0.8 T=0.8: per-stream median 38.0 mean 42.3 tok/s | draft_n 20904 acc 1084 rate 0.051856104094910066 | mean_acc_len 1.1244813278008299
+   srvlog: accept 1084/20904=0.052 mean_len_avg 2.23 n=16
+DONE p0_n24_t0.8
+[grid] E29H104-p0.5_n4_t0 T=0.0: per-stream median 109.7 mean 114.4 tok/s | draft_n 1193 acc 958 rate 0.8030176026823135 | mean_acc_len 0.8788990825688073
+   srvlog: accept 958/1193=0.803 mean_len_avg 2.87 n=16
+DONE p0.5_n4_t0
+[grid] E29H104-p0.5_n4_t0.8 T=0.8: per-stream median 94.9 mean 96.3 tok/s | draft_n 1078 acc 737 rate 0.6836734693877551 | mean_acc_len 0.5621662852784134
+   srvlog: accept 737/1078=0.684 mean_len_avg 2.32 n=16
+DONE p0.5_n4_t0.8
+[grid] E29H104-p0.5_n8_t0 T=0.0: per-stream median 101.9 mean 118.1 tok/s | draft_n 1316 acc 1042 rate 0.7917933130699089 | mean_acc_len 1.0357852882703777
+   srvlog: accept 1042/1316=0.792 mean_len_avg 3.39 n=16
+DONE p0.5_n8_t0
+[grid] E29H104-p0.5_n8_t0.8 T=0.8: per-stream median 95.4 mean 95.4 tok/s | draft_n 1239 acc 771 rate 0.6222760290556901 | mean_acc_len 0.6037588097102584
+   srvlog: accept 771/1239=0.622 mean_len_avg 2.50 n=16
+DONE p0.5_n8_t0.8
+[grid] E29H104-p0.5_n16_t0 T=0.0: per-stream median 101.3 mean 112.3 tok/s | draft_n 1394 acc 1057 rate 0.7582496413199427 | mean_acc_len 1.0665993945509586
+   srvlog: accept 1057/1394=0.758 mean_len_avg 3.68 n=16
+DONE p0.5_n16_t0
+[grid] E29H104-p0.5_n16_t0.8 T=0.8: per-stream median 86.8 mean 87.7 tok/s | draft_n 1154 acc 716 rate 0.6204506065857885 | mean_acc_len 0.5375375375375375
+   srvlog: accept 716/1154=0.620 mean_len_avg 2.27 n=16
+DONE p0.5_n16_t0.8
+[grid] E29H104-p0.5_n24_t0 T=0.0: per-stream median 102.3 mean 113.7 tok/s | draft_n 1416 acc 1065 rate 0.7521186440677966 | mean_acc_len 1.0834181078331637
+   srvlog: accept 1065/1416=0.752 mean_len_avg 3.79 n=16
+DONE p0.5_n24_t0
+[grid] E29H104-p0.5_n24_t0.8 T=0.8: per-stream median 88.0 mean 91.4 tok/s | draft_n 1231 acc 810 rate 0.6580016246953696 | mean_acc_len 0.654281098546042
+   srvlog: accept 810/1231=0.658 mean_len_avg 2.45 n=16
+DONE p0.5_n24_t0.8
+[grid] E29H104-p0.75_n4_t0 T=0.0: per-stream median 104.2 mean 102.8 tok/s | draft_n 688 acc 661 rate 0.9607558139534884 | mean_acc_len 0.47656813266041814
+   srvlog: accept 625/649=0.963 mean_len_avg 2.86 n=15
+DONE p0.75_n4_t0
+[grid] E29H104-p0.75_n4_t0.8 T=0.8: per-stream median 91.8 mean 92.2 tok/s | draft_n 524 acc 471 rate 0.898854961832061 | mean_acc_len 0.2986683576410907
+   srvlog: accept 471/524=0.899 mean_len_avg 2.35 n=16
+DONE p0.75_n4_t0.8
+[grid] E29H104-p0.75_n8_t0 T=0.0: per-stream median 101.1 mean 103.2 tok/s | draft_n 712 acc 685 rate 0.9620786516853933 | mean_acc_len 0.5025678650036683
+   srvlog: accept 648/672=0.964 mean_len_avg 3.20 n=15
+DONE p0.75_n8_t0
+[grid] E29H104-p0.75_n8_t0.8 T=0.8: per-stream median 90.2 mean 90.4 tok/s | draft_n 488 acc 431 rate 0.8831967213114754 | mean_acc_len 0.2665429808286951
+   srvlog: accept 391/448=0.873 mean_len_avg 2.29 n=15
+DONE p0.75_n8_t0.8
+[grid] E29H104-p0.75_n16_t0 T=0.0: per-stream median 95.1 mean 102.7 tok/s | draft_n 724 acc 697 rate 0.962707182320442 | mean_acc_len 0.5159141376757957
+   srvlog: accept 660/684=0.965 mean_len_avg 3.37 n=15
+DONE p0.75_n16_t0
+[grid] E29H104-p0.75_n16_t0.8 T=0.8: per-stream median 93.0 mean 92.5 tok/s | draft_n 530 acc 455 rate 0.8584905660377359 | mean_acc_len 0.28562460765850595
+   srvlog: accept 425/497=0.855 mean_len_avg 2.43 n=15
+DONE p0.75_n16_t0.8
+[grid] E29H104-p0.75_n24_t0 T=0.0: per-stream median 93.8 mean 104.7 tok/s | draft_n 728 acc 701 rate 0.9629120879120879 | mean_acc_len 0.520415738678545
+   srvlog: accept 664/688=0.965 mean_len_avg 3.48 n=15
+DONE p0.75_n24_t0
+[grid] E29H104-p0.75_n24_t0.8 T=0.8: per-stream median 88.2 mean 88.4 tok/s | draft_n 529 acc 483 rate 0.9130434782608695 | mean_acc_len 0.30862619808306707
+   srvlog: accept 445/486=0.916 mean_len_avg 2.42 n=15
+DONE p0.75_n24_t0.8
+[grid] E29H104-p0.9_n4_t0 T=0.0: per-stream median 95.1 mean 94.6 tok/s | draft_n 492 acc 486 rate 0.9878048780487805 | mean_acc_len 0.3111395646606914
+   srvlog: accept 466/472=0.987 mean_len_avg 2.89 n=15
+DONE p0.9_n4_t0
+[grid] E29H104-p0.9_n4_t0.8 T=0.8: per-stream median 87.1 mean 88.6 tok/s | draft_n 235 acc 224 rate 0.9531914893617022 | mean_acc_len 0.12280701754385964
+   srvlog: accept 201/209=0.962 mean_len_avg 2.15 n=15
+DONE p0.9_n4_t0.8
+[grid] E29H104-p0.9_n8_t0 T=0.0: per-stream median 88.7 mean 95.4 tok/s | draft_n 529 acc 523 rate 0.9886578449905482 | mean_acc_len 0.34295081967213115
+   srvlog: accept 503/509=0.988 mean_len_avg 3.37 n=15
+DONE p0.9_n8_t0
+[grid] E29H104-p0.9_n8_t0.8 T=0.8: per-stream median 85.2 mean 85.3 tok/s | draft_n 294 acc 291 rate 0.9897959183673469 | mean_acc_len 0.16562322140011382
+   srvlog: accept 291/294=0.990 mean_len_avg 2.48 n=16
+DONE p0.9_n8_t0.8
+[grid] E29H104-p0.9_n16_t0 T=0.0: per-stream median 93.4 mean 101.2 tok/s | draft_n 539 acc 533 rate 0.9888682745825603 | mean_acc_len 0.35181518151815183
+   srvlog: accept 513/519=0.988 mean_len_avg 3.72 n=15
+DONE p0.9_n16_t0
+[grid] E29H104-p0.9_n16_t0.8 T=0.8: per-stream median 87.8 mean 88.4 tok/s | draft_n 307 acc 304 rate 0.990228013029316 | mean_acc_len 0.1743119266055046
+   srvlog: accept 277/280=0.989 mean_len_avg 2.38 n=15
+DONE p0.9_n16_t0.8
+[grid] E29H104-p0.9_n24_t0 T=0.0: per-stream median 89.6 mean 96.9 tok/s | draft_n 541 acc 535 rate 0.988909426987061 | mean_acc_len 0.3536021150033047
+   srvlog: accept 515/521=0.988 mean_len_avg 3.83 n=15
+DONE p0.9_n24_t0
+[grid] E29H104-p0.9_n24_t0.8 T=0.8: per-stream median 84.9 mean 84.8 tok/s | draft_n 277 acc 261 rate 0.9422382671480144 | mean_acc_len 0.1460548405148293
+   srvlog: accept 261/277=0.942 mean_len_avg 2.28 n=16
+DONE p0.9_n24_t0.8
+=== ALL DONE ===

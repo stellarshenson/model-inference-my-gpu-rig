@@ -1,0 +1,60 @@
+{
+  "hypothesis": "E29-H103",
+  "card": "P6 idx1",
+  "pair": "qwen2.5-7b-q4_k_m target + qwen2.5-0.5b-q8_0 draft",
+  "config": "--spec-type draft-simple --spec-draft-n-max 16 --spec-draft-p-min 0.75, concurrency 1, n_predict 128, temp 0, -lv 3",
+  "no_spec_anchor_tok_s": 226.0,
+  "arms": {
+    "baseline": {
+      "per_stream_tok_s": 130.0,
+      "aggregate_gen_tok_s": 128.0,
+      "aggregate_total_tok_s": 388.0,
+      "gen_tokens": 4096,
+      "mean_acceptance": 0.945,
+      "n_acc_samples": 32,
+      "x_no_spec": 0.575,
+      "delta_vs_baseline_pct": -0.0
+    },
+    "poll": {
+      "per_stream_tok_s": 129.3,
+      "aggregate_gen_tok_s": 127.1,
+      "aggregate_total_tok_s": 385.3,
+      "gen_tokens": 4096,
+      "mean_acceptance": 0.945,
+      "n_acc_samples": 32,
+      "x_no_spec": 0.572,
+      "delta_vs_baseline_pct": -0.6
+    },
+    "prio": {
+      "per_stream_tok_s": 130.0,
+      "aggregate_gen_tok_s": 127.9,
+      "aggregate_total_tok_s": 387.8,
+      "gen_tokens": 4096,
+      "mean_acceptance": 0.945,
+      "n_acc_samples": 32,
+      "x_no_spec": 0.575,
+      "delta_vs_baseline_pct": -0.0
+    },
+    "affinity": {
+      "per_stream_tok_s": 129.1,
+      "aggregate_gen_tok_s": 127.3,
+      "aggregate_total_tok_s": 386.0,
+      "gen_tokens": 4096,
+      "mean_acceptance": 0.945,
+      "n_acc_samples": 32,
+      "x_no_spec": 0.571,
+      "delta_vs_baseline_pct": -0.7
+    },
+    "combined": {
+      "per_stream_tok_s": 129.1,
+      "aggregate_gen_tok_s": 127.2,
+      "aggregate_total_tok_s": 385.6,
+      "gen_tokens": 4096,
+      "mean_acceptance": 0.945,
+      "n_acc_samples": 32,
+      "x_no_spec": 0.571,
+      "delta_vs_baseline_pct": -0.7
+    }
+  },
+  "verify_affinity": "all 70 threads Cpus_allowed_list=0-63, uniform nice=5 during active spec decode; draft/target threads NOT differentiated - cpu-mask/prio flags accepted but no OS-level effect on -ngl 99 workload"
+}

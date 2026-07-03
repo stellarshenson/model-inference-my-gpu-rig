@@ -1,0 +1,3 @@
+[dp2] p4: aggregate 2,388.8 tok/s | 22272 tokens / 9.32s | p50 1.54s p95 1.58s
+[dp2] p6: aggregate 7,182.3 tok/s | 76032 tokens / 10.59s | p50 1.75s p95 1.77s
+[dp2] e23-h76-dp2-rep3: COMBINED 9,286.0 tok/s (98304 tokens / 10.59s, overlap 0.881)

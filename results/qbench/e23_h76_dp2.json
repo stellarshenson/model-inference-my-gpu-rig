@@ -1,0 +1,43 @@
+{
+  "label": "e23-h76-dp2",
+  "kind": "vllm-dp2-http",
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "conc_p6": 99,
+  "conc_p4": 29,
+  "waves": 6,
+  "gen_len": 128,
+  "prompt_words": 384,
+  "combined_wall_s": 12.792105197906494,
+  "combined_gen_tokens": 98304,
+  "combined_gen_tok_s": 7684.739804679533,
+  "overlap_fraction": 0.8471209348167996,
+  "per_server": {
+    "p6": {
+      "url": "http://127.0.0.1:8101",
+      "n_requests": 594,
+      "concurrency": 99,
+      "t_start": 1783002122.8691876,
+      "t_end": 1783002133.7059166,
+      "wall_s": 10.836729049682617,
+      "gen_tokens": 76032,
+      "prompt_tokens": 154424,
+      "aggregate_gen_tok_s": 7016.139247499854,
+      "latency_p50_s": 1.7611989974975586,
+      "latency_p95_s": 1.923030138015747
+    },
+    "p4": {
+      "url": "http://127.0.0.1:8100",
+      "n_requests": 174,
+      "concurrency": 29,
+      "t_start": 1783002122.8694565,
+      "t_end": 1783002135.6612928,
+      "wall_s": 12.791836261749268,
+      "gen_tokens": 22272,
+      "prompt_tokens": 45200,
+      "aggregate_gen_tok_s": 1741.1104664151112,
+      "latency_p50_s": 2.305863618850708,
+      "latency_p95_s": 3.0181572437286377
+    }
+  },
+  "ok": true
+}

@@ -1,0 +1,19 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "quantization": null,
+  "label": "e24_h82_vllm_mxfp4",
+  "task": "generate",
+  "prompt_len": 512,
+  "gen_len": 128,
+  "n_prompts": 64,
+  "kind": "vllm",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "engine_init_s": 58.785457611083984,
+  "bs1_total_s": 0.5150623321533203,
+  "bs1_decode_tok_s": 248.51361089612317,
+  "batch_gen_tok_s": 8232.300806153477,
+  "batch_s": 0.9951045513153076,
+  "gen_tokens": 8192
+}

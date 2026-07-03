@@ -1,0 +1,12 @@
+GPU: NVIDIA RTX PRO 4000 Blackwell
+mm_Wqkv_768x2304 M=1 {'bf16_ms': 0.0231, 'marlin_ms': 0.0868, 'marlin_speedup': 0.2663}
+mm_Wqkv_768x2304 M=8192 {'bf16_ms': 0.2755, 'marlin_ms': 0.3103, 'marlin_speedup': 0.8878}
+mm_attnout_768x768 M=1 {'bf16_ms': 0.0291, 'marlin_ms': 0.0845, 'marlin_speedup': 0.3446}
+mm_attnout_768x768 M=8192 {'bf16_ms': 0.126, 'marlin_ms': 0.0994, 'marlin_speedup': 1.2682}
+mm_Wi_768x2304 M=1 {'bf16_ms': 0.018, 'marlin_ms': 0.0848, 'marlin_speedup': 0.2118}
+mm_Wi_768x2304 M=8192 {'bf16_ms': 0.2755, 'marlin_ms': 0.3307, 'marlin_speedup': 0.8331}
+mm_Wo_1152x768 M=1 {'bf16_ms': 0.0378, 'marlin_ms': 0.1046, 'marlin_speedup': 0.3611}
+mm_Wo_1152x768 M=8192 {'bf16_ms': 0.1783, 'marlin_ms': 0.1356, 'marlin_speedup': 1.3145}
+sq_4096x4096 M=1 {'bf16_ms': 0.0585, 'marlin_ms': 0.0866, 'marlin_speedup': 0.6758}
+sq_4096x4096 M=8192 {'bf16_ms': 3.0034, 'marlin_ms': 2.6122, 'marlin_speedup': 1.1497}
+saved /home/lab/workspace/test-gpu/e28/microbench_results.json

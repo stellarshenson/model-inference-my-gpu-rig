@@ -1,0 +1,156 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "label": "e25_h87_vllm_ngram",
+  "spec_tokens": 8,
+  "prompt_lookup_max": 4,
+  "gen_len": 128,
+  "n_batch": 64,
+  "kind": "ngram-vllm",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "engine_init_s": 47.38920736312866,
+  "workloads": {
+    "copy": {
+      "bs1_median_tok_s": 371.35,
+      "bs1_mean_tok_s": 527.725,
+      "bs1_max_tok_s": 1109.1,
+      "bs1_per": [
+        {
+          "tps": 270.8,
+          "template": "json-entity",
+          "accept_len": 4.0
+        },
+        {
+          "tps": 362.8,
+          "template": "summ-cite",
+          "accept_len": 3.2222222222222223
+        },
+        {
+          "tps": 1109.1,
+          "template": "verbatim",
+          "accept_len": 8.533333333333333
+        },
+        {
+          "tps": 493.8,
+          "template": "json-entity",
+          "accept_len": 4.538461538461538
+        },
+        {
+          "tps": 274.1,
+          "template": "summ-cite",
+          "accept_len": 2.55
+        },
+        {
+          "tps": 1074.1,
+          "template": "verbatim",
+          "accept_len": 9.0
+        },
+        {
+          "tps": 379.9,
+          "template": "json-entity",
+          "accept_len": 4.0
+        },
+        {
+          "tps": 257.2,
+          "template": "summ-cite",
+          "accept_len": 2.4651162790697674
+        }
+      ],
+      "bs1_by_template": {
+        "json-entity": {
+          "median": 379.9,
+          "mean": 381.5,
+          "max": 493.8,
+          "n": 3
+        },
+        "summ-cite": {
+          "median": 274.1,
+          "mean": 298.03333333333336,
+          "max": 362.8,
+          "n": 3
+        },
+        "verbatim": {
+          "median": 1091.6,
+          "mean": 1091.6,
+          "max": 1109.1,
+          "n": 2
+        }
+      },
+      "b64_aggregate_tok_s": 2828.4830051823537,
+      "b64_gen_tokens": 8192,
+      "b64_s": 2.896252155303955,
+      "b64_spec": {
+        "vllm:spec_decode_num_drafts": 1802,
+        "vllm:spec_decode_num_draft_tokens": 14405,
+        "vllm:spec_decode_num_accepted_tokens": 5806,
+        "_mean_accept_len": 4.2219755826859044,
+        "_draft_accept_rate": 0.40305449496702533
+      }
+    },
+    "prose": {
+      "bs1_median_tok_s": 189.85,
+      "bs1_mean_tok_s": 235.95,
+      "bs1_max_tok_s": 530.4,
+      "bs1_per": [
+        {
+          "tps": 241.2,
+          "template": "prose",
+          "accept_len": 2.1555555555555554
+        },
+        {
+          "tps": 192.6,
+          "template": "prose",
+          "accept_len": 1.5238095238095237
+        },
+        {
+          "tps": 264.3,
+          "template": "prose",
+          "accept_len": 2.4444444444444446
+        },
+        {
+          "tps": 156.1,
+          "template": "prose",
+          "accept_len": 1.1428571428571428
+        },
+        {
+          "tps": 159.7,
+          "template": "prose",
+          "accept_len": 1.15
+        },
+        {
+          "tps": 530.4,
+          "template": "prose",
+          "accept_len": 5.0
+        },
+        {
+          "tps": 187.1,
+          "template": "prose",
+          "accept_len": 1.5471698113207548
+        },
+        {
+          "tps": 156.2,
+          "template": "prose",
+          "accept_len": 1.0864197530864197
+        }
+      ],
+      "bs1_by_template": {
+        "prose": {
+          "median": 189.85,
+          "mean": 235.95,
+          "max": 530.4,
+          "n": 8
+        }
+      },
+      "b64_aggregate_tok_s": 1734.3362460409915,
+      "b64_gen_tokens": 8192,
+      "b64_s": 4.723420858383179,
+      "b64_spec": {
+        "vllm:spec_decode_num_drafts": 4073,
+        "vllm:spec_decode_num_draft_tokens": 32450,
+        "vllm:spec_decode_num_accepted_tokens": 1860,
+        "_mean_accept_len": 1.456665848269089,
+        "_draft_accept_rate": 0.05731895223420647
+      }
+    }
+  }
+}

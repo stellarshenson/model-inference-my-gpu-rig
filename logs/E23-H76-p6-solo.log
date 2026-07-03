@@ -1,0 +1,2 @@
+[dp2] p6: aggregate 7,176.4 tok/s | 76032 tokens / 10.59s | p50 1.73s p95 1.86s
+[dp2] e23-h76-p6-solo: COMBINED 7,176.4 tok/s (76032 tokens / 10.59s, overlap 1.000)

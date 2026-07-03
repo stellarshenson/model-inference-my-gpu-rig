@@ -1,0 +1,1 @@
+[srv] e26_h93_ub2048_b4096: total 4,004.5 tok/s | gen 1,318.9 tok/s | p50 3.09s p95 3.10s | per-stream 73.7 tok/s

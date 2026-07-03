@@ -1,0 +1,249 @@
+[sweep] 1gpu rank0=NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen3-30B-A3B-FP8 quant=None tp=1 ep=False
+WARNING 07-02 22:53:10 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=523293) Loading safetensors checkpoint shards:   0% Completed | 0/7 [00:00<?, ?it/s]
+(EngineCore pid=523293) Loading safetensors checkpoint shards:  14% Completed | 1/7 [00:02<00:13,  2.26s/it]
+(EngineCore pid=523293) Loading safetensors checkpoint shards:  29% Completed | 2/7 [00:03<00:08,  1.62s/it]
+(EngineCore pid=523293) Loading safetensors checkpoint shards:  43% Completed | 3/7 [00:04<00:05,  1.49s/it]
+(EngineCore pid=523293) Loading safetensors checkpoint shards:  57% Completed | 4/7 [00:06<00:04,  1.48s/it]
+(EngineCore pid=523293) Loading safetensors checkpoint shards:  71% Completed | 5/7 [00:07<00:02,  1.48s/it]
+(EngineCore pid=523293) Loading safetensors checkpoint shards:  86% Completed | 6/7 [00:09<00:01,  1.47s/it]
+(EngineCore pid=523293) Loading safetensors checkpoint shards: 100% Completed | 7/7 [00:09<00:00,  1.18s/it]
+(EngineCore pid=523293) Loading safetensors checkpoint shards: 100% Completed | 7/7 [00:09<00:00,  1.39s/it]
+(EngineCore pid=523293) 
+(EngineCore pid=523293) WARNING 07-02 22:53:52 [fused_moe.py:1071] Using default MoE config. Performance might be sub-optimal! Config file not found at /home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/fused_moe/configs/E=128,N=768,device_name=NVIDIA_RTX_PRO_6000_Blackwell_Max-Q_Workstation_Edition,dtype=fp8_w8a8,block_shape=[128,128].json
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] EngineCore failed to start.
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] Traceback (most recent call last):
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/jit/cpp_ext.py", line 368, in run_ninja
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     subprocess.run(
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/usr/lib/python3.12/subprocess.py", line 571, in run
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     raise CalledProcessError(retcode, process.args,
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] subprocess.CalledProcessError: Command '['ninja', '-v', '-C', '/home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling', '-f', '/home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/build.ninja']' returned non-zero exit status 127.
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] The above exception was the direct cause of the following exception:
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] Traceback (most recent call last):
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1200, in run_engine_core
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 966, in __init__
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     super().__init__(
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 133, in __init__
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 283, in _initialize_kv_caches
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 147, in determine_available_memory
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 92, in collective_rpc
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/serial_utils.py", line 510, in run_method
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 438, in determine_available_memory
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     self.model_runner.profile_run()
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6306, in profile_run
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     output = self._dummy_sampler_run(last_hidden_states)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6118, in _dummy_sampler_run
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     raise e
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6086, in _dummy_sampler_run
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     sampler_output = self.sampler(
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]                      ^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return forward_call(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 102, in forward
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     sampled, processed_logprobs = self.sample(logits, sampling_metadata)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 286, in sample
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     random_sampled, processed_logprobs = self.topk_topp_sampler(
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]                                          ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return forward_call(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 174, in forward_cuda
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return flashinfer_sample(logits.contiguous(), k, p, generators), None
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 504, in flashinfer_sample
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     next_token_ids = flashinfer.sampling.top_k_top_p_sampling_from_logits(
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/api_logging.py", line 2333, in _auto_dump_wrapper
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return _inner(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/sampling.py", line 1414, in top_k_top_p_sampling_from_logits
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     masked_logits = top_k_mask_logits(logits, top_k)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/api_logging.py", line 2333, in _auto_dump_wrapper
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return _inner(*args, **kwargs)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/sampling.py", line 1820, in top_k_mask_logits
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     return get_sampling_module().top_k_mask_logits(
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/sampling.py", line 68, in get_sampling_module
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     module = gen_sampling_module().build_and_load()
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/jit/core.py", line 316, in build_and_load
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     self.build(verbose, need_lock=False)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/jit/core.py", line 302, in build
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     run_ninja(self.build_dir, self.ninja_path, verbose)
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/jit/cpp_ext.py", line 380, in run_ninja
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]     raise RuntimeError(msg) from e
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] RuntimeError: Ninja build failed. Ninja output:
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] ninja: Entering directory `/home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling'
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] [1/4]  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_sampling.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/sampling.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_sampling.cuda.o 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] FAILED: [code=127] /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_sampling.cuda.o 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_sampling.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/sampling.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_sampling.cuda.o 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] /bin/sh: 1: /usr/local/cuda/bin/nvcc: not found
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] [2/4]  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_renorm.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/renorm.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_renorm.cuda.o 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] FAILED: [code=127] /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_renorm.cuda.o 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_renorm.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/renorm.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_renorm.cuda.o 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] /bin/sh: 1: /usr/local/cuda/bin/nvcc: not found
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] [3/4]  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/flashinfer_sampling_binding.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] FAILED: [code=127] /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231]  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/flashinfer_sampling_binding.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o 
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] /bin/sh: 1: /usr/local/cuda/bin/nvcc: not found
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] ninja: build stopped: subcommand failed.
+(EngineCore pid=523293) ERROR 07-02 22:53:53 [core.py:1231] 
+(EngineCore pid=523293) Process EngineCore:
+(EngineCore pid=523293) Traceback (most recent call last):
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/jit/cpp_ext.py", line 368, in run_ninja
+(EngineCore pid=523293)     subprocess.run(
+(EngineCore pid=523293)   File "/usr/lib/python3.12/subprocess.py", line 571, in run
+(EngineCore pid=523293)     raise CalledProcessError(retcode, process.args,
+(EngineCore pid=523293) subprocess.CalledProcessError: Command '['ninja', '-v', '-C', '/home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling', '-f', '/home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/build.ninja']' returned non-zero exit status 127.
+(EngineCore pid=523293) 
+(EngineCore pid=523293) The above exception was the direct cause of the following exception:
+(EngineCore pid=523293) 
+(EngineCore pid=523293) Traceback (most recent call last):
+(EngineCore pid=523293)   File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore pid=523293)     self.run()
+(EngineCore pid=523293)   File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+(EngineCore pid=523293)     self._target(*self._args, **self._kwargs)
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1235, in run_engine_core
+(EngineCore pid=523293)     raise e
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1200, in run_engine_core
+(EngineCore pid=523293)     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=523293)                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=523293)     return func(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 966, in __init__
+(EngineCore pid=523293)     super().__init__(
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 133, in __init__
+(EngineCore pid=523293)     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=523293)                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=523293)     return func(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 283, in _initialize_kv_caches
+(EngineCore pid=523293)     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=523293)                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 147, in determine_available_memory
+(EngineCore pid=523293)     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 92, in collective_rpc
+(EngineCore pid=523293)     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=523293)              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/serial_utils.py", line 510, in run_method
+(EngineCore pid=523293)     return func(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=523293)     return func(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 438, in determine_available_memory
+(EngineCore pid=523293)     self.model_runner.profile_run()
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6306, in profile_run
+(EngineCore pid=523293)     output = self._dummy_sampler_run(last_hidden_states)
+(EngineCore pid=523293)              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=523293)     return func(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6118, in _dummy_sampler_run
+(EngineCore pid=523293)     raise e
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 6086, in _dummy_sampler_run
+(EngineCore pid=523293)     sampler_output = self.sampler(
+(EngineCore pid=523293)                      ^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=523293)     return self._call_impl(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=523293)     return forward_call(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 102, in forward
+(EngineCore pid=523293)     sampled, processed_logprobs = self.sample(logits, sampling_metadata)
+(EngineCore pid=523293)                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/sampler.py", line 286, in sample
+(EngineCore pid=523293)     random_sampled, processed_logprobs = self.topk_topp_sampler(
+(EngineCore pid=523293)                                          ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+(EngineCore pid=523293)     return self._call_impl(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+(EngineCore pid=523293)     return forward_call(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 174, in forward_cuda
+(EngineCore pid=523293)     return flashinfer_sample(logits.contiguous(), k, p, generators), None
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 504, in flashinfer_sample
+(EngineCore pid=523293)     next_token_ids = flashinfer.sampling.top_k_top_p_sampling_from_logits(
+(EngineCore pid=523293)                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/api_logging.py", line 2333, in _auto_dump_wrapper
+(EngineCore pid=523293)     return _inner(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/sampling.py", line 1414, in top_k_top_p_sampling_from_logits
+(EngineCore pid=523293)     masked_logits = top_k_mask_logits(logits, top_k)
+(EngineCore pid=523293)                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/api_logging.py", line 2333, in _auto_dump_wrapper
+(EngineCore pid=523293)     return _inner(*args, **kwargs)
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/sampling.py", line 1820, in top_k_mask_logits
+(EngineCore pid=523293)     return get_sampling_module().top_k_mask_logits(
+(EngineCore pid=523293)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/sampling.py", line 68, in get_sampling_module
+(EngineCore pid=523293)     module = gen_sampling_module().build_and_load()
+(EngineCore pid=523293)              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/jit/core.py", line 316, in build_and_load
+(EngineCore pid=523293)     self.build(verbose, need_lock=False)
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/jit/core.py", line 302, in build
+(EngineCore pid=523293)     run_ninja(self.build_dir, self.ninja_path, verbose)
+(EngineCore pid=523293)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/jit/cpp_ext.py", line 380, in run_ninja
+(EngineCore pid=523293)     raise RuntimeError(msg) from e
+(EngineCore pid=523293) RuntimeError: Ninja build failed. Ninja output:
+(EngineCore pid=523293) ninja: Entering directory `/home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling'
+(EngineCore pid=523293) [1/4]  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_sampling.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/sampling.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_sampling.cuda.o 
+(EngineCore pid=523293) FAILED: [code=127] /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_sampling.cuda.o 
+(EngineCore pid=523293)  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_sampling.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/sampling.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_sampling.cuda.o 
+(EngineCore pid=523293) /bin/sh: 1: /usr/local/cuda/bin/nvcc: not found
+(EngineCore pid=523293) [2/4]  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_renorm.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/renorm.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_renorm.cuda.o 
+(EngineCore pid=523293) FAILED: [code=127] /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_renorm.cuda.o 
+(EngineCore pid=523293)  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_renorm.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/renorm.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_renorm.cuda.o 
+(EngineCore pid=523293) /bin/sh: 1: /usr/local/cuda/bin/nvcc: not found
+(EngineCore pid=523293) [3/4]  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/flashinfer_sampling_binding.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o 
+(EngineCore pid=523293) FAILED: [code=127] /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o 
+(EngineCore pid=523293)  /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile -MF /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /usr/include/python3.12 -isystem /usr/local/cuda/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/lab/venvs/vllm/lib/python3.12/site-packages/flashinfer/data/csrc/flashinfer_sampling_binding.cu -o /home/lab/.cache/flashinfer/0.6.12/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o 
+(EngineCore pid=523293) /bin/sh: 1: /usr/local/cuda/bin/nvcc: not found
+(EngineCore pid=523293) ninja: build stopped: subcommand failed.
+(EngineCore pid=523293) 
+[rank0]:[W702 22:53:54.793526202 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[sweep] FAILED RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}

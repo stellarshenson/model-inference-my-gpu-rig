@@ -1,0 +1,44 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "label": "e25_h86_eagle3_k6",
+  "spec_tokens": 6,
+  "gen_len": 128,
+  "n_prompts": 8,
+  "kind": "eagle3",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "engine_init_s": 36.135602951049805,
+  "per_prompt_tok_s": [
+    137.78,
+    224.75,
+    209.28,
+    196.46,
+    196.31,
+    258.44,
+    119.26,
+    129.58
+  ],
+  "mean_tok_s": 183.9837741772165,
+  "median_tok_s": 196.459911626673,
+  "aggregate_tok_s": 171.52260219859704,
+  "spec_counters_delta": {
+    "vllm:spec_decode_num_drafts": 391,
+    "vllm:spec_decode_num_draft_tokens": 2346,
+    "vllm:spec_decode_num_accepted_tokens": 641
+  },
+  "spec_counters_raw": {
+    "vllm:spec_decode_num_drafts": 452,
+    "vllm:spec_decode_num_draft_tokens": 2712,
+    "vllm:spec_decode_num_accepted_tokens": 708,
+    "vllm:spec_decode_num_accepted_tokens_per_pos": [
+      282,
+      172,
+      95,
+      66,
+      53,
+      40
+    ]
+  },
+  "mean_acceptance_length": 2.639386189258312,
+  "draft_acceptance_rate": 0.273231031543052
+}

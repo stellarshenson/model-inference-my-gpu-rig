@@ -1,0 +1,13 @@
+GPU: NVIDIA RTX PRO 4000 Blackwell | packing_format: tile_packed_to_4d
+torchao int4 [tile_packed_to_4d] vs bf16 ref: rel_fro=0.25195 (quant noise expected ~1e-2..1e-1)
+Traceback (most recent call last):
+  File [35m"/home/lab/workspace/test-gpu/e28/probe_torchao_paths.py"[0m, line [35m29[0m, in [35m<module>[0m
+    w_dq = [31mqlin.weight.dequantize[0m[1;31m()[0m if hasattr(qlin.weight, "dequantize") else None
+           [31m~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"/home/lab/.local/lib/python3.13/site-packages/torchao/utils.py"[0m, line [35m664[0m, in [35m_dispatch__torch_function__[0m
+    return func(*args, **kwargs)
+  File [35m"/home/lab/.local/lib/python3.13/site-packages/torchao/utils.py"[0m, line [35m684[0m, in [35m_dispatch__torch_dispatch__[0m
+    raise NotImplementedError(
+        f"{cls.__name__} dispatch: attempting to run unimplemented operator/function: {func=}, {types=}, {arg_types=}, {kwarg_types=}"
+    )
+[1;35mNotImplementedError[0m: [35mInt4TilePackedTo4dTensor dispatch: attempting to run unimplemented operator/function: func=<OpOverload(op='aten.dequantize', overload='self')>, types=(<class 'torchao.quantization.Int4TilePackedTo4dTensor'>,), arg_types=(<class 'torchao.quantization.Int4TilePackedTo4dTensor'>,), kwarg_types={}[0m

@@ -1,0 +1,25 @@
+{
+  "phase": "load_bench",
+  "pkg": "e26/mmbert_int8dyn_b32s256.pt2",
+  "batch": 32,
+  "seq": 256,
+  "ok": true,
+  "cuda_init_s": 0.348,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "compute_cap": "12.0",
+  "load_s": 9.668,
+  "first_infer_s": 0.139,
+  "out_shape": [
+    32,
+    256,
+    768
+  ],
+  "out_finite": true,
+  "cold_ready_s": 9.807,
+  "gpu_ms_per_batch": 11.018,
+  "wall_ms_per_batch": 10.99,
+  "host_overhead_ms": -0.028,
+  "tokens_per_s": 743509.0337901029,
+  "samples_per_s": 2904.3321632425896,
+  "peak_vram_mib": 157
+}

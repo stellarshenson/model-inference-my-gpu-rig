@@ -1,0 +1,11 @@
+=== [nospec] launching server:  ===
+=== [nospec] bench workload=prose ===
+[srvp1] e25_h87_nospec_prose [prose]: per-stream median 222.9 mean 223.2 tok/s | draft_n 0 accepted 0 rate None
+=== [nospec] bench workload=copy ===
+[srvp1] e25_h87_nospec_copy [copy]: per-stream median 221.8 mean 221.8 tok/s | draft_n 0 accepted 0 rate None
+=== [ngram] launching server: --spec-type ngram-mod ===
+=== [ngram] bench workload=prose ===
+[srvp1] e25_h87_ngram_prose [prose]: per-stream median 218.7 mean 224.1 tok/s | draft_n 181 accepted 86 rate 0.47513812154696133
+=== [ngram] bench workload=copy ===
+[srvp1] e25_h87_ngram_copy [copy]: per-stream median 229.8 mean 422.1 tok/s | draft_n 1178 accepted 868 rate 0.7368421052631579
+=== E25-H87 arm A done ===

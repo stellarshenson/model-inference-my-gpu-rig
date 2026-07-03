@@ -1,0 +1,36 @@
+{
+  "label": "A_nospec_p1_copy",
+  "workload": "copy",
+  "concurrency": 1,
+  "n_requests": 24,
+  "gen_len": 128,
+  "wall_s": 14.626449346542358,
+  "per_stream_tok_s_median": 228.68844867471347,
+  "per_stream_tok_s_mean": 229.13777876809394,
+  "aggregate_gen_tok_s": 210.03046790205514,
+  "aggregate_total_tok_s": 695.4524477538101,
+  "gen_tokens": 3072,
+  "prompt_tokens": 7100,
+  "draft_n_total": 0,
+  "draft_n_accepted_total": 0,
+  "draft_acceptance_rate": null,
+  "mean_accepted_len_per_draftcall": null,
+  "by_template": {
+    "json-entity": {
+      "median": 228.7784145217783,
+      "mean": 229.37637757361304,
+      "n": 8
+    },
+    "summ-cite": {
+      "median": 228.88760338588168,
+      "mean": 229.2297888863459,
+      "n": 8
+    },
+    "verbatim": {
+      "median": 228.56266697692237,
+      "mean": 228.80716984432286,
+      "n": 8
+    }
+  },
+  "ok": true
+}

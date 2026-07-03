@@ -1,0 +1,41 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "kv_cache_dtype": "auto",
+  "label": "e26_h91_kvauto",
+  "prompt_len": 512,
+  "gen_len": 128,
+  "n_prompts": 128,
+  "gpu_mem": 0.92,
+  "kind": "vllm-kvdtype",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "engine_init_s": 22.699917554855347,
+  "prompt_tokens_actual": 517,
+  "bs1_total_s": 0.5860950946807861,
+  "bs1_decode_tok_s": 218.3945935765161,
+  "batch_gen_tok_s": 2923.115800420452,
+  "batch_s": 5.604978084564209,
+  "gen_tokens": 16384,
+  "quality_samples": [
+    {
+      "prompt_tail": "t the benefits, I think it is important to discuss risks in a careful and well-considered manner. In particular, I think",
+      "output": " it is important to avoid the kind of fear-mongering that can lead to paralysis and inaction. The risks of powerful AI are real, but they are not insurmountable. The Adolescence of Technology The Adolescence of Technology The Risks of Powerful AI The first risk is the risk of existential catastrophe. This is the risk that powerful AI could be so dangerous that it could lead to the extinction of humanity or the collapse of civilization. This is a risk that has been discussed in the AI safety community for many years, and it is a risk that I take very seriously. I believe that the risk of existential catastrophe is real"
+    },
+    {
+      "prompt_tail": "tic social media accounts. These voices used off-putting language reminiscent of religion or science fiction, and called",
+      "output": " for a \u201ccrisis of conscience\u201d and a \u201cmoral awakening\u201d to address the problem. I think this was a mistake, and I think it\u2019s important to avoid it. I think it\u2019s important to be grounded and to avoid the kind of language that makes people feel like they are being asked to make a choice between their own humanity and the future of the world. I think it\u2019s important to be grounded and to avoid the kind of language that makes people feel like they are being asked to make a choice between their own humanity and the future of the world. I believe that the most effective way to address these risks is to"
+    },
+    {
+      "prompt_tail": "ber, fact-based, and well equipped to survive changing tides. Acknowledge uncertainty. There are plenty of ways in which",
+      "output": " we don\u2019t know what we don\u2019t know, and it\u2019s important to be clear about this. We should not pretend to have all the answers, and we should not pretend that the answers we do have are final. We should be open to new information and new perspectives, and we should be willing to change our minds when presented with compelling evidence. 3 3 This is not to say that we should be wishy-washy or indecisive. We should be decisive when the evidence supports it, but we should also be willing to change course when the evidence changes. It\u2019s important to be clear about the limits of our"
+    },
+    {
+      "prompt_tail": "lso be required to some extent , but these interventions are different in character because they can potentially destroy",
+      "output": " the very thing they are trying to protect. The government\u2019s role should be to create a framework that incentivizes the right behavior, rather than to directly control the behavior. The framework should be designed to be as non-intrusive as possible, while still being effective. 4 4 The framework should be designed to be as non-intrusive as possible, while still being effective. It should be flexible enough to adapt to new developments in AI, and it should be based on principles that are widely accepted and understood. The framework should also be transparent, so that everyone can see how it works and understand its impact. It should be"
+    },
+    {
+      "prompt_tail": "have a chance of addressing it. The most constructive thing we can do today is advocate for limited rules while we learn",
+      "output": " more. 5 5 I think it\u2019s important to be clear about the fact that I am not calling for a ban on AI. I am not calling for a ban on AI research. I am not calling for a ban on AI development. I am not calling for a ban on AI deployment. I am not calling for a ban on AI use. I am not calling for a ban on AI sales. I am not calling for a ban on AI imports. I am not calling for a ban on AI exports. I am not calling for a ban on AI exports. I am not calling for a ban on AI imports. I"
+    }
+  ]
+}

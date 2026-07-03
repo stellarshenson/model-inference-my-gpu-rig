@@ -1,0 +1,12 @@
+[ready 574162 after 1x2s]
+[h105] B_nospec_p8_prose [prose c8]: per-stream med 77.5 mean 77.3 | agg gen 511.6 total 1550.1 | draft_n 0 acc 0 rate None
+[h105] B_nospec_p8_copy [copy c8]: per-stream med 75.9 mean 76.4 | agg gen 503.2 total 1666.0 | draft_n 0 acc 0 rate None
+[ready 574506 after 1x2s]
+[h105] C_spec_p1_prose_iso [prose c1]: per-stream med 142.3 mean 146.2 | agg gen 135.0 total 410.0 | draft_n 4391 acc 1927 rate 0.43885219767706674
+[ready 574857 after 1x2s]
+[h105] D_spec_p8_prose [prose c8]: per-stream med 38.1 mean 40.7 | agg gen 241.8 total 732.8 | draft_n 6192 acc 2489 rate 0.40197028423772607
+[ready 575041 after 1x2s]
+[h105] E_spec_p1_copy_iso [copy c1]: per-stream med 223.5 mean 214.2 | agg gen 137.7 total 455.9 | draft_n 7322 acc 2570 rate 0.35099699535646
+[ready 575264 after 1x2s]
+[h105] F_spec_p8_copy [copy c8]: per-stream med 46.0 mean 49.0 | agg gen 199.8 total 661.3 | draft_n 9382 acc 3445 rate 0.36719249626945216
+[ARM1 DONE]

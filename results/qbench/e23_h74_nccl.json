@@ -1,0 +1,58 @@
+{
+  "experiment": "E23-H74",
+  "torch": "2.12.0+cu130",
+  "nccl": [
+    2,
+    29,
+    7
+  ],
+  "p2p_0_1": false,
+  "p2p_1_0": false,
+  "nccl_transport": "SHM",
+  "transport_lines": [
+    "12fab76e8ba6:248168:248168 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct",
+    "12fab76e8ba6:248168:248168 [1] NCCL INFO Channel 01 : 1[1] -> 0[0] via SHM/direct/direct",
+    "12fab76e8ba6:248167:248167 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct",
+    "12fab76e8ba6:248167:248167 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct"
+  ],
+  "table": [
+    {
+      "size": "16KiB",
+      "bytes": 16384,
+      "latency_us": 74.0,
+      "algbw_GBs": 0.221,
+      "busbw_GBs": 0.221
+    },
+    {
+      "size": "1MiB",
+      "bytes": 1048576,
+      "latency_us": 73.8,
+      "algbw_GBs": 14.214,
+      "busbw_GBs": 14.214
+    },
+    {
+      "size": "64MiB",
+      "bytes": 67108864,
+      "latency_us": 2629.9,
+      "algbw_GBs": 25.518,
+      "busbw_GBs": 25.518
+    },
+    {
+      "size": "256MiB",
+      "bytes": 268435456,
+      "latency_us": 10434.3,
+      "algbw_GBs": 25.726,
+      "busbw_GBs": 25.726
+    },
+    {
+      "size": "1GiB",
+      "bytes": 1073741824,
+      "latency_us": 41652.7,
+      "algbw_GBs": 25.778,
+      "busbw_GBs": 25.778
+    }
+  ],
+  "peak_busbw_GBs": 25.778,
+  "latency_16KiB_us": 74.0,
+  "per_token_comm_estimate_ms": 21.997
+}

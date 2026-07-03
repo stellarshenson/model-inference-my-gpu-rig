@@ -1,0 +1,46 @@
++ export CUDA_DEVICE_ORDER=PCI_BUS_ID
++ CUDA_DEVICE_ORDER=PCI_BUS_ID
++ export CUDA_VISIBLE_DEVICES=1
++ CUDA_VISIBLE_DEVICES=1
++ export HF_HUB_OFFLINE=1
++ HF_HUB_OFFLINE=1
++ PY=/home/lab/venvs/trt/bin/python
++ cd /home/lab/workspace/test-gpu
++ QDQ=models/onnx/mmbert-base-int8-qdq.onnx
++ INT8_ENGINE=models/trt/mmbert-int8-P6.plan
++ FP16_ENGINE=models/trt/mmbert-fp16-P6.plan
++ FP16_ONNX=models/onnx/mmbert-base-fp16.onnx
++ /home/lab/venvs/trt/bin/python qbench_trt.py --onnx models/onnx/mmbert-base-int8-qdq.onnx --engine models/trt/mmbert-int8-P6.plan --precision int8 --strongly-typed --batch 32 --seq 256 --out results/qbench/e27_h96_int8_trt.json
+[trt] building engine (int8) ...
+[W] 'colored' module is not installed, will not use colors when logging. To enable colors, please install the 'colored' module: python3 -m pip install colored
+[I] TF32 is disabled by default. Turn on TF32 for better performance with minor accuracy differences.
+[W] ModelImporter.cpp:826: Make sure input input_ids has Int64 binding.
+[W] ModelImporter.cpp:826: Make sure input attention_mask has Int64 binding.
+[I] Configuring with profiles:[
+        Profile 0:
+            {input_ids [min=(1, 16), opt=(32, 256), max=(64, 512)],
+             attention_mask [min=(1, 16), opt=(32, 256), max=(64, 512)]}
+    ]
+[I] Building engine with configuration:
+    Flags                  | [STRONGLY_TYPED]
+    Engine Capability      | EngineCapability.STANDARD
+    Memory Pools           | [WORKSPACE: 97886.56 MiB, TACTIC_DRAM: 97886.56 MiB, TACTIC_SHARED_MEMORY: 1024.00 MiB]
+    Tactic Sources         | [EDGE_MASK_CONVOLUTIONS, JIT_CONVOLUTIONS]
+    Profiling Verbosity    | ProfilingVerbosity.DETAILED
+[I] Finished engine building in 29.032 seconds
+[I] Saving engine to models/trt/mmbert-int8-P6.plan
+[trt] engine built in 32s
+[I] Loading bytes from models/trt/mmbert-int8-P6.plan
+[trt] OK 735,424 tok/s (11.14 ms)
++ /home/lab/venvs/trt/bin/python qbench_trt.py --onnx models/onnx/mmbert-base-fp16.onnx --engine models/trt/mmbert-fp16-P6.plan --precision fp16 --batch 32 --seq 256 --out results/qbench/e27_h96_fp16_trt.json
+[W] 'colored' module is not installed, will not use colors when logging. To enable colors, please install the 'colored' module: python3 -m pip install colored
+[I] Loading bytes from models/trt/mmbert-fp16-P6.plan
+[trt] OK 682,920 tok/s (12.00 ms)
++ /home/lab/venvs/trt/bin/python e27/trt_fidelity.py --engine models/trt/mmbert-int8-P6.plan --label int8-qdq --out results/qbench/e27_h96_int8_fidelity.json
+[W] 'colored' module is not installed, will not use colors when logging. To enable colors, please install the 'colored' module: python3 -m pip install colored
+[I] Loading bytes from models/trt/mmbert-int8-P6.plan
+[fid] int8-qdq cos_mean=0.7640 cos_min=0.7525
++ /home/lab/venvs/trt/bin/python e27/trt_fidelity.py --engine models/trt/mmbert-fp16-P6.plan --label fp16 --out results/qbench/e27_h96_fp16_fidelity.json
+[W] 'colored' module is not installed, will not use colors when logging. To enable colors, please install the 'colored' module: python3 -m pip install colored
+[I] Loading bytes from models/trt/mmbert-fp16-P6.plan
+[fid] fp16 cos_mean=1.0000 cos_min=1.0000

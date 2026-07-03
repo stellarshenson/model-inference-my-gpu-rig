@@ -1,0 +1,16 @@
+# matrix configs/E25_H90_p6.json | 14 configs | start
+[1/14] e25_h90_p6_bf16_b8                 OK              273,729 tok/s  (23s)
+[2/14] e25_h90_p6_fp8dyn_b8               OK              195,168 tok/s  (47s)
+[3/14] e25_h90_p6_bf16_b16                OK              302,832 tok/s  (19s)
+[4/14] e25_h90_p6_fp8dyn_b16              OK              364,780 tok/s  (51s)
+[5/14] e25_h90_p6_bf16_b32                OK              312,786 tok/s  (14s)
+[6/14] e25_h90_p6_fp8dyn_b32              OK              416,913 tok/s  (22s)
+[7/14] e25_h90_p6_bf16_b64                OK              317,493 tok/s  (21s)
+[8/14] e25_h90_p6_fp8dyn_b64              OK              414,979 tok/s  (53s)
+[9/14] e25_h90_p6_bf16_b4                 OK              192,537 tok/s  (19s)
+[10/14] e25_h90_p6_fp8dyn_b4               OK              106,292 tok/s  (45s)
+[11/14] e25_h90_p6_bf16_b128               OK              295,103 tok/s  (23s)
+[12/14] e25_h90_p6_fp8dyn_b128             OK              378,113 tok/s  (49s)
+[13/14] e25_h90_p6_bf16_b256               OK              294,981 tok/s  (27s)
+[14/14] e25_h90_p6_fp8dyn_b256             OK              389,851 tok/s  (56s)
+DONE

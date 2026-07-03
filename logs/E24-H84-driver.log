@@ -1,0 +1,162 @@
+=== E24-H84 MoE start 2026-07-02T22:04:30+02:00 ===
+[sweep] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen3-30B-A3B-FP8 quant=None
+WARNING 07-02 22:04:43 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=478081) Loading safetensors checkpoint shards:   0% Completed | 0/7 [00:00<?, ?it/s]
+(EngineCore pid=478081) Loading safetensors checkpoint shards:  14% Completed | 1/7 [00:02<00:13,  2.33s/it]
+(EngineCore pid=478081) Loading safetensors checkpoint shards:  29% Completed | 2/7 [00:05<00:12,  2.59s/it]
+(EngineCore pid=478081) Loading safetensors checkpoint shards:  43% Completed | 3/7 [00:08<00:12,  3.02s/it]
+(EngineCore pid=478081) Loading safetensors checkpoint shards:  57% Completed | 4/7 [00:12<00:09,  3.26s/it]
+(EngineCore pid=478081) Loading safetensors checkpoint shards:  71% Completed | 5/7 [00:15<00:06,  3.37s/it]
+(EngineCore pid=478081) Loading safetensors checkpoint shards:  86% Completed | 6/7 [00:19<00:03,  3.43s/it]
+(EngineCore pid=478081) Loading safetensors checkpoint shards: 100% Completed | 7/7 [00:20<00:00,  2.66s/it]
+(EngineCore pid=478081) Loading safetensors checkpoint shards: 100% Completed | 7/7 [00:20<00:00,  2.92s/it]
+(EngineCore pid=478081) 
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231] EngineCore failed to start.
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231] Traceback (most recent call last):
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1200, in run_engine_core
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 966, in __init__
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     super().__init__(
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 123, in __init__
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     self.model_executor = executor_class(vllm_config)
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 109, in __init__
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     self._init_executor()
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 68, in _init_executor
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     self.driver_worker.load_model()
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 384, in load_model
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 5176, in load_model
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     self.model = model_loader.load_model(
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]                  ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     return func(*args, **kwargs)
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 80, in load_model
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     process_weights_after_loading(model, model_config, target_device)
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 112, in process_weights_after_loading
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     quant_method.process_weights_after_loading(module)
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/quantization/fp8.py", line 444, in process_weights_after_loading
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     self.fp8_linear.process_weights_after_loading(layer)
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/kernels/linear/scaled_mm/deep_gemm.py", line 96, in process_weights_after_loading
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     dg_weight, dg_weight_scale = deepgemm_post_process_fp8_weight_block(
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/quantization/utils/fp8_utils.py", line 1140, in deepgemm_post_process_fp8_weight_block
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     dg_ws = deepgemm_post_process_weight_scale_block(
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/quantization/utils/fp8_utils.py", line 1079, in deepgemm_post_process_weight_scale_block
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     return transform_sf_into_required_layout(
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/utils/deep_gemm.py", line 494, in transform_sf_into_required_layout
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]     return _transform_sf_into_required_layout_impl(
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) ERROR 07-02 22:05:15 [core.py:1231] RuntimeError: Assertion error (/workspace/.deps/deepgemm-src/csrc/apis/layout.hpp:59): Unknown SF transformation
+(EngineCore pid=478081) Process EngineCore:
+(EngineCore pid=478081) Traceback (most recent call last):
+(EngineCore pid=478081)   File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore pid=478081)     self.run()
+(EngineCore pid=478081)   File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+(EngineCore pid=478081)     self._target(*self._args, **self._kwargs)
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1235, in run_engine_core
+(EngineCore pid=478081)     raise e
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1200, in run_engine_core
+(EngineCore pid=478081)     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=478081)                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=478081)     return func(*args, **kwargs)
+(EngineCore pid=478081)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 966, in __init__
+(EngineCore pid=478081)     super().__init__(
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 123, in __init__
+(EngineCore pid=478081)     self.model_executor = executor_class(vllm_config)
+(EngineCore pid=478081)                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=478081)     return func(*args, **kwargs)
+(EngineCore pid=478081)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 109, in __init__
+(EngineCore pid=478081)     self._init_executor()
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 68, in _init_executor
+(EngineCore pid=478081)     self.driver_worker.load_model()
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 384, in load_model
+(EngineCore pid=478081)     self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=478081)     return func(*args, **kwargs)
+(EngineCore pid=478081)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 5176, in load_model
+(EngineCore pid=478081)     self.model = model_loader.load_model(
+(EngineCore pid=478081)                  ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=478081)     return func(*args, **kwargs)
+(EngineCore pid=478081)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 80, in load_model
+(EngineCore pid=478081)     process_weights_after_loading(model, model_config, target_device)
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 112, in process_weights_after_loading
+(EngineCore pid=478081)     quant_method.process_weights_after_loading(module)
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/quantization/fp8.py", line 444, in process_weights_after_loading
+(EngineCore pid=478081)     self.fp8_linear.process_weights_after_loading(layer)
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/kernels/linear/scaled_mm/deep_gemm.py", line 96, in process_weights_after_loading
+(EngineCore pid=478081)     dg_weight, dg_weight_scale = deepgemm_post_process_fp8_weight_block(
+(EngineCore pid=478081)                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/quantization/utils/fp8_utils.py", line 1140, in deepgemm_post_process_fp8_weight_block
+(EngineCore pid=478081)     dg_ws = deepgemm_post_process_weight_scale_block(
+(EngineCore pid=478081)             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/quantization/utils/fp8_utils.py", line 1079, in deepgemm_post_process_weight_scale_block
+(EngineCore pid=478081)     return transform_sf_into_required_layout(
+(EngineCore pid=478081)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081)   File "/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/utils/deep_gemm.py", line 494, in transform_sf_into_required_layout
+(EngineCore pid=478081)     return _transform_sf_into_required_layout_impl(
+(EngineCore pid=478081)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=478081) RuntimeError: Assertion error (/workspace/.deps/deepgemm-src/csrc/apis/layout.hpp:59): Unknown SF transformation
+[rank0]:[W702 22:05:15.383303691 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[sweep] FAILED RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+=== MoE exit 0 2026-07-02T22:05:18+02:00 ===
+=== E24-H84 dense4b start 2026-07-02T22:05:18+02:00 ===
+[sweep] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | Qwen/Qwen3-4B quant=fp8
+WARNING 07-02 22:05:25 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=479203) Loading safetensors checkpoint shards:   0% Completed | 0/3 [00:00<?, ?it/s]
+(EngineCore pid=479203) Loading safetensors checkpoint shards:  33% Completed | 1/3 [00:01<00:03,  1.97s/it]
+(EngineCore pid=479203) Loading safetensors checkpoint shards:  67% Completed | 2/3 [00:04<00:02,  2.04s/it]
+(EngineCore pid=479203) Loading safetensors checkpoint shards: 100% Completed | 3/3 [00:04<00:00,  1.38s/it]
+(EngineCore pid=479203) 
+(EngineCore pid=479203) 2026-07-02 22:06:10,972 - INFO - autotuner.py:622 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=479203) 2026-07-02 22:06:11,174 - INFO - autotuner.py:641 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore pid=479203) Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:02, 19.94it/s]Capturing CUDA graphs (PIECEWISE):  10%|▉         | 5/51 [00:00<00:01, 23.46it/s]Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:01, 26.24it/s]Capturing CUDA graphs (PIECEWISE):  22%|██▏       | 11/51 [00:00<00:01, 26.66it/s]Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 27.29it/s]Capturing CUDA graphs (PIECEWISE):  33%|███▎      | 17/51 [00:00<00:01, 27.51it/s]Capturing CUDA graphs (PIECEWISE):  39%|███▉      | 20/51 [00:00<00:01, 26.86it/s]Capturing CUDA graphs (PIECEWISE):  45%|████▌     | 23/51 [00:00<00:01, 26.03it/s]Capturing CUDA graphs (PIECEWISE):  51%|█████     | 26/51 [00:00<00:00, 26.59it/s]Capturing CUDA graphs (PIECEWISE):  57%|█████▋    | 29/51 [00:01<00:00, 26.79it/s]Capturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:01<00:00, 26.24it/s]Capturing CUDA graphs (PIECEWISE):  69%|██████▊   | 35/51 [00:01<00:00, 25.66it/s]Capturing CUDA graphs (PIECEWISE):  75%|███████▍  | 38/51 [00:01<00:00, 25.36it/s]Capturing CUDA graphs (PIECEWISE):  80%|████████  | 41/51 [00:01<00:00, 25.00it/s]Capturing CUDA graphs (PIECEWISE):  86%|████████▋ | 44/51 [00:01<00:00, 25.56it/s]Capturing CUDA graphs (PIECEWISE):  92%|█████████▏| 47/51 [00:01<00:00, 26.44it/s]Capturing CUDA graphs (PIECEWISE):  98%|█████████▊| 50/51 [00:01<00:00, 27.06it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:01<00:00, 26.27it/s]
+(EngineCore pid=479203) Capturing CUDA graphs (FULL):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):   2%|▏         | 1/51 [00:00<00:08,  5.98it/s]Capturing CUDA graphs (FULL):   8%|▊         | 4/51 [00:00<00:03, 14.56it/s]Capturing CUDA graphs (FULL):  14%|█▎        | 7/51 [00:00<00:02, 18.90it/s]Capturing CUDA graphs (FULL):  20%|█▉        | 10/51 [00:00<00:01, 22.16it/s]Capturing CUDA graphs (FULL):  25%|██▌       | 13/51 [00:00<00:01, 23.84it/s]Capturing CUDA graphs (FULL):  31%|███▏      | 16/51 [00:00<00:01, 25.08it/s]Capturing CUDA graphs (FULL):  37%|███▋      | 19/51 [00:00<00:01, 26.31it/s]Capturing CUDA graphs (FULL):  43%|████▎     | 22/51 [00:00<00:01, 26.49it/s]Capturing CUDA graphs (FULL):  51%|█████     | 26/51 [00:01<00:00, 27.98it/s]Capturing CUDA graphs (FULL):  57%|█████▋    | 29/51 [00:01<00:00, 28.31it/s]Capturing CUDA graphs (FULL):  65%|██████▍   | 33/51 [00:01<00:00, 29.06it/s]Capturing CUDA graphs (FULL):  71%|███████   | 36/51 [00:01<00:00, 28.97it/s]Capturing CUDA graphs (FULL):  78%|███████▊  | 40/51 [00:01<00:00, 29.59it/s]Capturing CUDA graphs (FULL):  84%|████████▍ | 43/51 [00:01<00:00, 29.09it/s]Capturing CUDA graphs (FULL):  90%|█████████ | 46/51 [00:01<00:00, 29.20it/s]Capturing CUDA graphs (FULL):  98%|█████████▊| 50/51 [00:01<00:00, 28.97it/s]Capturing CUDA graphs (FULL): 100%|██████████| 51/51 [00:01<00:00, 26.29it/s]
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 141.86it/s]
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts: 100%|██████████| 1/1 [00:00<00:00,  1.42it/s, est. speed input: 729.18 toks/s, output: 182.29 toks/s]Processed prompts: 100%|██████████| 1/1 [00:00<00:00,  1.42it/s, est. speed input: 729.18 toks/s, output: 182.29 toks/s]Processed prompts: 100%|██████████| 1/1 [00:00<00:00,  1.42it/s, est. speed input: 729.18 toks/s, output: 182.29 toks/s]
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 780.63it/s]
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts: 100%|██████████| 1/1 [00:00<00:00,  1.67it/s, est. speed input: 853.95 toks/s, output: 213.48 toks/s]Processed prompts: 100%|██████████| 1/1 [00:00<00:00,  1.67it/s, est. speed input: 853.95 toks/s, output: 213.48 toks/s]Processed prompts: 100%|██████████| 1/1 [00:00<00:00,  1.67it/s, est. speed input: 853.95 toks/s, output: 213.48 toks/s]
+[sweep] b1         212.9 tok/s  (0.60s, 128 tok)
+Rendering prompts:   0%|          | 0/8 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 8/8 [00:00<00:00, 1037.81it/s]
+Processed prompts:   0%|          | 0/8 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:  12%|█▎        | 1/8 [00:00<00:04,  1.63it/s, est. speed input: 836.93 toks/s, output: 209.23 toks/s]Processed prompts: 100%|██████████| 8/8 [00:00<00:00,  1.63it/s, est. speed input: 6643.79 toks/s, output: 1660.94 toks/s]Processed prompts: 100%|██████████| 8/8 [00:00<00:00, 12.97it/s, est. speed input: 6643.79 toks/s, output: 1660.94 toks/s]
+Rendering prompts:   0%|          | 0/8 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 8/8 [00:00<00:00, 1172.58it/s]
+Processed prompts:   0%|          | 0/8 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:  12%|█▎        | 1/8 [00:00<00:04,  1.64it/s, est. speed input: 841.36 toks/s, output: 210.34 toks/s]Processed prompts: 100%|██████████| 8/8 [00:00<00:00,  1.64it/s, est. speed input: 6678.71 toks/s, output: 1669.67 toks/s]Processed prompts: 100%|██████████| 8/8 [00:00<00:00, 13.04it/s, est. speed input: 6678.71 toks/s, output: 1669.67 toks/s]
+[sweep] b8       1,650.1 tok/s  (0.62s, 1024 tok)
+Rendering prompts:   0%|          | 0/32 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 32/32 [00:00<00:00, 1116.28it/s]
+Processed prompts:   0%|          | 0/32 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   3%|▎         | 1/32 [00:00<00:22,  1.40it/s, est. speed input: 717.42 toks/s, output: 179.35 toks/s]Processed prompts: 100%|██████████| 32/32 [00:00<00:00,  1.40it/s, est. speed input: 22447.80 toks/s, output: 5611.93 toks/s]Processed prompts: 100%|██████████| 32/32 [00:00<00:00, 43.84it/s, est. speed input: 22447.80 toks/s, output: 5611.93 toks/s]
+Rendering prompts:   0%|          | 0/32 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 32/32 [00:00<00:00, 1140.51it/s]
+Processed prompts:   0%|          | 0/32 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   3%|▎         | 1/32 [00:00<00:22,  1.39it/s, est. speed input: 712.95 toks/s, output: 178.24 toks/s]Processed prompts: 100%|██████████| 32/32 [00:00<00:00,  1.39it/s, est. speed input: 22313.83 toks/s, output: 5578.44 toks/s]Processed prompts: 100%|██████████| 32/32 [00:00<00:00, 43.57it/s, est. speed input: 22313.83 toks/s, output: 5578.44 toks/s]
+[sweep] b32      5,368.3 tok/s  (0.76s, 4096 tok)
+Rendering prompts:   0%|          | 0/64 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 64/64 [00:00<00:00, 1210.70it/s]
+Processed prompts:   0%|          | 0/64 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   2%|▏         | 1/64 [00:00<00:56,  1.12it/s, est. speed input: 572.46 toks/s, output: 143.11 toks/s]Processed prompts: 100%|██████████| 64/64 [00:00<00:00,  1.12it/s, est. speed input: 35428.06 toks/s, output: 8856.99 toks/s]Processed prompts: 100%|██████████| 64/64 [00:00<00:00, 69.19it/s, est. speed input: 35428.06 toks/s, output: 8856.99 toks/s]
+Rendering prompts:   0%|          | 0/64 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 64/64 [00:00<00:00, 1227.92it/s]
+Processed prompts:   0%|          | 0/64 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   2%|▏         | 1/64 [00:00<01:02,  1.01it/s, est. speed input: 519.11 toks/s, output: 129.77 toks/s]Processed prompts: 100%|██████████| 64/64 [00:01<00:00,  1.01it/s, est. speed input: 32224.52 toks/s, output: 8056.11 toks/s]Processed prompts: 100%|██████████| 64/64 [00:01<00:00, 62.93it/s, est. speed input: 32224.52 toks/s, output: 8056.11 toks/s]
+[sweep] b64      7,658.6 tok/s  (1.07s, 8192 tok)
+Rendering prompts:   0%|          | 0/128 [00:00<?, ?it/s]Rendering prompts:  94%|█████████▍| 120/128 [00:00<00:00, 1192.01it/s]Rendering prompts: 100%|██████████| 128/128 [00:00<00:00, 1192.35it/s]
+Processed prompts:   0%|          | 0/128 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   1%|          | 1/128 [00:01<02:49,  1.33s/it, est. speed input: 384.20 toks/s, output: 96.05 toks/s]Processed prompts: 100%|██████████| 128/128 [00:01<00:00,  1.33s/it, est. speed input: 46573.25 toks/s, output: 11643.29 toks/s]Processed prompts: 100%|██████████| 128/128 [00:01<00:00, 90.96it/s, est. speed input: 46573.25 toks/s, output: 11643.29 toks/s]
+Rendering prompts:   0%|          | 0/128 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 128/128 [00:00<00:00, 1270.16it/s]Rendering prompts: 100%|██████████| 128/128 [00:00<00:00, 1268.45it/s]
+Processed prompts:   0%|          | 0/128 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   1%|          | 1/128 [00:01<02:49,  1.33s/it, est. speed input: 384.69 toks/s, output: 96.17 toks/s]Processed prompts: 100%|██████████| 128/128 [00:01<00:00,  1.33s/it, est. speed input: 46578.68 toks/s, output: 11644.65 toks/s]Processed prompts: 100%|██████████| 128/128 [00:01<00:00, 90.97it/s, est. speed input: 46578.68 toks/s, output: 11644.65 toks/s]
+[sweep] b128    10,859.0 tok/s  (1.51s, 16384 tok)
+[sweep] OK b128/b1 ratio = 51.01x
+=== dense4b exit 0 2026-07-02T22:06:34+02:00 ===
+=== E24-H84 DRIVER DONE moe=0 dense4b=0 2026-07-02T22:06:34+02:00 ===

@@ -17,6 +17,7 @@ def one_request(url, prompt, gen_len, timeout=600):
     tm = d.get("timings", {})
     return {"wall_s": time.time() - t0,
             "predicted_n": tm.get("predicted_n"),
+            "prompt_n": tm.get("prompt_n"),
             "predicted_per_second": tm.get("predicted_per_second"),
             "prompt_per_second": tm.get("prompt_per_second")}
 
@@ -54,15 +55,20 @@ def main():
     wall = time.time() - t0
 
     gen_tokens = sum(r["predicted_n"] or 0 for r in results)
+    prompt_tokens = sum(r["prompt_n"] or 0 for r in results)
+    total_tokens = prompt_tokens + gen_tokens
     lat = sorted(r["wall_s"] for r in results)
     rec = {"label": a.label, "kind": "llama-server-http", "n_requests": a.n_requests,
            "concurrency": a.concurrency, "gen_len": a.gen_len,
            "wall_s": wall, "gen_tokens": gen_tokens,
+           "prompt_tokens": prompt_tokens, "total_tokens": total_tokens,
            "aggregate_gen_tok_s": gen_tokens / wall,
+           "aggregate_total_tok_s": total_tokens / wall,
            "latency_p50_s": lat[len(lat) // 2], "latency_p95_s": lat[int(len(lat) * 0.95) - 1],
            "per_stream_tok_s_median": statistics.median(r["predicted_per_second"] or 0 for r in results),
            "ok": True}
-    print(f"[srv] {a.label}: aggregate {rec['aggregate_gen_tok_s']:,.1f} tok/s | "
+    print(f"[srv] {a.label}: total {rec['aggregate_total_tok_s']:,.1f} tok/s | "
+          f"gen {rec['aggregate_gen_tok_s']:,.1f} tok/s | "
           f"p50 {rec['latency_p50_s']:.2f}s p95 {rec['latency_p95_s']:.2f}s | "
           f"per-stream {rec['per_stream_tok_s_median']:.1f} tok/s", flush=True)
     json.dump(rec, open(a.out, "w"), indent=2)

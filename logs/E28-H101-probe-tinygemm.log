@@ -1,0 +1,3 @@
+GPU: NVIDIA RTX PRO 4000 Blackwell cc: (12, 0)
+tinygemm _weight_int4pack_mm: max_abs_err=1.0000 rel_fro=0.00212
+VERDICT: OK

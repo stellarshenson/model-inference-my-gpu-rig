@@ -1,0 +1,41 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "kv_cache_dtype": "fp8_e4m3",
+  "label": "e26_h91_kvfp8",
+  "prompt_len": 512,
+  "gen_len": 128,
+  "n_prompts": 128,
+  "gpu_mem": 0.92,
+  "kind": "vllm-kvdtype",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "engine_init_s": 60.280515909194946,
+  "prompt_tokens_actual": 517,
+  "bs1_total_s": 0.560438871383667,
+  "bs1_decode_tok_s": 228.39243766939455,
+  "batch_gen_tok_s": 2957.8896835623627,
+  "batch_s": 5.539084196090698,
+  "gen_tokens": 16384,
+  "quality_samples": [
+    {
+      "prompt_tail": "t the benefits, I think it is important to discuss risks in a careful and well-considered manner. In particular, I think",
+      "output": " believe r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r r"
+    },
+    {
+      "prompt_tail": "tic social media accounts. These voices used off-putting language reminiscent of religion or science fiction, and called",
+      "output": " be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be"
+    },
+    {
+      "prompt_tail": "ber, fact-based, and well equipped to survive changing tides. Acknowledge uncertainty. There are plenty of ways in which",
+      "output": " be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be"
+    },
+    {
+      "prompt_tail": "lso be required to some extent , but these interventions are different in character because they can potentially destroy",
+      "output": " be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be"
+    },
+    {
+      "prompt_tail": "have a chance of addressing it. The most constructive thing we can do today is advocate for limited rules while we learn",
+      "output": " be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be be"
+    }
+  ]
+}

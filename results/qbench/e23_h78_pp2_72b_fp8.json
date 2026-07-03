@@ -1,0 +1,41 @@
+{
+  "model": "RedHatAI/Qwen2.5-72B-Instruct-FP8-dynamic",
+  "quantization": null,
+  "label": "e23_h78_pp2_72b_fp8",
+  "task": "generate",
+  "pipeline_parallel_size": 2,
+  "pp_layer_partition": "64,16",
+  "prompt_len": 256,
+  "gen_len": 128,
+  "batches": [
+    16,
+    32,
+    64
+  ],
+  "gpu_mem": 0.92,
+  "kind": "vllm-pp",
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "n_visible_gpus": 2,
+  "compute_cap": "12.0",
+  "engine_init_s": 144.62101697921753,
+  "bs1_total_s": 8.529677152633667,
+  "bs1_decode_tok_s": 15.006429634969017,
+  "throughput": {
+    "16": {
+      "batch_gen_tok_s": 227.90933098152462,
+      "batch_s": 8.986029624938965,
+      "gen_tokens": 2048
+    },
+    "32": {
+      "batch_gen_tok_s": 447.9393442749044,
+      "batch_s": 9.144095182418823,
+      "gen_tokens": 4096
+    },
+    "64": {
+      "batch_gen_tok_s": 831.7906404781022,
+      "batch_s": 9.848632097244263,
+      "gen_tokens": 8192
+    }
+  }
+}

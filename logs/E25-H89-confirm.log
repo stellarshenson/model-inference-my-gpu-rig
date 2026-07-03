@@ -1,0 +1,29 @@
+### mxfp8 maxauto confirm 1 ###
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | jhu-clsp/mmBERT-base encoder ao-mxfp8 compile=max-autotune b32
+W0702 20:08:19.591000 400040 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:08:19.636000 400040 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: MXTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK 782,511 tok/s (10.47 ms)
+### mxfp8 default confirm 1 ###
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | jhu-clsp/mmBERT-base encoder ao-mxfp8 compile=default b32
+W0702 20:08:34.425000 400763 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:08:34.469000 400763 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: MXTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK 773,882 tok/s (10.59 ms)
+### mxfp8 maxauto confirm 2 ###
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | jhu-clsp/mmBERT-base encoder ao-mxfp8 compile=max-autotune b32
+W0702 20:08:47.382000 401292 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:08:47.429000 401292 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: MXTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK 783,114 tok/s (10.46 ms)
+### mxfp8 default confirm 2 ###
+[alt] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | jhu-clsp/mmBERT-base encoder ao-mxfp8 compile=default b32
+W0702 20:09:00.387000 401965 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0702 20:09:00.435000 401965 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/lab/.local/lib/python3.13/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:542: UserWarning: MXTensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+[alt] OK 783,150 tok/s (10.46 ms)
+### CONFIRM DONE ###

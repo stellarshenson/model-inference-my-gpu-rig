@@ -20,3 +20,24 @@ Progress and stdout/stderr logs from benchmark runs.
 - `gptqmodel-sm120-smoke-blackwell3.log` - definitive backend matrix on RTX PRO 4000 Blackwell (sm_120): MARLIN/TRITON/TORCH/AUTO OK, MACHETE refused (SM90-only gate)
 - `gptqmodel-sm120-exllamav2-retry.log`, `gptqmodel-sm120-exllamav2-final.log` - exllamav2 JIT debug + final OK on sm_120 after adding nvidia-cuda-crt/runtime/cccl 13.0 headers to the venv
 - `gptqmodel-sm120-perf.log` - decode tok/s comparison on sm_120 (Qwen2.5-0.5B GPTQ-Int4, batch 1): exllamav2 41.8 > marlin 32.6 > triton 23.1 > torch 17.5
+- `e17-server-*.log` - llama-server slot-scaling (p8/p16/p32), q8_0 KV, and p1 speculation runs (E17)
+- `e18-*.log` - exllamav3, ik_llama.cpp, SGLang installs and benches (E18)
+- `e19-*.log`, `e20-*.log` - block-scaled NVFP4/MXFP8 record attack incl. checkpoint download (E19); SageAttention runs (E20)
+- `e21-*.log` - TRT-LLM/MLC installs, vLLM 7B on P6, PRO 4000 node serving (E21)
+- `e22-*.log` - speculative decoding round: per-arm llama-server runs, 72B GGUF target (E22)
+- `download-*.log` - model downloads for E23+ rounds (72B fp8, 123B Q6_K, gpt-oss-120b, Qwen3-30B-A3B, 32B Q4, 8B, 7B GPTQ, 0.5B GGUF, EAGLE-3 head)
+- `E23-H74-nccl*.log` - WSL2 NCCL allreduce microbench + per-rank NCCL_DEBUG traces (E23-H74)
+- `E23-H75-*.log` - vLLM TP-2 vs in-session P6 solo controls, server + bench (E23-H75)
+- `E23-H76-*.log` - DP-2 dual-server replica runs, solo-HTTP controls (E23-H76)
+- `E23-H79-*.log` - draft-isolated speculation servers and bench arms, p1/p8 base/draft (E23-H79)
+- `E23-H77-*.log`, `E23-H78-*.log` - Mistral-Large layer-split across both cards, PP-2 72B fp8 (E23)
+- `E24-H8*-*.log` - MoE round: A3B vs dense-32B (H80), gpt-oss-120b residency + p8 (H81), MARLIN mxfp4 backend (H82), `--n-cpu-moe` offload frontier (H83), matched-bytes batch scaling (H84), dual-card TP/EP (H85)
+- `E25-H8*-*.log` - speculation reopened: EAGLE-3 head download + vLLM run (H86), ngram arms A/B (H87), draft-simple defaults (H88), max-autotune re-audit (H89)
+- `E26-H9*-*.log` - KV dtype arms (H91), prefix caching (H92), llama-server batched-q4 ub/b sweep (H93), AOTI package/load/fidelity (H94), flex_attention matrix (H95)
+- `E27-H9*-*.log`, `E27-H100-*.log` - engine parity: int8 QDQ prep/quantize/engines (H96), MXFP8 to_mx shim (H97), fp8/int8 size crossover (H98/H99), vLLM embed serving (H100)
+- `E28-H101-*.log` - int4 kernel route on sm_120: tier1/tier3 builds and tests, marlin microbench + e2e, tinygemm/torchao probes (E28)
+- `e29h102_*.log`, `e29h103_*.log` - E29 host-side round: CUDA-graph on/off spec arms (H102), scheduler poll/prio/affinity server sweeps (H103)
+- `h104/` - E29-H104 speculation calibration grid: per-point server + bench logs (p-min × n-max × temperature)
+- `h105_*.log` - E29-H105 stacked-recipe closure: per-arm servers (no-spec/spec × p1/p8 × prose/copy/verbatim) and orchestrators
+- `dl-stream-*.log` - parallel model download streams (E23+)
+- `probe*.log`, `nbconvert-execute.log`, `analysis-nbconvert.log` - GPU probe utility and notebook execution runs

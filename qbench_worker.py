@@ -13,6 +13,22 @@ import torch
 from transformers import AutoTokenizer, AutoModel, AutoConfig, FineGrainedFP8Config
 
 
+def install_mx_contiguity_shim():
+    """E27-H97: torchao 0.17.0 to_mx() asserts data_hp.is_contiguous() (mx_tensor.py:174),
+    which blocks MXFP8 on XLM-R-style encoders (bge-m3) whose activations reach to_mx
+    non-contiguous. to_mx reshapes data_hp immediately after the assert, so contiguating
+    the input first is numerically identical (same logical values, row-major layout).
+    Patch the module-global to_mx; MXTensor.to_mx (classmethod) calls it at line 603."""
+    from torchao.prototype.mx_formats import mx_tensor as _mxt
+    _orig_to_mx = _mxt.to_mx
+
+    def _to_mx_contig(data_hp, *args, **kwargs):
+        return _orig_to_mx(data_hp.contiguous(), *args, **kwargs)
+
+    _mxt.to_mx = _to_mx_contig
+    print("[worker] MX contiguity shim installed on mx_tensor.to_mx", flush=True)
+
+
 def build_model(model_name, method, attn):
     """Return an eval model on cuda:0 for the requested precision/quant method."""
     cfg = AutoConfig.from_pretrained(model_name)
@@ -36,6 +52,10 @@ def build_model(model_name, method, attn):
         quantize_, Int8WeightOnlyConfig, Int8DynamicActivationInt8WeightConfig,
         Int4WeightOnlyConfig, Float8WeightOnlyConfig, Float8DynamicActivationFloat8WeightConfig,
     )
+    if method == "ao-mxfp8":
+        from torchao.prototype.mx_formats import MXDynamicActivationMXWeightConfig
+        quantize_(m, MXDynamicActivationMXWeightConfig())
+        return m
     ao = {
         "ao-int8w":   Int8WeightOnlyConfig,
         "ao-int8dyn": Int8DynamicActivationInt8WeightConfig,
@@ -113,12 +133,15 @@ def main():
     ap.add_argument("--chunks", required=True)
     ap.add_argument("--warmup", type=int, default=8)
     ap.add_argument("--passes", type=int, default=30)
+    ap.add_argument("--shim", action="store_true")     # E27-H97: to_mx contiguity shim
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     rec = {"model": a.model, "method": a.method, "compile": a.compile, "attn": a.attn,
-           "batch": a.batch, "seq": a.seq, "ok": False}
+           "batch": a.batch, "seq": a.seq, "shim": a.shim, "ok": False}
     try:
+        if a.shim:
+            install_mx_contiguity_shim()
         dev = torch.cuda.get_device_name(0)
         maj, mn = torch.cuda.get_device_capability(0)
         rec["device"], rec["compute_cap"] = dev, f"{maj}.{mn}"

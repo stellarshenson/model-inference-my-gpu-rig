@@ -1,0 +1,59 @@
+12fab76e8ba6:248167:248167 [0] NCCL INFO ENV/Plugin: Could not find: libnccl-env.so
+12fab76e8ba6:248167:248167 [0] NCCL INFO Bootstrap: Using eth0:172.19.0.5<0>
+12fab76e8ba6:248167:248167 [0] NCCL INFO cudaDriverVersion 13020
+12fab76e8ba6:248167:248167 [0] NCCL INFO NCCL_CUMEM_HOST_ENABLE set by environment to 0.
+12fab76e8ba6:248167:248167 [0] NCCL INFO NCCL version 2.29.7+cuda13.2
+12fab76e8ba6:248167:248167 [0] NCCL INFO NCCL git version stable b81d6a5a3
+12fab76e8ba6:248167:248167 [0] NCCL INFO Comm config Blocking set to 1
+12fab76e8ba6:248167:248167 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so
+12fab76e8ba6:248167:248167 [0] NCCL INFO NET/IB : No device found.
+12fab76e8ba6:248167:248167 [0] NCCL INFO NET/IB : Using [RO]; OOB eth0:172.19.0.5<0>
+12fab76e8ba6:248167:248167 [0] NCCL INFO Failed to initialize NET plugin IB
+12fab76e8ba6:248167:248167 [0] NCCL INFO NET/Socket : Using [0]eth0:172.19.0.5<0>
+12fab76e8ba6:248167:248167 [0] NCCL INFO Initialized NET plugin Socket
+12fab76e8ba6:248167:248167 [0] NCCL INFO Assigned NET plugin Socket to comm
+12fab76e8ba6:248167:248167 [0] NCCL INFO GIN/Plugin: Could not find: libnccl-gin.so
+12fab76e8ba6:248167:248167 [0] NCCL INFO Failed to initialize any GIN plugin
+12fab76e8ba6:248167:248167 [0] NCCL INFO Using network Socket
+12fab76e8ba6:248167:248167 [0] NCCL INFO [Rank 0] ncclCommInitRankConfig comm 0x607ea4f5d4c0 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 21000 commId 0x96550cd228446bb - Init START
+12fab76e8ba6:248167:248167 [0] NCCL INFO RAS client listening socket at ::1<28028>
+12fab76e8ba6:248167:248167 [0] NCCL INFO Bootstrap timings total 0.000844 (create 0.000037, send 0.000113, recv 0.000170, ring 0.000028, delay 0.000001)
+12fab76e8ba6:248167:248167 [0] NCCL INFO NCCL_CUMEM_ENABLE set by environment to 0.
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 1 and 0. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 1 and 0. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 0 and 1. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 0 and 1. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 1 and 0. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 1 and 0. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 0 and 1. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 0 and 1. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO ncclTopoGetCpuAffinity: Affinity for GPU 0 is empty, ignoring. (GPU affinity =  ; CPU affinity = 0-63).
+12fab76e8ba6:248167:248167 [0] NCCL INFO NVLS multicast support is not available on dev 0 (NVLS_NCHANNELS 0)
+12fab76e8ba6:248167:248167 [0] NCCL INFO comm 0x607ea4f5d4c0 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+12fab76e8ba6:248167:248167 [0] NCCL INFO Channel 00/02 : 0 1
+12fab76e8ba6:248167:248167 [0] NCCL INFO Channel 01/02 : 0 1
+12fab76e8ba6:248167:248167 [0] NCCL INFO Trees [0] 1/-1/-1->0->-1 [1] 1/-1/-1->0->-1
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P Chunksize set to 131072
+12fab76e8ba6:248167:248167 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 0 and 1. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 0 isAllCudaP2p 0
+12fab76e8ba6:248167:248318 [0] NCCL INFO [Proxy Service] Device 0 CPU core 60
+12fab76e8ba6:248167:248321 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 30
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 0 and 1. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 0 and 1. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 0 and 1. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+12fab76e8ba6:248167:248167 [0] NCCL INFO P2P is disabled between connected GPUs 0 and 1. You can repress this message with NCCL_IGNORE_DISABLED_P2P=1.
+12fab76e8ba6:248167:248167 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct
+12fab76e8ba6:248167:248167 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+12fab76e8ba6:248167:248167 [0] NCCL INFO Connected all trees
+12fab76e8ba6:248167:248323 [0] NCCL INFO [Proxy Progress] Device 0 CPU core 44
+12fab76e8ba6:248167:248167 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so
+12fab76e8ba6:248167:248167 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+12fab76e8ba6:248167:248167 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+12fab76e8ba6:248167:248167 [0] NCCL INFO Symmetric memory is not supported. cuMemEnable 0, globalGinSupport 0, globalNicFused 0 cuMemGdrSupport 1
+12fab76e8ba6:248167:248167 [0] NCCL INFO CC Off, workFifoBytes 1048576
+12fab76e8ba6:248167:248167 [0] NCCL INFO ncclCommInitRankConfig comm 0x607ea4f5d4c0 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 21000 commId 0x96550cd228446bb - Init COMPLETE
+12fab76e8ba6:248167:248167 [0] NCCL INFO Init timings - ncclCommInitRankConfig: rank 0 nranks 2 total 0.51 (kernels 0.36, alloc 0.06, bootstrap 0.00, allgathers 0.00, topo 0.02, graphs 0.00, connections 0.07, rest 0.00)
+12fab76e8ba6:248167:248167 [0] NCCL INFO comm 0x607ea4f5d4c0 rank 0 nranks 2 cudaDev 0 busId 21000 - Destroy COMPLETE
+12fab76e8ba6:248167:248167 [0] NCCL INFO ENV/Plugin: Closing env plugin ncclEnvDefault

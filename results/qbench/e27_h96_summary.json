@@ -1,0 +1,27 @@
+{
+  "hypothesis": "E27-H96 calibrated int8 QDQ TensorRT engine",
+  "card": "RTX PRO 6000 Blackwell (P6), PCI idx 1, sm_120",
+  "int8_qdq": {
+    "tok_s": 735423.8643864642,
+    "median_ms": 11.139154434204102,
+    "build_s": 31.59201955795288,
+    "strongly_typed": true,
+    "cos_mean": 0.7639840712667342,
+    "cos_min": 0.7525108225701082
+  },
+  "fp16_insession": {
+    "tok_s": 682919.6900999742,
+    "median_ms": 11.995553970336914,
+    "cos_mean": 0.9999881493972987,
+    "cos_min": 0.9999624586448688
+  },
+  "record_mxfp8_tok_s": 771349,
+  "fp16_recorded_tok_s": 671771,
+  "ratio_int8_over_fp16": 1.0768819160548788,
+  "crosses_771k_record": false,
+  "throughput_in_band_720_870k": true,
+  "fidelity_gate_0p99_pass": false,
+  "builds_on_sm120": true,
+  "verdict": "refuted",
+  "kill_fired": "fidelity cosine < 0.99 (0.764) closes the challenger; also short of the 771k record"
+}

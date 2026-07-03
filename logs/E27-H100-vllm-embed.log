@@ -1,0 +1,53 @@
+=== E27-H100 start Thu Jul  2 21:04:10 CEST 2026 ===
+0, NVIDIA RTX PRO 4000 Blackwell, 966 MiB
+1, NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 55 MiB
+2, NVIDIA RTX 5000 Ada Generation, 1006 MiB
+=== vLLM embed fp8 concurrency=32 Thu Jul  2 21:04:10 CEST 2026 ===
+[embed] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | BAAI/bge-m3 quant=fp8 max_num_seqs=32
+WARNING 07-02 21:04:17 [vllm.py:1240] Pooling models do not support full cudagraphs. Overriding cudagraph_mode to PIECEWISE.
+WARNING 07-02 21:04:22 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=450780) Loading pt checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=450780) Loading pt checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.34s/it]
+(EngineCore pid=450780) Loading pt checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.34s/it]
+(EngineCore pid=450780) 
+(EngineCore pid=450780) 2026-07-02 21:04:39,318 - INFO - autotuner.py:622 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=450780) 2026-07-02 21:04:55,906 - INFO - autotuner.py:641 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore pid=450780) Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/11 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  55%|█████▍    | 6/11 [00:00<00:00, 50.88it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 11/11 [00:00<00:00, 45.97it/s]
+[embed] OK conc=32 real 150,479 tok/s (best 224.1 ms, 33724 real tokens)
+terminate called without an active exception
+run_e27_h100.sh: line 19: 450573 Aborted                 (core dumped) $PY qbench_vllm_embed.py --model BAAI/bge-m3 --quantization fp8 --concurrency $c --label "e27_h100_vllm_fp8_c$c" --out "results/qbench/e27_h100_vllm_fp8_c$c.json"
+=== vLLM embed fp8 concurrency=64 Thu Jul  2 21:05:14 CEST 2026 ===
+[embed] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | BAAI/bge-m3 quant=fp8 max_num_seqs=64
+WARNING 07-02 21:05:20 [vllm.py:1240] Pooling models do not support full cudagraphs. Overriding cudagraph_mode to PIECEWISE.
+WARNING 07-02 21:05:24 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=451815) Loading pt checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=451815) Loading pt checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.01it/s]
+(EngineCore pid=451815) Loading pt checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.01it/s]
+(EngineCore pid=451815) 
+(EngineCore pid=451815) 2026-07-02 21:05:33,262 - INFO - autotuner.py:622 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=451815) 2026-07-02 21:05:47,106 - INFO - autotuner.py:641 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore pid=451815) Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/19 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  32%|███▏      | 6/19 [00:00<00:00, 54.57it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  68%|██████▊   | 13/19 [00:00<00:00, 58.57it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 19/19 [00:00<00:00, 51.32it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 19/19 [00:00<00:00, 52.75it/s]
+[embed] OK conc=64 real 185,636 tok/s (best 181.7 ms, 33724 real tokens)
+terminate called without an active exception
+run_e27_h100.sh: line 19: 451613 Aborted                 (core dumped) $PY qbench_vllm_embed.py --model BAAI/bge-m3 --quantization fp8 --concurrency $c --label "e27_h100_vllm_fp8_c$c" --out "results/qbench/e27_h100_vllm_fp8_c$c.json"
+=== vLLM embed fp8 concurrency=128 Thu Jul  2 21:06:01 CEST 2026 ===
+[embed] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | BAAI/bge-m3 quant=fp8 max_num_seqs=128
+WARNING 07-02 21:06:06 [vllm.py:1240] Pooling models do not support full cudagraphs. Overriding cudagraph_mode to PIECEWISE.
+WARNING 07-02 21:06:10 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=452857) Loading pt checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=452857) Loading pt checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.03it/s]
+(EngineCore pid=452857) Loading pt checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.03it/s]
+(EngineCore pid=452857) 
+(EngineCore pid=452857) 2026-07-02 21:06:19,626 - INFO - autotuner.py:622 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=452857) 2026-07-02 21:06:33,344 - INFO - autotuner.py:641 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore pid=452857) Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  14%|█▍        | 5/35 [00:00<00:00, 49.37it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  29%|██▊       | 10/35 [00:00<00:00, 49.30it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  46%|████▌     | 16/35 [00:00<00:00, 44.51it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  63%|██████▎   | 22/35 [00:00<00:00, 47.33it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  77%|███████▋  | 27/35 [00:00<00:00, 45.70it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  91%|█████████▏| 32/35 [00:00<00:00, 45.88it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 35/35 [00:00<00:00, 45.02it/s]
+[embed] OK conc=128 real 189,095 tok/s (best 178.3 ms, 33724 real tokens)
+Fatal Python error: PyEval_SaveThread: the function must be called with the GIL held, after Python initialization and before Python finalization, but the GIL is released (the current Python thread state is NULL)
+Python runtime state: finalizing (tstate=0x0000000000ba5748)
+
+Thread 0x000078ea1afb3300 (most recent call first):
+  <no Python frame>
+
+Extension modules: numpy._core._multiarray_umath, numpy.linalg._umath_linalg, torch._C, torch._C._dynamo.autograd_compiler, torch._C._dynamo.eval_frame, torch._C._dynamo.guards, torch._C._dynamo.utils, torch._C._fft, torch._C._linalg, torch._C._nested, torch._C._nn, torch._C._sparse, torch._C._special, regex._regex, numpy.random._common, numpy.random.bit_generator, numpy.random._bounded_integers, numpy.random._pcg64, numpy.random._mt19937, numpy.random._generator, numpy.random._philox, numpy.random._sfc64, numpy.random.mtrand, markupsafe._speedups, psutil._psutil_linux, zmq.backend.cython._zmq, yaml._yaml, PIL._imaging, PIL._imagingft, sentencepiece._sentencepiece, multidict._multidict, yarl._quoting_c, propcache._helpers_c, aiohttp._http_writer, aiohttp._http_parser, aiohttp._websocket.mask, aiohttp._websocket.reader_c, frozenlist._frozenlist, charset_normalizer.md, charset_normalizer.cd, requests.packages.charset_normalizer.md, requests.packages.chardet.md, requests.packages.charset_normalizer.cd, requests.packages.chardet.cd, msgspec._core, pybase64._pybase64, uvloop.loop, grpc._cython.cygrpc, google._upb._message, cuda.bindings._bindings.cydriver, cuda.bindings.cydriver, cuda.bindings.driver, tvm_ffi.core (total: 53)
+run_e27_h100.sh: line 19: 452584 Aborted                 (core dumped) $PY qbench_vllm_embed.py --model BAAI/bge-m3 --quantization fp8 --concurrency $c --label "e27_h100_vllm_fp8_c$c" --out "results/qbench/e27_h100_vllm_fp8_c$c.json"
+=== E27-H100 vLLM done Thu Jul  2 21:06:47 CEST 2026 ===

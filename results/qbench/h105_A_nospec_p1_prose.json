@@ -1,0 +1,26 @@
+{
+  "label": "A_nospec_p1_prose",
+  "workload": "prose",
+  "concurrency": 1,
+  "n_requests": 24,
+  "gen_len": 128,
+  "wall_s": 14.344892978668213,
+  "per_stream_tok_s_median": 231.97146763825324,
+  "per_stream_tok_s_mean": 231.66297110295105,
+  "aggregate_gen_tok_s": 214.15286991462838,
+  "aggregate_total_tok_s": 650.1965552388473,
+  "gen_tokens": 3072,
+  "prompt_tokens": 6255,
+  "draft_n_total": 0,
+  "draft_n_accepted_total": 0,
+  "draft_acceptance_rate": null,
+  "mean_accepted_len_per_draftcall": null,
+  "by_template": {
+    "prose": {
+      "median": 231.97146763825324,
+      "mean": 231.66297110295105,
+      "n": 24
+    }
+  },
+  "ok": true
+}

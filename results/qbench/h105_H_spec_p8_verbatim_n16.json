@@ -1,0 +1,26 @@
+{
+  "label": "H_spec_p8_verbatim_n16",
+  "workload": "verbatim",
+  "concurrency": 8,
+  "n_requests": 32,
+  "gen_len": 128,
+  "wall_s": 6.8390116691589355,
+  "per_stream_tok_s_median": 93.2873643979205,
+  "per_stream_tok_s_mean": 105.60268858065349,
+  "aggregate_gen_tok_s": 598.9169485513873,
+  "aggregate_total_tok_s": 1940.4850645081694,
+  "gen_tokens": 4096,
+  "prompt_tokens": 9175,
+  "draft_n_total": 3899,
+  "draft_n_accepted_total": 3803,
+  "draft_acceptance_rate": 0.975378302128751,
+  "mean_accepted_len_per_draftcall": null,
+  "by_template": {
+    "verbatim": {
+      "median": 93.2873643979205,
+      "mean": 105.60268858065349,
+      "n": 32
+    }
+  },
+  "ok": true
+}

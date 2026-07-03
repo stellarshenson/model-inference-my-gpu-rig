@@ -1,0 +1,16 @@
+[
+ {"id": "e25_h90_p6_bf16_b8", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "bf16", "compile": "default", "attn": "sdpa", "batch": 8, "seq": 256},
+ {"id": "e25_h90_p6_fp8dyn_b8", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "ao-fp8dyn", "compile": "default", "attn": "sdpa", "batch": 8, "seq": 256},
+ {"id": "e25_h90_p6_bf16_b16", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "bf16", "compile": "default", "attn": "sdpa", "batch": 16, "seq": 256},
+ {"id": "e25_h90_p6_fp8dyn_b16", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "ao-fp8dyn", "compile": "default", "attn": "sdpa", "batch": 16, "seq": 256},
+ {"id": "e25_h90_p6_bf16_b32", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "bf16", "compile": "default", "attn": "sdpa", "batch": 32, "seq": 256},
+ {"id": "e25_h90_p6_fp8dyn_b32", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "ao-fp8dyn", "compile": "default", "attn": "sdpa", "batch": 32, "seq": 256},
+ {"id": "e25_h90_p6_bf16_b64", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "bf16", "compile": "default", "attn": "sdpa", "batch": 64, "seq": 256},
+ {"id": "e25_h90_p6_fp8dyn_b64", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "ao-fp8dyn", "compile": "default", "attn": "sdpa", "batch": 64, "seq": 256},
+ {"id": "e25_h90_p6_bf16_b4", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "bf16", "compile": "default", "attn": "sdpa", "batch": 4, "seq": 256},
+ {"id": "e25_h90_p6_fp8dyn_b4", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "ao-fp8dyn", "compile": "default", "attn": "sdpa", "batch": 4, "seq": 256},
+ {"id": "e25_h90_p6_bf16_b128", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "bf16", "compile": "default", "attn": "sdpa", "batch": 128, "seq": 256},
+ {"id": "e25_h90_p6_fp8dyn_b128", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "ao-fp8dyn", "compile": "default", "attn": "sdpa", "batch": 128, "seq": 256},
+ {"id": "e25_h90_p6_bf16_b256", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "bf16", "compile": "default", "attn": "sdpa", "batch": 256, "seq": 256},
+ {"id": "e25_h90_p6_fp8dyn_b256", "gpu_uuid": "GPU-a44e514a-aa5b-2844-35f1-4be28e1921e5", "gpu_label": "RTX PRO 6000 Blackwell", "model": "BAAI/bge-m3", "method": "ao-fp8dyn", "compile": "default", "attn": "sdpa", "batch": 256, "seq": 256}
+]

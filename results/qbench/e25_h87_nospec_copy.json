@@ -1,0 +1,186 @@
+{
+  "label": "e25_h87_nospec_copy",
+  "workload": "copy",
+  "kind": "llama-server-p1-seq",
+  "n_requests": 24,
+  "gen_len": 128,
+  "wall_s": 15.108678817749023,
+  "per_stream_tok_s_median": 221.82885899470335,
+  "per_stream_tok_s_mean": 221.84290586218762,
+  "per_stream_min": 220.09842526454798,
+  "per_stream_max": 223.72303088776096,
+  "draft_n_total": 0,
+  "draft_n_accepted_total": 0,
+  "draft_acceptance_rate": null,
+  "gen_tokens": 3072,
+  "by_template": {
+    "json-entity": {
+      "median": 221.47784731084488,
+      "mean": 221.70524171325894,
+      "min": 220.46500893055523,
+      "max": 223.72303088776096,
+      "n": 8
+    },
+    "summ-cite": {
+      "median": 222.449903084394,
+      "mean": 222.10520136109324,
+      "min": 220.09842526454798,
+      "max": 223.7167745634027,
+      "n": 8
+    },
+    "verbatim": {
+      "median": 221.85964745800575,
+      "mean": 221.71827451221068,
+      "min": 220.2586318153269,
+      "max": 223.08901600315116,
+      "n": 8
+    }
+  },
+  "per_request": [
+    {
+      "tps": 223.72303088776096,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 223.7167745634027,
+      "template": "summ-cite",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 221.98020214072156,
+      "template": "verbatim",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 222.30211204373794,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 222.51195132551064,
+      "template": "summ-cite",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 223.08901600315116,
+      "template": "verbatim",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 220.971584435314,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 223.41883176387424,
+      "template": "summ-cite",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 220.2586318153269,
+      "template": "verbatim",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 221.30587757289695,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 221.4586512476081,
+      "template": "summ-cite",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 222.75164409856066,
+      "template": "verbatim",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 221.38779011745657,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 222.68343983284825,
+      "template": "summ-cite",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 222.52510361325136,
+      "template": "verbatim",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 220.46500893055523,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 220.56568204767663,
+      "template": "summ-cite",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 220.34887424104443,
+      "template": "verbatim",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 221.9186252141168,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 222.38785484327735,
+      "template": "summ-cite",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 221.73909277528995,
+      "template": "verbatim",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 221.56790450423316,
+      "template": "json-entity",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 220.09842526454798,
+      "template": "summ-cite",
+      "draft_n": null,
+      "draft_acc": null
+    },
+    {
+      "tps": 221.05363141033945,
+      "template": "verbatim",
+      "draft_n": null,
+      "draft_acc": null
+    }
+  ],
+  "ok": true
+}

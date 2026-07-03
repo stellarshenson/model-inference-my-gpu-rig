@@ -1,0 +1,21 @@
+{
+  "model": "Qwen/Qwen3-30B-A3B-FP8",
+  "quantization": null,
+  "label": "e24_h85_c_p6_v2",
+  "prompt_len": 512,
+  "gen_len": 128,
+  "batches": [
+    1,
+    64
+  ],
+  "tensor_parallel_size": 1,
+  "enable_expert_parallel": false,
+  "kind": "vllm_sweep",
+  "ok": false,
+  "points": {},
+  "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "n_visible_gpus": 1,
+  "compute_cap": "12.0",
+  "error": "RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}",
+  "trace": " 50, in main\n    llm = LLM(**kwargs)\n          ^^^^^^^^^^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/entrypoints/llm.py\", line 349, in __init__\n    self.llm_engine = LLMEngine.from_engine_args(\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py\", line 179, in from_engine_args\n    return cls(\n           ^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py\", line 105, in __init__\n    self.engine_core = EngineCoreClient.make_client(\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py\", line 103, in make_client\n    return SyncMPClient(vllm_config, executor_class, log_stats)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py\", line 178, in sync_wrapper\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py\", line 786, in __init__\n    super().__init__(\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py\", line 573, in __init__\n    with launch_core_engines(\n  File \"/usr/lib/python3.12/contextlib.py\", line 144, in __exit__\n    next(self.gen)\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py\", line 1213, in launch_core_engines\n    wait_for_engine_startup(\n  File \"/home/lab/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py\", line 1272, in wait_for_engine_startup\n    raise RuntimeError(\nRuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}\n"
+}
