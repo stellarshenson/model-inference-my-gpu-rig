@@ -97,7 +97,7 @@ Serve, never HF transformers - vLLM bf16 alone is 4x the best compiled HF decode
 - **fp8 KV cache is capacity-only** - `kv_cache_dtype="fp8"` = 1.99x KV room but just +1.2-3.0% throughput, and it garbled every sample on the fp8-dynamic 72B checkpoint (E26-H91) - context-length lever with a per-checkpoint quality gate
 - **72B on the 96 GB card** - interactive: llama.cpp Q4_K_M 28.5 tok/s bs=1 (beats vLLM fp8 19.2 - 4-bit moves fewer bytes); serving: vLLM FP8-dynamic 275 tok/s b16, or llama-server p8 slots 56 tok/s aggregate (8.8 per stream); fp16 does not fit - quant is the capacity enabler
 - **Speculative decoding - the law** - pays in exactly two cases: a trained head (vLLM EAGLE-3: 2.11x prose bs=1, E25-H86) or verbatim-copy output (generic 0.5B draft, gate p-min 0, draft isolated on the second card: 1.55-1.72x single-stream / 1.21x p8, E29-H105; ngram 3.7-5x single-stream but collapses under batching). On prose generic drafts are structurally closed: best stacked 0.61x, the full gate x length x sampling frontier tops at 0.54x, CPU-side fixes flat (E29-H102/103/104)
-- **Toolchain on a bare WSL host** - pip CUDA-13 wheels + conda-forge gcc 13 power llama.cpp builds and vLLM/FlashInfer/Triton JIT; recipe in [references/llamacpp-build-recipe.md](references/llamacpp-build-recipe.md) + SOTA FAQ - key trap: broad `CPATH` breaks conda-gcc glibc, use a narrow symlink dir
+- **Toolchain on a bare WSL host** - pip CUDA-13 wheels + conda-forge gcc 13 power llama.cpp builds and vLLM/FlashInfer/Triton JIT; recipe in [references/r9-llamacpp-build-recipe.md](references/r9-llamacpp-build-recipe.md) + SOTA FAQ - key trap: broad `CPATH` breaks conda-gcc glibc, use a narrow symlink dir
 
 ## Recipe - MoE decoders
 
@@ -188,6 +188,6 @@ Three GPUs, PCI_BUS_ID order: idx 0 = RTX PRO 4000 Blackwell (24 GB, sm_120), id
 
 - [references/quantized-inference-sota.md](references/quantized-inference-sota.md) - the full SOTA design: per-regime pipeline, mechanism (roofline math), performance tables, toolchain FAQ; open when a recipe needs its evidence or an unlisted regime comes up
 - [references/quantized-inference-experiments.md](references/quantized-inference-experiments.md) - the canonical experiments log, 105 hypotheses / 29 rounds, each with prediction, result, verdict; open to check whether an idea was already tested (speculation, SageAttention, BitBLAS, MLC, exllamav3, GPTQModel, ik_llama.cpp, TP/PP/EP, MoE offload all have recorded verdicts)
-- [references/llamacpp-build-recipe.md](references/llamacpp-build-recipe.md) - the pip-CUDA-13 + conda-gcc-13 source-build recipe for a host with no system toolchain; open when building llama.cpp or wiring the vLLM/FlashInfer JIT env
+- [references/r9-llamacpp-build-recipe.md](references/r9-llamacpp-build-recipe.md) - the pip-CUDA-13 + conda-gcc-13 source-build recipe for a host with no system toolchain; open when building llama.cpp or wiring the vLLM/FlashInfer JIT env
 - `[recipe] eagle3 head training and wiring.md` - how to train and wire an EAGLE-3 speculator head for a new target model; open when a target has no published head
 - `[paper digest] *.md` - one-page digests of the quantization / speculation literature behind the hypotheses (AWQ, GPTQ, NVFP4, MX formats, EAGLE-1/2/3, Medusa, speculative sampling, SageAttention, TorchInductor); open for the theory behind a recipe

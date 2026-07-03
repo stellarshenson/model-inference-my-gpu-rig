@@ -2,7 +2,7 @@
 
 **Canonical Experiments Document**
 
-Experiments log for finding when and how quantization actually speeds up transformer-encoder inference on three local GPUs, and when it silently regresses. Executed by the isolated worker [`qbench_worker.py`](../../qbench_worker.py) via [`run_matrix.py`](../../run_matrix.py), one subprocess per config; analysis and charts in [`02-kj-quantized-inference-experiments.ipynb`](../../02-kj-quantized-inference-experiments.ipynb). Literature grounding in [`../quantized-inference-insights.md`](../quantized-inference-insights.md); final design in [`../quantized-inference-sota.md`](../quantized-inference-sota.md).
+Experiments log for finding when and how quantization actually speeds up transformer-encoder inference on three local GPUs, and when it silently regresses. Executed by the isolated worker [`qbench_worker.py`](../../qbench_worker.py) via [`run_matrix.py`](../../run_matrix.py), one subprocess per config; analysis and charts in [`02-kj-quantized-inference-experiments.ipynb`](../../notebooks/02-kj-quantized-inference-experiments.ipynb). Final design in [`../quantized-inference-sota.md`](../quantized-inference-sota.md).
 
 - **Branch / artefacts** - worker `qbench_worker.py`, orchestrator `run_matrix.py`, per-GPU configs `configs/{P4,P6,A5}.json`, results `results/qbench/*.json`, logs `logs/{P4,P6,A5}.log`
 - **Workload** - Dario Amodei essay "The Adolescence of Technology" (`.mhtml`), tokenized to fixed-length chunks, tiled to a fixed batch; real tokens, controlled shape
@@ -675,7 +675,7 @@ The single moving part is the presence of the MSLK kernel library: with it insta
 
 ## E12 - llama.cpp custom CUDA kernels (Qwen2.5-0.5B/7B GGUF, all GPUs)
 
-Alternative-stack round 1: llama.cpp's hand-written CUDA int4/int8 kernels (MMQ) do not use CUTLASS, so the sm_120 kernel wall should not apply. Built from source (master 4fc4ec5) for `89-real;120` with `GGML_CUDA_FA_ALL_QUANTS=ON` via pip nvcc 13.3 + conda gcc 13; build recipe in [`../llamacpp-build-recipe.md`](../llamacpp-build-recipe.md).
+Alternative-stack round 1: llama.cpp's hand-written CUDA int4/int8 kernels (MMQ) do not use CUTLASS, so the sm_120 kernel wall should not apply. Built from source (master 4fc4ec5) for `89-real;120` with `GGML_CUDA_FA_ALL_QUANTS=ON` via pip nvcc 13.3 + conda gcc 13; build recipe in [`../recipes/r9-llamacpp-build-recipe.md`](../recipes/r9-llamacpp-build-recipe.md).
 
 ### E12-H33 llama.cpp int4 runs on sm_120
 
@@ -1866,7 +1866,7 @@ The lever stacks every speculation fix that survived the campaign - the CPU-side
 - **Ships (large model encoder)** - fp8-dynamic + compile for models around 560M and up, +33% over compiled bf16 and the lowest VRAM
 - **Ships (latency, encoder)** - int8-dynamic + reduce-overhead (CUDA graphs) for bs=1: 1.0 ms vs 3.98 ms bf16
 - **Ships (decoder serving)** - vLLM with an NVFP4 checkpoint where one exists (12,528 tok/s b128 on the PRO 6000, 1.34x GPTQ - the best serving number of the study; set `VLLM_WSL2_ENABLE_PIN_MEMORY=1` on WSL), else fp8 (throughput: batch +71-81%) or AWQ/GPTQ-int4 (latency: bs=1 +26-33% at 0.5B, 2.8x at 7B); needs the CUDA toolchain env wiring (nvcc, g++, curand, Python.h) on this host
-- **Ships (decoder single-stream / local)** - llama.cpp Q4_K_M: 7B decode 213 tok/s on the PRO 6000 (2.27x fp16), batched to 3,317 tok/s at B32; build recipe in [`../llamacpp-build-recipe.md`](../llamacpp-build-recipe.md)
+- **Ships (decoder single-stream / local)** - llama.cpp Q4_K_M: 7B decode 213 tok/s on the PRO 6000 (2.27x fp16), batched to 3,317 tok/s at B32; build recipe in [`../recipes/r9-llamacpp-build-recipe.md`](../recipes/r9-llamacpp-build-recipe.md)
 - **Ships (small-team endpoint)** - llama-server `--parallel 8-32` + `--cache-type-k/v q8_0`: 70-78% of engine throughput (total-token basis), monotone slot scaling, and the 24 GB PRO 4000 serves 16 users at reading speed (505 gen tok/s); use vLLM instead once aggregate throughput is the goal (8x at c=128)
 - **Ships (capacity)** - 72B on the 96 GB card: llama.cpp Q4_K_M for interactive use (28.5 tok/s bs=1, 1.48x the fp8 checkpoint), vLLM FP8-dynamic for serving (19.2 bs=1 / 275 b16); fp16 at this size is impossible, quant is the enabler
 - **Ships (always)** - torch.compile on the bf16 model even without quant: ~2x, the single highest-value change; the quant edge is a b8-b64 window peaking at b32

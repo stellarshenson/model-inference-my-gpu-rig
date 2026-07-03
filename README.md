@@ -23,7 +23,7 @@ Every non-ephemeral folder carries its own `README.md` index.
 
 ## Running
 
-Each worker is standalone: set `CUDA_DEVICE_ORDER=PCI_BUS_ID` + `CUDA_VISIBLE_DEVICES=<idx>`, run the worker with `--out results/<name>.json`. `run_matrix.py` drives per-GPU config lists in parallel. The serving stacks (vLLM, llama.cpp, TensorRT) need the pip-CUDA + conda-gcc toolchain described in [docs/llamacpp-build-recipe.md](docs/llamacpp-build-recipe.md) - the host has no system compiler.
+Each worker is standalone: set `CUDA_DEVICE_ORDER=PCI_BUS_ID` + `CUDA_VISIBLE_DEVICES=<idx>`, run the worker with `--out results/<name>.json`. `run_matrix.py` drives per-GPU config lists in parallel. The serving stacks (vLLM, llama.cpp, TensorRT) need the pip-CUDA + conda-gcc toolchain described in [docs/recipes/r9-llamacpp-build-recipe.md](docs/recipes/r9-llamacpp-build-recipe.md) - the host has no system compiler.
 
 ## Skill export
 

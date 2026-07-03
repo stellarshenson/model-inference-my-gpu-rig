@@ -110,4 +110,4 @@ Parallel decode scaling measured with `llama-batched-bench` (Qwen2.5-7B Q4_K_M, 
 ## Environment fingerprint
 
 - llama.cpp master `4fc4ec5` (2026-07-01), CUDA wheels 13.3 (nvcc `13.3.r13.3/compiler.38244171_0`), conda-forge gcc 13.4, cmake 4.3.4, WSL2 kernel 6.18, driver-side libcuda from `/usr/lib/x86_64-linux-gnu`
-- Full experiment context: [`experiments/quantized-inference-experiments.md`](experiments/quantized-inference-experiments.md) round E12
+- Full experiment context: [`../experiments/quantized-inference-experiments.md`](../experiments/quantized-inference-experiments.md) round E12
