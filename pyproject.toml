@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gpu_inference"
+version = "0.1.0"
+description = "Hypothesis-driven quantized transformer inference research workbench for Blackwell and Ada GPUs"
+authors = [
+    { name = "Konrad Jelen" },
+]
+license = "MIT"
+readme = "README.md"
+requires-python = "~=3.12.0"
+classifiers = [
+    "Programming Language :: Python :: 3",
+]
+
+dependencies = [
+    "loguru",
+    "tqdm",
+    "typer",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
+    "build",
+    "ipykernel",
+    "ipython",
+    "nbdime",
+    "pip",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["gpu_inference*"]
+exclude = ["tests*"]
+
+[tool.ruff]
+line-length = 99
+src = ["src/gpu_inference"]
+include = ["pyproject.toml", "src/gpu_inference/**/*.py"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["gpu_inference"]
+force-sort-within-sections = true

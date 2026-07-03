@@ -8,22 +8,24 @@ Quantization is never faster eager - `torch.compile` fusion is the precondition,
 
 ## Layout
 
-- `docs/` - canonical SOTA design doc, canonical experiments log (append-only), literature insights, llama.cpp build recipe
-- `qbench_*.py` - benchmark workers, one regime each: `qbench_worker` (encoders), `qbench_decoder`, `qbench_vllm`, `qbench_llamaserver` (concurrent HTTP load), `qbench_sage` (quantized attention), `qbench_trt`, `qbench_alt` (gemlite/bnb/torchao-MX), `qbench_accuracy` (retrieval guardrail)
-- `run_matrix.py` + `configs/` - orchestrator, one subprocess per config, GPU pinned by UUID
-- `run_e*.sh`, `run_h*.sh` - per-hypothesis run scripts for the later rounds (E23+)
-- `results/` - measured JSON, one file per config; `logs/` - run logs
+Copier-data-science structure, with the benchmark harness under `src/`:
+
+- `src/gpu_inference/` - installable package; `config.py` exposes project paths (`PROJ_ROOT`, `DATA_DIR`, `MODELS_DIR`, ...)
+- `src/scripts/` - the benchmark harness: `qbench_*.py` workers, one regime each (`qbench_worker` encoders, `qbench_decoder`, `qbench_vllm`, `qbench_llamaserver` concurrent HTTP load, `qbench_sage` quantized attention, `qbench_trt`, `qbench_alt` gemlite/bnb/torchao-MX, `qbench_accuracy` retrieval guardrail), the `run_matrix.py` orchestrator (one subprocess per config, GPU pinned by UUID), and the per-hypothesis `run_*.sh` drivers (E23+)
+- `docs/` - canonical SOTA design doc, canonical experiments log (append-only), `recipes/` (r0-r9 copy-paste recipes, incl. the llama.cpp build)
+- `configs/` - matrix config lists (JSON), one per round
+- `reports/results/` - measured JSON, one file per config; `logs/` - run logs
 - `notebooks/` - motivating benchmark and analysis notebooks
-- `e26/`, `e27/`, `e28/` - per-round scratch: AOTI artifacts, TRT calibration, int4 kernel builds
-- `references/` - papers behind the E22 speculation round
-- `data/` - saved source documents (web captures)
+- `references/` - papers behind the E22 speculation round, plus saved source documents
+- `tmp/` - per-round scratch (AOTI artifacts, TRT calibration, int4 kernel builds), gitignored
+- `data/{raw,interim,processed,external}/`, `reports/figures/`, `tests/` - CDDS scaffold (`data/` gitignored)
 - `models/`, `vendor/` - local weights and source clones (gitignored)
 
-Every non-ephemeral folder carries its own `README.md` index.
+Build tooling is standard copier-data-science - `pyproject.toml` (installable `gpu_inference` package), `Makefile` (`make install`, `make test`, `make lint`), `.copier-answers.yml` for `copier update`. Most non-ephemeral research folders carry their own `README.md`; `data/` follows the CDDS `.gitkeep` convention.
 
 ## Running
 
-Each worker is standalone: set `CUDA_DEVICE_ORDER=PCI_BUS_ID` + `CUDA_VISIBLE_DEVICES=<idx>`, run the worker with `--out results/<name>.json`. `run_matrix.py` drives per-GPU config lists in parallel. The serving stacks (vLLM, llama.cpp, TensorRT) need the pip-CUDA + conda-gcc toolchain described in [docs/recipes/r9-llamacpp-build-recipe.md](docs/recipes/r9-llamacpp-build-recipe.md) - the host has no system compiler.
+Run from the project root. Each worker is standalone: set `CUDA_DEVICE_ORDER=PCI_BUS_ID` + `CUDA_VISIBLE_DEVICES=<idx>`, then `python src/scripts/qbench_<regime>.py --out reports/results/<name>.json`. `python src/scripts/run_matrix.py --configs configs/<round>.json` drives per-GPU config lists in subprocess isolation; the `src/scripts/run_*.sh` drivers reproduce individual hypotheses. The serving stacks (vLLM, llama.cpp, TensorRT) need the pip-CUDA + conda-gcc toolchain described in [docs/recipes/r9-llamacpp-build-recipe.md](docs/recipes/r9-llamacpp-build-recipe.md) - the host has no system compiler.
 
 ## Skill export
 

@@ -1,0 +1,24 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v1.3.9
+_src_path: https://github.com/stellarshenson/copier-data-science.git
+author_name: Konrad Jelen
+custom_config: ''
+dataset_storage: none
+dependency_file: pyproject.toml
+description: Hypothesis-driven quantized transformer inference research workbench
+    for Blackwell and Ada GPUs
+docker_support: 'No'
+docs: none
+env_encryption: 'Yes'
+env_name: gpu-inference
+environment_manager: uv
+git_init: 'Yes'
+jupyter_kernel_support: 'Yes'
+linting_and_formatting: ruff
+module_name: gpu_inference
+open_source_license: MIT
+package_repository: 'No'
+pydata_packages: none
+python_version_choice: '3.12'
+repo_name: gpu-inference
+testing_framework: pytest

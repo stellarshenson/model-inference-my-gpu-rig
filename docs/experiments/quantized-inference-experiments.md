@@ -2,7 +2,7 @@
 
 **Canonical Experiments Document**
 
-Experiments log for finding when and how quantization actually speeds up transformer-encoder inference on three local GPUs, and when it silently regresses. Executed by the isolated worker [`qbench_worker.py`](../../qbench_worker.py) via [`run_matrix.py`](../../run_matrix.py), one subprocess per config; analysis and charts in [`02-kj-quantized-inference-experiments.ipynb`](../../notebooks/02-kj-quantized-inference-experiments.ipynb). Final design in [`../quantized-inference-sota.md`](../quantized-inference-sota.md).
+Experiments log for finding when and how quantization actually speeds up transformer-encoder inference on three local GPUs, and when it silently regresses. Executed by the isolated worker [`qbench_worker.py`](../../src/scripts/qbench_worker.py) via [`run_matrix.py`](../../src/scripts/run_matrix.py), one subprocess per config; analysis and charts in [`02-kj-quantized-inference-experiments.ipynb`](../../notebooks/02-kj-quantized-inference-experiments.ipynb). Final design in [`../quantized-inference-sota.md`](../quantized-inference-sota.md).
 
 - **Branch / artefacts** - worker `qbench_worker.py`, orchestrator `run_matrix.py`, per-GPU configs `configs/{P4,P6,A5}.json`, results `results/qbench/*.json`, logs `logs/{P4,P6,A5}.log`
 - **Workload** - Dario Amodei essay "The Adolescence of Technology" (`.mhtml`), tokenized to fixed-length chunks, tiled to a fixed batch; real tokens, controlled shape

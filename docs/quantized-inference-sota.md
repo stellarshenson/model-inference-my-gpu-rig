@@ -165,9 +165,9 @@ Larger model (bge-m3 560M, PRO 6000): fp8-dynamic + compile 386,240 (1.33x compi
 
 ## Implementation
 
-- **Worker** - [`qbench_worker.py`](../qbench_worker.py): builds model per method, applies `torch.compile`, times with CUDA events, computes the fidelity fingerprint
-- **Orchestrator** - [`run_matrix.py`](../run_matrix.py): per-GPU config lists, subprocess isolation, per-config timeout
-- **Alternative stacks** - [`qbench_alt.py`](../qbench_alt.py) (gemlite/bnb), [`qbench_vllm.py`](../qbench_vllm.py) (vLLM decode/embed), [`qbench_trt.py`](../qbench_trt.py) + [`export_mmbert_onnx.py`](../export_mmbert_onnx.py) (TensorRT); llama.cpp via `llama-bench`/`llama-batched-bench` from the source build
+- **Worker** - [`qbench_worker.py`](../src/scripts/qbench_worker.py): builds model per method, applies `torch.compile`, times with CUDA events, computes the fidelity fingerprint
+- **Orchestrator** - [`run_matrix.py`](../src/scripts/run_matrix.py): per-GPU config lists, subprocess isolation, per-config timeout
+- **Alternative stacks** - [`qbench_alt.py`](../src/scripts/qbench_alt.py) (gemlite/bnb), [`qbench_vllm.py`](../src/scripts/qbench_vllm.py) (vLLM decode/embed), [`qbench_trt.py`](../src/scripts/qbench_trt.py) + [`export_mmbert_onnx.py`](../src/scripts/export_mmbert_onnx.py) (TensorRT); llama.cpp via `llama-bench`/`llama-batched-bench` from the source build
 - **Build recipe** - [`recipes/r9-llamacpp-build-recipe.md`](recipes/r9-llamacpp-build-recipe.md): pip CUDA 13 + conda gcc 13 toolchain for a host with no system compiler; the same toolkit venv powers vLLM's FlashInfer JIT
 - **Analysis** - [`notebooks/02-kj-quantized-inference-experiments.ipynb`](../notebooks/02-kj-quantized-inference-experiments.ipynb): loads results, fidelity guardrail, per-lever tables and charts
 - **Evidence** - [`experiments/quantized-inference-experiments.md`](experiments/quantized-inference-experiments.md) (105 hypotheses, 29 rounds)
