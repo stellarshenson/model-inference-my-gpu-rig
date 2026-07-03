@@ -1,11 +1,11 @@
 ---
 name: my-gpu
-description: GPU/CUDA quirks and benchmarked fast-inference recipes for the lab's multi-GPU workstation (RTX PRO 4000/6000 Blackwell sm_120, RTX 5000 Ada sm_89) - GPU device ordering, Blackwell torch wheels, CUDA-assert subprocess isolation, ModernBERT compile hangs, HF Hub download stalls, plus proven recipes for decoders (vLLM NVFP4/fp8/int4, llama.cpp Q4, llama-server), encoders (torch.compile + MXFP8/int8-dynamic), and NLI entailers. Use when running or speeding up transformer inference on GPU, quantizing a model, choosing a serving stack, selecting among multiple GPUs, or debugging CUDA device-side asserts, model-load hangs, or flaky downloads.
+description: GPU/CUDA quirks and benchmarked fast-inference recipes for the lab's multi-GPU workstation (RTX PRO 4000/6000 Blackwell sm_120, RTX 5000 Ada sm_89) - GPU device ordering, Blackwell torch wheels, CUDA-assert subprocess isolation, ModernBERT compile hangs, HF Hub download stalls, plus proven recipes for decoders (vLLM NVFP4/fp8/int4, llama.cpp Q4, llama-server, prefix caching), MoE serving (gpt-oss-120b one-card, expert offload), dual-card capacity pooling (layer split > 96 GB, uneven PP-2 - no P2P under WSL2), speculative decoding (EAGLE-3 or verbatim-copy only), encoders (torch.compile + MXFP8/int8-dynamic, flex_attention, AOTI .pt2), and NLI entailers. Use when running or speeding up transformer inference on GPU, quantizing a model, choosing a serving stack, serving MoE or > 96 GB models, selecting among multiple GPUs, or debugging CUDA device-side asserts, model-load hangs, or flaky downloads.
 ---
 
 # GPU / CUDA / Fast Inference
 
-Hard-won quirks plus benchmarked recipes from a 73-hypothesis quantized-inference study on this workstation. Quirks first (they bite before any benchmark runs), recipes per model class after. Evidence: [references/quantized-inference-sota.md](references/quantized-inference-sota.md) (design), [references/quantized-inference-experiments.md](references/quantized-inference-experiments.md) (every hypothesis with verdict).
+Hard-won quirks plus benchmarked recipes from a 105-hypothesis quantized-inference study on this workstation. Quirks first (they bite before any benchmark runs), recipes per model class after. Evidence: [references/quantized-inference-sota.md](references/quantized-inference-sota.md) (design), [references/quantized-inference-experiments.md](references/quantized-inference-experiments.md) (every hypothesis with verdict).
 
 ## GPU selection
 
@@ -87,30 +87,53 @@ The Hub is the usual cause of "model load hangs", separate from CUDA.
 
 ## Recipe - language models (decoders)
 
-Serve, never HF transformers - vLLM bf16 alone is 4x the best compiled HF decode path; the fused low-bit kernels torch lacks on sm_120 live in the serving stacks. Batching is first-order (30x), quant second-order (1.2-2.8x) - and they stack.
+Serve, never HF transformers - vLLM bf16 alone is 4x the best compiled HF decode path; the fused low-bit kernels torch lacks on sm_120 live in the serving stacks (E28 proved it at source level: a correct hand-built Marlin still loses outside an engine). Batching is first-order (30x), quant second-order (1.2-2.8x) - and they stack.
 
 - **Serving throughput** - vLLM + NVFP4 checkpoint where one exists: 12,528 tok/s b128 (Qwen3-8B, PRO 6000, 1.34x GPTQ-int4); on WSL set `VLLM_WSL2_ENABLE_PIN_MEMORY=1` or NVFP4 fails with "UVA is not available"
 - **No NVFP4 checkpoint** - vLLM fp8 on the fly (`quantization="fp8"`, +71-81% batched) or AWQ/GPTQ-int4 (bs=1 +26-33% at 0.5B, 2.8x at 7B)
 - **Single-stream / local** - llama.cpp Q4_K_M: 7B 213 tok/s PRO 6000 (2.27x fp16); bs=1 decode is stack-agnostic (vLLM 224 ≈ llama.cpp 213-226) - pick the stack for ops, the quant for bytes
 - **Small-team endpoint** - `llama-server --parallel 8-32 -fa 1 --cache-type-k q8_0 --cache-type-v q8_0`: 70-78% of engine throughput (count total tokens, not gen-only), KV q8 costs 4-6% for half the KV; slot scaling is monotone on the PRO 6000 at 7B (p8 496 → p16 831 → p32 1,140 gen tok/s); 24 GB PRO 4000 serves 16 users at 37 tok/s each (505 aggregate); vLLM is ~8x slots at high concurrency
+- **Shared-prefix serving** - keep vLLM automatic prefix caching on (default): 4.26x wall-clock, 12.5x lower TTFT at hit-fraction 0.925 (E26-H92); never benchmark a cached workload against a cold baseline
+- **fp8 KV cache is capacity-only** - `kv_cache_dtype="fp8"` = 1.99x KV room but just +1.2-3.0% throughput, and it garbled every sample on the fp8-dynamic 72B checkpoint (E26-H91) - context-length lever with a per-checkpoint quality gate
 - **72B on the 96 GB card** - interactive: llama.cpp Q4_K_M 28.5 tok/s bs=1 (beats vLLM fp8 19.2 - 4-bit moves fewer bytes); serving: vLLM FP8-dynamic 275 tok/s b16, or llama-server p8 slots 56 tok/s aggregate (8.8 per stream); fp16 does not fit - quant is the capacity enabler
-- **Speculative decoding: don't** - refuted in all five regimes tested (0.5B draft 0.25-0.49x, ngram prose 1.01x, +batching 0.24x, 72B slow-target 0.98x); needs trained MTP/EAGLE heads, never a smaller GGUF; never combine a draft with `--parallel`
-- **Toolchain on a bare WSL host** - pip CUDA-13 wheels + conda-forge gcc 13 power llama.cpp builds and vLLM/FlashInfer/Triton JIT; recipe in the SOTA reference (FAQ) - key trap: broad `CPATH` breaks conda-gcc glibc, use a narrow symlink dir
+- **Speculative decoding - the law** - pays in exactly two cases: a trained head (vLLM EAGLE-3: 2.11x prose bs=1, E25-H86) or verbatim-copy output (generic 0.5B draft, gate p-min 0, draft isolated on the second card: 1.55-1.72x single-stream / 1.21x p8, E29-H105; ngram 3.7-5x single-stream but collapses under batching). On prose generic drafts are structurally closed: best stacked 0.61x, the full gate x length x sampling frontier tops at 0.54x, CPU-side fixes flat (E29-H102/103/104)
+- **Toolchain on a bare WSL host** - pip CUDA-13 wheels + conda-forge gcc 13 power llama.cpp builds and vLLM/FlashInfer/Triton JIT; recipe in [references/llamacpp-build-recipe.md](references/llamacpp-build-recipe.md) + SOTA FAQ - key trap: broad `CPATH` breaks conda-gcc glibc, use a narrow symlink dir
+
+## Recipe - MoE decoders
+
+Decode bills only active experts: a 30B-A3B decodes 4.6x a dense 32B at matched file bytes (~2.15x routed-expert scatter tax), and the batching-first law transfers unchanged (MoE b128/b1 52.7x ≈ dense 51.9x). MoE is the capacity-class winner (E24).
+
+- **120B on one 96 GB card** - gpt-oss-120b native MXFP4, 60.6 GB resident: 242 tok/s bs=1 (8.5x a dense 72B), 387 aggregate p8 (llama.cpp); vLLM serves the class via the MARLIN mxfp4 path on sm_120 (248.5 bs=1, 8,232 b64)
+- **sm_120 vLLM MoE fp8 env** - set `VLLM_USE_DEEP_GEMM=0 VLLM_MOE_USE_DEEP_GEMM=0`; DeepGEMM raises "Unknown SF transformation" on this arch
+- **24 GB card, expert spill** - llama.cpp `--n-cpu-moe`: full offload 24.3 tok/s, best point 32.4 at ncmoe=24 (21.9 GB resident); keep GPU spill ≤ ~90% VRAM - oversubscription hits a VMM-thrash cliff (0.36 tok/s, E24-H83)
+- **Never dual-card MoE** - TP-2 and EP-2 both land ~0.5x the single 96 GB card, and EP-2 is 0.961x plain TP-2 (E24-H85)
+
+## Recipe - beyond one card (capacity pooling)
+
+WSL2 has no GPU P2P - NCCL stages through host SHM (busbw 25.8 GB/s, 74 us latency floor). Pool the two Blackwell cards for capacity, never for speed (E23/E24).
+
+- **GGUF > 96 GB** - llama.cpp `--split-mode layer -ts 82/18`: Mistral-Large 123B Q6_K (100.6 GB) at 11.2 tok/s bs=1, ceiling → pooled ~120 GB (E23-H77); llama-bench wants `-ts 82/18` (slash) - commas mean separate sweep configs
+- **High-concurrency 72B** - vLLM PP-2 with `VLLM_PP_LAYER_PARTITION="64,16"`: 448 tok/s b32 / 832 b64 vs the 275 solo record; b16 is slower than solo (227.9) - stay single-card below b32 (E23-H78)
+- **Replication is the only lossless speed mode** - DP-2 (one server per card) = 0.98x the matched solo sum, +31% over the big card alone (E23-H76)
+- **Speed parallelism is dead** - TP-2 0.5-0.6x solo, EP-2 0.96x TP-2; the SHM latency floor is the wall, not bandwidth (E23-H74/75)
+- **Dual-card vLLM env (WSL2)** - `NCCL_CUMEM_ENABLE=0 NCCL_CUMEM_HOST_ENABLE=0` plus `/dev/shm` ≥ 4G, on top of the pin-memory flag
 
 ## Recipe - encoders (embeddings)
 
 Quantization is never faster eager (int8-dynamic 0.07x bf16); `torch.compile` fuses dequant into the GEMM and flips it. Fixed input shapes mandatory - dynamic batch/seq recompiles and erases the win.
 
 - **Always** - `torch.compile` + `attn_implementation="sdpa"` on bf16: ~2.1-2.5x eager, every card, no accuracy cost; the single highest-value change
+- **bf16 bonus** - plain `mode="max-autotune"` adds +8.2% on bf16 (the old sm_120 blocklist is stale, E25-H89); keep it off quant paths - no gain, and a TRITON backend gate breaks MXFP8
 - **PRO 6000 record** - + torchao MXFP8 (`MXDynamicActivationMXWeightConfig`): 771k tok/s mmBERT b32 s256 (+19% over int8-dyn), cosine 0.970
 - **Fidelity-conservative / PRO 4000** - + int8-dynamic (`Int8DynamicActivationInt8WeightConfig`): 748k on P6, cosine 0.998
-- **Operating point** - the quant win is a batch window, not a constant: int8-dyn ÷ compiled bf16 runs b4 0.30x, b8 0.99x, b16 1.09x, b32 1.21x, b64 1.18x, b128 1.05x - size the batch into b8-b64, peak b32; a 150M model saturates the PRO 6000 at b32, larger batches only narrow the edge
-- **≥ 560M params** - fp8-dynamic beats int8-dynamic (+33% over compiled bf16, lowest VRAM)
+- **Operating point** - the quant win is a batch window, not a constant: int8-dyn ÷ compiled bf16 runs b4 0.30x, b8 0.99x, b16 1.09x, b32 1.21x, b64 1.18x, b128 1.05x - size the batch into b8-b64, peak b32; the window is invariant across models and cards (E25-H90: bge/P6 peak b32, mmBERT/P4 peak b16)
+- **≥ ~280M params** - fp8-dynamic beats int8-dynamic from ~280M up (1.18x at a 278M probe, E27-H98; 1.33x compiled bf16 at 560M, lowest VRAM)
+- **Long sequences (s1024+)** - bf16 + flex_attention + compile: 701,553 tok/s = 1.48x sdpa (E26-H95); quant does not stack on flex (int8 0.951x) - ship it pure bf16
 - **bs=1 latency** - int8-dynamic + `compile(mode="reduce-overhead")`: 1.0 ms vs 3.98 ms bf16
 - **Ada (sm_89)** - quant adds 0%; stop at bf16 + sdpa + compile (fp16 is +18% there, free)
 - **Card-dependence** - NVFP4 is 1.43x int8-dyn on the PRO 4000 but 0.70x on the PRO 6000; fp4 breaks the fidelity floor (cosine 0.89) - task-check before shipping; MXFP4 is hard-gated to B200/B300
-- **No-warmup serving** - TensorRT 11 fp16 engine: 672k tok/s, builds in 22 s (strongly typed - export ONNX in fp16)
-- **Traps** - eager quant (always), int8-weight-only + compile (0.03x), max-autotune on sm_120 (InductorError), SageAttention below multi-k contexts or behind masked/sliding-window models
+- **No-warmup serving** - AOTInductor `.pt2` package (`torch.export` + `aoti_compile_and_package`): 746,872 tok/s with zero JIT warmup, 9.8 s cold load (E26-H94) - displaces the TRT fp16 engine (672k); TRT int8 QDQ is a fidelity kill (cosine 0.764, E27-H96)
+- **Traps** - eager quant (always), int8-weight-only + compile (0.03x), SageAttention below multi-k contexts or behind masked/sliding-window models, MXFP8 on XLM-R-style encoders (needs a `to_mx` contiguity shim and gains only +1.46% over fp8-dynamic - E27-H97)
 
 ## Recipe - entailers (NLI cross-encoders)
 
@@ -155,11 +178,16 @@ Decoder cross-stack, bs=1 decode / batched aggregate, tok/s:
 
 Serving layer on top of the engines (7B-class, PRO 6000): vLLM NVFP4 12,528 tok/s b128 > vLLM GPTQ-int4 9,355 > llama-server 1,140 gen tok/s p32.
 
+Capacity class (PRO 6000): gpt-oss-120b MoE MXFP4 242 bs=1 / 387 p8 > dense 72B Q4_K_M 28.5 bs=1 / fp8 275 b16 > 123B Q6_K dual-card layer split 11.2 bs=1; dual-card 72B PP-2 832 tok/s at b64.
+
 ## This workstation (context)
 
-Three GPUs, PCI_BUS_ID order: idx 0 = RTX PRO 4000 Blackwell (24 GB, sm_120), idx 1 = RTX PRO 6000 Blackwell Max-Q (96 GB, sm_120), idx 2 = RTX 5000 Ada (32 GB, sm_89). Blackwell cards need `cu128`+ torch wheels; sm_120's 5th-gen tensor cores are first-class for NVFP4/MXFP8. Host is Docker-on-WSL2 with no system compiler - TensorRT-LLM deadlocks in MPI_Init here, MLC-LLM wheels are broken; vLLM/llama.cpp/SGLang work.
+Three GPUs, PCI_BUS_ID order: idx 0 = RTX PRO 4000 Blackwell (24 GB, sm_120), idx 1 = RTX PRO 6000 Blackwell Max-Q (96 GB, sm_120), idx 2 = RTX 5000 Ada (32 GB, sm_89). Blackwell cards need `cu128`+ torch wheels; sm_120's 5th-gen tensor cores are first-class for NVFP4/MXFP8. No GPU P2P between the cards (WSL2 - NCCL falls back to host SHM), so multi-GPU is capacity pooling only. Host is Docker-on-WSL2 with no system compiler - TensorRT-LLM deadlocks in MPI_Init here, MLC-LLM wheels are broken; vLLM/llama.cpp/SGLang work.
 
 ## References
 
 - [references/quantized-inference-sota.md](references/quantized-inference-sota.md) - the full SOTA design: per-regime pipeline, mechanism (roofline math), performance tables, toolchain FAQ; open when a recipe needs its evidence or an unlisted regime comes up
-- [references/quantized-inference-experiments.md](references/quantized-inference-experiments.md) - the canonical experiments log, 73 hypotheses / 22 rounds, each with prediction, result, verdict; open to check whether an idea was already tested (speculation, SageAttention, BitBLAS, MLC, exllamav3, GPTQModel, ik_llama.cpp all have recorded verdicts)
+- [references/quantized-inference-experiments.md](references/quantized-inference-experiments.md) - the canonical experiments log, 105 hypotheses / 29 rounds, each with prediction, result, verdict; open to check whether an idea was already tested (speculation, SageAttention, BitBLAS, MLC, exllamav3, GPTQModel, ik_llama.cpp, TP/PP/EP, MoE offload all have recorded verdicts)
+- [references/llamacpp-build-recipe.md](references/llamacpp-build-recipe.md) - the pip-CUDA-13 + conda-gcc-13 source-build recipe for a host with no system toolchain; open when building llama.cpp or wiring the vLLM/FlashInfer JIT env
+- `[recipe] eagle3 head training and wiring.md` - how to train and wire an EAGLE-3 speculator head for a new target model; open when a target has no published head
+- `[paper digest] *.md` - one-page digests of the quantization / speculation literature behind the hypotheses (AWQ, GPTQ, NVFP4, MX formats, EAGLE-1/2/3, Medusa, speculative sampling, SageAttention, TorchInductor); open for the theory behind a recipe

@@ -1,0 +1,113 @@
+# llama.cpp CUDA Build Recipe - Ada + Consumer Blackwell, no system toolchain
+
+Reproducible source build of llama.cpp with CUDA for this workstation (RTX 5000 Ada sm_89 + RTX PRO 4000/6000 Blackwell sm_120) on a WSL2 host that has **no system CUDA toolkit, no system gcc and no binutils**. The whole toolchain comes from pip wheels and one conda env; the resulting binaries run without any environment setup (RPATH baked in).
+
+Verified working: build from master `4fc4ec5`, all three GPUs enumerate, decode ordering Q4_K_M > Q8_0 > F16 confirmed on Ada and Blackwell. Build time ~7 minutes at `-j 60` with `GGML_CUDA_FA_ALL_QUANTS=ON`.
+
+## Why not the obvious routes
+
+- **apt CUDA** - Ubuntu's packaged toolkit lags (CUDA 12.x) and cannot emit sm_120; NVIDIA's repo install mutates the system
+- **conda `cuda-nvcc` alone** - conda-forge splits the toolkit across `targets/x86_64-linux/`; CMake's `FindCUDAToolkit` derives the root from the nvcc path and never finds `cuda_runtime.h` (`CUDAToolkit_ROOT` is ignored once `CMAKE_CUDA_COMPILER` is set)
+- **pip NVIDIA wheels alone** - unified layout that `FindCUDAToolkit` accepts, but wheels ship only runtime artefacts: no unversioned `.so` dev symlinks, no `lib64`, no `stubs/libcuda.so`, and no host compiler
+
+The recipe combines both: **pip wheels provide nvcc + headers + libs** (three small symlink fixes), **conda provides gcc 13 + binutils** (activation scripts wire CC/CXX/AR/RANLIB automatically).
+
+## 1. CUDA 13 toolkit from pip wheels
+
+```bash
+uv venv ~/venvs/cuda13 --python 3.12
+uv pip install --python ~/venvs/cuda13/bin/python \
+    nvidia-cuda-nvcc nvidia-cuda-runtime nvidia-cublas nvidia-cuda-crt nvidia-cuda-cccl
+
+CU13=~/venvs/cuda13/lib/python3.12/site-packages/nvidia/cu13
+```
+
+Note: the CUDA 13 wheels are the **unsuffixed** names (`nvidia-cuda-nvcc`, not `nvidia-cuda-nvcc-cu13`); the `-cu13`-suffixed names do not exist and pip will try to build a broken stub sdist.
+
+Patch the three gaps that distinguish a wheel tree from a real `CUDA_HOME`:
+
+```bash
+# 1. unversioned .so dev symlinks (wheels ship only libfoo.so.13)
+(cd $CU13/lib && for f in lib*.so.*; do base=${f%%.so.*}.so; [ -e $base ] || ln -s $f $base; done)
+
+# 2. lib64 -> lib (FindCUDAToolkit searches lib64 on x86_64)
+ln -sfn lib $CU13/lib64
+
+# 3. driver stub (CUDA::cuda_driver target; WSL keeps libcuda in the system lib dir)
+mkdir -p $CU13/lib/stubs
+ln -sfn /usr/lib/x86_64-linux-gnu/libcuda.so $CU13/lib/stubs/libcuda.so
+```
+
+## 2. Host compiler from conda
+
+```bash
+conda create -y -n cudabuild -c conda-forge gcc=13 gxx=13
+```
+
+gcc 13 is the sweet spot: new enough for llama.cpp's C++17, old enough for nvcc 13.x host-compiler checks (conda's default gcc 15 is rejected). Do NOT pass compiler paths manually - run the build through `conda run -n cudabuild` so the activation scripts export CC/CXX **and** AR/RANLIB (this host has no `/usr/bin/ar`; without activation, static-library archiving fails with "Error running link command: no such file or directory").
+
+## 3. Configure and build
+
+```bash
+git clone --depth 1 https://github.com/ggml-org/llama.cpp
+CU13=~/venvs/cuda13/lib/python3.12/site-packages/nvidia/cu13
+
+conda run -n cudabuild bash -c "cmake -S llama.cpp -B llama.cpp/build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DGGML_CUDA=ON \
+  -DCMAKE_CUDA_ARCHITECTURES='89-real;120' \
+  -DCMAKE_CUDA_COMPILER=$CU13/bin/nvcc \
+  -DCMAKE_CUDA_HOST_COMPILER=\$GXX \
+  -DCMAKE_BUILD_RPATH=$CU13/lib \
+  -DGGML_CUDA_FA_ALL_QUANTS=ON \
+  -DLLAMA_CURL=OFF \
+  && cmake --build llama.cpp/build --config Release -j 60"
+```
+
+Flag rationale:
+
+- `CMAKE_CUDA_ARCHITECTURES='89-real;120'` - native SASS for Ada (`89-real`) plus SASS **and** PTX for sm_120 (`120` without `-real` keeps `compute_120` PTX for forward compatibility). The preinstalled build was `120`-only: Ada fell back to PTX JIT or failed
+- `CMAKE_BUILD_RPATH=$CU13/lib` - bakes the wheel lib dir into the binaries; they run without `LD_LIBRARY_PATH` (the preinstalled `llama-server` failed with `libcublas.so.13: cannot open shared object file`)
+- `GGML_CUDA_FA_ALL_QUANTS=ON` - flash-attention kernels for all KV-cache quant combos (e.g. `q8_0`/`q4_0` KV), needed for long-context serving with quantized KV; costs ~2x compile time, worth it once
+- `CMAKE_CUDA_HOST_COMPILER=\$GXX` - `$GXX` is set by the conda activation script to the env's g++ 13
+- `LLAMA_CURL=OFF` - avoids a libcurl dev dependency; models are downloaded with `hf download` instead of `-hf` auto-pull
+- no `--target` list - the default target builds every tool llama.cpp ships (`llama-server`, `llama-cli`, `llama-bench`, `llama-batched-bench`, `llama-quantize`, `llama-embedding`, `llama-perplexity`, `llama-imatrix`, `llama-gguf-split`, `llama-tokenize`, ...); pass `--target <names>` to restrict if build time matters (the six-tool subset builds a few minutes faster)
+
+## 4. Verify
+
+```bash
+B=llama.cpp/build/bin
+$B/llama-cli --list-devices
+# CUDA0: NVIDIA RTX 5000 Ada Generation ...
+# CUDA1: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition ...
+# CUDA2: NVIDIA RTX PRO 4000 Blackwell ...
+
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<idx> $B/llama-bench \
+  -m qwen2.5-0.5b-instruct-q4_k_m.gguf -p 512 -n 128 -fa 1
+```
+
+Measured on this box (Qwen2.5-0.5B, `-fa 1`): RTX 5000 Ada decode tg128 - Q4_K_M 242 tok/s, Q8_0 228, F16 146 (quant ordering realized); prefill pp512 inverts - F16 31.0k, Q8_0 29.7k, Q4_K_M 22.4k (compute-bound prefill prefers fp16). Pick quant by regime: interactive decode → Q4_K_M/Q8_0; bulk prefill/embedding → higher precision.
+
+GPU selection caveat: llama.cpp enumerates CUDA devices **fastest-first**, not PCI order - always pin with `CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<nvidia-smi index>`.
+
+## 5. Batched / parallel llama-server
+
+Verified: 4 concurrent OpenAI-style chat requests served correctly with the invocation below (health endpoint ok, all completions returned).
+
+```bash
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 $B/llama-server \
+  -m model.gguf -ngl 99 -fa 1 \
+  --parallel 8 --ctx-size 32768 \
+  --host 0.0.0.0 --port 8080
+```
+
+- `--parallel N` - N decode slots share the context (`--ctx-size` is divided across slots); continuous batching is on by default in current builds
+- `-ngl 99` - full GPU offload
+- add `--cache-type-k q8_0 --cache-type-v q8_0` to halve KV memory at negligible quality cost (needs the FA_ALL_QUANTS build)
+
+Parallel decode scaling measured with `llama-batched-bench` (Qwen2.5-7B Q4_K_M, PRO 6000, pp512/tg128): aggregate decode 224 tok/s at B1 → 555 at B4 → 2,075 at B16 → 3,317 at B32 (14.8x). Scaling is stepped - a batched-kernel switch at B16 triples throughput, and Q4 has a local dip at exactly B8 (627 vs Q8_0's 790); if serving ~8 concurrent streams, either use Q8_0 or size slots to 16.
+
+## Environment fingerprint
+
+- llama.cpp master `4fc4ec5` (2026-07-01), CUDA wheels 13.3 (nvcc `13.3.r13.3/compiler.38244171_0`), conda-forge gcc 13.4, cmake 4.3.4, WSL2 kernel 6.18, driver-side libcuda from `/usr/lib/x86_64-linux-gnu`
+- Full experiment context: [`experiments/quantized-inference-experiments.md`](experiments/quantized-inference-experiments.md) round E12

@@ -185,6 +185,175 @@ Larger model (bge-m3 560M, PRO 6000): fp8-dynamic + compile 386,240 (1.33x compi
 - Keep vLLM prefix caching on for shared-prefix serving (4.26x wall-clock); fp8 KV is a capacity lever only, gated per-checkpoint
 - Quantization is never a throughput win eager, and weight-only in torch is never a throughput win at all - the decode bandwidth win requires persistent-engine fused kernels (llama.cpp/vLLM)
 
+## Appendix - Recipes
+
+Verbatim, tested incantations for the winning configurations - take them and rebuild on your own rig. Numbers are from this workstation (PRO 6000 = 96 GB sm_120 unless noted); the portability bullets flag what is rig-specific. Two globals apply to every recipe: pin the GPU with `CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<nvidia-smi idx>` *before* importing torch or launching the engine, and on a host with no system compiler wire the JIT toolchain once (recipe R0).
+
+### R0 - toolchain env (bare host, WSL2)
+
+vLLM/FlashInfer and Triton JIT-compile kernels at engine start; llama.cpp needs a compiler only at build time. On a host with no system CUDA/gcc, export this block before any vLLM launch (paths per [`llamacpp-build-recipe.md`](llamacpp-build-recipe.md), which builds the toolkit venv and conda env):
+
+```bash
+export CUDA_HOME=~/venvs/cuda13/lib/python3.12/site-packages/nvidia/cu13   # pip CUDA-13 wheels
+export CC=/opt/conda/envs/cudabuild/bin/gcc CXX=/opt/conda/envs/cudabuild/bin/g++
+export NVCC_PREPEND_FLAGS='-ccbin /opt/conda/envs/cudabuild/bin/g++'
+export CPATH=~/venvs/pyinc          # narrow symlink dir with pyconfig.h - a broad CPATH breaks conda-gcc
+export VLLM_WSL2_ENABLE_PIN_MEMORY=1   # WSL2 only; without it NVFP4 fails ("UVA is not available")
+```
+
+- **Portability** - a normal Linux box with system CUDA + gcc needs none of this; keep only the pin-memory flag on WSL2
+
+### R1 - encoder throughput: compile + dynamic-activation quant (771k tok/s)
+
+The core encoder recipe: quantization is never faster eager - `torch.compile` is the precondition. int8-dynamic is the fidelity-safe default (cosine 0.998); MXFP8 is the sm_120 record (+19%, cosine 0.970).
+
+```python
+import os
+os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
+os.environ["CUDA_VISIBLE_DEVICES"] = "1"
+import torch
+from transformers import AutoModel, AutoConfig
+
+cfg = AutoConfig.from_pretrained(name)
+if hasattr(cfg, "reference_compile"):
+    cfg.reference_compile = False            # ModernBERT: without this the first forward hangs
+model = AutoModel.from_pretrained(name, config=cfg, torch_dtype=torch.bfloat16,
+                                  attn_implementation="sdpa").cuda().eval()
+
+from torchao.quantization import quantize_, Int8DynamicActivationInt8WeightConfig
+quantize_(model, Int8DynamicActivationInt8WeightConfig())        # safe default, cosine 0.998
+# record on sm_120 instead:  from torchao.prototype.mx_formats import MXDynamicActivationMXWeightConfig
+#                            quantize_(model, MXDynamicActivationMXWeightConfig())
+model = torch.compile(model)                 # default mode; NOT max-autotune on quant paths
+```
+
+- **Fixed shapes mandatory** - pad every batch to one (batch, seq); dynamic shapes recompile and erase the win
+- **Operating point** - batch window b8-b64, peak b32 (1.21x compiled bf16); below b8 quant loses even compiled
+- **Model size picks the format** - int8-dynamic below ~280M, fp8-dynamic (`Float8DynamicActivationFloat8WeightConfig`) from ~280M up
+- **bf16-only variant** - no quant, `torch.compile(model, mode="max-autotune")`: +8.2% over default compile; autotune only pays on bf16
+- **bs=1 latency variant** - `torch.compile(model, mode="reduce-overhead")` on the int8-dynamic model: 1.0 ms vs 3.98 ms bf16
+- **Portability** - the quant-over-compiled-bf16 edge is Blackwell-only; on Ada stop after `torch.compile` + sdpa (still ~2.5x eager)
+
+### R2 - encoder long sequences: flex_attention (1.48x sdpa at s1024)
+
+At s1024+ attention dominates and block-sparse sliding-window flex_attention beats sdpa; ship it pure bf16 - quant does not stack. The working pattern (full worker: `e26/flex_worker.py`): register a forward that mirrors the model's sdpa attention but calls `compile_friendly_flex_attention`, pre-create the `create_block_mask` per (batch, seq) *outside* the compiled region and stash it on the module - `create_block_mask` must never run under `torch.compile`. 701,553 tok/s vs 474k sdpa at s1024 b32 (mmBERT, PRO 6000).
+
+### R3 - encoder without warmup: AOTI .pt2 package (747k tok/s, zero JIT)
+
+Export the compiled quantized encoder once, ship the artifact; serving processes load it in ~10 s with no compile warmup.
+
+```python
+# package once (wrap the model so export sees a tensor, not a ModelOutput dataclass)
+ep = torch.export.export(wrapped_model, (input_ids, attention_mask))   # fixed b32 s256
+path = torch._inductor.aoti_compile_and_package(ep, package_path="encoder_int8dyn_b32s256.pt2")
+
+# serve anywhere (same torch major, same GPU arch)
+model = torch._inductor.aoti_load_package("encoder_int8dyn_b32s256.pt2")
+```
+
+- **Numbers** - 746,872 tok/s (= JIT-compiled throughput), cold load 9.8 s, artifact ~483 MB
+- **Portability** - the .pt2 is arch-specific (sm_120 here); re-package per GPU architecture and per fixed shape
+
+### R4 - decoder serving: vLLM quant ladder (12,528 tok/s b128)
+
+Serve, never HF transformers. Pick the quant by what exists for your model, in this order:
+
+```python
+from vllm import LLM
+llm = LLM(model="Qwen/Qwen3-8B-NVFP4", ...)                      # 1. NVFP4 checkpoint: 12,528 tok/s b128
+llm = LLM(model=name, quantization="fp8", ...)                   # 2. no checkpoint needed: +71-81% batched
+llm = LLM(model="Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4", ...)       # 3. int4 ckpt: best bs=1 latency (2.8x bf16 at 7B)
+```
+
+- **Keep prefix caching on** (default): 4.26x wall-clock, 12.5x lower TTFT on shared-prefix workloads
+- **fp8 KV** (`kv_cache_dtype="fp8"`) - only for context length (1.99x KV room, +1-3% speed); quality-gate per checkpoint - it garbled a fp8-dynamic 72B here
+- **MoE fp8 on sm_120** - add `VLLM_USE_DEEP_GEMM=0 VLLM_MOE_USE_DEEP_GEMM=0` (DeepGEMM raises "Unknown SF transformation")
+- **Operating point** - continuous batching pays from ~b16; at bs=1 vLLM ≈ llama.cpp (224 vs 213-226 at 7B) - concurrency is the reason to run vLLM
+- **72B on 96 GB** - `RedHatAI/Qwen2.5-72B-Instruct-FP8-dynamic` at `gpu_memory_utilization=0.92`: 19.2 bs=1 / 275 b16
+
+### R5 - decoder local / small endpoint: llama.cpp (28.5 tok/s 72B interactive)
+
+Q4_K_M is the interactive winner at every size - 4-bit moves the fewest bytes and single-stream decode is pure weight bandwidth. Build per [`llamacpp-build-recipe.md`](llamacpp-build-recipe.md).
+
+```bash
+B=vendor/llama.cpp/build/bin
+# single stream (7B: 213 tok/s P6; 72B: 28.5 tok/s - beats vLLM fp8's 19.2)
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 $B/llama-cli -m model-q4_k_m.gguf -ngl 99 -fa on
+
+# small-team endpoint: slots + quantized KV (70-78% of engine throughput)
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 $B/llama-server -m model-q4_k_m.gguf \
+  -ngl 99 -fa on --parallel 16 --ctx-size 32768 \
+  --cache-type-k q8_0 --cache-type-v q8_0 --host 0.0.0.0 --port 8080
+```
+
+- **Operating point** - slot scaling is monotone (7B P6: p8 496 → p16 831 → p32 1,140 gen tok/s); a 24 GB card serves 16 users at reading speed (505 aggregate); `--ctx-size` divides across slots
+- **KV q8_0** - halves KV memory for 4-6% throughput; needs a `GGML_CUDA_FA_ALL_QUANTS=ON` build
+- **Q4 batch dip** - Q4_K_M has a local dip at exactly B8 (627 vs Q8_0's 790); serving ~8 streams, use Q8_0 or size slots to 16
+- **Switch to vLLM** when aggregate throughput dominates - continuous batching is ~8x slots at high concurrency
+
+### R6 - MoE: the 120B capacity class (242 tok/s bs=1 on one 96 GB card)
+
+Decode bills only active experts - gpt-oss-120b (5.1B active, native MXFP4) decodes 8.5x a dense 72B on the same card.
+
+```bash
+# one 96 GB card, fully resident (60.6 GB): 242 tok/s bs=1, 387 aggregate p8
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 $B/llama-server \
+  -m gpt-oss-120b-mxfp4-00001-of-00003.gguf -ngl 99 -fa on --parallel 8 --ctx-size 16384
+
+# 24 GB card - spill experts to host RAM: full offload 24.3 tok/s, best 32.4 at ncmoe=24
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0 $B/llama-bench \
+  -m gpt-oss-120b-mxfp4-00001-of-00003.gguf -ngl 99 --n-cpu-moe 24 -fa 1 -p 512 -n 128
+```
+
+- **The ≤ 90% rule** - tune `--n-cpu-moe` so GPU residency stays ≤ ~90% VRAM; oversubscribing hits a VMM-thrash cliff (0.36 tok/s)
+- **vLLM path** - serves the same class via MARLIN mxfp4 on sm_120 (248.5 bs=1, 8,232 b64); needs R0 env + the DeepGEMM disables
+- **Never split MoE across two cards** - TP-2 and EP-2 both land ~0.5x the single card here (no P2P)
+
+### R7 - beyond one card: capacity pooling (123B on 96+24 GB)
+
+Without GPU P2P (any WSL2 box; check `nvidia-smi topo -m`), pool cards for capacity only - the SHM latency floor kills TP/EP.
+
+```bash
+# GGUF bigger than your biggest card: uneven layer split (100.6 GB Q6_K → 11.2 tok/s bs=1)
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1,0 $B/llama-bench \
+  -m mistral-large-q6_k-00001-of-00003.gguf -ngl 999 --split-mode layer -ts 82/18 -fa 1 -p 512 -n 128
+# llama-bench wants -ts 82/18 (slash); commas mean separate sweep configs. Size the ratio to VRAM.
+
+# high-concurrency 72B: uneven pipeline parallelism (448 b32 / 832 b64 vs 275 solo)
+export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1,0     # big card = stage 0
+export VLLM_PP_LAYER_PARTITION=64,16                             # 80 layers split by VRAM ratio
+export NCCL_CUMEM_ENABLE=0 NCCL_CUMEM_HOST_ENABLE=0              # WSL2 dual-card NCCL
+# + R0 env; then: LLM(model=..., pipeline_parallel_size=2, gpu_memory_utilization=0.92)
+```
+
+- **PP-2 is a concurrency lever** - b16 is *slower* than solo (227.9 vs 275); deploy it only for b32+ serving
+- **Replication** - two independent servers (one per card) + client-side routing is the only near-lossless two-card speed mode (0.98x the matched sum)
+- **Portability** - with real P2P (NVLink / datacenter PCIe) re-measure TP before writing it off; the no-speed law is a no-P2P result
+
+### R8 - speculative decoding: the two cases that pay
+
+Skip generic drafts on prose - structurally closed (best 0.61x; the whole gate x length x sampling frontier tops at 0.54x). These two configurations win:
+
+```python
+# (a) trained head - vLLM EAGLE-3: 2.11x on prose bs=1 (Qwen3-8B, acceptance length 2.64)
+llm = LLM(model="Qwen/Qwen3-8B", dtype="bfloat16",
+          speculative_config={"method": "eagle3",
+                              "model": "RedHatAI/Qwen3-8B-speculator.eagle3",
+                              "num_speculative_tokens": 6})       # k=6 was the optimum (k=4/6/8 swept)
+```
+
+```bash
+# (b) verbatim-copy workloads - generic 0.5B draft isolated on a second card: 1.72x single-stream
+$B/llama-server -m qwen2.5-7b-instruct-q4_k_m.gguf -ngl 99 -fa on \
+  -md qwen2.5-0.5b-instruct-q8_0.gguf -ngld 99 -dev CUDA1 -devd CUDA0 \
+  --spec-type draft-simple --spec-draft-n-max 32 --spec-draft-p-min 0.0 \
+  --parallel 1 --ctx-size 8192
+```
+
+- **When (b) applies** - only where output copies long verbatim spans (quote extraction, echo/reformat): 1.55x n16 / 1.72x n32 single-stream, 1.21x at p8 co-resident; mixed copy work is parity, prose is a loss - gate on workload
+- **Copy-work settings invert the prose lore** - loose gate (p-min 0) + long drafts (n32) win because acceptance 0.94-0.97 amortizes the draft forward; greedy sampling on both sides always helps
+- **EAGLE-3 head availability** - needs a published speculator per target (RedHatAI publishes several); no head → train one (see the eagle3 recipe in the project skill references) or fall back to (b)/no-spec
+
 ## Bibliography
 
 <span id="ref1">ref1</span> - torchao inference workflow + roofline: [github.com/pytorch/ao/blob/main/docs/source/workflows/inference.md](https://github.com/pytorch/ao/blob/main/docs/source/workflows/inference.md)
