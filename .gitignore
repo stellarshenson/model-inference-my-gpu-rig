@@ -207,7 +207,8 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 # Project-specific: large local artifacts (not from CDDS template)
-/models/
+/models/*
+!/models/.gitkeep
 /vendor/
 /e26/*.pt2
 /e28/build_tier1_120a/
