@@ -8,6 +8,10 @@ Experiments log for finding when and how quantization actually speeds up transfo
 - **Workload** - Dario Amodei essay "The Adolescence of Technology" (`.mhtml`), tokenized to fixed-length chunks, tiled to a fixed batch; real tokens, controlled shape
 - **Batch E01** ran 8 methods eager across 3 GPUs; E02-E05 ran the compile/regime/size/arch levers; 50 of 51 configs succeeded, 1 failed (fp8-ft + compile, InductorError)
 
+## Authors
+
+- `@kj` Konrad Jelen
+
 ## Problem overview
 
 FP8 quantization of a 150M encoder (mmBERT-base) ran slower than bf16 in the prior notebook run. The research question: is quantization ever truly faster here, and which lever flips it. Encoders are the workload, throughput and latency the targets.
@@ -1885,3 +1889,53 @@ The lever stacks every speculation fix that survived the campaign - the CPU-side
 - **vLLM on Ada** - the E13 numbers are PRO-card only; the Ada card was contended by a foreign workload all session - rerun llama.cpp/vLLM there when it frees to complete the per-GPU grid
 - **Decode on a datacenter card** - torchao int4/MSLK remains SM90/SM100-only; moot for this workstation now that llama.cpp/vLLM deliver int4, but relevant for cloud parity tests
 - **Refuted, do not revisit** - eager quantization for speed, int8-weight-only+compile, max-autotune on sm_120, larger batch as a quant lever on a saturated GPU, fp8-dynamic on sub-560M / attention-heavy encoders, static-cache decode on sm_120, int4 via torchao/MSLK/gemlite for speed on sm_120 (runs via gemlite but 3x slower), bitsandbytes as a speed lever, off-the-shelf draft/ngram speculation (five refutations, H52/H69/H70/H71/H73), BitBLAS, MLC-LLM wheels, SageAttention below multi-k contexts
+
+## E30 - Qwen3.8-Flash-Next (Qwen4Exp) deployment gate
+
+### E30-H106 p6-allocatable-ceiling
+
+- **Hypothesis** - the 18.8 GiB gap between P6's reported-free (76.8 GiB) and its total (95.6 GiB) is a real allocation held by an out-of-namespace process, so usable VRAM for a new engine is 76.8 GiB and not 95.6 GiB
+- **Lever** - incremental 2 GiB CUDA allocations on P6 until failure, released immediately
+- **Mechanism** - under WSL2 nvidia-smi reports host-side reservation rather than device-resident allocation, and the four python3.12 PIDs it lists (4972, 5149, 22096, 22097) are not in this container's namespace, so neither nvidia-smi memory.used nor torch mem_get_info free can be trusted to describe what the card will actually hand out
+- **Prediction** - allocation ceiling lands near 76 GiB, matching the reported free, confirming a real foreign hold and forcing a two-card deployment
+- **Acceptance bar** - Refuted unless peak allocation <= 80 GiB; if it reaches >= 90 GiB the free reading is a WSL2 artefact, no foreign hold exists, and single-card capacity returns to ~95 GiB
+- **Experiment** - card P6 (RTX PRO 6000 Blackwell Max-Q, 96 GB, sm_120, PCI idx 1) via CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 on WSL2 kernel 6.18.33.2-microsoft-standard-WSL2; torch 2.12.0+cu130; allocate torch.empty(2 GiB, uint8, device=cuda) in a loop to a 92 GiB self-imposed cap, catching RuntimeError, then free and re-read mem_get_info; probe is non-destructive and holds the memory for seconds only
+- **Result** - allocation reached the 92.0 GiB self-imposed cap on P6 without a single RuntimeError - the probe never found the ceiling, it ran out of its own budget; mem_get_info reported 76.8 GiB free before the probe and 93.9 GiB free after release, a 17.1 GiB swing produced by nothing but allocating and freeing; the four out-of-namespace python3.12 PIDs hold no P6 memory and nvidia-smi's 90,973 MiB used on this card is a WSL2 host-reservation artefact; usable P6 capacity is therefore ~94 GiB rather than 76.8 GiB, and the Blackwell pair offers ~116.5 GiB against the ~111.7 GiB this deployment needs
+- **Verdict** - Refuted; peak 92.0 GiB against a <= 80 GiB bar, and 93.9 GiB free after release - the inverse branch fired, so no foreign hold exists and the pair has ~5 GiB of headroom for the full NVFP4 checkpoint
+- **Log**
+  - log: 2026-09-02 @kj - registered
+  - log: 2026-09-02 @kj - result recorded
+  - log: 2026-09-02 @kj - verdict recorded: Refuted
+
+### E30-H107 qwen4exp-nvfp4-load-gate
+
+- **Hypothesis** - Qwen3.8-Flash-Next runs on this workstation at all - a 180B hybrid-attention multimodal MoE whose architecture is five days old and whose engine support has never shipped in a release
+- **Lever** - load provsalt/Qwen3.8-Flash-Next-NVFP4-PLE-NVFP4 under vLLM nightly on the Blackwell pair and emit one token
+- **Mechanism** - vLLM main registers Qwen4ExpForConditionalGeneration and Qwen4ExpMTP against package vllm/models/qwen4_exp (common/{ple,qsa_cache,hyperconnection}.py + nvidia/{model,ple_layer,qsa,indexer_qsa,mtp,low_latency_gemm}.py), but no released version carries it - PyPI tops out at 0.28.0 and the official recipe demands 0.29.0+, so the only route is the nightly wheel built from main; NVFP4 on sm_120 additionally needs VLLM_WSL2_ENABLE_PIN_MEMORY=1 or it aborts with UVA is not available (E-series recipe)
+- **Prediction** - moderate risk of failure: unreleased architecture support, an unofficial community quantization, and a WSL2 NVFP4 path that has bitten before
+- **Acceptance bar** - Refuted / Killed-at-gate unless the engine loads the checkpoint and emits a finite first token - this kills the whole E30 line
+- **Experiment** - engine vLLM nightly 0.28.1rc1.dev284+gc00091e0 from wheels.vllm.ai/nightly/cu130 in a dedicated uv venv at tmp/qwen38/.venv (python 3.12); model provsalt/Qwen3.8-Flash-Next-NVFP4-PLE-NVFP4, 101.68 GiB across 148 shards, downloaded from HF with the ~/.env token; cards P6 (95.6 GiB) + P4 (23.9 GiB), both sm_120, CUDA_DEVICE_ORDER=PCI_BUS_ID, no GPU P2P under WSL2 so any multi-card split is pipeline-parallel capacity pooling only; SGLang is not an option - its main branch has no qwen4_exp model file
+- **Log**
+  - log: 2026-09-02 @kj - registered
+
+### E30-H108 qwen4exp-vram-footprint
+
+- **Hypothesis** - the model's real VRAM appetite matches the 101.7 GiB of checkpoint bytes predicted from the shard index, and its KV cache at native context is small because only a quarter of its layers use full attention
+- **Lever** - vLLM's own load-time memory report against the 101.7 GiB file-byte prediction
+- **Mechanism** - the checkpoint splits cleanly into 128 PLE-only shards (26.82 GiB, the 51B n-gram embedding at layer 2) and 19 other shards (70.22 GiB) plus one mixed shard (4.64 GiB); the PLE table cannot leave VRAM because vLLM implements it as a PLEVocabParallelEmbedding sharded across TP ranks with every device reference bound to input_ids.device - the VLLM_PLE_CPU_OFFLOAD=1 flag published on recipes.vllm.ai does not exist in vLLM's source or its envs.py; KV is cheap because the hidden layout is 12 x (3 x Gated DeltaNet -> 1 x Qwen Sparse Attention), so only 12 of 48 layers hold a KV cache, at 2 KV heads x 256 head_dim x 2 bytes x 2 = 24 KiB per token
+- **Prediction** - loaded weights within +/-5% of 101.7 GiB; KV at the native 262,144 window costs ~6.0 GiB; total demand ~111.7 GiB against ~116.5 GiB usable across the pair
+- **Acceptance bar** - Refuted unless measured weights fall within +/-5% of 101.7 GiB AND KV at 262,144 falls within +/-20% of 6.0 GiB
+- **Experiment** - read vLLM's startup memory profile (model loading GiB and GPU KV cache size in tokens) at --max-model-len 262144 with no YaRN, since the user chose the stock native window; cross-check against torch mem_get_info deltas on both cards; the 51B n-gram table and 4B MTP head are counted separately from the 125B language model so a miss is attributable
+- **Log**
+  - log: 2026-09-02 @kj - registered
+
+### E30-H109 ple-offload-engine-bakeoff
+
+- **Hypothesis** - for a single user, the unmerged vLLM PLE-offload path beats merged-upstream llama.cpp lazy-read on this hardware - or it does not, and the merged engine wins on both speed and operability
+- **Lever** - engine and offload mechanism (vLLM VLLM_PLE_MMAP from PR 54129 vs llama.cpp -lzm auto), same model, same single-stream workload
+- **Mechanism** - both engines must move the 51B n-gram per-layer-embedding table off the card, and they do it differently: vLLM PR 54129 mmaps the checkpoint safetensors and gathers rows read-only with no offload worker, while llama.cpp reads rows on demand from the GGUF via mmap under -lzm auto, which is default-on for any tensor above 4 GiB; the campaign's standing law is that bs=1 decode is stack-agnostic (vLLM 224 vs llama.cpp 213-226 tok/s, E-series), so a large gap here would be a genuinely new result attributable to the offload mechanism rather than the engine
+- **Prediction** - the two land within the stack-agnostic band (within ~10% of each other) and the merged llama.cpp path wins on operability; third-party reports put vLLM mmap at 87.3 tok/s on this exact card
+- **Acceptance bar** - Refuted unless the two engines differ by more than 15% in bs=1 decode tok/s at the native 262,144 window; if they land inside 15% the stack-agnostic law holds and the merged engine is the deployment choice on operability alone
+- **Experiment** - arm 1 vLLM nightly plus PR 54129 on RadixArk/Qwen3.8-Flash-Next-NVFP4 (126.0 GiB, NVFP4 experts with an FP8 PLE table - PR 53899 states NVFP4 PLE is not supported for offload, which is why provsalt/...-NVFP4-PLE-NVFP4 was abandoned after 41 GiB), TP=1 on P6 only because config.py:879 raises NotImplementedError for pipeline_parallel_size>1 whenever ple_layer_ids is set; arm 2 llama.cpp master at or past merge commit 2578138397d7b422bb0e160efdd429976c55fb55 on a Q4-class GGUF with -lzm auto, single card for the matched comparison; both at --max-model-len / -c 262144, no YaRN, greedy, one stream; GGUF must sit on ext4 and never /mnt/c because lazy mode is latency-bound
+- **Log**
+  - log: 2026-09-02 @kj - registered
