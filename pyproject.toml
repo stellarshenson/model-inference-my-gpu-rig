@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gpu_inference"
-version = "0.1.0"
+version = "1.0.63"
 description = "Hypothesis-driven quantized transformer inference research workbench for Blackwell and Ada GPUs"
 authors = [
     { name = "Konrad Jelen" },
