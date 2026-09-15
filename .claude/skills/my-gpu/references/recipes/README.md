@@ -13,5 +13,6 @@ Standalone copy-paste recipes for the campaign's winning configurations - each m
 - `r8-speculative-decoding.md` - the two speculation cases that pay: EAGLE-3 and verbatim-copy
 - `r9-llamacpp-build-recipe.md` - llama.cpp CUDA source build for a host with no system toolchain (the build side; r5 is the run side)
 - `r10-qwen38-flash-next-vllm.md` - Qwen3.8-Flash-Next 180B on one 96 GB card at 262k context: embedding table on NVMe, MTP speculative decoding (89.3 tok/s bs=1)
+- `r11-qwen38-flash-next-freetoken.md` - Qwen3.8-Flash-Next on one 96 GB card with FreeToken, the Star Colonel's recommendation: every expert in the GPU cache, table read from disk (87.2 tok/s bs=1, no patch)
 
 Two globals apply everywhere: pin the GPU with `CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<nvidia-smi idx>` *before* importing torch or launching an engine, and on a bare host export the r0 env before any vLLM launch.
