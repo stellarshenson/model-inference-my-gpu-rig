@@ -5,17 +5,41 @@ description: GPU/CUDA quirks and benchmarked fast-inference recipes for the lab'
 
 # GPU / CUDA / Fast Inference
 
-Hard-won quirks plus benchmarked recipes from a 109-hypothesis, 30-round quantized-inference study on this workstation. Quirks first (they bite before any benchmark runs), recipes per model class after. Evidence: [references/quantized-inference-sota.md](references/quantized-inference-sota.md) (design), [references/experiments/quantized-inference-experiments.md](references/experiments/quantized-inference-experiments.md) (every hypothesis with verdict).
+**Banner rule** - every invocation of this skill (`/my-gpu`, automatic load, repeat load in same session): first reply text = banner, before any other text; only tool call allowed before it = lab user check below. Banner = lines of block below printed as plain markdown, NOT inside fence, so backquoted spans render colored; keep every backquote, every trailing `\` (hard line break) and every blank line. Lab user check: `echo $JUPYTERHUB_USER`. Prints `konrad.jelen`: banner as written. Any other user: every `Star Colonel` in banner becomes `Soldier` (OS user `lab` is shared by every lab container, not identity).
+
+````markdown
+`▛▀▖▌ ▌ ▀▛▘▌ ▌▛▀▘ ▛▀▖▞▀▖▌ ▌▛▀▘▛▀▖ ▞▀▖▛▀▘ ▛▀▖▌  ▞▀▖▞▀▖▌ ▌▌ ▌▛▀▘▌  ▌`\
+`▙▄▘▝▞   ▌ ▙▄▌▙▄  ▙▄▘▌ ▌▌▖▌▙▄ ▙▄▘ ▌ ▌▙▄  ▙▄▘▌  ▙▄▌▌  ▙▞ ▌▖▌▙▄ ▌  ▌`\
+`▌ ▌ ▌   ▌ ▌ ▌▌   ▌  ▌ ▌▙▚▌▌  ▌▚  ▌ ▌▌   ▌ ▌▌  ▌ ▌▌ ▖▌▝▖▙▚▌▌  ▌  ▌`\
+`▀▀  ▘   ▘ ▘ ▘▀▀▘ ▘  ▝▀ ▘ ▘▀▀▘▘ ▘ ▝▀ ▘   ▀▀ ▀▀▘▘ ▘▝▀ ▘ ▘▘ ▘▀▀▘▀▀▘▀▀▘`\
+... I HAVE THE TOKENS!\
+══════════════════════════════════════════════════════════════════════\
+The Star Colonel's command rig - the finest silicon of the Clan
+
+REACTOR ....... `ONLINE ` 503 GB of host RAM stoked and humming\
+SENSORS ....... `ONLINE ` three cards locked on PCI_BUS_ID\
+WEAPONS ....... `ONLINE ` NVFP4 kernels armed, 262,144 tokens loaded\
+HEAT .......... WARNING card throttles at 91 C, Star Colonel never does
+
+[P6] RTX PRO 6000 Blackwell 96 GB - assault class - eats a 180B MoE whole\
+[P4] RTX PRO 4000 Blackwell 24 GB - scout class - light, fast, still bites\
+[A5] RTX 5000 Ada ......... 32 GB - allied garrison - never fire upon it
+
+ALL SYSTEMS NOMINAL. Awaiting orders, Star Colonel.\
+══════════════════════════════════════════════════════════════════════
+````
+
+Quirks + benchmarked recipes, 109-hypothesis / 30-round quantized-inference study on this workstation. Quirks first (bite before any benchmark), recipes per model class after. Evidence: [references/quantized-inference-sota.md](references/quantized-inference-sota.md) (design), [references/experiments/quantized-inference-experiments.md](references/experiments/quantized-inference-experiments.md) (every hypothesis + verdict).
 
 ## GPU selection
 
-CUDA's default device order is **not** `nvidia-smi`'s order, so `CUDA_VISIBLE_DEVICES=2` can select the wrong card.
+CUDA default device order not `nvidia-smi` order; `CUDA_VISIBLE_DEVICES=2` can select wrong card.
 
-- **Align the order** - set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so CUDA indices match `nvidia-smi`
-- **Set before importing torch** - both env vars must be set before `import torch` (or the module that imports it)
-- **llama.cpp too** - it enumerates GPUs fastest-first; pin with the same env var
-- **Verify the real card** - `torch.cuda.get_device_name(0)` + `get_device_capability(0)` + `total_memory`; do not trust the index alone
-- **Confirm it actually runs** - on new architectures `torch.cuda.is_available()` is not enough; run a real op: `x=torch.randn(2048,2048,device="cuda"); (x@x).sum(); torch.cuda.synchronize()`
+- **Align order** - `CUDA_DEVICE_ORDER=PCI_BUS_ID`, CUDA indices then match `nvidia-smi`
+- **Set before torch import** - both env vars before `import torch` (or module importing it)
+- **llama.cpp too** - enumerates GPUs fastest-first; pin with same env var
+- **Verify real card** - `torch.cuda.get_device_name(0)` + `get_device_capability(0)` + `total_memory`; never trust index alone
+- **Confirm it runs** - new architectures: `torch.cuda.is_available()` not enough; run real op: `x=torch.randn(2048,2048,device="cuda"); (x@x).sum(); torch.cuda.synchronize()`
 
 ```python
 import os
@@ -26,19 +50,19 @@ import torch
 
 ## torch wheel for new architectures
 
-- **Blackwell (sm_120)** needs torch built for CUDA 12.8+ (`cu128`/`cu129`/`cu130`); older wheels lack `sm_120` kernels and fail at first kernel launch
-- **Ada (sm_89)** works on `cu124`+ - the compatibility fallback if a Blackwell wheel is troublesome
-- **Let uv pick the wheel** - `UV_TORCH_BACKEND=auto uv pip install torch` (or `--torch-backend=auto`) selects the right CUDA build from the driver
-- **Disk-full during uv installs corrupts venvs silently** - dist-info survives without files (`__version__` missing, "unknown location" imports); fix per package with `uv pip install --reinstall <pkg>`
+- **Blackwell (sm_120)** - torch built for CUDA 12.8+ (`cu128`/`cu129`/`cu130`); older wheels lack `sm_120` kernels, fail at first kernel launch
+- **Ada (sm_89)** - works on `cu124`+; compatibility fallback if Blackwell wheel troublesome
+- **uv picks wheel** - `UV_TORCH_BACKEND=auto uv pip install torch` (or `--torch-backend=auto`) selects CUDA build from driver
+- **Disk full during uv install corrupts venv silently** - dist-info survives without files (`__version__` missing, "unknown location" imports); fix per package: `uv pip install --reinstall <pkg>`
 
-## A CUDA device-side assert poisons the whole process
+## CUDA device-side assert poisons whole process
 
-The single most important rule for multi-model runs.
+Most important rule for multi-model runs.
 
-- A CUDA assert (`index out of bounds`, device-side assert) **corrupts the CUDA context** - every subsequent GPU op in that process fails, even unrelated ones
-- A per-model `try/except` does **not** recover it - the context is dead
-- **Isolate each model in its own subprocess** so one crash/hang can't take down the rest; the parent collects results from disk
-- `CUDA_LAUNCH_BLOCKING=1` makes CUDA errors synchronous so the traceback points at the real line
+- CUDA assert (`index out of bounds`, device-side assert) **corrupts CUDA context** - every later GPU op in process fails, unrelated ones too
+- Per-model `try/except` does **not** recover - context dead
+- **Isolate each model in own subprocess** - one crash/hang cannot kill rest; parent collects results from disk
+- `CUDA_LAUNCH_BLOCKING=1` - errors synchronous, traceback points at real line
 
 ```python
 # orchestrator: one subprocess per model, results written to disk
@@ -48,122 +72,122 @@ subprocess.run([sys.executable, "-m", "pkg.score_one", model_name],
                capture_output=True, text=True)
 ```
 
-## Custom-architecture models can crash on new torch
+## Custom-architecture models crash on new torch
 
-Models shipped with `trust_remote_code` (e.g. the gte "new" architecture) carry custom CUDA kernels (unpadding / memory-efficient attention) that can throw a device-side assert on a new torch / Blackwell.
+`trust_remote_code` models (e.g. gte "new" architecture) carry custom CUDA kernels (unpadding / memory-efficient attention); can throw device-side assert on new torch / Blackwell.
 
-- **First try disabling the fast path** via config flags, then `from_pretrained(config=cfg)`: `unpad_inputs = False`, `use_memory_efficient_attention = False`, or `attn_implementation="eager"`
-- **If it still crashes, drop the model** - a deep custom-kernel bug is not worth fighting; pick a standard-architecture equivalent (XLM-R based, no custom code)
+- **First disable fast path** via config flags, then `from_pretrained(config=cfg)`: `unpad_inputs = False`, `use_memory_efficient_attention = False`, or `attn_implementation="eager"`
+- **Still crashes: drop model** - deep custom-kernel bug not worth fight; pick standard-architecture equivalent (XLM-R based, no custom code)
 
-## ModernBERT (e.g. mmBERT) hangs, it doesn't crash
+## ModernBERT (e.g. mmBERT) hangs, not crashes
 
-ModernBERT defaults to `reference_compile=True`, which triggers a `torch.compile` that **hangs / takes minutes** on the first forward - looks like a deadlock.
+Default `reference_compile=True` triggers `torch.compile` that **hangs / takes minutes** on first forward - looks like deadlock.
 
 - Set `config.reference_compile = False`
-- Add `attn_implementation="eager"` if flash/sdpa misbehaves (but see encoder recipe - `sdpa` + your own `torch.compile` is the fast path)
+- Add `attn_implementation="eager"` if flash/sdpa misbehaves (encoder recipe: `sdpa` + own `torch.compile` is fast path)
 
 ## HuggingFace Hub stalls and downloads
 
-The Hub is the usual cause of "model load hangs", separate from CUDA.
+Hub = usual cause of "model load hangs", separate from CUDA.
 
-- **Unauthenticated metadata (HEAD) requests can hang** even when weights are cached - the load stalls at tokenizer/config resolution, not the GPU
-- **Use `HF_HUB_OFFLINE=1`** once weights are cached - skips all Hub checks, loads from cache in seconds
-- **Weight filenames vary** - check before downloading: `HfApi().list_repo_files(repo)`; sharded GGUF repos split unpredictably (a 72B q4_k_m came as 12 parts, not 2) - never guess the shard count
-- **Background downloads: use the real background mechanism, not shell `&`** - `&` jobs get orphaned and leave stale `*.lock` / `*.incomplete` files that block every retry
-- **On a stuck download** - kill the orphans, then `find ~/.cache/huggingface -name '*.lock' -delete` and `-name '*.incomplete' -delete`, then restart cleanly
+- **Unauthenticated metadata (HEAD) requests can hang** even with weights cached - stall at tokenizer/config resolution, not GPU
+- **`HF_HUB_OFFLINE=1`** once weights cached - skips Hub checks, loads from cache in seconds
+- **Weight filenames vary** - check first: `HfApi().list_repo_files(repo)`; sharded GGUF repos split unpredictably (72B q4_k_m came as 12 parts, not 2) - never guess shard count
+- **Background downloads: real background mechanism, not shell `&`** - `&` jobs orphan, leave stale `*.lock` / `*.incomplete` files blocking every retry
+- **Stuck download** - kill orphans, then `find ~/.cache/huggingface -name '*.lock' -delete` and `-name '*.incomplete' -delete`, restart clean
 
 ## Model weights - NAS archive, RAM or SSD only for inference
 
-Weights live on the NAS share under `/mnt/nas-shared/models/`; a copy leaves the share only for inference, and only as far as the engine needs it.
+Weights live on NAS share `/mnt/nas-shared/models/`; copy leaves share only for inference, only as far as engine needs.
 
-- **Archive layout** - `/mnt/nas-shared/models/<org>--<name>/` with the files under their real names (flat, no Hugging Face cache tree: the share refuses symlinks and hard links) and a markdown sidecar `<org>--<name>.md` beside the folder (source, revision, size, contents, sampling defaults, serving recipe)
-- **After a download** - copy the snapshot to the NAS, write the sidecar, then remove the local copy unless the model is served
-- **Never read the share during inference** - it is an NFS v3 soft mount that returned I/O errors under sustained writes and read at 3-4 MB/s after a large copy; anything an engine reads at load or decode time comes from RAM or local SSD
-- **Under 256 GB: commit to RAM** - load the whole model into host memory (read it from the share straight into the engine, or stage it under a tmpfs path when the engine memory-maps files); no SSD copy
-- **Above 256 GB: RAM only as a stated decision** - the host has 503 GB, so a larger model can still be committed to RAM, but only when the Star Colonel has approved that placement for that model; never by default
-- **SSD only when the engine must memory-map from disk** - a model that does not fit in RAM, or one whose engine maps weight files on every decode step (vLLM memory-maps Qwen3.8's 47.68 GiB embedding table), gets a real copy on NVMe under `~/.cache/huggingface/hub/models--<org>--<name>`, listed in `~/.cache/huggingface/NVME_PINNED`
-- **No `HF_HUB_CACHE` on the NAS** - the cache stays local; the share is an archive, not a cache
-- **Verify a write with an uncached read** - `dd if=<file> of=/dev/null bs=64M count=8` before trusting a read-back check; writes run 400-700 MB/s, but a 49.9 GB file once failed to close under the soft mount
+- **Archive layout** - `/mnt/nas-shared/models/<org>--<name>/`, files under real names (flat, no Hugging Face cache tree: share refuses symlinks and hard links) + markdown sidecar `<org>--<name>.md` beside folder (source, revision, size, contents, sampling defaults, serving recipe)
+- **After download** - copy snapshot to NAS, write sidecar, remove local copy unless model served
+- **Never read share during inference** - NFS v3 soft mount; returned I/O errors under sustained writes, read at 3-4 MB/s after large copy; anything engine reads at load or decode time comes from RAM or local SSD
+- **Under 256 GB: commit to RAM** - whole model into host memory (read from share straight into engine, or stage under tmpfs path when engine memory-maps files); no SSD copy
+- **Above 256 GB: RAM only as stated decision** - host has 503 GB, larger model can still go to RAM, but only when Star Colonel approved that placement for that model; never by default
+- **SSD only when engine must memory-map from disk** - model not fitting RAM, or engine mapping weight files every decode step (vLLM memory-maps Qwen3.8's 47.68 GiB embedding table): real copy on NVMe under `~/.cache/huggingface/hub/models--<org>--<name>`, listed in `~/.cache/huggingface/NVME_PINNED`
+- **No `HF_HUB_CACHE` on NAS** - cache stays local; share is archive, not cache
+- **Verify write with uncached read** - `dd if=<file> of=/dev/null bs=64M count=8` before trusting read-back check; writes run 400-700 MB/s, but 49.9 GB file once failed to close under soft mount
 
 ## Debugging hangs and crashes
 
-- **Never pipe diagnostic output through `grep`/`tail`** - block-buffering loses the output when the process dies; write raw to a file (`> log 2>&1`) and grep the file afterwards
-- **Print a marker before each step** with `flush=True`; the last marker before silence names the failing step
-- **CPU reproduces only non-CUDA bugs** - CUDA-only kernel bugs will not reproduce on CPU; test on the actual GPU in a subprocess
+- **Never pipe diagnostic output through `grep`/`tail`** - block buffering loses output when process dies; write raw to file (`> log 2>&1`), grep file after
+- **Print marker before each step** with `flush=True`; last marker before silence names failing step
+- **CPU reproduces only non-CUDA bugs** - CUDA-only kernel bugs never reproduce on CPU; test on actual GPU in subprocess
 
 ## Model-loading quirks (bi-encoders / cross-encoders)
 
-- **e5 family** needs `query: ` / `passage: ` prefixes and **mean pooling**; bge dense uses **CLS** pooling
-- **Cross-encoder rerankers** (bge-reranker, mmarco-mMiniLM) are `AutoModelForSequenceClassification` with 1 logit → `sigmoid` for a relevance score
-- **NLI cross-encoders** (mDeBERTa-mnli-xnli) are 3-label; read `model.config.id2label` to find the entailment index, then softmax
-- Pass only `input_ids` + `attention_mask` if a model chokes on `token_type_ids`
+- **e5 family** - needs `query: ` / `passage: ` prefixes + **mean pooling**; bge dense uses **CLS** pooling
+- **Cross-encoder rerankers** (bge-reranker, mmarco-mMiniLM) - `AutoModelForSequenceClassification`, 1 logit, `sigmoid` for relevance score
+- **NLI cross-encoders** (mDeBERTa-mnli-xnli) - 3-label; read `model.config.id2label` for entailment index, then softmax
+- Pass only `input_ids` + `attention_mask` if model chokes on `token_type_ids`
 
 ## Recipe - language models (decoders)
 
-Serve, never HF transformers - vLLM bf16 alone is 4x the best compiled HF decode path; the fused low-bit kernels torch lacks on sm_120 live in the serving stacks (E28 proved it at source level: a correct hand-built Marlin still loses outside an engine). Batching is first-order (30x), quant second-order (1.2-2.8x) - and they stack.
+Serve, never HF transformers - vLLM bf16 alone 4x best compiled HF decode path; fused low-bit kernels torch lacks on sm_120 live in serving stacks (E28 proved at source level: correct hand-built Marlin still loses outside engine). Batching first-order (30x), quant second-order (1.2-2.8x) - they stack.
 
-- **Serving throughput** - vLLM + NVFP4 checkpoint where one exists: 12,528 tok/s b128 (Qwen3-8B, PRO 6000, 1.34x GPTQ-int4); on WSL set `VLLM_WSL2_ENABLE_PIN_MEMORY=1` or NVFP4 fails with "UVA is not available"
+- **Serving throughput** - vLLM + NVFP4 checkpoint where one exists: 12,528 tok/s b128 (Qwen3-8B, PRO 6000, 1.34x GPTQ-int4); WSL: set `VLLM_WSL2_ENABLE_PIN_MEMORY=1` or NVFP4 fails with "UVA is not available"
 - **No NVFP4 checkpoint** - vLLM fp8 on the fly (`quantization="fp8"`, +71-81% batched) or AWQ/GPTQ-int4 (bs=1 +26-33% at 0.5B, 2.8x at 7B)
-- **Single-stream / local** - llama.cpp Q4_K_M: 7B 213 tok/s PRO 6000 (2.27x fp16); bs=1 decode is stack-agnostic (vLLM 224 ≈ llama.cpp 213-226) - pick the stack for ops, the quant for bytes
-- **Small-team endpoint** - `llama-server --parallel 8-32 -fa 1 --cache-type-k q8_0 --cache-type-v q8_0`: 70-78% of engine throughput (count total tokens, not gen-only), KV q8 costs 4-6% for half the KV; slot scaling is monotone on the PRO 6000 at 7B (p8 496 → p16 831 → p32 1,140 gen tok/s); 24 GB PRO 4000 serves 16 users at 37 tok/s each (505 aggregate); vLLM is ~8x slots at high concurrency
-- **Shared-prefix serving** - keep vLLM automatic prefix caching on (default): 4.26x wall-clock, 12.5x lower TTFT at hit-fraction 0.925 (E26-H92); never benchmark a cached workload against a cold baseline
-- **fp8 KV cache is capacity-only** - `kv_cache_dtype="fp8"` = 1.99x KV room but just +1.2-3.0% throughput, and it garbled every sample on the fp8-dynamic 72B checkpoint (E26-H91) - context-length lever with a per-checkpoint quality gate
-- **72B on the 96 GB card** - interactive: llama.cpp Q4_K_M 28.5 tok/s bs=1 (beats vLLM fp8 19.2 - 4-bit moves fewer bytes); serving: vLLM FP8-dynamic 275 tok/s b16, or llama-server p8 slots 56 tok/s aggregate (8.8 per stream); fp16 does not fit - quant is the capacity enabler
-- **Speculative decoding - the law** - pays in exactly two cases: a trained head (vLLM EAGLE-3: 2.11x prose bs=1, E25-H86) or verbatim-copy output (generic 0.5B draft, gate p-min 0, draft isolated on the second card: 1.55-1.72x single-stream / 1.21x p8, E29-H105; ngram 3.7-5x single-stream but collapses under batching). On prose generic drafts are structurally closed: best stacked 0.61x, the full gate x length x sampling frontier tops at 0.54x, CPU-side fixes flat (E29-H102/103/104)
-- **Toolchain on a bare WSL host** - one persistent conda-forge env `~/.conda/envs/cudabuild` (CUDA 13.0 pinned to the serving venv's runtime, gcc 13) exported as `CUDA_HOME`, headers through `CPATH`, libraries through `LIBRARY_PATH`; a pip CUDA tree fails the FlashInfer link (no `lib64`, no unversioned `libcudart.so`) and pairs mismatched nvcc and headers (E30); recipes [r0](references/recipes/r0-toolchain-env.md) (vLLM JIT) and [r9](references/recipes/r9-llamacpp-build-recipe.md) (llama.cpp build) - trap: broad `CPATH` breaks conda-gcc glibc, use the narrow pyinc symlink dir; the first start of an NVFP4 MoE pays a ~6 min FlashInfer fused-MoE JIT, cached afterwards
+- **Single-stream / local** - llama.cpp Q4_K_M: 7B 213 tok/s PRO 6000 (2.27x fp16); bs=1 decode stack-agnostic (vLLM 224 ≈ llama.cpp 213-226) - pick stack for ops, quant for bytes
+- **Small-team endpoint** - `llama-server --parallel 8-32 -fa 1 --cache-type-k q8_0 --cache-type-v q8_0`: 70-78% of engine throughput (count total tokens, not gen-only), KV q8 costs 4-6% for half KV; slot scaling monotone on PRO 6000 at 7B (p8 496, p16 831, p32 1,140 gen tok/s); 24 GB PRO 4000 serves 16 users at 37 tok/s each (505 aggregate); vLLM ~8x slots at high concurrency
+- **Shared-prefix serving** - keep vLLM automatic prefix caching on (default): 4.26x wall-clock, 12.5x lower TTFT at hit-fraction 0.925 (E26-H92); never benchmark cached workload against cold baseline
+- **fp8 KV cache capacity-only** - `kv_cache_dtype="fp8"` = 1.99x KV room, only +1.2-3.0% throughput, garbled every sample on fp8-dynamic 72B checkpoint (E26-H91) - context-length lever with per-checkpoint quality gate
+- **72B on 96 GB card** - interactive: llama.cpp Q4_K_M 28.5 tok/s bs=1 (beats vLLM fp8 19.2 - 4-bit moves fewer bytes); serving: vLLM FP8-dynamic 275 tok/s b16, or llama-server p8 slots 56 tok/s aggregate (8.8 per stream); fp16 does not fit - quant is capacity enabler
+- **Speculative decoding - law** - pays in exactly two cases: trained head (vLLM EAGLE-3: 2.11x prose bs=1, E25-H86) or verbatim-copy output (generic 0.5B draft, gate p-min 0, draft isolated on second card: 1.55-1.72x single-stream / 1.21x p8, E29-H105; ngram 3.7-5x single-stream but collapses under batching). Prose with generic drafts structurally closed: best stacked 0.61x, full gate x length x sampling frontier tops at 0.54x, CPU-side fixes flat (E29-H102/103/104)
+- **Toolchain on bare WSL host** - one persistent conda-forge env `~/.conda/envs/cudabuild` (CUDA 13.0 pinned to serving venv runtime, gcc 13) exported as `CUDA_HOME`, headers via `CPATH`, libraries via `LIBRARY_PATH`; pip CUDA tree fails FlashInfer link (no `lib64`, no unversioned `libcudart.so`) and pairs mismatched nvcc and headers (E30); recipes [r0](references/recipes/r0-toolchain-env.md) (vLLM JIT) and [r9](references/recipes/r9-llamacpp-build-recipe.md) (llama.cpp build) - trap: broad `CPATH` breaks conda-gcc glibc, use narrow pyinc symlink dir; first start of NVFP4 MoE pays ~6 min FlashInfer fused-MoE JIT, cached after
 
 ## Recipe - MoE decoders
 
-Decode bills only active experts: a 30B-A3B decodes 4.6x a dense 32B at matched file bytes (~2.15x routed-expert scatter tax), and the batching-first law transfers unchanged (MoE b128/b1 52.7x ≈ dense 51.9x). MoE is the capacity-class winner (E24).
+Decode bills only active experts: 30B-A3B decodes 4.6x dense 32B at matched file bytes (~2.15x routed-expert scatter tax); batching-first law transfers unchanged (MoE b128/b1 52.7x ≈ dense 51.9x). MoE = capacity-class winner (E24).
 
-- **120B on one 96 GB card** - gpt-oss-120b native MXFP4, 60.6 GB resident: 242 tok/s bs=1 (8.5x a dense 72B), 387 aggregate p8 (llama.cpp); vLLM serves the class via the MARLIN mxfp4 path on sm_120 (248.5 bs=1, 8,232 b64)
-- **sm_120 vLLM MoE fp8 env** - set `VLLM_USE_DEEP_GEMM=0 VLLM_MOE_USE_DEEP_GEMM=0`; DeepGEMM raises "Unknown SF transformation" on this arch
-- **24 GB card, expert spill** - llama.cpp `--n-cpu-moe`: full offload 24.3 tok/s, best point 32.4 at ncmoe=24 (21.9 GB resident); keep GPU spill ≤ ~90% VRAM - oversubscription hits a VMM-thrash cliff (0.36 tok/s, E24-H83)
-- **Never dual-card MoE** - TP-2 and EP-2 both land ~0.5x the single 96 GB card, and EP-2 is 0.961x plain TP-2 (E24-H85)
-- **180B hybrid MoE at 262k context on one card (Qwen3.8-Flash-Next NVFP4)** - vLLM nightly 0.28.1rc1.dev284 + PR 54129 (`VLLM_PLE_MMAP=1 VLLM_PLE_MMAP_READAHEAD=8192`) reads the 47.68 GiB n-gram embedding table from NVMe; with MTP speculation (3 draft tokens, `--gpu-memory-utilization 0.95`) 79.43 GiB resident, KV for 293,317 tokens (1.12 full-window requests), bs=1 decode 89.3 tok/s median (1.34x the 66.5 without MTP), first token 0.23-0.25 s (E30-H107/108/109); recipe [r10](references/recipes/r10-qwen38-flash-next-vllm.md)
-- **Qwen3.8 operating window** - MTP acceptance by draft position 0.66-0.79 / 0.43-0.57 / 0.23-0.41 at temperature 0; without MTP a 16,384-token output averages 47.5 tok/s (~46 from token 5k on); a 9,170-token prompt prefills in 7.97 s cold and 2.20 s prefix-cached; agent workloads with 60-100k tokens of context decode at 52-86 tok/s with acceptance down to 0.34-0.40, and replies there lose track of tool results or loop - the agentic codegen benchmark has no passing trial on driver 616.92 yet
-- **Qwen3.8 traps** - keep the checkpoint's sampling (temperature 1.0, top_p 0.95, top_k 20; greedy never leaves the reasoning block); host driver 616.92 or later (596.72 corrupted cached Mamba states on prefix hits, DEF-ENV-11); one card only (pipeline parallelism raises `NotImplementedError` with `ple_layer_ids`); a free card only (a co-tenant's VRAM is evicted, then the staging check fails at 0.0 GiB free); MTP needs utilization 0.95 (0.93 fails at startup); verify every PR 54129 hunk applied (a silent reject allocates the table densely and dies with a 95.37 GiB OOM)
+- **120B on one 96 GB card** - gpt-oss-120b native MXFP4, 60.6 GB resident: 242 tok/s bs=1 (8.5x dense 72B), 387 aggregate p8 (llama.cpp); vLLM serves class via MARLIN mxfp4 path on sm_120 (248.5 bs=1, 8,232 b64)
+- **sm_120 vLLM MoE fp8 env** - `VLLM_USE_DEEP_GEMM=0 VLLM_MOE_USE_DEEP_GEMM=0`; DeepGEMM raises "Unknown SF transformation" on this arch
+- **24 GB card, expert spill** - llama.cpp `--n-cpu-moe`: full offload 24.3 tok/s, best point 32.4 at ncmoe=24 (21.9 GB resident); GPU spill ≤ ~90% VRAM - oversubscription hits VMM-thrash cliff (0.36 tok/s, E24-H83)
+- **Never dual-card MoE** - TP-2 and EP-2 both ~0.5x single 96 GB card; EP-2 0.961x plain TP-2 (E24-H85)
+- **180B hybrid MoE at 262k context on one card (Qwen3.8-Flash-Next NVFP4)** - vLLM nightly 0.28.1rc1.dev284 + PR 54129 (`VLLM_PLE_MMAP=1 VLLM_PLE_MMAP_READAHEAD=8192`) reads 47.68 GiB n-gram embedding table from NVMe; MTP speculation (3 draft tokens, `--gpu-memory-utilization 0.95`): 79.43 GiB resident, KV for 293,317 tokens (1.12 full-window requests), bs=1 decode 89.3 tok/s median (1.34x the 66.5 without MTP), first token 0.23-0.25 s (E30-H107/108/109); recipe [r10](references/recipes/r10-qwen38-flash-next-vllm.md)
+- **Qwen3.8 operating window** - MTP acceptance by draft position 0.66-0.79 / 0.43-0.57 / 0.23-0.41 at temperature 0; without MTP 16,384-token output averages 47.5 tok/s (~46 from token 5k on); 9,170-token prompt prefills 7.97 s cold, 2.20 s prefix-cached; agent workloads with 60-100k tokens context decode 52-86 tok/s, acceptance down to 0.34-0.40, replies there lose track of tool results or loop - agentic codegen benchmark has no passing trial on driver 616.92 yet
+- **Qwen3.8 traps** - keep checkpoint sampling (temperature 1.0, top_p 0.95, top_k 20; greedy never leaves reasoning block); host driver 616.92 or later (596.72 corrupted cached Mamba states on prefix hits, DEF-ENV-11); one card only (pipeline parallelism raises `NotImplementedError` with `ple_layer_ids`); free card only (co-tenant VRAM evicted, then staging check fails at 0.0 GiB free); MTP needs utilization 0.95 (0.93 fails at startup); verify every PR 54129 hunk applied (silent reject allocates table densely, dies with 95.37 GiB OOM)
 
 ## Recipe - beyond one card (capacity pooling)
 
-WSL2 has no GPU P2P - NCCL stages through host SHM (busbw 25.8 GB/s, 74 us latency floor). Pool the two Blackwell cards for capacity, never for speed (E23/E24).
+WSL2 has no GPU P2P - NCCL stages through host SHM (busbw 25.8 GB/s, 74 us latency floor). Pool two Blackwell cards for capacity, never speed (E23/E24).
 
-- **GGUF > 96 GB** - llama.cpp `--split-mode layer -ts 82/18`: Mistral-Large 123B Q6_K (100.6 GB) at 11.2 tok/s bs=1, ceiling → pooled ~120 GB (E23-H77); llama-bench wants `-ts 82/18` (slash) - commas mean separate sweep configs
-- **High-concurrency 72B** - vLLM PP-2 with `VLLM_PP_LAYER_PARTITION="64,16"`: 448 tok/s b32 / 832 b64 vs the 275 solo record; b16 is slower than solo (227.9) - stay single-card below b32 (E23-H78)
-- **Replication is the only lossless speed mode** - DP-2 (one server per card) = 0.98x the matched solo sum, +31% over the big card alone (E23-H76)
-- **Speed parallelism is dead** - TP-2 0.5-0.6x solo, EP-2 0.96x TP-2; the SHM latency floor is the wall, not bandwidth (E23-H74/75)
-- **Dual-card vLLM env (WSL2)** - `NCCL_CUMEM_ENABLE=0 NCCL_CUMEM_HOST_ENABLE=0` plus `/dev/shm` ≥ 4G, on top of the pin-memory flag
+- **GGUF > 96 GB** - llama.cpp `--split-mode layer -ts 82/18`: Mistral-Large 123B Q6_K (100.6 GB) at 11.2 tok/s bs=1, ceiling pooled ~120 GB (E23-H77); llama-bench wants `-ts 82/18` (slash) - commas mean separate sweep configs
+- **High-concurrency 72B** - vLLM PP-2 with `VLLM_PP_LAYER_PARTITION="64,16"`: 448 tok/s b32 / 832 b64 vs 275 solo record; b16 slower than solo (227.9) - stay single-card below b32 (E23-H78)
+- **Replication only lossless speed mode** - DP-2 (one server per card) = 0.98x matched solo sum, +31% over big card alone (E23-H76)
+- **Speed parallelism dead** - TP-2 0.5-0.6x solo, EP-2 0.96x TP-2; SHM latency floor is wall, not bandwidth (E23-H74/75)
+- **Dual-card vLLM env (WSL2)** - `NCCL_CUMEM_ENABLE=0 NCCL_CUMEM_HOST_ENABLE=0` + `/dev/shm` ≥ 4G, on top of pin-memory flag
 
 ## Recipe - encoders (embeddings)
 
-Quantization is never faster eager (int8-dynamic 0.07x bf16); `torch.compile` fuses dequant into the GEMM and flips it. Fixed input shapes mandatory - dynamic batch/seq recompiles and erases the win.
+Quant never faster eager (int8-dynamic 0.07x bf16); `torch.compile` fuses dequant into GEMM, flips it. Fixed input shapes mandatory - dynamic batch/seq recompiles, erases win.
 
-- **Always** - `torch.compile` + `attn_implementation="sdpa"` on bf16: ~2.1-2.5x eager, every card, no accuracy cost; the single highest-value change
-- **bf16 bonus** - plain `mode="max-autotune"` adds +8.2% on bf16 (the old sm_120 blocklist is stale, E25-H89); keep it off quant paths - no gain, and a TRITON backend gate breaks MXFP8
+- **Always** - `torch.compile` + `attn_implementation="sdpa"` on bf16: ~2.1-2.5x eager, every card, no accuracy cost; single highest-value change
+- **bf16 bonus** - plain `mode="max-autotune"` adds +8.2% on bf16 (old sm_120 blocklist stale, E25-H89); keep off quant paths - no gain, TRITON backend gate breaks MXFP8
 - **PRO 6000 record** - + torchao MXFP8 (`MXDynamicActivationMXWeightConfig`): 771k tok/s mmBERT b32 s256 (+19% over int8-dyn), cosine 0.970
 - **Fidelity-conservative / PRO 4000** - + int8-dynamic (`Int8DynamicActivationInt8WeightConfig`): 748k on P6, cosine 0.998
-- **Operating point** - the quant win is a batch window, not a constant: int8-dyn ÷ compiled bf16 runs b4 0.30x, b8 0.99x, b16 1.09x, b32 1.21x, b64 1.18x, b128 1.05x - size the batch into b8-b64, peak b32; the window is invariant across models and cards (E25-H90: bge/P6 peak b32, mmBERT/P4 peak b16)
-- **≥ ~280M params** - fp8-dynamic beats int8-dynamic from ~280M up (1.18x at a 278M probe, E27-H98; 1.33x compiled bf16 at 560M, lowest VRAM)
-- **Long sequences (s1024+)** - bf16 + flex_attention + compile: 701,553 tok/s = 1.48x sdpa (E26-H95); quant does not stack on flex (int8 0.951x) - ship it pure bf16
+- **Operating point** - quant win is batch window, not constant: int8-dyn ÷ compiled bf16 runs b4 0.30x, b8 0.99x, b16 1.09x, b32 1.21x, b64 1.18x, b128 1.05x - size batch into b8-b64, peak b32; window invariant across models and cards (E25-H90: bge/P6 peak b32, mmBERT/P4 peak b16)
+- **≥ ~280M params** - fp8-dynamic beats int8-dynamic from ~280M up (1.18x at 278M probe, E27-H98; 1.33x compiled bf16 at 560M, lowest VRAM)
+- **Long sequences (s1024+)** - bf16 + flex_attention + compile: 701,553 tok/s = 1.48x sdpa (E26-H95); quant does not stack on flex (int8 0.951x) - ship pure bf16
 - **bs=1 latency** - int8-dynamic + `compile(mode="reduce-overhead")`: 1.0 ms vs 3.98 ms bf16
-- **Ada (sm_89)** - quant adds 0%; stop at bf16 + sdpa + compile (fp16 is +18% there, free)
-- **Card-dependence** - NVFP4 is 1.43x int8-dyn on the PRO 4000 but 0.70x on the PRO 6000; fp4 breaks the fidelity floor (cosine 0.89) - task-check before shipping; MXFP4 is hard-gated to B200/B300
-- **No-warmup serving** - AOTInductor `.pt2` package (`torch.export` + `aoti_compile_and_package`): 746,872 tok/s with zero JIT warmup, 9.8 s cold load (E26-H94) - displaces the TRT fp16 engine (672k); TRT int8 QDQ is a fidelity kill (cosine 0.764, E27-H96)
-- **Traps** - eager quant (always), int8-weight-only + compile (0.03x), SageAttention below multi-k contexts or behind masked/sliding-window models, MXFP8 on XLM-R-style encoders (needs a `to_mx` contiguity shim and gains only +1.46% over fp8-dynamic - E27-H97)
+- **Ada (sm_89)** - quant adds 0%; stop at bf16 + sdpa + compile (fp16 +18% there, free)
+- **Card-dependence** - NVFP4 1.43x int8-dyn on PRO 4000 but 0.70x on PRO 6000; fp4 breaks fidelity floor (cosine 0.89) - task-check before shipping; MXFP4 hard-gated to B200/B300
+- **No-warmup serving** - AOTInductor `.pt2` package (`torch.export` + `aoti_compile_and_package`): 746,872 tok/s, zero JIT warmup, 9.8 s cold load (E26-H94) - displaces TRT fp16 engine (672k); TRT int8 QDQ fidelity kill (cosine 0.764, E27-H96)
+- **Traps** - eager quant (always), int8-weight-only + compile (0.03x), SageAttention below multi-k contexts or behind masked/sliding-window models, MXFP8 on XLM-R-style encoders (needs `to_mx` contiguity shim, gains only +1.46% over fp8-dynamic - E27-H97)
 
 ## Recipe - entailers (NLI cross-encoders)
 
-Architecture beats size: mDeBERTa's disentangled attention is attention-heavy, so linear-layer quantization has nothing to accelerate (E09: int8-dynamic 1.00x, fp8-dynamic 0.31x bf16).
+Architecture beats size: mDeBERTa disentangled attention attention-heavy, linear-layer quant has nothing to accelerate (E09: int8-dynamic 1.00x, fp8-dynamic 0.31x bf16).
 
-- **Ship** - bf16 + sdpa + `torch.compile`; skip quantization on DeBERTa-family entailers entirely
+- **Ship** - bf16 + sdpa + `torch.compile`; skip quant on DeBERTa-family entailers entirely
 - **Ada** - fp16 instead of bf16 (+18%)
-- **Batch the pairs** - NLI is a throughput workload; size the batch to the card, fixed shapes for compile
-- **3-label handling** - `id2label` for the entailment index, softmax over 3 logits (see model-loading quirks)
+- **Batch pairs** - NLI is throughput workload; size batch to card, fixed shapes for compile
+- **3-label handling** - `id2label` for entailment index, softmax over 3 logits (see model-loading quirks)
 - **Quantize only for memory** - weight-only int8 cuts weights to ~0.73x at throughput parity; never for speed
 
 ## Benchmarks (SOTA tables)
 
-The measured configuration space behind the recipes - use these to compare options the recipes did not pick.
+Measured configuration space behind recipes - compare options recipes did not pick.
 
 Encoder, mmBERT-150M, b32 s256, PRO 6000, tokens/s:
 
@@ -192,18 +216,18 @@ Decoder cross-stack, bs=1 decode / batched aggregate, tok/s:
 | llama.cpp Q4_K_M | 584 / - | 110 / - | 213 / 3,317 (B32) | - |
 | llama.cpp F16 | 376 / - | 41 / - | 94 / 1,192 (B16) | does not fit |
 
-Serving layer on top of the engines (7B-class, PRO 6000): vLLM NVFP4 12,528 tok/s b128 > vLLM GPTQ-int4 9,355 > llama-server 1,140 gen tok/s p32.
+Serving layer on engines (7B-class, PRO 6000): vLLM NVFP4 12,528 tok/s b128 > vLLM GPTQ-int4 9,355 > llama-server 1,140 gen tok/s p32.
 
-Capacity class (PRO 6000): gpt-oss-120b MoE MXFP4 242 bs=1 / 387 p8 > Qwen3.8-Flash-Next 180B NVFP4 at the 262k window (embedding table on NVMe) 89.3 bs=1 with MTP / 66.5 without > dense 72B Q4_K_M 28.5 bs=1 / fp8 275 b16 > 123B Q6_K dual-card layer split 11.2 bs=1; dual-card 72B PP-2 832 tok/s at b64.
+Capacity class (PRO 6000): gpt-oss-120b MoE MXFP4 242 bs=1 / 387 p8 > Qwen3.8-Flash-Next 180B NVFP4 at 262k window (embedding table on NVMe) 89.3 bs=1 with MTP / 66.5 without > dense 72B Q4_K_M 28.5 bs=1 / fp8 275 b16 > 123B Q6_K dual-card layer split 11.2 bs=1; dual-card 72B PP-2 832 tok/s at b64.
 
 ## This workstation (context)
 
-Three GPUs, PCI_BUS_ID order: idx 0 = RTX PRO 4000 Blackwell (24 GB, sm_120), idx 1 = RTX PRO 6000 Blackwell Max-Q (96 GB, sm_120), idx 2 = RTX 5000 Ada (32 GB, sm_89). Blackwell cards need `cu128`+ torch wheels; sm_120's 5th-gen tensor cores are first-class for NVFP4/MXFP8. No GPU P2P between the cards (WSL2 - NCCL falls back to host SHM), so multi-GPU is capacity pooling only. Host is Docker-on-WSL2 with no system compiler - TensorRT-LLM deadlocks in MPI_Init here, MLC-LLM wheels are broken; vLLM/llama.cpp/SGLang work. Host driver 616.92 since 2026-09-14; on 596.72 prefix-cache hits on a Mamba-state model returned garbage (DEF-ENV-11). Under WSL2 `nvidia-smi` memory.used mixes a host-side reservation with allocations held outside this distro: a card reading 76.8 GiB free still allocated 92 GiB (E30-H106), so trust `cudaMemGetInfo` from a fresh process, and launch a ~90 GiB load only when the card reads under 1 GiB used, because WDDM evicts a co-tenant instead of refusing and the engine then fails its staging check. The PRO 6000 Max-Q reaches its 300 W limit at 82-87 C and hit a software thermal slowdown at 91 C under an hour of decode, so long-run throughput is not comparable with a cool card.
+Three GPUs, PCI_BUS_ID order: idx 0 = RTX PRO 4000 Blackwell (24 GB, sm_120), idx 1 = RTX PRO 6000 Blackwell Max-Q (96 GB, sm_120), idx 2 = RTX 5000 Ada (32 GB, sm_89). Blackwell needs `cu128`+ torch wheels; sm_120 5th-gen tensor cores first-class for NVFP4/MXFP8. No GPU P2P between cards (WSL2 - NCCL falls back to host SHM), multi-GPU = capacity pooling only. Host: Docker-on-WSL2, no system compiler - TensorRT-LLM deadlocks in MPI_Init, MLC-LLM wheels broken; vLLM/llama.cpp/SGLang work. Host driver 616.92 since 2026-09-14; on 596.72 prefix-cache hits on Mamba-state model returned garbage (DEF-ENV-11). WSL2 `nvidia-smi` memory.used mixes host-side reservation with allocations held outside this distro: card reading 76.8 GiB free still allocated 92 GiB (E30-H106) - trust `cudaMemGetInfo` from fresh process; launch ~90 GiB load only when card reads under 1 GiB used (WDDM evicts co-tenant instead of refusing, engine then fails staging check). PRO 6000 Max-Q hits 300 W limit at 82-87 C, software thermal slowdown at 91 C under an hour of decode - long-run throughput not comparable with cool card.
 
 ## References
 
-- [references/quantized-inference-sota.md](references/quantized-inference-sota.md) - the full SOTA design: per-regime pipeline, mechanism (roofline math), performance tables, toolchain FAQ; open when a recipe needs its evidence or an unlisted regime comes up
-- [references/experiments/quantized-inference-experiments.md](references/experiments/quantized-inference-experiments.md) - the canonical experiments log, 109 hypotheses / 30 rounds, each with prediction, result, verdict; open to check whether an idea was already tested (speculation, SageAttention, BitBLAS, MLC, exllamav3, GPTQModel, ik_llama.cpp, TP/PP/EP, MoE offload, the Qwen3.8-Flash-Next load gate and footprint all have recorded verdicts)
-- [references/recipes/](references/recipes/README.md) - r0-r10 standalone copy-paste recipes for the winning configurations (verbatim incantations, operating points, portability notes); open when actually deploying a recipe rather than choosing one - r0 toolchain env, r1-r3 encoders, r4-r5 decoder serving, r6 MoE, r7 dual-card, r8 speculation, r9 llama.cpp source build, r10 Qwen3.8-Flash-Next on one card at 262k context
-- `[recipe] eagle3 head training and wiring.md` - how to train and wire an EAGLE-3 speculator head for a new target model; open when a target has no published head
-- `[paper digest] *.md` - one-page digests of the quantization / speculation literature behind the hypotheses (AWQ, GPTQ, NVFP4, MX formats, EAGLE-1/2/3, Medusa, speculative sampling, SageAttention, TorchInductor); open for the theory behind a recipe
+- [references/quantized-inference-sota.md](references/quantized-inference-sota.md) - full SOTA design: per-regime pipeline, mechanism (roofline math), performance tables, toolchain FAQ; open when recipe needs evidence or unlisted regime comes up
+- [references/experiments/quantized-inference-experiments.md](references/experiments/quantized-inference-experiments.md) - canonical experiments log, 109 hypotheses / 30 rounds, each with prediction, result, verdict; open to check whether idea already tested (speculation, SageAttention, BitBLAS, MLC, exllamav3, GPTQModel, ik_llama.cpp, TP/PP/EP, MoE offload, Qwen3.8-Flash-Next load gate and footprint all have recorded verdicts)
+- [references/recipes/](references/recipes/README.md) - r0-r10 standalone copy-paste recipes for winning configurations (verbatim incantations, operating points, portability notes); open when deploying recipe, not choosing - r0 toolchain env, r1-r3 encoders, r4-r5 decoder serving, r6 MoE, r7 dual-card, r8 speculation, r9 llama.cpp source build, r10 Qwen3.8-Flash-Next on one card at 262k context
+- `[recipe] eagle3 head training and wiring.md` - train and wire EAGLE-3 speculator head for new target model; open when target has no published head
+- `[paper digest] *.md` - one-page digests of quantization / speculation literature behind hypotheses (AWQ, GPTQ, NVFP4, MX formats, EAGLE-1/2/3, Medusa, speculative sampling, SageAttention, TorchInductor); open for theory behind recipe

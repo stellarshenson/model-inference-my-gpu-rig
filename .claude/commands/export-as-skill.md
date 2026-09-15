@@ -21,6 +21,7 @@ Scan the project's canonical docs and export their current findings into the `my
 
 Two content classes, one file:
 
+- **Banner (hand-written, preserve)** - the banner rule and the banner template block directly under the H1 (markdown lines printed outside a fence: block-letter title rows and the ONLINE status words in backquotes so they render colored, lab-user check that turns `Star Colonel` into `Soldier` for other users); copy both verbatim on every export, including a create-from-scratch run
 - **Quirks (hand-written, preserve)** - the operational GPU/CUDA baseline; not findings, so the skill MUST always carry these sections, including on a create-from-scratch run:
   - **GPU selection** - `CUDA_DEVICE_ORDER=PCI_BUS_ID` + `CUDA_VISIBLE_DEVICES` set *before* `import torch` (CUDA default order ≠ nvidia-smi); verify the real card by name/capability/memory, confirm with a real op, not `is_available()`
   - **torch wheels for new architectures** - which CUDA build a new arch needs, the compatibility fallback card, `UV_TORCH_BACKEND=auto`
@@ -39,7 +40,7 @@ Two content classes, one file:
 
 ## Steps
 
-1. Discover and read the canonical docs; read the existing local skill (fall back to the global copy if no local one exists yet); read the `technical-documentation` skill (style authority)
+1. Discover and read the canonical docs; read the existing local skill (fall back to the global copy if no local one exists yet); read the `caveman` skill (style authority for SKILL.md)
 2. Regenerate the recipe sections from the SOTA doc's pipeline/conclusions; carry exact numbers; mirror the doc's own regime boundaries (do not invent groupings)
 3. Diff quirks against the experiments log's verdicts; update only on contradiction
 4. Rewrite the frontmatter `description` - third person, "what + Use when", literal triggers for both quirks and recipes, < 1024 chars
@@ -50,8 +51,13 @@ Two content classes, one file:
 
 ## Style
 
-- `technical-documentation` skill throughout: 1-2 overview sentences per section, then one-fact bullets, bold labels, numbers inline, no trailing full stop on bullets
-- Code blocks only where the exact incantation matters (env vars, flags, config snippets)
+SKILL.md is read by the AI only, never by a human, so it carries instructions, not explanation.
+
+- **`caveman` skill, level full** - drop articles, filler and hedging; fragments allowed; one fact per bullet with the bold label first as the lookup key; numbers, units, flags, env vars, code, API names and error strings verbatim; no invented abbreviations, no arrows, no decorative tables
+- **Section overview** - at most one line under a heading, only when it states a rule the bullets depend on
+- **Code blocks** - only where the exact incantation matters (env vars, flags, config snippets), unchanged
+- **Banner exempt** - the banner is the one human-facing text in the skill; copy it verbatim, never compress it
+- **References exempt** - the verbatim copies in `references/` keep their own style; compression applies to SKILL.md only
 
 ## Rules
 
