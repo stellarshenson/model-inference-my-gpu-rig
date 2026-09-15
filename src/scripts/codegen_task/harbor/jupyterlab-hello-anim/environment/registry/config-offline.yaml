@@ -1,0 +1,8 @@
+# Registry at run time: no upstream, serves only the packages stored at image build time
+storage: /opt/registry/storage
+packages:
+  '**':
+    access: $all
+web:
+  enable: false
+log: { type: stdout, format: pretty, level: warn }

@@ -194,6 +194,24 @@ data: requirements
 	@echo "$(MSG_PREFIX) generating dataset"
 	$(PYTHON_INTERPRETER) src/gpu_inference/dataset.py
 
+BENCH_URL ?= http://127.0.0.1:8011
+BENCH_MODEL ?= qwen38-flash-next
+BENCH_LABEL ?= $(BENCH_MODEL)
+
+## Run the repeatable codegen benchmark against an OpenAI-compatible endpoint (BENCH_URL, BENCH_MODEL, BENCH_LABEL)
+bench_codegen:
+	@echo "$(MSG_PREFIX) codegen benchmark $(BENCH_LABEL) at $(BENCH_URL)"
+	@mkdir -p reports/results/codegen
+	$(PYTHON_INTERPRETER) src/scripts/qbench_codegen.py --url $(BENCH_URL) --model $(BENCH_MODEL) \
+		--label $(BENCH_LABEL) --out reports/results/codegen/$(BENCH_LABEL).json
+
+## Run the agentic codegen benchmark (Meta-Harness agent, Harbor task) against an OpenAI-compatible endpoint
+bench_agent:
+	@echo "$(MSG_PREFIX) agentic codegen benchmark $(BENCH_LABEL) at $(BENCH_URL)"
+	@mkdir -p reports/results/codegen
+	tmp/agent-bench/.venv-mh/bin/python src/scripts/qbench_agent.py --url $(BENCH_URL) --model $(BENCH_MODEL) \
+		--label $(BENCH_LABEL) --out reports/results/codegen/agent-$(BENCH_LABEL).json
+
 #################################################################################
 # Self Documenting Commands                                                     #
 #################################################################################

@@ -1,0 +1,40 @@
+{
+ "label": "qwen38-mtp3-metaharness-writefile",
+ "model": "qwen38-flash-next",
+ "url": "http://127.0.0.1:8011",
+ "agent": "meta-harness-tbench2-artifact AgentHarness with a write_file tool (harbor_metaharness_write.py)",
+ "environment": "harbor_docker_api_env:DockerApiEnvironment",
+ "temperature": 1.0,
+ "max_turns": null,
+ "trials": [
+  {
+   "job": "qwen38-mtp3-metaharness-writefile-run1-20260913-234121",
+   "harbor_exit": 0,
+   "wall_s": 14465.423527956009,
+   "reward": 1.0,
+   "verifier": {
+    "reward": 1,
+    "build_ok": true,
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "exception": "AgentTimeoutError",
+   "agent_input_tokens": 12401058,
+   "agent_output_tokens": 283852,
+   "server_requests": 211.0,
+   "server_prompt_tokens": 12761750.0,
+   "server_cached_prompt_tokens": 12040000.0,
+   "server_generation_tokens": 1005994.0,
+   "decode_tok_s": 198.20896529411723,
+   "prefill_tok_s": 5305.315086687728,
+   "trial_dir": "/home/lab/workspace/learning/projects/gpu-benchmark/tmp/agent-bench/jobs/qwen38-mtp3-metaharness-writefile-run1-20260913-234121/jupyterlab-hello-anim__yu65RoY",
+   "screenshot": "/home/lab/workspace/learning/projects/gpu-benchmark/tmp/agent-bench/jobs/qwen38-mtp3-metaharness-writefile-run1-20260913-234121/jupyterlab-hello-anim__yu65RoY/screenshot.png",
+   "screenshot_test": "failed"
+  }
+ ],
+ "pass_rate": 1.0,
+ "decode_tok_s_median": 198.20896529411723
+}

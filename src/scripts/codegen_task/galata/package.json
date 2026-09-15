@@ -1,0 +1,13 @@
+{
+  "name": "e30-benchmark-screenshot",
+  "version": "1.0.0",
+  "description": "Galata screenshot of the JupyterLab extension an E30 agent trial built",
+  "private": true,
+  "scripts": {
+    "test": "jlpm playwright test"
+  },
+  "devDependencies": {
+    "@jupyterlab/galata": "~5.6.3",
+    "@playwright/test": "^1.60.0"
+  }
+}

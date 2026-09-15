@@ -1,0 +1,42 @@
+{
+ "label": "qwen38-mtp3-dsh-driver616-run1",
+ "model": "qwen38-flash-next",
+ "url": "http://127.0.0.1:8011",
+ "agent": "DeepSeek Harness 0.1.5-rc.1 headless profile with max_tokens on every request (harbor_dsh_offline.py, offline install)",
+ "environment": "harbor_docker_api_env:DockerApiEnvironment",
+ "temperature": 1.0,
+ "max_turns": null,
+ "max_tokens": 65536,
+ "presence_penalty": null,
+ "trials": [
+  {
+   "job": "qwen38-mtp3-dsh-driver616-run1-run1-20260914-214716",
+   "harbor_exit": 0,
+   "wall_s": 381.404807806015,
+   "reward": 0.0,
+   "verifier": {
+    "reward": 0,
+    "build_ok": false,
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": false,
+    "reduced_motion": false
+   },
+   "exception": null,
+   "agent_input_tokens": null,
+   "agent_output_tokens": null,
+   "server_requests": 45.0,
+   "server_prompt_tokens": 1895395.0,
+   "server_cached_prompt_tokens": 1691200.0,
+   "server_generation_tokens": 26797.0,
+   "decode_tok_s": 85.27787839683675,
+   "prefill_tok_s": 6478.2232110373925,
+   "trial_dir": "/home/lab/workspace/learning/projects/gpu-benchmark/tmp/agent-bench/jobs/qwen38-mtp3-dsh-driver616-run1-run1-20260914-214716/jupyterlab-hello-anim__ZaXwUuZ",
+   "screenshot": null,
+   "screenshot_test": "extension install failed"
+  }
+ ],
+ "pass_rate": 0.0,
+ "decode_tok_s_median": 85.27787839683675
+}

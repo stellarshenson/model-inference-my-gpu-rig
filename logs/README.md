@@ -41,3 +41,24 @@ Progress and stdout/stderr logs from benchmark runs.
 - `h105_*.log` - E29-H105 stacked-recipe closure: per-arm servers (no-spec/spec × p1/p8 × prose/copy/verbatim) and orchestrators
 - `dl-stream-*.log` - parallel model download streams (E23+)
 - `probe*.log`, `nbconvert-execute.log`, `analysis-nbconvert.log` - GPU probe utility and notebook execution runs
+- `qwen38-vllm-serve.log`, `qwen38-vllm-serve-attempt1*.log` - E30 vLLM server for Qwen3.8-Flash-Next on P6 (current run on driver 616.92, started 2026-09-14 21:24, and the failed attempts 10-13)
+- `qwen38-vllm-serve-stop-20260914-2140.log` - the first E30 MTP server on driver 616.92 (API PID 4023, 21:24-21:34 log activity): served the fill probe and the decode benchmark, then stopped without any log line between 21:34 and 21:41 because the lab restarted
+- `qwen38-vllm-serve-driver596.log` - the E30 MTP server of 2026-09-13 13:30 to 2026-09-14 15:52 on driver 596.72 (PID 1010488), stopped by the host driver upgrade; the replay arms and probes 1-8 ran against it
+- `e30-qwen38-vllm-decode.log` - E30 bs=1 forced long-generation decode benchmark (`qbench_openai_stream.py`)
+- `e30-qwen38-vllm-codegen.log` - E30 repeatable codegen benchmark: JupyterLab hello-world extension from frozen prompts (`qbench_codegen.py`)
+- `qwen38-vllm-serve-attempt14.log`, `qwen38-vllm-serve-mtp3-oom.log` - E30 vLLM server runs before the MTP restart, and the MTP start that ran out of KV memory at 93%
+- `e30-qwen38-vllm-mtp3-decode.log` - E30 bs=1 decode benchmark with MTP speculative decoding (3 draft tokens)
+- `e30-qwen38-vllm-mtp3-decode-driver616.log` - the same bs=1 MTP decode benchmark repeated on host driver 616.92 (2026-09-14 21:50), result in `reports/results/e30/qwen38-vllm-mtp3-bs1-decode-driver616.json`
+- `qwen38-vllm-serve-crash-20260913-2140.log` - E30 MTP server that stopped at 21:40 with a CUDA illegal memory access in `short_conv_attn.py` while a Meta-Harness trial and a Qwen Code request ran together
+- `e30-cudabuild-13.4-env.log` - E30 conda CUDA 13.4 toolkit env (`~/.conda/envs/cudabuild-13.4`) for rebuilding the FlashInfer FP4 MoE kernels with NVCC 13.4
+- `e30-flashinfer-cu134-build.log`, `e30-flashinfer-cu134-build-attempt1.log` - E30 pre-build of the FlashInfer 0.6.18 sm120 CUTLASS fused-MoE module with CUDA 13.4 (`tmp/flashinfer-cu134/prebuild.py`) for the compiler test; attempt 1 ran without the r0 `CC`/`CXX`/`CPATH`/`LIBRARY_PATH` variables and stopped on a missing `cuda_runtime_api.h`
+- `qwen38-vllm-serve-cu134.log` - E30 compiler test: the Qwen3.8-Flash-Next vLLM server with FlashInfer fused-MoE kernels built by nvcc 13.4.59 (`tmp/flashinfer-cu134/serve-cu134.sh`)
+- `e30-degeneration-replay-<arm>.log` - E30 replay of the degenerated dsh step-7 request, one log per server arm (`notebooks/03-kj-e30-degeneration-replay.ipynb` executed by nbconvert; samples checkpointed in `tmp/e30-replay/<arm>/samples.jsonl`)
+- `e30-prefix-hit-probe.log` - E30 prefix-cache hit probes against the live server (probes 1-7, 2026-09-14 15:20-15:50): per request the hit length from the Prometheus counters, MTP draft and accepted token counts, and the opening of the reply; records in `tmp/e30-replay/probe-hit-sequence.jsonl`
+- `e30-fill-probe.log` - E30 prefix-cache fill probe (new section of `notebooks/03-kj-e30-degeneration-replay.ipynb` executed by nbconvert on driver 616.92): three identical requests per cache fill, the third judged by MTP acceptance; records in `tmp/e30-replay/fill-probe.jsonl`
+- `e30-agent-*.log` - E30 agentic codegen benchmark runs (`qbench_agent.py`); per-trial Harbor logs and trajectories under `tmp/agent-bench/jobs/`; `e30-agent-qwen38-mtp3-dsh-driver616-run1.log` is the first trial on host driver 616.92 (DeepSeek Harness, 2026-09-14 21:47), `e30-agent-qwen38-mtp3-metaharness-driver616-run1.log` the second (Meta-Harness, 2026-09-14 21:56, ended by a Ctrl-D with no reward), `e30-agent-qwen38-mtp3-dsh-goal-run1.log` the first DeepSeek Harness trial with goal rounds (2026-09-15)
+- `e30-harbor-image-build.log` - E30 agentic benchmark task image `hb__jupyterlab-hello-anim`, built with the classic Docker builder
+- `e30-harbor-image-build-copier.log` - rebuild of the same task image with copier 9.18.2 and the JupyterLab extension template v4.6.5 added for offline scaffolding
+- `e30-harbor-oracle-copier.log` - Harbor oracle run of the copier-based reference solution (`solution/solve.sh`), which checks that the task passes offline
+- `e30-galata-env.log` - install of the JupyterLab 4.6 venv (`tmp/agent-bench/galata/.venv`) that the E30 Galata screenshot runs in, and of trial 4's extension into it; each trial's own screenshot run logs to `<trial dir>/screenshot.log`
+- `nas-models-sync.log` - copy of the E30 checkpoints (NVFP4 and GGUF) from the Hugging Face cache to the NAS archive `/mnt/nas-shared/models/`, with a per-file size check after each copy

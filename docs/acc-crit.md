@@ -12,11 +12,13 @@ Acceptance criteria for the gpu-benchmark project.
 
 The inference engine, its endpoint and the model it serves
 
-- [ ] `ACC-SERVE-1` **Qwen3.8-Flash-Next served over an OpenAI-compatible endpoint** - CRITICAL; a local endpoint answers /v1/chat/completions with Qwen3.8-Flash-Next and returns a finite, non-empty completion
+- [x] `ACC-SERVE-1` **Qwen3.8-Flash-Next served over an OpenAI-compatible endpoint** - CRITICAL; a local endpoint answers /v1/chat/completions with Qwen3.8-Flash-Next and returns a finite, non-empty completion
+  - evidence: 2026-09-13 POST /v1/chat/completions on 127.0.0.1:8011, model qwen38-flash-next, returned content 'ready' with finish_reason stop and 28 completion tokens
   - test: curl the endpoint with a one-line prompt and assert a non-empty choices[0].message.content
   - test-tags: FUNCTIONAL, MANUAL
   - mechanism: 2026-09-02T08:04:00Z @kj vLLM nightly 0.28.1rc1.dev284+gc00091e02 patched with PR 54129 is the only vLLM that can do this - main registers Qwen4Exp but ships no PLE offload, and without offload the checkpoint exceeds the card; SGLang main has no qwen4_exp model file at all, so it is not a candidate
   - log: 2026-09-02T08:04:00Z @kj added
+  - log: 2026-09-13T10:34:13Z @kj closed
 - [ ] `ACC-SERVE-2` **Weights are 4-bit quantized** - HIGH; the served checkpoint is a 4-bit quantization of Qwen3.8-Flash-Next, not fp8 or bf16
   - test: read the served model's quantization config and assert a 4-bit scheme (NVFP4 or a Q4-class GGUF)
   - test-tags: FUNCTIONAL
@@ -37,11 +39,13 @@ The usable context length and how it is reached
 
 How the model is made to fit the available VRAM
 
-- [ ] `ACC-CAP-4` **Model fits without disturbing the Ada card's foreign workload** - CRITICAL; the deployment runs on the Blackwell cards only; GPU index 2 (RTX 5000 Ada) is never allocated
+- [x] `ACC-CAP-4` **Model fits without disturbing the Ada card's foreign workload** - CRITICAL; the deployment runs on the Blackwell cards only; GPU index 2 (RTX 5000 Ada) is never allocated
+  - evidence: serve_vllm.sh pins CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1; the model runs on P6 alone at 89,782 MiB and GPU index 2 read 889 MiB while serving, the same 889 MiB it held before launch
   - test: read nvidia-smi and torch mem_get_info on index 2 before and after startup and assert no change attributable to this process
   - test-tags: MANUAL
   - mechanism: 2026-09-02T08:04:18Z @kj index 2 carries a foreign workload that must not be touched, and it is sm_89 so it has no FP4 tensor cores and cannot run an NVFP4 checkpoint anyway; vLLM also refuses to mix compute capabilities across ranks
   - log: 2026-09-02T08:04:18Z @kj added
+  - log: 2026-09-13T10:34:13Z @kj closed
 
 ## Performance `PERF`
 

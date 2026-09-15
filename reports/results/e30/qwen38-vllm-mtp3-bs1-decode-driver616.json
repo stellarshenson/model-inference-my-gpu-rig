@@ -1,0 +1,49 @@
+{
+ "label": "qwen38-vllm-mtp3-bs1-driver616",
+ "model": "qwen38-flash-next",
+ "concurrency": 1,
+ "temperature": 0.0,
+ "runs": [
+  {
+   "gen_len": 1024,
+   "prompt_tokens": 83,
+   "completion_tokens": 1024,
+   "chunks": 396,
+   "ttft_s": 0.20267306799996732,
+   "e2e_s": 10.620638069000051,
+   "decode_tok_s": 98.19576087093746,
+   "curve": []
+  },
+  {
+   "gen_len": 4096,
+   "prompt_tokens": 83,
+   "completion_tokens": 4096,
+   "chunks": 1618,
+   "ttft_s": 0.21807980800031146,
+   "e2e_s": 48.826844445999996,
+   "decode_tok_s": 84.24406648670006,
+   "curve": [
+    {
+     "from_token": 0,
+     "tok_s": 89.2424345836055
+    }
+   ]
+  },
+  {
+   "gen_len": 4096,
+   "prompt_tokens": 83,
+   "completion_tokens": 4096,
+   "chunks": 1626,
+   "ttft_s": 0.20761990999972113,
+   "e2e_s": 57.911716568999964,
+   "decode_tok_s": 70.96549876171215,
+   "curve": [
+    {
+     "from_token": 0,
+     "tok_s": 71.34786768185562
+    }
+   ]
+  }
+ ],
+ "decode_tok_s_median": 84.24406648670006
+}

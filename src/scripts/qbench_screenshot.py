@@ -1,0 +1,58 @@
+"""Galata screenshot of the JupyterLab extension an E30 agent trial built (spec: docs/experiments/e30-agentic-codegen-benchmark-spec.md).
+
+Installs the trial's verifier project copy into a JupyterLab 4.6 venv (hatch-jupyter-builder skips the npm build when
+the prebuilt labextension/static/style.js exists), runs the Galata test in codegen_task/galata and writes
+<trial>/screenshot.png. The test runs hello-anim:open, waits 6 s and captures the page; it fails when the command is
+missing or the page logs a console error, and the screenshot is taken either way.
+The workstation runs inside JupyterHub: the test server gets private Jupyter config, data and runtime directories and
+no JUPYTER*/JPY_* variables, so neither ~/.jupyter/jupyter_lab_config.py nor the hub credentials reach it.
+Usage: python src/scripts/qbench_screenshot.py <harbor trial dir> [--port 8890]
+"""
+import argparse, json, os, shutil, subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCES = Path(__file__).resolve().parent / "codegen_task/galata"
+LAB = "jupyterlab>=4.6,<4.7"  # galata ~5.6.3 in package.json is tied to this JupyterLab minor
+
+
+def run(cmd, log, **kw):
+    log.write(f"$ {' '.join(map(str, cmd))}\n")
+    log.flush()
+    return subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, **kw).returncode
+
+
+def take(trial_dir, port="8890", work=ROOT / "tmp/agent-bench/galata"):
+    # absolute paths: Playwright runs with the tests directory as its working directory
+    trial_dir, work = Path(trial_dir).resolve(), Path(work).resolve()
+    project = trial_dir / "verifier/project"
+    if not (project / "package.json").is_file():
+        return {"screenshot": None, "screenshot_test": "no project copy"}
+    venv, tests, shot = work / ".venv", work / "tests-run", trial_dir / "screenshot.png"
+    with open(trial_dir / "screenshot.log", "w") as log:
+        if not (venv / "bin/python").exists():
+            run(["uv", "venv", venv, "--python", "3.12", "-q"], log)
+            run(["uv", "pip", "install", "--python", venv / "bin/python", "-q", LAB], log)
+        if run(["uv", "pip", "install", "--python", venv / "bin/python", "--no-cache",
+                "--reinstall-package", "jupyterlab_hello_anim", project], log):
+            return {"screenshot": None, "screenshot_test": "extension install failed"}
+        shutil.copytree(SOURCES, tests, dirs_exist_ok=True)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("JUPYTER", "JPY_"))}
+        for name in ("CONFIG", "DATA", "RUNTIME"):
+            env[f"JUPYTER_{name}_DIR"] = str(work / f"jupyter-{name.lower()}")
+        env.update(PATH=f"{venv / 'bin'}:{env['PATH']}", JUPYTER_TEST_PORT=str(port), BENCH_SCREENSHOT=str(shot),
+                   BENCH_TEST_RESULTS=str(trial_dir / "screenshot-test-results"))
+        shot.unlink(missing_ok=True)
+        if not (tests / "node_modules/@jupyterlab/galata").is_dir():
+            run(["jlpm", "install"], log, cwd=tests, env=env)
+            run(["jlpm", "playwright", "install", "chromium"], log, cwd=tests, env=env)
+        rc = run(["jlpm", "playwright", "test"], log, cwd=tests, env=env)
+    return {"screenshot": str(shot) if shot.is_file() else None, "screenshot_test": "passed" if rc == 0 else "failed"}
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("trial_dir")
+    ap.add_argument("--port", default="8890")
+    a = ap.parse_args()
+    print(json.dumps(take(a.trial_dir, a.port)))

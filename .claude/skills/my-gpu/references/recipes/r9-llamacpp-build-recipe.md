@@ -44,7 +44,7 @@ ln -sfn /usr/lib/x86_64-linux-gnu/libcuda.so $CU13/lib/stubs/libcuda.so
 conda create -y -n cudabuild -c conda-forge gcc=13 gxx=13
 ```
 
-gcc 13 is the sweet spot: new enough for llama.cpp's C++17, old enough for nvcc 13.x host-compiler checks (conda's default gcc 15 is rejected). Do NOT pass compiler paths manually - run the build through `conda run -n cudabuild` so the activation scripts export CC/CXX **and** AR/RANLIB (this host has no `/usr/bin/ar`; without activation, static-library archiving fails with "Error running link command: no such file or directory").
+gcc 13 is the sweet spot: new enough for llama.cpp's C++17, old enough for nvcc 13.x host-compiler checks (conda's default gcc 15 is rejected). `conda run -n cudabuild` exports CC/CXX but **not** AR/RANLIB/NM/OBJDUMP/STRIP, and this host has no `/usr/bin/ar`, so pass every binutils path explicitly (see below). Without them, static-library archiving fails at about 4% with "Error running link command: no such file or directory".
 
 ## 3. Configure and build
 
@@ -52,13 +52,25 @@ gcc 13 is the sweet spot: new enough for llama.cpp's C++17, old enough for nvcc 
 git clone --depth 1 https://github.com/ggml-org/llama.cpp
 CU13=~/venvs/cuda13/lib/python3.12/site-packages/nvidia/cu13
 
+CE=~/.conda/envs/cudabuild
+LFLAGS="-L$CU13/lib -Wl,-rpath-link,$CU13/lib -Wl,-rpath,$CU13/lib"
+
 conda run -n cudabuild bash -c "cmake -S llama.cpp -B llama.cpp/build \
   -DCMAKE_BUILD_TYPE=Release \
   -DGGML_CUDA=ON \
   -DCMAKE_CUDA_ARCHITECTURES='89-real;120' \
   -DCMAKE_CUDA_COMPILER=$CU13/bin/nvcc \
-  -DCMAKE_CUDA_HOST_COMPILER=\$GXX \
+  -DCMAKE_CUDA_HOST_COMPILER=$CE/bin/x86_64-conda-linux-gnu-g++ \
+  -DCMAKE_C_COMPILER=$CE/bin/x86_64-conda-linux-gnu-gcc \
+  -DCMAKE_CXX_COMPILER=$CE/bin/x86_64-conda-linux-gnu-g++ \
+  -DCMAKE_AR=$CE/bin/x86_64-conda-linux-gnu-ar \
+  -DCMAKE_RANLIB=$CE/bin/x86_64-conda-linux-gnu-ranlib \
+  -DCMAKE_NM=$CE/bin/x86_64-conda-linux-gnu-nm \
+  -DCMAKE_OBJDUMP=$CE/bin/x86_64-conda-linux-gnu-objdump \
+  -DCMAKE_STRIP=$CE/bin/x86_64-conda-linux-gnu-strip \
   -DCMAKE_BUILD_RPATH=$CU13/lib \
+  -DCMAKE_EXE_LINKER_FLAGS='$LFLAGS' \
+  -DCMAKE_SHARED_LINKER_FLAGS='$LFLAGS' \
   -DGGML_CUDA_FA_ALL_QUANTS=ON \
   -DLLAMA_CURL=OFF \
   && cmake --build llama.cpp/build --config Release -j 60"
@@ -67,7 +79,9 @@ conda run -n cudabuild bash -c "cmake -S llama.cpp -B llama.cpp/build \
 Flag rationale:
 
 - `CMAKE_CUDA_ARCHITECTURES='89-real;120'` - native SASS for Ada (`89-real`) plus SASS **and** PTX for sm_120 (`120` without `-real` keeps `compute_120` PTX for forward compatibility). The preinstalled build was `120`-only: Ada fell back to PTX JIT or failed
-- `CMAKE_BUILD_RPATH=$CU13/lib` - bakes the wheel lib dir into the binaries; they run without `LD_LIBRARY_PATH` (the preinstalled `llama-server` failed with `libcublas.so.13: cannot open shared object file`)
+- `CMAKE_AR` / `CMAKE_RANLIB` / `CMAKE_NM` / `CMAKE_OBJDUMP` / `CMAKE_STRIP` - `conda run` does not export these, and the host carries no system binutils; omitting them stops the build at about 4% on the first static archive
+- `CMAKE_BUILD_RPATH=$CU13/lib` - bakes the wheel lib dir into the binaries so they run without `LD_LIBRARY_PATH` (the preinstalled `llama-server` failed with `libcublas.so.13: cannot open shared object file`). It sets the runtime path only, not the link-time search path
+- `-Wl,-rpath-link,$CU13/lib` - required, and `-L` and `-Wl,-rpath` are both insufficient substitutes. Linking `llama-server` must resolve `libcublas.so.13` as an indirect dependency of `libggml-cuda.so`, and GNU ld consults `-rpath` for indirect dependencies only for a native linker; `x86_64-conda-linux-gnu-ld` is a cross linker built without `--with-sysroot`, so it consults `-rpath-link` alone. Without it the build reaches 100% and then fails the final link with `undefined reference to cublasGemmEx@libcublas.so.13`
 - `GGML_CUDA_FA_ALL_QUANTS=ON` - flash-attention kernels for all KV-cache quant combos (e.g. `q8_0`/`q4_0` KV), needed for long-context serving with quantized KV; costs ~2x compile time, worth it once
 - `CMAKE_CUDA_HOST_COMPILER=\$GXX` - `$GXX` is set by the conda activation script to the env's g++ 13
 - `LLAMA_CURL=OFF` - avoids a libcurl dev dependency; models are downloaded with `hf download` instead of `-hf` auto-pull

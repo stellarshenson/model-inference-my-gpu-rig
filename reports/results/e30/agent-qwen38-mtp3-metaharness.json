@@ -1,0 +1,38 @@
+{
+ "label": "qwen38-mtp3-metaharness",
+ "model": "qwen38-flash-next",
+ "url": "http://127.0.0.1:8011",
+ "agent": "meta-harness-tbench2-artifact AgentHarness",
+ "environment": "harbor_docker_api_env:DockerApiEnvironment",
+ "temperature": 1.0,
+ "max_turns": 60,
+ "trials": [
+  {
+   "job": "qwen38-mtp3-metaharness-run1-20260913-210231",
+   "harbor_exit": 0,
+   "wall_s": 562.0036957263947,
+   "reward": 0.0,
+   "verifier": {
+    "reward": 0,
+    "build_ok": false,
+    "package_json_valid": false,
+    "pyproject_toml": true,
+    "index_ts_plugin": false,
+    "css_keyframes": false,
+    "reduced_motion": false
+   },
+   "exception": null,
+   "agent_input_tokens": 1597263,
+   "agent_output_tokens": 31493,
+   "server_requests": 60.0,
+   "server_prompt_tokens": 1597263.0,
+   "server_cached_prompt_tokens": 1374400.0,
+   "server_generation_tokens": 31493.0,
+   "decode_tok_s": 75.75145341523876,
+   "prefill_tok_s": 6586.81401018907,
+   "trial_dir": "/home/lab/workspace/learning/projects/gpu-benchmark/tmp/agent-bench/jobs/qwen38-mtp3-metaharness-run1-20260913-210231/jupyterlab-hello-anim__EKGBi6E"
+  }
+ ],
+ "pass_rate": 0.0,
+ "decode_tok_s_median": 75.75145341523876
+}

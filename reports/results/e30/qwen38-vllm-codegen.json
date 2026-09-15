@@ -1,0 +1,55 @@
+{
+ "label": "qwen38-vllm-jlab",
+ "model": "qwen38-flash-next",
+ "url": "http://127.0.0.1:8011",
+ "concurrency": 1,
+ "temperature": 0,
+ "seed": 0,
+ "max_tokens": 16384,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 9170,
+   "cached_prompt_tokens": null,
+   "ttft_s": 7.971562885999447,
+   "prefill_tok_s": 1150.3390403035498,
+   "completion_tokens": 8027,
+   "reasoning_tokens": 8026,
+   "finish_reason": "stop",
+   "decode_tok_s": 44.76034661262053,
+   "e2e_s": 187.28205995299504,
+   "files_written": [],
+   "checks": {
+    "package_json_valid": false,
+    "pyproject_toml": false,
+    "index_ts_plugin": false,
+    "css_keyframes": false,
+    "reduced_motion": false
+   },
+   "checks_passed": 0,
+   "out_dir": "tmp/codegen-bench/qwen38-vllm-jlab/run1"
+  },
+  {
+   "prompt_tokens": 9170,
+   "cached_prompt_tokens": null,
+   "ttft_s": 2.204868508997606,
+   "prefill_tok_s": 4158.978171523224,
+   "completion_tokens": 16384,
+   "reasoning_tokens": 16384,
+   "finish_reason": "length",
+   "decode_tok_s": 42.539416642734,
+   "e2e_s": 387.3300369520002,
+   "files_written": [],
+   "checks": {
+    "package_json_valid": false,
+    "pyproject_toml": false,
+    "index_ts_plugin": false,
+    "css_keyframes": false,
+    "reduced_motion": false
+   },
+   "checks_passed": 0,
+   "out_dir": "tmp/codegen-bench/qwen38-vllm-jlab/run2"
+  }
+ ],
+ "decode_tok_s_median": 43.64988162767726
+}

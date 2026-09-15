@@ -1,11 +1,11 @@
 ---
 name: my-gpu
-description: GPU/CUDA quirks and benchmarked fast-inference recipes for the lab's multi-GPU workstation (RTX PRO 4000/6000 Blackwell sm_120, RTX 5000 Ada sm_89) - GPU device ordering, Blackwell torch wheels, CUDA-assert subprocess isolation, ModernBERT compile hangs, HF Hub download stalls, plus proven recipes for decoders (vLLM NVFP4/fp8/int4, llama.cpp Q4, llama-server, prefix caching), MoE serving (gpt-oss-120b one-card, expert offload), dual-card capacity pooling (layer split > 96 GB, uneven PP-2 - no P2P under WSL2), speculative decoding (EAGLE-3 or verbatim-copy only), encoders (torch.compile + MXFP8/int8-dynamic, flex_attention, AOTI .pt2), and NLI entailers. Use when running or speeding up transformer inference on GPU, quantizing a model, choosing a serving stack, serving MoE or > 96 GB models, selecting among multiple GPUs, or debugging CUDA device-side asserts, model-load hangs, or flaky downloads.
+description: GPU/CUDA quirks and benchmarked fast-inference recipes for the lab's multi-GPU WSL2 workstation (RTX PRO 4000/6000 Blackwell sm_120, RTX 5000 Ada sm_89): GPU device ordering, Blackwell torch wheels, CUDA-assert subprocess isolation, ModernBERT compile hangs, HF Hub download stalls, WSL2 VRAM and driver traps, plus proven recipes for decoders (vLLM NVFP4/fp8/int4, llama.cpp Q4, llama-server, prefix caching), MoE serving (gpt-oss-120b one-card, expert offload, Qwen3.8-Flash-Next 180B at 262k context with its embedding table on NVMe), dual-card capacity pooling (no P2P under WSL2), speculative decoding (EAGLE-3, MTP), encoders (torch.compile + MXFP8/int8-dynamic, flex_attention, AOTI .pt2) and NLI entailers. Use when running or speeding up transformer inference on GPU, quantizing a model, choosing a serving stack, serving MoE or > 96 GB models, selecting among multiple GPUs, or debugging CUDA device-side asserts, model-load hangs, flaky downloads, weight storage, or reasoning loops in agent replies.
 ---
 
 # GPU / CUDA / Fast Inference
 
-Hard-won quirks plus benchmarked recipes from a 105-hypothesis quantized-inference study on this workstation. Quirks first (they bite before any benchmark runs), recipes per model class after. Evidence: [references/quantized-inference-sota.md](references/quantized-inference-sota.md) (design), [references/experiments/quantized-inference-experiments.md](references/experiments/quantized-inference-experiments.md) (every hypothesis with verdict).
+Hard-won quirks plus benchmarked recipes from a 109-hypothesis, 30-round quantized-inference study on this workstation. Quirks first (they bite before any benchmark runs), recipes per model class after. Evidence: [references/quantized-inference-sota.md](references/quantized-inference-sota.md) (design), [references/experiments/quantized-inference-experiments.md](references/experiments/quantized-inference-experiments.md) (every hypothesis with verdict).
 
 ## GPU selection
 
@@ -72,6 +72,19 @@ The Hub is the usual cause of "model load hangs", separate from CUDA.
 - **Background downloads: use the real background mechanism, not shell `&`** - `&` jobs get orphaned and leave stale `*.lock` / `*.incomplete` files that block every retry
 - **On a stuck download** - kill the orphans, then `find ~/.cache/huggingface -name '*.lock' -delete` and `-name '*.incomplete' -delete`, then restart cleanly
 
+## Model weights - NAS archive, RAM or SSD only for inference
+
+Weights live on the NAS share under `/mnt/nas-shared/models/`; a copy leaves the share only for inference, and only as far as the engine needs it.
+
+- **Archive layout** - `/mnt/nas-shared/models/<org>--<name>/` with the files under their real names (flat, no Hugging Face cache tree: the share refuses symlinks and hard links) and a markdown sidecar `<org>--<name>.md` beside the folder (source, revision, size, contents, sampling defaults, serving recipe)
+- **After a download** - copy the snapshot to the NAS, write the sidecar, then remove the local copy unless the model is served
+- **Never read the share during inference** - it is an NFS v3 soft mount that returned I/O errors under sustained writes and read at 3-4 MB/s after a large copy; anything an engine reads at load or decode time comes from RAM or local SSD
+- **Under 256 GB: commit to RAM** - load the whole model into host memory (read it from the share straight into the engine, or stage it under a tmpfs path when the engine memory-maps files); no SSD copy
+- **Above 256 GB: RAM only as a stated decision** - the host has 503 GB, so a larger model can still be committed to RAM, but only when the Star Colonel has approved that placement for that model; never by default
+- **SSD only when the engine must memory-map from disk** - a model that does not fit in RAM, or one whose engine maps weight files on every decode step (vLLM memory-maps Qwen3.8's 47.68 GiB embedding table), gets a real copy on NVMe under `~/.cache/huggingface/hub/models--<org>--<name>`, listed in `~/.cache/huggingface/NVME_PINNED`
+- **No `HF_HUB_CACHE` on the NAS** - the cache stays local; the share is an archive, not a cache
+- **Verify a write with an uncached read** - `dd if=<file> of=/dev/null bs=64M count=8` before trusting a read-back check; writes run 400-700 MB/s, but a 49.9 GB file once failed to close under the soft mount
+
 ## Debugging hangs and crashes
 
 - **Never pipe diagnostic output through `grep`/`tail`** - block-buffering loses the output when the process dies; write raw to a file (`> log 2>&1`) and grep the file afterwards
@@ -97,7 +110,7 @@ Serve, never HF transformers - vLLM bf16 alone is 4x the best compiled HF decode
 - **fp8 KV cache is capacity-only** - `kv_cache_dtype="fp8"` = 1.99x KV room but just +1.2-3.0% throughput, and it garbled every sample on the fp8-dynamic 72B checkpoint (E26-H91) - context-length lever with a per-checkpoint quality gate
 - **72B on the 96 GB card** - interactive: llama.cpp Q4_K_M 28.5 tok/s bs=1 (beats vLLM fp8 19.2 - 4-bit moves fewer bytes); serving: vLLM FP8-dynamic 275 tok/s b16, or llama-server p8 slots 56 tok/s aggregate (8.8 per stream); fp16 does not fit - quant is the capacity enabler
 - **Speculative decoding - the law** - pays in exactly two cases: a trained head (vLLM EAGLE-3: 2.11x prose bs=1, E25-H86) or verbatim-copy output (generic 0.5B draft, gate p-min 0, draft isolated on the second card: 1.55-1.72x single-stream / 1.21x p8, E29-H105; ngram 3.7-5x single-stream but collapses under batching). On prose generic drafts are structurally closed: best stacked 0.61x, the full gate x length x sampling frontier tops at 0.54x, CPU-side fixes flat (E29-H102/103/104)
-- **Toolchain on a bare WSL host** - pip CUDA-13 wheels + conda-forge gcc 13 power llama.cpp builds and vLLM/FlashInfer/Triton JIT; recipe in [references/recipes/r9-llamacpp-build-recipe.md](references/recipes/r9-llamacpp-build-recipe.md) + SOTA FAQ - key trap: broad `CPATH` breaks conda-gcc glibc, use a narrow symlink dir
+- **Toolchain on a bare WSL host** - one persistent conda-forge env `~/.conda/envs/cudabuild` (CUDA 13.0 pinned to the serving venv's runtime, gcc 13) exported as `CUDA_HOME`, headers through `CPATH`, libraries through `LIBRARY_PATH`; a pip CUDA tree fails the FlashInfer link (no `lib64`, no unversioned `libcudart.so`) and pairs mismatched nvcc and headers (E30); recipes [r0](references/recipes/r0-toolchain-env.md) (vLLM JIT) and [r9](references/recipes/r9-llamacpp-build-recipe.md) (llama.cpp build) - trap: broad `CPATH` breaks conda-gcc glibc, use the narrow pyinc symlink dir; the first start of an NVFP4 MoE pays a ~6 min FlashInfer fused-MoE JIT, cached afterwards
 
 ## Recipe - MoE decoders
 
@@ -107,6 +120,9 @@ Decode bills only active experts: a 30B-A3B decodes 4.6x a dense 32B at matched 
 - **sm_120 vLLM MoE fp8 env** - set `VLLM_USE_DEEP_GEMM=0 VLLM_MOE_USE_DEEP_GEMM=0`; DeepGEMM raises "Unknown SF transformation" on this arch
 - **24 GB card, expert spill** - llama.cpp `--n-cpu-moe`: full offload 24.3 tok/s, best point 32.4 at ncmoe=24 (21.9 GB resident); keep GPU spill ≤ ~90% VRAM - oversubscription hits a VMM-thrash cliff (0.36 tok/s, E24-H83)
 - **Never dual-card MoE** - TP-2 and EP-2 both land ~0.5x the single 96 GB card, and EP-2 is 0.961x plain TP-2 (E24-H85)
+- **180B hybrid MoE at 262k context on one card (Qwen3.8-Flash-Next NVFP4)** - vLLM nightly 0.28.1rc1.dev284 + PR 54129 (`VLLM_PLE_MMAP=1 VLLM_PLE_MMAP_READAHEAD=8192`) reads the 47.68 GiB n-gram embedding table from NVMe; with MTP speculation (3 draft tokens, `--gpu-memory-utilization 0.95`) 79.43 GiB resident, KV for 293,317 tokens (1.12 full-window requests), bs=1 decode 89.3 tok/s median (1.34x the 66.5 without MTP), first token 0.23-0.25 s (E30-H107/108/109); recipe [r10](references/recipes/r10-qwen38-flash-next-vllm.md)
+- **Qwen3.8 operating window** - MTP acceptance by draft position 0.66-0.79 / 0.43-0.57 / 0.23-0.41 at temperature 0; without MTP a 16,384-token output averages 47.5 tok/s (~46 from token 5k on); a 9,170-token prompt prefills in 7.97 s cold and 2.20 s prefix-cached; agent workloads with 60-100k tokens of context decode at 52-86 tok/s with acceptance down to 0.34-0.40, and replies there lose track of tool results or loop - the agentic codegen benchmark has no passing trial on driver 616.92 yet
+- **Qwen3.8 traps** - keep the checkpoint's sampling (temperature 1.0, top_p 0.95, top_k 20; greedy never leaves the reasoning block); host driver 616.92 or later (596.72 corrupted cached Mamba states on prefix hits, DEF-ENV-11); one card only (pipeline parallelism raises `NotImplementedError` with `ple_layer_ids`); a free card only (a co-tenant's VRAM is evicted, then the staging check fails at 0.0 GiB free); MTP needs utilization 0.95 (0.93 fails at startup); verify every PR 54129 hunk applied (a silent reject allocates the table densely and dies with a 95.37 GiB OOM)
 
 ## Recipe - beyond one card (capacity pooling)
 
@@ -178,16 +194,16 @@ Decoder cross-stack, bs=1 decode / batched aggregate, tok/s:
 
 Serving layer on top of the engines (7B-class, PRO 6000): vLLM NVFP4 12,528 tok/s b128 > vLLM GPTQ-int4 9,355 > llama-server 1,140 gen tok/s p32.
 
-Capacity class (PRO 6000): gpt-oss-120b MoE MXFP4 242 bs=1 / 387 p8 > dense 72B Q4_K_M 28.5 bs=1 / fp8 275 b16 > 123B Q6_K dual-card layer split 11.2 bs=1; dual-card 72B PP-2 832 tok/s at b64.
+Capacity class (PRO 6000): gpt-oss-120b MoE MXFP4 242 bs=1 / 387 p8 > Qwen3.8-Flash-Next 180B NVFP4 at the 262k window (embedding table on NVMe) 89.3 bs=1 with MTP / 66.5 without > dense 72B Q4_K_M 28.5 bs=1 / fp8 275 b16 > 123B Q6_K dual-card layer split 11.2 bs=1; dual-card 72B PP-2 832 tok/s at b64.
 
 ## This workstation (context)
 
-Three GPUs, PCI_BUS_ID order: idx 0 = RTX PRO 4000 Blackwell (24 GB, sm_120), idx 1 = RTX PRO 6000 Blackwell Max-Q (96 GB, sm_120), idx 2 = RTX 5000 Ada (32 GB, sm_89). Blackwell cards need `cu128`+ torch wheels; sm_120's 5th-gen tensor cores are first-class for NVFP4/MXFP8. No GPU P2P between the cards (WSL2 - NCCL falls back to host SHM), so multi-GPU is capacity pooling only. Host is Docker-on-WSL2 with no system compiler - TensorRT-LLM deadlocks in MPI_Init here, MLC-LLM wheels are broken; vLLM/llama.cpp/SGLang work.
+Three GPUs, PCI_BUS_ID order: idx 0 = RTX PRO 4000 Blackwell (24 GB, sm_120), idx 1 = RTX PRO 6000 Blackwell Max-Q (96 GB, sm_120), idx 2 = RTX 5000 Ada (32 GB, sm_89). Blackwell cards need `cu128`+ torch wheels; sm_120's 5th-gen tensor cores are first-class for NVFP4/MXFP8. No GPU P2P between the cards (WSL2 - NCCL falls back to host SHM), so multi-GPU is capacity pooling only. Host is Docker-on-WSL2 with no system compiler - TensorRT-LLM deadlocks in MPI_Init here, MLC-LLM wheels are broken; vLLM/llama.cpp/SGLang work. Host driver 616.92 since 2026-09-14; on 596.72 prefix-cache hits on a Mamba-state model returned garbage (DEF-ENV-11). Under WSL2 `nvidia-smi` memory.used mixes a host-side reservation with allocations held outside this distro: a card reading 76.8 GiB free still allocated 92 GiB (E30-H106), so trust `cudaMemGetInfo` from a fresh process, and launch a ~90 GiB load only when the card reads under 1 GiB used, because WDDM evicts a co-tenant instead of refusing and the engine then fails its staging check. The PRO 6000 Max-Q reaches its 300 W limit at 82-87 C and hit a software thermal slowdown at 91 C under an hour of decode, so long-run throughput is not comparable with a cool card.
 
 ## References
 
 - [references/quantized-inference-sota.md](references/quantized-inference-sota.md) - the full SOTA design: per-regime pipeline, mechanism (roofline math), performance tables, toolchain FAQ; open when a recipe needs its evidence or an unlisted regime comes up
-- [references/experiments/quantized-inference-experiments.md](references/experiments/quantized-inference-experiments.md) - the canonical experiments log, 105 hypotheses / 29 rounds, each with prediction, result, verdict; open to check whether an idea was already tested (speculation, SageAttention, BitBLAS, MLC, exllamav3, GPTQModel, ik_llama.cpp, TP/PP/EP, MoE offload all have recorded verdicts)
-- [references/recipes/](references/recipes/README.md) - r0-r9 standalone copy-paste recipes for the winning configurations (verbatim incantations, operating points, portability notes); open when actually deploying a recipe rather than choosing one - r0 toolchain env, r1-r3 encoders, r4-r5 decoder serving, r6 MoE, r7 dual-card, r8 speculation, r9 llama.cpp source build
+- [references/experiments/quantized-inference-experiments.md](references/experiments/quantized-inference-experiments.md) - the canonical experiments log, 109 hypotheses / 30 rounds, each with prediction, result, verdict; open to check whether an idea was already tested (speculation, SageAttention, BitBLAS, MLC, exllamav3, GPTQModel, ik_llama.cpp, TP/PP/EP, MoE offload, the Qwen3.8-Flash-Next load gate and footprint all have recorded verdicts)
+- [references/recipes/](references/recipes/README.md) - r0-r10 standalone copy-paste recipes for the winning configurations (verbatim incantations, operating points, portability notes); open when actually deploying a recipe rather than choosing one - r0 toolchain env, r1-r3 encoders, r4-r5 decoder serving, r6 MoE, r7 dual-card, r8 speculation, r9 llama.cpp source build, r10 Qwen3.8-Flash-Next on one card at 262k context
 - `[recipe] eagle3 head training and wiring.md` - how to train and wire an EAGLE-3 speculator head for a new target model; open when a target has no published head
 - `[paper digest] *.md` - one-page digests of the quantization / speculation literature behind the hypotheses (AWQ, GPTQ, NVFP4, MX formats, EAGLE-1/2/3, Medusa, speculative sampling, SageAttention, TorchInductor); open for the theory behind a recipe

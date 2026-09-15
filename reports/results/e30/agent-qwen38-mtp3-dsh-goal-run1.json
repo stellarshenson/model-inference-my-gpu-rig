@@ -1,0 +1,42 @@
+{
+ "label": "qwen38-mtp3-dsh-goal-run1",
+ "model": "qwen38-flash-next",
+ "url": "http://127.0.0.1:8011",
+ "agent": "DeepSeek Harness 0.1.5-rc.1 headless profile with max_tokens on every request (harbor_dsh_offline.py, offline install)",
+ "environment": "harbor_docker_api_env:DockerApiEnvironment",
+ "temperature": 1.0,
+ "max_turns": null,
+ "max_tokens": 65536,
+ "presence_penalty": null,
+ "trials": [
+  {
+   "job": "qwen38-mtp3-dsh-goal-run1-run1-20260915-092754",
+   "harbor_exit": 0,
+   "wall_s": 2162.874817609787,
+   "reward": 0.0,
+   "verifier": {
+    "reward": 0,
+    "build_ok": true,
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": false,
+    "reduced_motion": false
+   },
+   "exception": null,
+   "agent_input_tokens": null,
+   "agent_output_tokens": null,
+   "server_requests": 21.0,
+   "server_prompt_tokens": 1711095.0,
+   "server_cached_prompt_tokens": 1489600.0,
+   "server_generation_tokens": 161334.0,
+   "decode_tok_s": 86.48611410826527,
+   "prefill_tok_s": 5206.514742430395,
+   "trial_dir": "/home/lab/workspace/learning/projects/gpu-benchmark/tmp/agent-bench/jobs/qwen38-mtp3-dsh-goal-run1-run1-20260915-092754/jupyterlab-hello-anim__Erk4unH",
+   "screenshot": null,
+   "screenshot_test": "failed"
+  }
+ ],
+ "pass_rate": 0.0,
+ "decode_tok_s_median": 86.48611410826527
+}
