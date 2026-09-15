@@ -4,6 +4,8 @@ From the campaign SOTA design ([`../quantized-inference-sota.md`](../quantized-i
 
 A 180B hybrid MoE (125B language model with 6B active, 51B n-gram per-layer-embedding table, 4B MTP head) serves at the full 262,144-token window on the RTX PRO 6000 alone, because vLLM PR 54129 reads the 47.68 GiB embedding table from NVMe instead of VRAM. Speculative decoding with the checkpoint's own MTP head (3 draft tokens) raises bs=1 decode from 66.5 to 89.3 tok/s.
 
+The Star Colonel's recommended option for this model is [`r11`](r11-qwen38-flash-next-freetoken.md) (FreeToken, no engine patch, 8.7% lower bs=1 decode than this recipe with MTP 3).
+
 ```bash
 # prerequisites: the r0 env (conda CUDA 13.0) and vLLM nightly 0.28.1rc1.dev284 with PR 54129 applied
 export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1

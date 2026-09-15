@@ -1,0 +1,14 @@
+{
+ "http_status": 200,
+ "seconds": 113.99,
+ "content": "ready",
+ "reasoning_chars": 99,
+ "finish_reason": "stop",
+ "usage": {
+  "prompt_tokens": 57,
+  "completion_tokens": 28,
+  "total_tokens": 85
+ },
+ "error": null,
+ "gate_pass": true
+}

@@ -1,0 +1,42 @@
+{
+ "label": "qwen38-freetoken-dsh-goal-run1",
+ "model": "qwen38-flash-next",
+ "url": "http://127.0.0.1:8011",
+ "agent": "DeepSeek Harness 0.1.5-rc.1 headless profile with max_tokens on every request (harbor_dsh_offline.py, offline install)",
+ "environment": "harbor_docker_api_env:DockerApiEnvironment",
+ "temperature": 1.0,
+ "max_turns": null,
+ "max_tokens": 65536,
+ "presence_penalty": null,
+ "trials": [
+  {
+   "job": "qwen38-freetoken-dsh-goal-run1-run1-20260915-132322",
+   "harbor_exit": 0,
+   "wall_s": 1282.671303510666,
+   "reward": 1.0,
+   "verifier": {
+    "reward": 1,
+    "build_ok": true,
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "exception": null,
+   "agent_input_tokens": null,
+   "agent_output_tokens": null,
+   "server_requests": 95,
+   "server_prompt_tokens": 7673083,
+   "server_cached_prompt_tokens": 0.0,
+   "server_generation_tokens": 53013,
+   "decode_tok_s": null,
+   "prefill_tok_s": null,
+   "trial_dir": "/home/lab/workspace/learning/projects/gpu-benchmark/tmp/agent-bench/jobs/qwen38-freetoken-dsh-goal-run1-run1-20260915-132322/jupyterlab-hello-anim__9xP2nyq",
+   "screenshot": null,
+   "screenshot_test": "failed"
+  }
+ ],
+ "pass_rate": 1.0,
+ "decode_tok_s_median": null
+}

@@ -1,0 +1,54 @@
+{
+ "label": "qwen38-vllm-mtp3-bs1-h111",
+ "model": "qwen38-flash-next",
+ "concurrency": 1,
+ "temperature": 0.0,
+ "runs": [
+  {
+   "gen_len": 4096,
+   "prompt_tokens": 83,
+   "completion_tokens": 4096,
+   "chunks": 1569,
+   "ttft_s": 0.22987722599646077,
+   "e2e_s": 43.13639000099647,
+   "decode_tok_s": 95.44005641926697,
+   "curve": [
+    {
+     "from_token": 0,
+     "tok_s": 95.29513649588979
+    }
+   ]
+  },
+  {
+   "gen_len": 4096,
+   "prompt_tokens": 83,
+   "completion_tokens": 4096,
+   "chunks": 1562,
+   "ttft_s": 0.28332667199720163,
+   "e2e_s": 42.71635390099982,
+   "decode_tok_s": 96.50501666779743,
+   "curve": [
+    {
+     "from_token": 0,
+     "tok_s": 96.54904541292974
+    }
+   ]
+  },
+  {
+   "gen_len": 4096,
+   "prompt_tokens": 83,
+   "completion_tokens": 4096,
+   "chunks": 1568,
+   "ttft_s": 0.2830197959992802,
+   "e2e_s": 43.17426057600096,
+   "decode_tok_s": 95.47403911684738,
+   "curve": [
+    {
+     "from_token": 0,
+     "tok_s": 95.58215321582175
+    }
+   ]
+  }
+ ],
+ "decode_tok_s_median": 95.47403911684738
+}

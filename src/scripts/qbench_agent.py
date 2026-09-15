@@ -1,8 +1,8 @@
 """Agentic codegen benchmark (E30; spec in docs/experiments/e30-agentic-codegen-benchmark-spec.md): runs the Harbor task
 codegen_task/harbor/jupyterlab-hello-anim with the Meta-Harness Terminal-Bench agent or Qwen Code against an
 OpenAI-compatible endpoint, one trial at a time, and records the verifier reward, the agent's token counts and the vLLM
-/metrics deltas."""
-import json, os, subprocess, time, argparse, statistics, urllib.request
+/metrics deltas (FreeToken /v1/stats request and token totals when the server has no /metrics)."""
+import json, os, subprocess, time, argparse, statistics, urllib.error, urllib.request
 from pathlib import Path
 
 from qbench_screenshot import take as take_screenshot
@@ -20,7 +20,15 @@ AGENTS = {"metaharness": "meta-harness-tbench2-artifact AgentHarness",
 
 def scrape(url):
     totals = dict.fromkeys(COUNTERS, 0.0)
-    for line in urllib.request.urlopen(f"{url}/metrics", timeout=10).read().decode().splitlines():
+    try:
+        body = urllib.request.urlopen(f"{url}/metrics", timeout=10).read().decode()
+    except urllib.error.HTTPError:
+        # FreeToken has no Prometheus endpoint; /v1/stats carries no cached-token or decode-time totals
+        req = json.loads(urllib.request.urlopen(f"{url}/v1/stats", timeout=10).read())["requests"]
+        totals.update({"vllm:request_success_total": req["completed"], "vllm:prompt_tokens_total": req["prompt_tokens_total"],
+                       "vllm:generation_tokens_total": req["completion_tokens_total"]})
+        return totals
+    for line in body.splitlines():
         name = line.split("{", 1)[0].split(" ", 1)[0]
         if name in totals:
             totals[name] += float(line.rsplit(" ", 1)[1])

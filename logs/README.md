@@ -41,7 +41,8 @@ Progress and stdout/stderr logs from benchmark runs.
 - `h105_*.log` - E29-H105 stacked-recipe closure: per-arm servers (no-spec/spec × p1/p8 × prose/copy/verbatim) and orchestrators
 - `dl-stream-*.log` - parallel model download streams (E23+)
 - `probe*.log`, `nbconvert-execute.log`, `analysis-nbconvert.log` - GPU probe utility and notebook execution runs
-- `qwen38-vllm-serve.log`, `qwen38-vllm-serve-attempt1*.log` - E30 vLLM server for Qwen3.8-Flash-Next on P6 (current run on driver 616.92, started 2026-09-14 21:24, and the failed attempts 10-13)
+- `qwen38-vllm-serve.log`, `qwen38-vllm-serve-attempt1*.log` - E30 vLLM server for Qwen3.8-Flash-Next on P6 (current run: the MTP 3 server restarted on driver 616.92 at 2026-09-15 13:51 after E30-H112, and the failed attempts 10-13)
+- `qwen38-vllm-serve-stop-20260915-1309.log` - the E30 MTP 3 server stopped at 13:09 on 2026-09-15 by the switch to FreeToken for E30-H110 (`tmp/freetoken/switch_to_freetoken.sh`)
 - `qwen38-vllm-serve-stop-20260914-2140.log` - the first E30 MTP server on driver 616.92 (API PID 4023, 21:24-21:34 log activity): served the fill probe and the decode benchmark, then stopped without any log line between 21:34 and 21:41 because the lab restarted
 - `qwen38-vllm-serve-driver596.log` - the E30 MTP server of 2026-09-13 13:30 to 2026-09-14 15:52 on driver 596.72 (PID 1010488), stopped by the host driver upgrade; the replay arms and probes 1-8 ran against it
 - `e30-qwen38-vllm-decode.log` - E30 bs=1 forced long-generation decode benchmark (`qbench_openai_stream.py`)
@@ -62,3 +63,12 @@ Progress and stdout/stderr logs from benchmark runs.
 - `e30-harbor-oracle-copier.log` - Harbor oracle run of the copier-based reference solution (`solution/solve.sh`), which checks that the task passes offline
 - `e30-galata-env.log` - install of the JupyterLab 4.6 venv (`tmp/agent-bench/galata/.venv`) that the E30 Galata screenshot runs in, and of trial 4's extension into it; each trial's own screenshot run logs to `<trial dir>/screenshot.log`
 - `nas-models-sync.log` - copy of the E30 checkpoints (NVFP4 and GGUF) from the Hugging Face cache to the NAS archive `/mnt/nas-shared/models/`, with a per-file size check after each copy
+- `e30-freetoken-install.log` - install of FreeToken nightly (wheels built from commit e0886ccfb, cu130 kernel cache) into `tmp/freetoken/.venv`, with the resolved torch stack and the `ft serve --help` flag list
+- `e30-h111-bs1.log` - E30-H111 bs=1 decode runs of `src/scripts/qbench_openai_stream.py`, first against the vLLM MTP 3 server, then against the FreeToken server
+- `e30-h111-p6-thermal.log` - P6 temperature, power, clock and slowdown reasons sampled every 5 s during the E30-H111 decode runs
+- `e30-freetoken-serve.log` - FreeToken server on P6 for E30-H110..H112 (`tmp/freetoken/serve_ft.sh`): load, kernel JIT, memory report and request log
+- `e30-h110-switch.log` - E30-H110 switch of P6 from the vLLM server to FreeToken (`tmp/freetoken/switch_to_freetoken.sh`): waits for the E30-H111 baseline, stops vLLM, lists `/dev/dxg` holders, reads P6 free memory, starts `tmp/freetoken/serve_ft.sh` and waits for `/v1/models`
+- `e30-freetoken-serve-launch1-fused.log` - E30-H110 launch 1 of FreeToken (13:09:40) with `--moe-strategy fused`, refused before loading: NVFP4 experts need `offload` or `cpu`
+- `e30-agent-qwen38-freetoken-dsh-goal-run1.log` - E30-H112 agent trial: DeepSeek Harness with goal rounds against the FreeToken server (`qbench_agent.py --agent dsh`, label `qwen38-freetoken-dsh-goal-run1`); Harbor job log under `tmp/agent-bench/jobs/`
+- `e30-h112-p6-thermal.log` - P6 temperature, power, clock and slowdown reasons sampled every 15 s during the E30-H112 agent trial
+- `e30-h112-restore-vllm.log` - E30-H110 guardrail after E30-H112: FreeToken server stopped, vLLM MTP 3 server restarted on P6 (`tmp/freetoken/restore_vllm.sh`), ends with VLLM-READY, VLLM-FAILED, VLLM-TIMEOUT or RESTORE-ABORT
