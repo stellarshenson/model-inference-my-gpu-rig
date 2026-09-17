@@ -8,3 +8,4 @@ Papers and articles behind the speculative-decoding rounds (E22 onward) - the pr
 - `[paper] Speculative Decoding - Exploiting Speculative Execution for Accelerating Seq2seq Generation.pdf` - seq2seq speculative execution
 - `[article] Speculative Decoding in LLMs.pdf` - survey-style explainer
 - `[article] DeepSeek open sources DSpark ... .pdf`, `dspark.txt` - DSpark announcement and extracted text
+- `[research] DeepSeek V4.1 Flash.md` - model feasibility on RTX PRO Blackwell (sm_120) workstation, engine support, kernel gaps
