@@ -12,7 +12,7 @@ Copier-data-science structure, with the benchmark harness under `src/`:
 
 - `src/gpu_inference/` - installable package; `config.py` exposes project paths (`PROJ_ROOT`, `DATA_DIR`, `MODELS_DIR`, ...)
 - `src/scripts/` - the benchmark harness: `qbench_*.py` workers, one regime each (`qbench_worker` encoders, `qbench_decoder`, `qbench_vllm`, `qbench_llamaserver` concurrent HTTP load, `qbench_sage` quantized attention, `qbench_trt`, `qbench_alt` gemlite/bnb/torchao-MX, `qbench_accuracy` retrieval guardrail), the `run_matrix.py` orchestrator (one subprocess per config, GPU pinned by UUID), and the per-hypothesis `run_*.sh` drivers (E23+)
-- `docs/` - canonical SOTA design doc, canonical experiments log (append-only), `recipes/` (r0-r9 copy-paste recipes, incl. the llama.cpp build)
+- `docs/` - canonical SOTA design doc, canonical experiments log (append-only), `recipes/` (r0-r13 copy-paste recipes, incl. the llama.cpp build, Claude Code against a local model and Strata)
 - `configs/` - matrix config lists (JSON), one per round
 - `reports/results/` - measured JSON, one file per config; `logs/` - run logs
 - `notebooks/` - motivating benchmark and analysis notebooks
@@ -29,4 +29,4 @@ Run from the project root. Each worker is standalone: set `CUDA_DEVICE_ORDER=PCI
 
 ## Skill export
 
-The findings ship as the `my-gpu` Claude Code skill. `/export-as-skill` (`.claude/commands/export-as-skill.md`) scans the canonical docs and regenerates the skill from whatever they contain - it is findings-free and repeatable after every research round. The skill is written locally to `.claude/skills/my-gpu/` (checkpointed with the research that produced it) and synced to `~/.claude/skills/my-gpu/`; the canonical docs are copied verbatim into its `references/`.
+The findings ship as the `my-gpu` Claude Code skill. `/export-as-skill` (`.claude/commands/export-as-skill.md`) scans the canonical docs and regenerates the skill from whatever they contain - it is findings-free and repeatable after every research round. The skill is written locally to `.claude/skills/my-gpu/` (checkpointed with the research that produced it) and synced to `~/.claude/skills/my-gpu/`; the canonical docs are copied verbatim into its `references/`. Its `scripts/` holds the launchers that run Claude Code on a locally served model (`claude-qwen38.sh`, recipe r12).

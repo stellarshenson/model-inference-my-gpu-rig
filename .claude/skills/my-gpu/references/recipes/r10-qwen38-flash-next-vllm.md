@@ -1,10 +1,63 @@
-# R10 - Qwen3.8-Flash-Next on one 96 GB card (vLLM, embedding table on NVMe, MTP, 262k context)
+# R10 - Qwen3.8-Flash-Next on one 96 GB card (vLLM, embedding table off the card, MTP, 262k context)
 
 From the campaign SOTA design ([`../quantized-inference-sota.md`](../quantized-inference-sota.md)); evidence round E30 (H107, H108, H109 vLLM arm) in the [experiments log](../experiments/quantized-inference-experiments.md).
 
-A 180B hybrid MoE (125B language model with 6B active, 51B n-gram per-layer-embedding table, 4B MTP head) serves at the full 262,144-token window on the RTX PRO 6000 alone, because vLLM PR 54129 reads the 47.68 GiB embedding table from NVMe instead of VRAM. Speculative decoding with the checkpoint's own MTP head (3 draft tokens) raises bs=1 decode from 66.5 to 89.3 tok/s.
+A 180B hybrid MoE (125B language model with 6B active, 51B n-gram per-layer-embedding table, 4B MTP head) serves at the full 262,144-token window on the RTX PRO 6000 alone, because the 47.68 GiB embedding table stays off the card: vLLM 0.31.0 keeps it in pinned host RAM (merged PR 54371, current command below); the E30 measurements used the unmerged PR 54129, which read it from NVMe. Speculative decoding with the checkpoint's own MTP head (3 draft tokens) raises bs=1 decode from 66.5 to 89.3 tok/s.
 
 The Star Colonel's recommended option for this model is [`r11`](r11-qwen38-flash-next-freetoken.md) (FreeToken, no engine patch, 8.7% lower bs=1 decode than this recipe with MTP 3).
+
+## Current command - vLLM 0.31.0, embedding table in host RAM (2026-10-16)
+
+PR 54129 was closed unmerged on 2026-09-26. vLLM 0.31.0 (released 2026-10-05) instead carries merged PR 54371, which keeps the 47.68 GiB embedding table in pinned host RAM and lets the GPU read rows through UVA. No patch is needed. The launcher is `tmp/qwen38/serve_vllm_v031.sh`, installed by `tmp/qwen38/install_vllm_v031.sh` (`uv pip install "vllm==0.31.0" --torch-backend=auto`).
+
+```bash
+# prerequisites: the r0 env (conda CUDA 13.2); checkpoint in ~/.cache/huggingface/hub (listed in NVME_PINNED)
+export HF_HUB_OFFLINE=1 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1
+export VLLM_WSL2_ENABLE_PIN_MEMORY=1 VLLM_USE_DEEP_GEMM=0 VLLM_MOE_USE_DEEP_GEMM=0
+vllm serve RadixArk/Qwen3.8-Flash-Next-NVFP4 --revision 7b719225242aacd3dbd3f9407468c2ee9a9d2594 \
+  --port 8011 --served-model-name qwen38-flash-next \
+  --tensor-parallel-size 1 --max-model-len 262144 --gpu-memory-utilization 0.95 --max-num-seqs 4 \
+  --enable-prefix-caching --no-enable-flashinfer-autotune --reasoning-parser qwen3 \
+  --enable-auto-tool-choice --tool-call-parser qwen3_xml \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3,"revision":"7b719225242aacd3dbd3f9407468c2ee9a9d2594"}' \
+  --engram-config '{"cpu_offload": true}'
+```
+
+Claude Code on this server - the launcher from the general recipe [`r12`](r12-claude-code-local-model.md), kept in the my-gpu skill; this block rebuilds it. The aliases carry the served name `qwen38-flash-next`, because vLLM rejects any other name (claude strips `[1m]`); 229,376 = the 262,144-token context minus 32,768 output tokens; `xhigh` is the highest effort the chat template accepts (`max` and `high` raise "Unexpected reasoning effort"). The script defaults to Strata ([`r13`](r13-qwen38-flash-next-strata.md)), so run it with `QWEN38_BASE_URL=http://127.0.0.1:8011` for this server.
+
+```bash
+cat > ~/.claude/skills/my-gpu/scripts/claude-qwen38.sh <<'EOF'
+#!/bin/sh
+# claude-qwen38 - runs Claude Code against Qwen3.8-Flash-Next served on this workstation; arguments pass through
+# Strata on 8012 (r13) by default; QWEN38_BASE_URL=http://127.0.0.1:8011 selects vLLM (r10)
+unset ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN
+
+export ANTHROPIC_AUTH_TOKEN='local'
+export ANTHROPIC_BASE_URL="${QWEN38_BASE_URL:-http://127.0.0.1:8012}"
+export ANTHROPIC_MODEL='qwen38-flash-next[1m]'
+export ANTHROPIC_DEFAULT_OPUS_MODEL='qwen38-flash-next[1m]'
+export ANTHROPIC_DEFAULT_SONNET_MODEL='qwen38-flash-next[1m]'
+export ANTHROPIC_DEFAULT_HAIKU_MODEL='qwen38-flash-next[1m]'
+export CLAUDE_CODE_SUBAGENT_MODEL='qwen38-flash-next[1m]'
+export CLAUDE_CODE_AUTO_COMPACT_WINDOW='229376'
+export CLAUDE_CODE_EFFORT_LEVEL='xhigh'
+
+exec claude "$@"
+EOF
+chmod 755 ~/.claude/skills/my-gpu/scripts/claude-qwen38.sh
+QWEN38_BASE_URL=http://127.0.0.1:8011 ~/.claude/skills/my-gpu/scripts/claude-qwen38.sh -p "<task>"
+```
+
+- **Footprint** - 79.45 GiB weights on the card, KV cache 8.64 GiB = 298,985 tokens (1.14 full-window requests), 92,174 MiB used at ready; embedding table pinned in host RAM, engine process resident set 70.9 GB
+- **Speed, one smoke run** - bs=1 decode 101.59 tok/s over a 2,048-token streamed output, first token 0.32 s; the whole output stayed inside the reasoning block and MTP mean acceptance length fell to 1.76-1.85 on it (2.44-3.03 on short requests), so this is one run, not a benchmark
+- **Startup** - 884 s to `/health` 200 on the first start: weight load 349 s, FlashInfer fused-MoE JIT about 6 min, a sampling JIT about 75 s
+- **`--revision` is mandatory offline** - a download by commit hash writes no `refs/main`, so `HF_HUB_OFFLINE=1` without `--revision` stops with `LocalEntryNotFoundError`; the MTP draft config does not inherit the target revision, hence `revision` inside `--speculative-config`
+- **`--engram-config`** - `cpu_offload` already defaults to true when the model has PLE layers on CUDA; under WSL2 it requires `VLLM_WSL2_ENABLE_PIN_MEMORY=1` ("Engram CPU offload requires UVA support"); `VLLM_PLE_MMAP*` and `VLLM_PLE_CPU_OFFLOAD` do not exist in 0.31.0
+- **Anthropic Messages API** - `POST /v1/messages` and `/v1/messages/count_tokens` are on by default; reasoning returns as `thinking` blocks, tool calls as `tool_use` blocks
+- **Claude Code** - with an earlier plain launcher (no `[1m]`, compact or effort settings) Claude Code 2.1.301 completed a 6-turn task (write `fib.py` and tests, run them) in 22.9 s with every request answered 200; the launcher above has not yet run against vLLM
+- **Not measured on 0.31.0** - agent benchmark trials, outputs past 2,048 tokens, prefill rates
+
+## Previous command - nightly with PR 54129 (E30 measurements)
 
 ```bash
 # prerequisites: the r0 env (conda CUDA 13.0) and vLLM nightly 0.28.1rc1.dev284 with PR 54129 applied
