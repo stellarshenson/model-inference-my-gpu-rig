@@ -216,3 +216,6 @@ cython_debug/
 
 # per-round scratch (moved from root) - large regenerable artifacts
 /tmp/
+
+# run logs - local only
+/logs/
