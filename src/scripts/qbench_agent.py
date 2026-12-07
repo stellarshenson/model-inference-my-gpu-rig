@@ -2,7 +2,7 @@
 codegen_task/harbor/jupyterlab-hello-anim with the Meta-Harness Terminal-Bench agent or Qwen Code against an
 OpenAI-compatible endpoint, one trial at a time, and records the verifier reward, the agent's token counts and the vLLM
 /metrics deltas (FreeToken /v1/stats request and token totals when the server has no /metrics)."""
-import json, os, subprocess, time, argparse, statistics, urllib.error, urllib.request
+import json, os, subprocess, time, argparse, statistics, tomllib, urllib.error, urllib.request
 from pathlib import Path
 
 from qbench_screenshot import take as take_screenshot
@@ -24,7 +24,10 @@ def scrape(url):
         body = urllib.request.urlopen(f"{url}/metrics", timeout=10).read().decode()
     except urllib.error.HTTPError:
         # FreeToken has no Prometheus endpoint; /v1/stats carries no cached-token or decode-time totals
-        req = json.loads(urllib.request.urlopen(f"{url}/v1/stats", timeout=10).read())["requests"]
+        try:
+            req = json.loads(urllib.request.urlopen(f"{url}/v1/stats", timeout=10).read())["requests"]
+        except urllib.error.HTTPError:  # neither endpoint (hosted API behind openai_relay.py): counters stay 0
+            return totals
         totals.update({"vllm:request_success_total": req["completed"], "vllm:prompt_tokens_total": req["prompt_tokens_total"],
                        "vllm:generation_tokens_total": req["completion_tokens_total"]})
         return totals
@@ -53,8 +56,11 @@ def one_trial(a, job):
                                                           "input_cost_per_token": 0, "output_cost_per_token": 0})]
         if a.max_turns:
             agent_args += ["--ak", f"max_turns={a.max_turns}"]
-    cmd = [a.harbor, "run", "-p", str(TASK), "--environment-import-path", a.environment, *agent_args,
+    cmd = [a.harbor, "run", "-p", a.task, "--environment-import-path", a.environment, *agent_args,
            "-n", "1", "-k", "1", "-o", a.jobs_dir, "--job-name", job, "-q"]
+    if a.agent_timeout:
+        task_timeout = tomllib.loads((Path(a.task) / "task.toml").read_text())["agent"]["timeout_sec"]
+        cmd += ["--agent-timeout-multiplier", str(a.agent_timeout / task_timeout)]
     env = {**os.environ, "PYTHONPATH": f"{a.agent_dir}:{SCRIPTS}", "OPENAI_API_KEY": "local",
            "QBENCH_MAX_TOKENS": str(a.max_output), "QBENCH_PRESENCE_PENALTY": str(a.presence_penalty)}
     before, t0 = scrape(a.url), time.time()
@@ -87,6 +93,8 @@ def main():
     ap.add_argument("--agent", choices=sorted(AGENTS), default="metaharness-write")
     ap.add_argument("--agent-url", default=None, help="server as seen by the agent; Qwen Code needs an address the task container reaches")
     ap.add_argument("--model", required=True)
+    ap.add_argument("--task", default=str(TASK), help="Harbor task directory")
+    ap.add_argument("--agent-timeout", type=float, default=None, help="agent timeout in s; default the task.toml value")
     ap.add_argument("--label", required=True)
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--max-turns", type=int, default=None, help="omit to run until the agent announces it is finished")
@@ -102,7 +110,8 @@ def main():
     a = ap.parse_args()
     Path(a.jobs_dir).mkdir(parents=True, exist_ok=True)
 
-    rec = {"label": a.label, "model": a.model, "url": a.url, "agent": AGENTS[a.agent],
+    rec = {"label": a.label, "model": a.model, "url": a.url, "agent": AGENTS[a.agent], "task": a.task,
+           "agent_timeout": a.agent_timeout,
            "environment": a.environment, "temperature": a.temperature, "max_turns": a.max_turns,
            "max_tokens": a.max_output, "presence_penalty": a.presence_penalty if a.agent == "metaharness-write" else None,
            "trials": []}

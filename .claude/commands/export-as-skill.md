@@ -1,5 +1,5 @@
 ---
-description: Scan this project's canonical research docs and export the current findings as the my-gpu skill - regenerates recipe sections from whatever the docs contain today, preserves hand-written quirks, writes the skill locally (.claude/skills/my-gpu, checkpointable in git) and syncs the copy to ~/.claude/skills/my-gpu. Repeatable - run after each research round.
+description: Scan this project's canonical research docs and export the current findings as the my-gpu skill - regenerates the model chooser from whatever the docs contain today, preserves hand-written quirks, copies docs/recipes/ exactly, writes the skill locally (.claude/skills/my-gpu, checkpointable in git) and syncs the copy to ~/.claude/skills/my-gpu. Repeatable - run after each research round.
 argument-hint: (none)
 ---
 
@@ -10,7 +10,7 @@ Scan the project's canonical docs and export their current findings into the `my
 ## Sources (discover, do not assume)
 
 - Glob `docs/**/*.md` and identify the canonical docs by their secondary-title markers: `**Canonical SOTA Document**` (the design/recipes doc) and `**Canonical Experiments Document**` (the hypothesis log)
-- Include any build/toolchain recipe docs the SOTA doc links (e.g. a build-recipe md); skip drafts and non-canonical files
+- Include `docs/recipes/` - `README.md`, `TEMPLATE.md`, one file per model under `models/` and the shared parts under `shared/` - as the source of the skill's recipe references; skip drafts and non-canonical files
 
 ## Targets
 
@@ -33,7 +33,7 @@ Two content classes, one file:
   - **Model-loading quirks** - pooling per family (mean vs CLS), reranker sigmoid, NLI 3-label `id2label`, `token_type_ids` trap
 
   Diff these against new findings each run and update a quirk only when a recorded verdict contradicts it, citing the round
-- **Recipes (research-derived, regenerate every run)** - one section per model class the SOTA doc covers; derive the class list from the doc, do not hardcode it. Each recipe bullet carries its number (throughput, speedup, env var, flag) - a recipe without its number is a rumor. Every recipe MUST ship its **operating points**: the optimal batch size / concurrency per card and regime, the throughput at that point, and the window boundaries where the win appears and disappears (batch frontier, slot-scaling curve, saturation point) - a recipe that names the method but not where to run it is half a recipe
+- **Choose a model (research-derived, regenerate every run)** - one section derived from the SOTA doc's chooser; derive the list from `docs/recipes/models/`, do not hardcode it. One line and one link per model recipe: the model, the workload it wins, the winning setup and its measured number on this rig, and the recipe file under `references/recipes/models/` to open - a line without its number is a rumor
 - **Benchmark tables (research-derived, regenerate every run)** - carry the SOTA doc's Performance-section tables into a Benchmarks section of the skill (verbatim or condensed to the decision-driving columns, with each table's model/batch/card caption); the recipes distill, the tables let the reader compare configurations the recipes did not pick
 - **Workstation context** - refresh the hardware inventory from the SOTA doc's Setup section; never leave stale card names
 - **References** - one line per `references/` file: what it is, when to open it
@@ -41,10 +41,10 @@ Two content classes, one file:
 ## Steps
 
 1. Discover and read the canonical docs; read the existing local skill (fall back to the global copy if no local one exists yet); read the `caveman` skill (style authority for SKILL.md)
-2. Regenerate the recipe sections from the SOTA doc's pipeline/conclusions; carry exact numbers; mirror the doc's own regime boundaries (do not invent groupings)
+2. Regenerate the "Choose a model" section from the SOTA doc's chooser; one line and link per model recipe; carry exact numbers
 3. Diff quirks against the experiments log's verdicts; update only on contradiction
 4. Rewrite the frontmatter `description` - third person, "what + Use when", literal triggers for both quirks and recipes, < 1024 chars
-5. Write the skill locally: `.claude/skills/my-gpu/SKILL.md`; copy the canonical docs verbatim into `.claude/skills/my-gpu/references/` (overwrite)
+5. Write the skill locally: `.claude/skills/my-gpu/SKILL.md`; make `.claude/skills/my-gpu/references/recipes/` an exact copy of `docs/recipes/` (`README.md`, `TEMPLATE.md`, `models/`, `shared/`), moving files there that `docs/recipes/` lacks to the trash with `trash-put`; copy the canonical docs verbatim into `.claude/skills/my-gpu/references/` (overwrite)
 6. Sync local → global: replace `~/.claude/skills/my-gpu/` with the local copy
 7. Update the project `README.md` skill section if the skill's scope changed
 8. Validate: SKILL.md < 500 lines, every number traceable to a source doc, no fact duplicated between sections (cross-link instead)
@@ -61,8 +61,9 @@ SKILL.md is read by the AI only, never by a human, so it carries instructions, n
 
 ## Rules
 
+- Recipes - a recipe is the state of the art for one model on this rig; one file per model in `docs/recipes/models/` in the format of `docs/recipes/TEMPLATE.md`; an experiment names the recipe setup it tries to beat as the control; `docs/quantized-inference-sota.md` is the one cross-model document; edit recipes only in `docs/recipes/`, never in this skill, which carries the exact copy
 - The command stays findings-free - if editing it to mention a specific research result feels necessary, the content belongs in the docs, not here; the quirks manifest above is the exception by design (operational baseline, not findings)
 - Never delete a quirks fact the research did not contradict
-- References are verbatim copies, not summaries - SKILL.md carries the distilled recipe, references carry the evidence
+- References are verbatim copies, not summaries - SKILL.md carries the chooser, references carry the recipes and the evidence
 - After export, `/improve-skill` on the local skill dir is the maintenance path (lean + eval loop); this command owns content, that command owns form
 - No git operations - checkpointing the exported skill is the user's call

@@ -1,20 +1,54 @@
 # Recipes
 
-Standalone copy-paste recipes for the campaign's winning configurations - each md is self-contained: headline number, the verbatim tested incantation, operating points, portability notes. Extracted from the SOTA appendix ([`../quantized-inference-sota.md`](../quantized-inference-sota.md)); evidence per recipe in [`../experiments/quantized-inference-experiments.md`](../experiments/quantized-inference-experiments.md).
+A recipe is the state of the art for one model on this workstation: the best setup measured here for each workload, and every other setup measured here with its numbers and a status (winner for a workload, recorded, not recommended). A publisher's number from other hardware is context, never the state of the art.
 
-- `r0-toolchain-env.md` - JIT toolchain env for a bare host (conda-forge CUDA + gcc in one persistent env); prerequisite for every vLLM recipe here
-- `r1-encoder-compile-quant.md` - encoder throughput: torch.compile + int8-dynamic/MXFP8 (771k tok/s record)
-- `r2-encoder-flex-attention.md` - encoder long sequences: flex_attention at s1024+ (1.48x sdpa)
-- `r3-encoder-aoti-package.md` - warmup-free encoder deployment: AOTI `.pt2` (747k tok/s, zero JIT)
-- `r4-vllm-serving-quant-ladder.md` - decoder serving: vLLM NVFP4 → fp8 → int4 (12,528 tok/s b128)
-- `r5-llamacpp-local-endpoint.md` - single-stream + small-team endpoint: llama.cpp / llama-server
-- `r6-moe-120b.md` - the 120B capacity class on one card + expert spill on 24 GB
-- `r7-dual-card-capacity.md` - pooling two cards for capacity: layer split > 96 GB, uneven PP-2
-- `r8-speculative-decoding.md` - the two speculation cases that pay: EAGLE-3 and verbatim-copy
-- `r9-llamacpp-build-recipe.md` - llama.cpp CUDA source build for a host with no system toolchain (the build side; r5 is the run side)
-- `r10-qwen38-flash-next-vllm.md` - Qwen3.8-Flash-Next 180B on one 96 GB card at 262k context: vLLM 0.31.0 with the embedding table in pinned host RAM, MTP speculative decoding (101.6 tok/s bs=1 in one smoke run; 89.3 measured on the earlier nightly)
-- `r11-qwen38-flash-next-freetoken.md` - Qwen3.8-Flash-Next on one 96 GB card with FreeToken, the Star Colonel's recommendation: every expert in the GPU cache, table read from disk (87.2 tok/s bs=1, no patch)
-- `r12-claude-code-local-model.md` - Claude Code on a local model, general launcher recipe for any model: template script, the rule for each value, traps (the filled-in Qwen3.8 launcher is in r10 and r13)
-- `r13-qwen38-flash-next-strata.md` - Qwen3.8-Flash-Next on one 96 GB card with Strata, serving Claude Code: IQ3_S GGUF, every expert in VRAM, MTP draft (about 180 tok/s bs=1, 262k context)
+One file per model in `models/`, every file in the format of [`TEMPLATE.md`](TEMPLATE.md); the parts that serve every model live in `shared/`. Experiments name the recipe setup they try to beat as the control; a win replaces the winner, a loss goes under "Tested, no gain". Edit recipes only here; the my-gpu skill gets exact copies through `/export-as-skill`.
 
-Two globals apply everywhere: pin the GPU with `CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<nvidia-smi idx>` *before* importing torch or launching an engine, and on a bare host export the r0 env before any vLLM launch.
+## Model recipes
+
+- [DeepSeek V4.1 Flash-1017](models/deepseek-v41-flash-1017.md) - 763B MoE with 16B active; single user NInfer Coder IQ2_XXS at 114.05 tok/s mean at 512 tokens; many users NInfer Coder K2 at 45.3 / 28.80 tok/s per request at 4 / 8 and 291.9 mean aggregate at 32; general builds WaveCut IQ1_M 85.50 single and 36.2 / 26.7 many-user (2026-12-06, report 25)
+- [Qwen3.8-Flash-Next](models/qwen38-flash-next.md) - 180B hybrid MoE; Strata IQ3_S at 187.1 tok/s for one user, and the FreeToken setup that passed the E30 agent trial, the Star Colonel's recommendation
+- [gpt-oss-120b](models/gpt-oss-120b.md) - 120B MoE in native MXFP4; 242 tok/s one user and 387 aggregate at 8 slots on the PRO 6000, with expert spill on the 24 GB card
+- [NVIDIA-Nemotron-3.5-Transcribe-30B-A4B](models/nemotron-35-transcribe-30b-a4b.md) - 30B MoE speech transcription; 4.19x real time in bf16 on the PRO 5000, word-level timestamps from the same run
+- [mmBERT-base](models/mmbert-base.md) - 150M encoder; MXFP8 record 771k tok/s, int8-dynamic 748k, flex_attention 701k at s1024, AOTI `.pt2` 747k with no JIT warmup
+- [bge-m3](models/bge-m3.md) - 560M encoder; fp8-dynamic + compile at 386,240 tok/s (1.33x compiled bf16)
+- [XLM-R base](models/xlm-roberta-base.md) - 278M encoder, the fp8-versus-int8 crossover probe; fp8-dynamic at 1,234,927 tok/s
+- [mDeBERTa-v3-base-mnli-xnli](models/mdeberta-v3-base-mnli-xnli.md) - 280M NLI cross-encoder; bf16 + compile at 549,606 tok/s, quantization does not help this architecture
+- [Qwen2.5-0.5B-Instruct](models/qwen25-05b-instruct.md) - 630M dense; llama.cpp Q4_K_M 584.27 tok/s for one user, vLLM fp8 20,125 aggregate at batch 64, and the Q8_0 draft for copy-work speculation
+- [Qwen2.5-7B-Instruct](models/qwen25-7b-instruct.md) - 7.6B dense; vLLM GPTQ-Int4 224.36 tok/s one user and 9,355.40 aggregate at batch 128, llama.cpp Q4_K_M 212.85 / 3,316.53
+- [Qwen2.5-72B-Instruct](models/qwen25-72b-instruct.md) - 73B dense; llama.cpp Q4_K_M 28.5 tok/s one user, vLLM FP8 275 tok/s at batch 16, uneven PP-2 831.8 tok/s at batch 64
+- [Qwen3-8B](models/qwen3-8b.md) - 8B dense; vLLM NVFP4 12,528 tok/s at batch 128, and the EAGLE-3 head at 2.11x on prose
+- [Qwen3-30B-A3B](models/qwen3-30b-a3b.md) - 30.5B MoE with 3.3B active; llama.cpp Q4_K_M 282.98 tok/s one user, vLLM FP8 9,433 tok/s aggregate at batch 128
+- [Mistral-Large-Instruct-2407](models/mistral-large-instruct-2407.md) - 123B dense, Q6_K 100.6 GB; uneven layer split over two cards at 11.2 tok/s
+
+## Shared recipes
+
+- [Toolchain env](shared/toolchain-env.md) - the conda-forge CUDA and gcc environment that lets vLLM and Triton compile sm_120 kernels on this host
+- [llama.cpp CUDA build](shared/llamacpp-build.md) - the reproducible llama.cpp source build for a host with no system toolchain
+- [Claude Code launcher](shared/claude-code-launcher.md) - the launcher template that runs Claude Code against a local model serving the Anthropic Messages API
+- [Speculative decoding](shared/speculative-decoding.md) - the two configurations that pay, a trained EAGLE-3 head and verbatim-copy output, and the closure of every other case
+
+## Old recipe ids
+
+Reports, acceptance criteria and defects written before this layout name the old ids r0 to r15. Each id resolves as follows; "cross-model doc" is [`../quantized-inference-sota.md`](../quantized-inference-sota.md), where the rule that holds across models now lives.
+
+| Old id | New file or files | Also in the cross-model doc |
+|---|---|---|
+| r0 | [shared/toolchain-env.md](shared/toolchain-env.md) | - |
+| r1 | [models/mmbert-base.md](models/mmbert-base.md) | the format-by-size rule: int8-dynamic below ~280M, fp8-dynamic above |
+| r2 | [models/mmbert-base.md](models/mmbert-base.md) | the s1024 regime rule: bf16 + flex_attention, quantization does not stack |
+| r3 | [models/mmbert-base.md](models/mmbert-base.md) | - |
+| r4 | [models/qwen3-8b.md](models/qwen3-8b.md), [models/qwen25-7b-instruct.md](models/qwen25-7b-instruct.md), [models/qwen25-72b-instruct.md](models/qwen25-72b-instruct.md) | the quant ladder order, prefix caching, fp8 KV and DeepGEMM rules |
+| r5 | [models/qwen25-7b-instruct.md](models/qwen25-7b-instruct.md), [models/qwen25-72b-instruct.md](models/qwen25-72b-instruct.md) | slot scaling, KV q8_0, the Q4 batch dip and the engine-switch rule |
+| r6 | [models/gpt-oss-120b.md](models/gpt-oss-120b.md), [models/qwen3-30b-a3b.md](models/qwen3-30b-a3b.md) | the active-param law, the VRAM spill rule (at or below ~90%) and never dual-card MoE |
+| r7 | [models/mistral-large-instruct-2407.md](models/mistral-large-instruct-2407.md), [models/qwen25-72b-instruct.md](models/qwen25-72b-instruct.md) | the no-P2P laws and the replication rule |
+| r8 | [shared/speculative-decoding.md](shared/speculative-decoding.md), [models/qwen3-8b.md](models/qwen3-8b.md), [models/qwen25-7b-instruct.md](models/qwen25-7b-instruct.md), [models/qwen25-05b-instruct.md](models/qwen25-05b-instruct.md) | - |
+| r9 | [shared/llamacpp-build.md](shared/llamacpp-build.md), [models/qwen25-05b-instruct.md](models/qwen25-05b-instruct.md), [models/qwen25-7b-instruct.md](models/qwen25-7b-instruct.md) | - |
+| r10 | [models/qwen38-flash-next.md](models/qwen38-flash-next.md) | - |
+| r11 | [models/qwen38-flash-next.md](models/qwen38-flash-next.md) | - |
+| r12 | [shared/claude-code-launcher.md](shared/claude-code-launcher.md), [models/qwen38-flash-next.md](models/qwen38-flash-next.md) | - |
+| r13 | [models/qwen38-flash-next.md](models/qwen38-flash-next.md) | - |
+| r14 | [models/nemotron-35-transcribe-30b-a4b.md](models/nemotron-35-transcribe-30b-a4b.md) | - |
+| r15 | [models/deepseek-v41-flash-1017.md](models/deepseek-v41-flash-1017.md) | - |
+
+The exported skill carries exact copies of these recipes; their evidence links are repository-relative and resolve in this repository, not under the skill directory.

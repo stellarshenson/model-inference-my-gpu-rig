@@ -432,7 +432,7 @@ The lever turns the compile mode from default to reduce-overhead at batch size 1
 - **Acceptance bar** - reduce-overhead ms/batch < compile-default ms/batch at bs=1
 - **Experiment** - setup: same PRO 6000 card and stack as H16 (torch 2.12.0+cu130, torchao 0.17.0, transformers 5.0.0, WSL2, CUDA_DEVICE_ORDER=PCI_BUS_ID + P6 UUID pin, HF_HUB_OFFLINE=1); jhu-clsp/mmBERT-base bf16, reference_compile False<br>arms: three configs P6-mm-bf16-default-eager-b1-s256, P6-mm-bf16-reduce-overhead-eager-b1-s256, P6-mm-ao-int8dyn-reduce-overhead-eager-b1-s256 (torchao Int8DynamicActivationInt8WeightConfig), all batch 1 seq 256, compile default vs reduce-overhead via qbench_worker.py --compile<br>harness: the reported metric is gpu_ms_per_batch (CUDA-event mean over 30 timed passes after 8 warmup), corpus results/chunks.json first chunk at seq 256; run_matrix.py --configs configs/P6.json --log logs/P6.log (lines 26-28)<br>baseline: compiled bf16 default 3.98 ms/batch (P6-mm-bf16-default-eager-b1-s256)
 - **Result** - bf16 default 3.98 ms vs reduce-overhead 4.67 ms (worse for bf16); int8-dynamic + reduce-overhead = 1.00 ms (4.0x faster than bf16 default)
-- **Verdict** - Refuted for bf16, kept for the recipe; the bs=1 latency win comes from quant + CUDA graphs together, not CUDA graphs alone - 1.0 ms is the latency-regime headline
+- **Verdict** - Refuted; for bf16, kept for the recipe; the bs=1 latency win comes from quant + CUDA graphs together, not CUDA graphs alone - 1.0 ms is the latency-regime headline
 
 ### E05-H18 architecture realizes the quant win differently
 
@@ -1074,7 +1074,7 @@ The lever swaps the serving engine while holding the workload fixed: the same Re
 - **Acceptance bar** - installs, serves, and single-stream decode within ±20% of vLLM on the identical checkpoint
 - **Experiment** - setup: SGLang 0.5.14 with sglang-kernel 0.4.4 in venv `/home/lab/venvs/sglang`, Python 3.12, torch pinned back to 2.11+cu130 after a 2.12 drift broke the ABI<br>models: checkpoint `RedHatAI/Qwen3-8B-NVFP4` - downloaded pre-trained compressed-tensors NVFP4 quant, snapshot `e391349c110709b87bfc2ad2fde3f50dc5839fd8`, 6.0 GB on disk, weights loaded in 2.24 s<br>serve: served on the PRO 6000 - 96GB, sm_120, PCI idx 1, avail mem 87.74 GB after load - via `python -m sglang.launch_server --model-path RedHatAI/Qwen3-8B-NVFP4` on port 30011, `attention_backend=flashinfer`, `mem_fraction_static=0.833`, `tp_size=1`, decode CUDA graph backend `full` over bs [1,2,4,8,12,16,24] and prefill `tc_piecewise`, xgrammar<br>harness: benched over the native `/generate` HTTP endpoint - bs=1 128.84 tok/s, 64 concurrent streams 1,031.49 tok/s aggregate (8,192 total tokens = 64 x 128-token generations, wall 7.94 s), recorded to `results/qvllm/P6-sglang-qwen3-8b-nvfp4.json`, serve log `logs/e18-sglang-serve.log`, install log `logs/e18-sglang-install.log`<br>baseline: compared against vLLM 0.24.0 on the identical checkpoint, bs=1 183.3 tok/s recorded
 - **Result** - SGLang 0.5.14 serves Qwen3-8B-NVFP4 on the PRO 6000 (compressed-tensors auto-detected, flashinfer attention, prefill tc_piecewise + decode CUDA graphs both capture cleanly on sm_120). bs=1: 128.8 tok/s = **0.70x vLLM on the identical checkpoint** (183.3); 64 HTTP streams: 1,031 tok/s aggregate (default config, untuned). Getting there took six launches: the venv (corrupted by the earlier disk-full event) needed five package repairs - `triton` vs `tokenspeed_triton` dual-dist collision, mangled torchao, `sgl-kernel` (legacy name) stomping `sglang-kernel` 0.4.4, mangled xgrammar, and a torch 2.12 drift that broke both torchvision ops and the sgl_kernel ABI (pin back to torch 2.11+cu130)
-- **Verdict** - Confirmed it serves on sm_120, Refuted at the ±20% bar (0.70x bs=1, default config); with two packages owning one import name twice over, the dependency web is the most fragile of the study - vLLM stays the serving default
+- **Verdict** - Confirmed; it serves on sm_120, Refuted at the ±20% bar (0.70x bs=1, default config); with two packages owning one import name twice over, the dependency web is the most fragile of the study - vLLM stays the serving default
 
 ### E18-H58 ik_llama.cpp IQ_K quants beat mainline Q4_K_M
 
@@ -1263,7 +1263,7 @@ The lever is capacity fit on the smallest card: can the 24 GB PRO 4000 hold a Q4
 - **Acceptance bar** - ≥ 1,000 gen tok/s aggregate at concurrency 16
 - **Experiment** - setup: RTX PRO 4000 Blackwell 24GB, sm_120, PCI idx 0<br>models: model `models/gguf/qwen2.5-7b/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf` (Qwen2.5-7B-Instruct GGUF Q4_K_M, two shards 3.99 GB + 690 MB, downloaded pre-quantized, exact HF repo id not recorded in logs)<br>harness: server `vendor/llama.cpp` build 4fc4ec5 `llama-server -ngl 99 -fa 1 --parallel 16 --ctx-size 32768 --cache-type-k q8_0 --cache-type-v q8_0` (16 slots, n_ctx_slot 2048, listening 127.0.0.1:8091, q8_0 KV is what fits 16 slots in 24 GB), `logs/e21-server-p4node.log`<br>procedure: load `qbench_llamaserver.py --concurrency 16 --n-requests 64 --gen-len 128` (temperature 0, 384-word prompts, serving runs feed `--chunks results/chunks.json` essay-continuation text per the E17/E21 convention, not stamped in this record), recorded 505.0 gen tok/s aggregate / per-stream median 37.4 / p50 4.03 s / p95 4.92 s in `results/llamaserver/P4-7bq4-p16-kvq8.json`<br>baseline: the same server on the PRO 6000 (p16-kvq8 780.4 tok/s, `results/llamaserver/P6-7bq4-p16-kvq8.json`)
 - **Result** - fits and serves, but at half the predicted rate: 505 gen tok/s aggregate at c=16 (per-stream median 37.4 tok/s, p95 latency 4.9 s at 128-token generations). The q8_0 KV quant is what makes 16 slots fit in 24 GB at all. Scaling ratio vs the PRO 6000's p16 (780-832) tracks the cards' bandwidth gap
-- **Verdict** - Refuted at the 1,000 bar, Confirmed as a deployment pattern - 16 concurrent users each get reading speed (37 tok/s) from the cheapest card in the fleet; size the expectation at ~500 gen tok/s, not 1k
+- **Verdict** - Refuted; at the 1,000 bar, Confirmed as a deployment pattern - 16 concurrent users each get reading speed (37 tok/s) from the cheapest card in the fleet; size the expectation at ~500 gen tok/s, not 1k
 ## E22 - speculative decoding per the references (Qwen2.5-7B Q4_K_M, PRO 6000)
 
 Driven by the `references/` folder: the DSpark article (DeepSeek's confidence-scheduled speculative decoding with semi-autoregressive drafting) and the classic speculative papers (Leviathan et al., Chen et al., blockwise parallel decoding, SpecDec). DSpark itself ships draft modules for DeepSeek-V4-class MoE models and requires training a draft module per target - not directly runnable here - but its two core ideas (confidence-gated speculation, near-free drafting) are testable with llama-server's current speculative interface (`--spec-type draft-simple|ngram-mod|...`, `--spec-draft-p-min`). Natural essay prompts (not synthetic repeats) for honest acceptance rates.
@@ -1374,7 +1374,7 @@ The lever is the data-parallel null: rather than pool the cards, each holds a co
 - **Acceptance bar** - combined ≥ 10,927 tok/s (0.90x the 12,141 recorded sum) and ≥ 1.7x the H75 TP-2 rate; combined < 10,927 refutes the null
 - **Experiment** - setup: two vLLM 0.24.0 servers (~/venvs/vllm), `Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4` one per card via CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES - idx 0 = P4 on port 8100, idx 1 = P6 on port 8101, gpu_memory_utilization 0.90 each, started simultaneously<br>procedure: load driver `qbench_dp2.py` fires 128 concurrent OpenAI /v1/completions streams split ~99:29 across the two servers (proportional to 9,355:2,786 - the split places the P4 replica at its recorded b32 regime, so the sum is a fair per-card-regime baseline), prompts built from results/chunks.json as "Continue the following text." + first 384 words (chunk-capped, ~280 tokens), 128-token greedy gens (temperature 0, ignore_eos), 6 waves<br>measurement: a thread barrier starts both arms together and combined gen tok/s is measured over the shared wall window<br>controls: matched in-session solo-HTTP controls run each server alone via `--only p6`/`--only p4` at c99/c29<br>baseline: recorded offline sum 12,141 (P6 b128 9,355 E17-H53 + P4 2,786), confirm bar 0.90x = 10,927<br>artifact: two full-model replicas of `Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4` snapshot e9c932ac, GPTQ int4 exllama-v1, ~5.5 GB each, downloaded pre-quantized from Qwen; one whole model per card, no cross-card comm
 - **Result** - best steady combined 9,425.4 tok/s (3 runs) = 0.776x the recorded 12,141 sum - under the 10,927 confirm bar, so the null as stated is refuted. But matched-methodology in-session solo-HTTP controls (P6 7,176.4 at c99, P4 2,411.6 at c29, sum 9,588) put combined at 0.983x their sum, each replica co-runs at 0.99-1.00x its own solo rate, and the second card adds +31% over P6-alone at ~1% cost. The gap vs recorded traces to the offline E17-H53 anchor (9,355) repeating one fully prefix-cached prompt - a measurement artifact this round exposes; treat that anchor with this caveat in future rounds. The 9,355 catastrophic bar is numerically straddled but mechanistically contradicted
-- **Verdict** - Refuted vs the offline anchors, confirmed mechanistically: replication is near-lossless (0.98-1.00x) under matched methodology - "shard by replica" stands, the recorded sum was inflated by the anchor's prefix-cache artifact
+- **Verdict** - Refuted; vs the offline anchors, confirmed mechanistically: replication is near-lossless (0.98-1.00x) under matched methodology - "shard by replica" stands, the recorded sum was inflated by the anchor's prefix-cache artifact
 
 ### E23-H77 layer-split capacity beyond 96 GB
 
@@ -2014,3 +2014,483 @@ The lever stacks every speculation fix that survived the campaign - the CPU-side
   - log: 2026-09-15 @kj - field Experiment updated
   - log: 2026-09-15 @kj - result recorded
   - log: 2026-09-15 @kj - verdict recorded: Confirmed
+
+## E31 - deepseek-v41-serving
+
+### E31-H113 strata-single-stream
+
+- **Hypothesis** - because the frozen strata-dsv41 engine uses hot-expert profiles tuned with ISTA-DASLab for this model, Strata will reproduce the reported 76.6 tok/s class on this card and beat llama.cpp single-stream on the ISTA 2.25 bpw set, at a cost in aggregate throughput under concurrency
+- **Lever** - engine - frozen Strata 0.2.13 Terminal plus strata-dsv41 0.1.59 against llama.cpp 1.1.0-dev c1d3746, same checkpoint, same RTX PRO 6000, same script and token budgets
+- **Mechanism** - external reports place this set at 76.6 short-chat and 84.6 tok/s at 4K on one RTX PRO 6000 (issue #4816, reported); llama.cpp measured 30.51 max / 25.53 mean at -t 16 here; Strata places experts with its own hot-expert profiles and a different KV plan, so a single-stream gain is expected, while its per-request scheduling under 32 concurrent requests is unproven; no WSL2 run of dsv41 existed before this trial
+- **Prediction** - Strata reaches at least 1.5x the llama.cpp single-stream maximum (45 tok/s or more) and its aggregate at 32 requests stays below llama.cpp's 109.8
+- **Acceptance bar** - Confirmed at 1.5x or more on the single-stream max; partially confirmed at 1.1-1.5x; refuted below 1.1x; concurrency judged separately against the measured llama.cpp curve
+- **Experiment** - launch XDG_CONFIG_HOME=/home/lab/strata-dsv41/config STRATA_DATA_DIR=/home/lab/strata-dsv41/data STRATA_UPDATE_CHECK=0 /home/lab/strata-dsv41/bin/strata launch --family deepseek41 --model IST-DAS-2.25bpw --gpu 1 --vision off --context 128k --no-tui --yes; correctness 2+2 and 1234*2; src/scripts/bench_saturation.py at levels 1 and 1,2,4,8,16,32, repeats 3, 128 and 256 completion tokens, temperature 0; logs/strata-ista-l1.csv and logs/strata-ista-sat.csv; report 11-strata-ista225-2026-12-04.md
+- **Result** - 2026-12-04, frozen Strata 0.2.13 + strata-dsv41 0.1.59 on the ISTA 2.25 set in place (files SHA-256-verified, no re-download), ready 70-75 s, correctness probes pass (4, 2468). Single stream at 128 tokens: 35.9 max / 29.2 mean, TTFT 2.38 s; at 256 tokens 50.8 mean. Saturation aggregate max: 55.3 at level 1, 56.3 at 2 (peak), 52.9 at 4, 47.6 at 8, 36.7 at 16, 51.5 at 32; 0 of 189 requests failed; VRAM 96,246 of 97,887 MiB. llama.cpp same set: 30.51 max / 25.53 mean at -t 16 and 109.8 aggregate at 32 (measured 2026-12-03). Files: logs/strata-ista-l1.csv, logs/strata-ista-sat.csv, reports/research/deepseek-v41/11-strata-ista225-2026-12-04.md
+- **Result (256-token-protocol)** - Same-protocol single-stream at 256 completion tokens: llama.cpp level-1 aggregate 27.8 max / 27.3 mean (measured 2026-12-03) against Strata 55.3 max / 50.8 mean (2026-12-04) = 1.99x max and 1.86x mean; decode-only rates (total time minus TTFT) about 59-70 tok/s for Strata against about 28 for llama.cpp. The 128-token readings understate Strata because its TTFT of 1.0-3.75 s is amortised over half as many tokens.
+- **Verdict** - Partially confirmed; 35.9 tok/s single-stream max = 1.18x llama.cpp's 30.51 (below the 1.5x bar and far below the reported 76.6), and 51.5 aggregate at 32 = 0.47x llama.cpp's 109.8 - the frozen stack wins one or two concurrent streams and loses concurrency
+- **Log**
+  - log: 2026-12-04 @kj - registered
+  - log: 2026-12-04 @kj - result recorded
+  - log: 2026-12-04 @kj - verdict recorded: Partially confirmed
+  - log: 2026-12-04 @kj - result recorded (256-token-protocol)
+  - log: 2026-12-04 @kj - same-protocol reading added: 1.86-1.99x single-stream at 256 tokens, not the 1.18x of the mismatched 128-token pair; verdict stands as Partially confirmed on the 76.6 tok/s claim, with the single-stream gain corrected upward
+
+### E31-H114 xxs-vs-xs
+
+- **Hypothesis** - the IQ2_XXS 2.00 bpw build at --n-cpu-moe 15 will beat the IQ2_XS 2.25 build at --n-cpu-moe 20 by 8-15 percent on single-stream decode, because its expert layers are about 12 percent smaller so more of them fit on the card, while aggregate throughput at 32 requests stays within 5 percent; the publisher's 100.0 percent recovery implies no quality change
+- **Lever** - quantised checkpoint - ISTA IQ2_XXS 2.00 bpw (138.24 GB backbone) against IQ2_XS 2.25 bpw (155.23 GB), same shared IQ4_NL Engram, same llama.cpp build c1d3746, same card, prompts and script
+- **Mechanism** - CPU-resident expert bytes set the decode floor; the 2.25 expert layer is about 3.4 GB against about 3.0 GB at 2.00, so 25 layers fit on the 96 GB card at ncm 15 versus 20 at ncm 20, and the per-token CPU read drops by roughly a third while the card work rises proportionally
+- **Prediction** - Confirmation band - single-stream max 1.08-1.15x the 2.25 build's 30.51 (33.0-35.1 tok/s), aggregate at 32 within 5 percent of 109.8
+- **Acceptance bar** - Confirmed inside the band; refuted outside it; the shared-benchmark quality claim stays the publisher's until a task-level check runs
+- **Result** - 2026-12-04, ncm 15 on one PRO 6000, ready 113 s at default threads and 73 s at -t 16, probes 4 and 2468. Single stream: 128 tokens 32.1 max / 27.3 mean default and 31.7 / 26.5 at -t 16; 256-token sweep level 1 32.0 / 30.6; 512 tokens 33.2 / 32.7 default and 32.2 / 31.7 at -t 16. Aggregate at 32 requests: 115.9 max / 115.1 mean at 256 tokens, 101.7 / 99.1 at 512. VRAM 89,916 MiB after load, 90,146 after the 512 sweep; 248.83 GB on disk.
+- **Verdict** - Partially confirmed; single-stream max 33.2 = 1.088x the 2.25 build's 30.51, inside the 1.08-1.15 band, but the 256-token aggregate 115.9 is 5.6 percent above 109.8, just outside the 5 percent cap
+- **Log**
+  - log: 2026-12-04 @kj - registered
+  - log: 2026-12-04 @kj - result recorded
+  - log: 2026-12-04 @kj - verdict recorded: Partially confirmed
+
+### E31-H115 two-card-layer-split
+
+- **Hypothesis** - because the 155.22 GB backbone fits across the 96 + 72 GB pair, splitting it with -ts 96,72 and moving only a few expert layers to the CPU will lift single-stream decode by 1.25-1.85x (38-57 tok/s per the projection) and the 32-request aggregate by 1.5-2x over the one-card bar, at the cost of the PRO 5000's 8.6 GiB host baseline
+- **Lever** - GPU count - one PRO 6000 at --n-cpu-moe 20 against PRO 6000 + PRO 5000 with -ts 96,72 --n-cpu-moe 6, same checkpoint, prompts, script and -t 16
+- **Mechanism** - CPU-resident expert layers fall from 20 to 6, so the per-token host read drops by about two thirds while the VRAM budget grows from one 90 percent line to two; the PRO 5000 baseline of 8.6 GiB cuts its budget to 60.26 GB and the split boundary fixes its weight share
+- **Prediction** - 38-57 tok/s single-stream maximum, central about 47, and an aggregate above 1.5x the one-card 109.8
+- **Acceptance bar** - Confirmed inside the single-stream band and above the 1.5x aggregate; refuted outside either
+- **Result** - 2026-12-04, -ts 96,72 --n-cpu-moe 6 on PRO 6000 + PRO 5000, ready 174 s, probes 4 and 2468. Single stream at 128 tokens: 23.61 / 40.87 / 40.59 tok/s, max 40.87, mean 35.02, steady rounds 40.73. Saturation at 256 tokens: aggregate max 43.2 / 55.6 / 79.5 / 106.6 / 156.1 / 179.1 at c=1,2,4,8,16,32, mean 159.4 at 32; per-request 41.7 / 27.5 / 19.3 / 12.5 / 9.7 / 5.0; 0 of 192 requests failed; GPU 1 69,596 MiB and GPU 2 70,395 of 73,415 MiB; half-rate c about 3.4. One-card bar: 30.51 max / 25.53 mean and 109.8 aggregate. Files: logs/twogpu-l1.csv, logs/twogpu-sat.csv, reports/research/deepseek-v41/18-twogpu-llamacpp-2026-12-04.md
+- **Verdict** - Confirmed; 40.87 tok/s single-stream max is 1.34x the one-card 30.51 and inside the 38-57 band, and 179.1 aggregate is 1.63x the 109.8 bar inside the 1.5-2x band; GPU 2 finished at 95.9 percent with 3.0 GiB free, and n-cpu-moe below 24 cannot free GPU 2 under this split
+- **Log**
+  - log: 2026-12-04 @kj - registered
+  - log: 2026-12-04 @kj - result recorded
+  - log: 2026-12-04 @kj - verdict recorded: Confirmed
+
+### E31-H116 dspark-drafter-200
+
+- **Hypothesis** - With the DSpark draft model (7,976,914,240 bytes, Q8_0) offloaded and the confidence gate at 0.75, the IQ2_XXS 2.00 build's single-stream mean over three 128-token rounds rises to at least 1.3x its no-draft 27.3 tok/s (35.5 or more), because each target forward verifies several drafted tokens and accepted ones cost no target step
+- **Lever** - draft model on against off - same 2.00 checkpoint, --n-cpu-moe 15, default 32 threads, same prompts and script
+- **Mechanism** - the Q8_0 drafter is 7,607 MiB against about 7,741 MiB free on GPU 1, so it fits only at the edge; the gate at 0.75 skips drafting when the proposal confidence is low, and --spec-draft-n-max 3 caps the proposal
+- **Prediction** - Confirmation band - 128-token mean 35.5 tok/s or more with --spec-draft-p-min 0.75; refuted at 30.0 or below; between the two is a null
+- **Acceptance bar** - Confirmed inside the band; refuted at or below 30.0; the VRAM fit and the acceptance rate the server logs are recorded as costs
+- **Result** - 2026-12-04, 2.00 build at ncm 15, same-card draft offload did not fit (9,443 MiB needed on the PRO 5000), so the drafter ran cross-GPU with -devd CUDA1 -ngld 99, ready 297 s. Single stream 128 tokens: 25.8 max / 21.9 mean ungated, 23.4 / 19.6 with p-min 0.75; 256 tokens 26.4 / 23.8; 512 tokens 24.3 / 24.0; aggregate at 32 requests 89.9 max / 89.4 mean against the no-draft 115.9. Gate raised acceptance to 0.83-0.97 and still lost 2.3 tok/s mean.
+- **Verdict** - Refuted; single-stream mean 21.9 tok/s at 128 tokens, below the 35.5 band and 20 percent under the no-draft 27.3, while the aggregate fell to 89.9 from 115.9
+- **Log**
+  - log: 2026-12-04 @kj - registered
+  - log: 2026-12-04 @kj - result recorded
+  - log: 2026-12-04 @kj - verdict recorded: Refuted
+
+### E31-H117 dspark-drafter-225
+
+- **Hypothesis** - The drafter pays at least as well on the IQ2_XS 2.25 build, where about 17 GB of the card is free, so the whole 7,607 MiB drafter stays on the GPU: its single-stream mean over three 128-token rounds rises from 23.1 to at least 30.0 tok/s with the 0.75 gate, and its 32-request aggregate at 256 tokens does not fall below its no-draft 109.8
+- **Lever** - draft model on against off - same 2.25 checkpoint, --n-cpu-moe 20, default 32 threads, same prompts and script
+- **Mechanism** - the 2.25 build uses about 80.8 GB, leaving room for the full drafter; the 2.00 build fits it only at the edge, so the 2.25 is the cleaner host if VRAM is what decides the draft's speed
+- **Prediction** - Confirmation band - 128-token mean 30.0 tok/s or more with --spec-draft-p-min 0.75; refuted at 25.5 or below; between is a null
+- **Acceptance bar** - Confirmed inside the band; refuted at or below 25.5; the 32-request aggregate from the 256 sweep is recorded as the cost side
+- **Result** - 2026-12-04, 2.25 build at ncm 20, drafter 7,976,914,240 B Q8_0 fully offloaded on GPU 1, ready 395 s. Single stream 128 tokens: 28.4 max / 24.3 mean ungated (71 percent acceptance, mean accepted run 3.14), 25.1 / 21.0 with p-min 0.75, 19.6 / 16.9 with the drafter on the PRO 5000 (83 percent acceptance). 256 tokens 27.1 / 24.8 (cold round) and 29.6 / 29.3 warm; 512 tokens 29.6 / 28.5. Aggregate at 32 requests 68.8 max / 68.5 mean against the no-draft 109.8. VRAM 89,412 MiB with the drafter.
+- **Verdict** - Refuted; single-stream mean 24.3 tok/s at 128 tokens, below the 30.0 band and only 5 percent above the no-draft 23.1, while the 32-request aggregate fell to 68.8 from 109.8
+- **Log**
+  - log: 2026-12-04 @kj - registered
+  - log: 2026-12-04 @kj - result recorded
+  - log: 2026-12-04 @kj - verdict recorded: Refuted
+
+### E31-H118 nightly-ab
+
+- **Hypothesis** - The latest llama.cpp release build serves the 2.00 set at the same speed as c1d3746, because report 12 found no DeepSeek V4.1, Engram, CUDA MoE or decode commit between them
+- **Lever** - engine build - newest published llama.cpp Linux CUDA release against c1d3746; same 2.00 and 2.25 sets, flags, card, prompts and script
+- **Mechanism** - release-to-release drift without a relevant kernel change leaves decode bound by the same CPU expert reads and GPU work
+- **Prediction** - Confirmation band - single-stream mean at 512 tokens within 5 percent of 32.7 tok/s (31.1-34.3) and 512-token aggregate at 32 within 5 percent of 101.7 on the 2.00 set
+- **Acceptance bar** - Confirmed inside both bands; refuted outside either band, in either direction
+- **Result** - 2026-12-05, llama.cpp v1.1.1 (build b12977, commit 1579b02, 20 commits after c1d3746, none on the DeepSeek V4.1 CUDA path) on the RTX PRO 6000 with the c1d3746 flags, prompts and script; 0 failed requests on both sets. 2.00 set (IQ2_XXS, ncm 15): ready 216 s, probes 4 and 2468. Single stream 128 tokens 34.19 max / 23.85 mean (cold round 1 at 3.56, warm 33.79 and 34.19); 512 tokens 33.5 max / 33.0 mean, nominal 33.01, against c1d3746 33.2 / 32.7 (+0.9 percent each). Aggregate at 32 requests at 512 tokens 97.0 max / 95.1 mean from rerun2 against c1d3746 101.7 max / 99.1 mean (-4.6 / -4.0 percent); half-rate point (2, 512) against c1d3746 (4, 512), level 4 per-request 15.81 against a half of 16.50. VRAM 89,916 MiB after load, 90,130 at the end of the sweep. Host load: the vault-extension test sequence (started 15:32Z, 32 busy loops on the 64-core host) depressed the protocol sweep's level-32 rounds (96.3, 73.7, 45.1 aggregate, 15:35-15:48Z, not used) and overlapped rerun2 level 16 round 1 (40.5, 16:27:40-16:29:50Z, not used); rerun2's level-32 rounds (93.4, 94.8, 97.0) ran with no external loops; levels 1-16 come from the protocol sweep (to 15:35:51Z, level 16 rounds 2-3 at 85.1 and 85.0). 2.25 set (IQ2_XS, ncm 20), zero external loops in every sample: ready 626 s, probes 4 and 2468. Single stream 128 tokens 27.40 max / 23.09 mean; 512 tokens 28.0 max / 26.8 mean, nominal 26.75, against c1d3746 25.33 (+5.6 percent). Aggregate at 32 requests 92.2 max / 91.1 mean against c1d3746 83.1 / 82.6 (+11.0 / +10.3 percent); half-rate point (4, 512) against c1d3746 (2, 512), level 4 per-request 13.47 against a half of 13.38. VRAM 80,642 MiB after load, 80,776 at the end of the sweep. Files: logs/nightly200-l1.csv, logs/nightly200-sat512.csv, logs/nightly200-sat512-rerun2.csv, logs/nightly225-l1.csv, logs/nightly225-sat512.csv, tmp/workflows/deepseek-v41-others/nightly.md
+- **Verdict** - Confirmed; 512-token nominal 33.01 tok/s (+0.9 percent on 32.7) and aggregate at 32 97.0 max / 95.1 mean (-4.6 / -4.0 percent on 101.7 / 99.1), both inside the 5 percent bands on the 2.00 set; the level-32 figures come from a rerun with no external busy loops after the vault-extension test sequence depressed the first sweep's level-32 rounds, and levels 1-16 ran unsampled for their last 3.5 minutes beside that sequence's start
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-05 @kj - result recorded
+  - log: 2026-12-05 @kj - verdict recorded: Confirmed
+
+### E31-H119 ik-llamacpp
+
+- **Hypothesis** - ik_llama.cpp with its default V4.1 builder lifts the 2.00 set's single-stream mean at 512 tokens to at least 1.15x llama.cpp's 32.7 tok/s (37.6 or more), because its fused MoE and CPU expert kernels shorten the host-side step that bounds decode with 15 expert layers on the CPU
+- **Lever** - engine - ik_llama.cpp built from source for sm_120 against llama.cpp c1d3746; same 2.00 and 2.25 sets, card, prompts and script
+- **Mechanism** - the CPU-resident expert layers set the decode floor; faster CPU kernels move that floor, GPU work is unchanged
+- **Prediction** - Confirmation band - single-stream mean at 512 tokens 37.6 tok/s or more on the 2.00 set; refuted at 32.7 or below; null between
+- **Acceptance bar** - Confirmed inside the band; refuted at or below 32.7; a failed correctness probe or load is recorded as Blocked
+- **Result** - 2026-12-05, ik_llama.cpp 4c44dea7 (build 5380, CUDA 13.5, sm_120a, AVX-512) on the RTX PRO 6000 under the protocol layout (-c 131072, -np 32, 4096 tokens per slot), routed experts of layers 0-14 (2.00 set) or 0-19 (2.25 set) on the CPU, default V4.1 builder, same prompts and script as the c1d3746 bars; 0 of 3 requests failed on each protocol run. 2.00 set (IQ2_XXS): ready 389 s, probes 4 and 2468. Single stream 128 tokens 4.62 max / 4.05 mean (cold round 1 at 2.93) against c1d3746 32.1 / 27.3 (-85.6 / -85.2 percent), below the 19.1 skip threshold, so the 512-token sweep did not run: the 512-token single-stream mean the prediction names was not measured, and there is no 512-token nominal, no aggregate at 32 and no half-rate point. VRAM 97,398 MiB after load and 97,400 after the run against a request of 110,376 MiB (about 13 GB placed in WSL2 shared system memory); server-side decode 5.30-5.33 tok/s. 2.25 set (IQ2_XS): ready 486 s, probes 4 and 2468; 128 tokens 4.21 max / 3.67 mean against c1d3746 26.8 / 23.1 (-84.3 / -84.1 percent), below the 16.2 threshold; server-side decode 4.73-4.78 tok/s; VRAM 97,420 MiB against a request of 100,379 MiB (about 3 GB in shared system memory). Retry with 21 CPU expert layers (0-20, request 96,910 MiB): ready 790 s, probes 4 and 2468; 128 tokens 12.93 max / 11.32 mean (-51.8 / -51.0 percent), still below 16.2; server-side decode 19.16-19.96 tok/s; VRAM 97,426 MiB after load and 97,428 after the run. Measured cause: ik sizes the DeepSeek V4.1 compressed cache for the full 131072-token context in every slot, 14,337 MiB for 32 slots (14.04 MiB with one slot), which pushes the allocations past the 97,887 MiB card into shared system memory (during decode the GPU shows 100 percent SM and 0 percent memory controller), and every warm request pays a 3.3-3.4 s context-checkpoint restore (3,270.61 ms logged) before decoding. Diagnostic outside the protocol, 2.00 set with -np 1 -c 4096: 35.19 max / 29.59 mean at 128 tokens, warm TTFT 0.14-0.18 s, VRAM 88,654 MiB after load; a V41_SEPARATE=0 rerun under the protocol layout measured 4.54 / 4.03. --swa-compress was not usable: ik refuses it with more than one slot (one failed load). Host load: zero external busy loops in every 10 s sample of the ik200, ik225 and ik225r runs. Files: logs/ik200-l1.csv, logs/ik225-l1.csv, logs/ik225r-l1.csv, logs/ik200np1-l1.csv, logs/ik200v0-l1.csv, tmp/workflows/deepseek-v41-others/ik.md
+- **Result (correction)** - 2026-12-05, corrects three figures of the Result above from logs/ik200.log, logs/ik225.log, logs/ik225r.log and logs/ik200np1.log: the context-checkpoint restore on the six warm requests of the three protocol runs took 3.16-3.35 s (ik200 3,257.72 and 3,308.84 ms, ik225 3,161.21 and 3,351.50 ms, ik225r 3,325.50 and 3,270.61 ms), so 3.2-3.4 s, not 3.3-3.4 s; the 2.25 set request is 78,070.42 + 5,120.00 + 2,852.06 + 14,337.12 = 100,379.60 MiB, so 100,380 MiB, not 100,379; the 14.04 MiB compressed cache was measured with one slot and a 4,096-token context (-np 1 -c 4096), not with one slot alone. Every other figure of the Result stands.
+- **Verdict** - Refuted; under the protocol layout (-c 131072, -np 32) single-stream mean 4.05 tok/s at 128 tokens on the 2.00 set, far below the 32.7 refute line, so the 512-token run was skipped; cause measured: the DSV4 compressed cache sized for the full context in every slot (14,337 MiB) overflows VRAM into WSL2 shared memory, plus a 3.2-3.4 s checkpoint restore per warm request; the one-slot diagnostic outside the protocol (-np 1 -c 4096) reached 35.19 max / 29.59 mean at 128 tokens, also under the 37.6 band
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-05 @kj - result recorded
+  - log: 2026-12-05 @kj - result recorded (correction)
+  - log: 2026-12-05 @kj - verdict recorded: Refuted
+
+### E31-H120 ninfer-iq1m
+
+- **Hypothesis** - NInfer with the WaveCut IQ1_M artifact on one PRO 6000 reaches a single-stream mean of at least 45 tok/s at 512 tokens without a drafter, near the publisher's 50.8 short and 48.3 at 8K, and with its embedded DSpark drafter it passes Strata 2.00's 59.2
+- **Lever** - engine and artifact - NInfer IQ1_M plus its Engram table against Strata 0.2.13 on the ISTA 2.00 set; same card, prompts and script
+- **Mechanism** - the 1.75 bpw backbone keeps more experts resident and NInfer's host expert residency streams the rest; the drafter adds accepted tokens per step
+- **Prediction** - Confirmation band - no-drafter single-stream mean at 512 tokens 45 tok/s or more; refuted at 35 or below; with the drafter, above 59.2 makes it the single-user leader
+- **Acceptance bar** - Confirmed inside the band; refuted at or below 35; a failed load or probe under WSL2 is recorded as Blocked
+- **Result** - 2026-12-05, NInfer ninfer-all master 5e19e3d5 (build-sm120a, ninfer-serve 2026-12-03.2, nvcc 13.2.86) on the RTX PRO 6000 alone, WaveCut IQ1_M backbone (revision 1554e6ca, 125,824,667,392 bytes) with the IQ4_NL Engram table (revision ba212d1c, 110,940,717,396 bytes), both SHA-256 equal to the manifest, --max-context 32768 --expert-residency host --expert-host-mib 109260, same prompts and script as the 2.00-set bars. The artifact is IQ1_M experts with an IQ4_NL Engram table, a different quantization from the ISTA sets; output quality was checked only by the two probes (4 and 2468 on both plans). Plan 1, no drafter, --max-concurrency 32: ready 48 s; single stream 128 tokens 31.62 max / 25.92 mean (cold round 1 at 16.81) against c1d3746 32.1 / 27.3; 512 tokens 32.5 max / 31.4 mean, so 512-token nominal 31.4 against c1d3746 32.7 (-4.0 percent); aggregate at 32 requests 297.1 max / 280.9 mean against c1d3746 101.7; half-rate point (8, 512) against c1d3746 (4, 512), level 8 per-request 21.9 and level 16 12.3 against half 15.7; 0 of 189 requests failed; server-side decode 29.7-32.6 tok/s at level 1. Plan 2, embedded DSpark drafter, --spec dspark --draft-tokens 3 --max-concurrency 8 (the server refuses more than 8 lanes with the drafter): ready 35 s; 128 tokens 63.07 max / 49.38 mean, drafts accepted 71 of 89; 512 tokens 51.6 max / 50.8 mean, nominal 50.8 against Strata 2.00 59.2 (-14.2 percent), drafts accepted 274 of 375 (73.1 percent); aggregate at 32 requests 175.0 max / 171.0 mean with 24 of 96 requests refused with HTTP 429 (per-request mean over the 72 served), peak aggregate 182.6 at level 8; half-rate point (1, 512), level 2 per-request 24.8 against half 25.4, because the drafter serves one decoding request at a time. VRAM 29,014 MiB after load and 71,634 at the end of the 512 sweep (plan 1), 24,928 and 58,972 (plan 2); the expert cache grew without a log line. Against the publisher's RTX PRO 6000 figures: no drafter 50.8 short and 48.3 after 8,086 tokens against 31.4 here (-38.2 percent), DSpark 83.1 and 75.0 against 50.8 (-38.9 percent); drafter speedup 1.62x here against 1.64x published; the 8K-context figure was not measured. Differences: Max-Q Workstation profile at 300 W against 600 W, WSL2 with WDDM and CUDA Graphs off for host experts against native Linux, 1,184 (plan 1) and 491 (plan 2) device expert slots at startup against 11,387 and 10,317 of 15,360 published; --cuda-graph, a fixed --expert-cache-mib and the published --max-context 16384 --max-concurrency 1 variant were not tested. Host load: no sampler ran and the checkpoint records no overlap; the SHA-256 verification finished at 19:40:22, before the plan 1 launch at 19:40:44. Files: logs/ninfer-p1-l1.csv, logs/ninfer-p1-sat512.csv, logs/ninfer-p2-l1.csv, logs/ninfer-p2-sat512.csv, logs/ninfer-p2-reject32.log, tmp/workflows/deepseek-v41-others/ninfer.md
+- **Verdict** - Refuted; NInfer IQ1_M without a drafter decodes one 512-token stream at 31.4 tok/s mean, below the 35 tok/s refute line (-4.0% against llama.cpp c1d3746 2.00's 32.7); with the DSpark drafter 50.8, below Strata 2.00's 59.2; the 297.1 tok/s aggregate at 32 requests, half-rate point (8, 512), is recorded but not recommended under the Star Colonel's 2026-12-05 ruling that 1-bit builds are never recommended
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-05 @kj - result recorded
+  - log: 2026-12-05 @kj - verdict recorded: Refuted
+  - log: 2026-12-06 @kj - 2026-12-06 correction: bit width alone never rules a build out; the IQ1_M recommendation follows its measured quality drop under ACC-DSV-26-BIT-QUALITY (E31-H142), pending
+
+### E31-H121 exl3-tp2
+
+- **Hypothesis** - vLLM with vllm-exl3 serving the diffbot EXL3 3 bpw kit as TP2 on the 96 + 72 GB pair beats the llama.cpp pair: single-stream mean at 512 tokens at least 42 tok/s (1.15x 35.7) and 32-request aggregate at least 141.4
+- **Lever** - engine and layout - tensor parallel over both cards with host-pinned experts against llama.cpp layer split -ts 96,72; same cards, prompts and script
+- **Mechanism** - tensor parallelism runs both cards on every token instead of in sequence; the fill54 plan keeps 54 percent of experts on the GPUs and the rest in pinned host RAM; no P2P, NCCL over host memory
+- **Prediction** - Confirmation band - single-stream mean at 512 tokens 42 tok/s or more and aggregate at 32 141.4 or more; refuted at 35.7 or below single stream; report 12 projected 30 central (20.2-58.2)
+- **Acceptance bar** - Confirmed inside both; refuted at or below 35.7; a failed load on the 72 GB rank or a GPU 2 held by another job is recorded as Blocked
+- **Result** - 2026-12-05, vLLM 0.31.1rc1.dev376+g5555a2d8f with the kit's 12-patch series, vllm-exl3 0.4.2 (d3cfd394), ExLlamaV3 1.4.9, torch 2.13.0+cu130, diffbot EXL3 3 bpw kit (revision df0e545f, 345,571,821,637 B) as TP2 on the RTX PRO 6000 + RTX PRO 5000 (CUDA_VISIBLE_DEVICES=1,2), Gloo backend (VLLM_DIST_BACKEND=gloo, VLLM_DISABLE_PYNCCL=1), NCCL_SHM_DISABLE=1 because the /dev/shm remount to 32G was refused. No measurement: the server never answered a request on any attempt, so single-stream max/mean, the 512-token nominal, the aggregate at 32 and the half-rate point do not exist, and no CSV was written. Plan 1 (fill54, FULL_DECODE_ONLY CUDA graphs, DSpark k=5): try 1 at 20:14 loaded in 2,118 s, then the profile run failed at 20:51 because Triton could not find Python.h (the container restart had removed the /usr/include/python3.12 link; restored); try 2 at 20:53 loaded in 1,209 s, then failed at 21:15:58 with "Failed to initialize the TMA descriptor 999" in the FlashInfer CUTLASS MXFP8 GEMM and an illegal instruction in the next Triton kernel; try 3 at 21:27 with the cudart fix loaded in 1,290 s and passed the MXFP8 GEMM, then both ranks hit an illegal memory access (exllamav3_ext/quant/hadamard.cu 139) in the first EXL3 MoE layer and rank 1 died at 21:51:27; try 4 at 21:54 was stopped after 3 minutes, before the load finished, to fix the embedding hook. Plan 2 (fill46, eager, one sequence, DSpark off) launched at 21:57:57 and was still loading when the orchestrator stopped the run at its 22:00 time limit (processes stopped at 22:02:49) to free the cards for the maximum-performance trials. Three WSL2 root causes, each reproduced in isolation: (1) cudart's cudaGetDriverEntryPointByVersion returns cudaSuccess but never writes driverStatus (cudart 13.0.96 and 13.5.37), so CUTLASS returns error 999 instead of encoding the TMA descriptor; fixed by the LD_PRELOAD shim cudart-status-fix.so; (2) cudaHostRegister(Portable|Mapped) gives a GPU alias that differs from the host address, and vllm-exl3 _uva_alias read the cold-expert rows at the host address; fixed in _uva_alias (alias from cudaHostGetDevicePointer) and in the PYTHONPATH copy of the kit's sitecustomize embedding hook (DS41_EMBED_HOST=1); (3) a Gloo all_reduce cannot be captured in a CUDA graph (cudaErrorStreamCaptureInvalidated) and NCCL 2.29.7 segfaults at the first collective; not fixed, so plan 1 (and plan 3, which also captures graphs) cannot run on this host, and plan 2 (eager, one sequence) cannot measure the 32-request aggregate. VRAM: model load 55.16 GiB on the PRO 6000 rank and 54.68 GiB on the PRO 5000 rank on tries 1-3, Engram table 25.75 GiB per rank in pinned host memory; gate CUDA free 96,126 and 71,244 MiB at 20:13; after the stop nvidia-smi index 1 64 MiB and index 2 9,534 MiB. Host load: no sampler ran and the checkpoint records no overlap; the gate at 20:13 found no llama-server, strata or ninfer-serve process; the acquire log shows the Coder-build download (aria2c under nice 19 and ionice idle, 35 MiB/s average to /home, 21:07:42-21:48:33, logs/acquire-coder.log) overlapping the last 7 minutes of try 2's load and all of try 3's load, and the NAS archive jobs (21:52:17-21:55:52) overlapping try 4; their effect on the load times was not measured. Files: logs/exl3-tp2-plan1-try1.log, logs/exl3-tp2-plan1-try2.log, logs/exl3-tp2-plan1-try3.log, logs/exl3-tp2-plan1-try4.log, logs/exl3-tp2.log (plan 2), tmp/workflows/deepseek-v41-exl3-tp2/serve.md, tmp/workflows/deepseek-v41-exl3-tp2/patches/vllm-exl3-wsl2-uva-alias.diff, tmp/workflows/deepseek-v41-exl3-tp2/patches/sitecustomize-wsl2-embed-alias.diff, tmp/workflows/deepseek-v41-exl3-tp2/cudart-status-fix.c
+- **Result (correction)** - 2026-12-05 correction to the Result above: the Coder-build download (21:07:42-21:48:33, logs/acquire-coder.log) overlapped try 3's model load (21:28:07-21:49:37, 1,290 s, logs/exl3-tp2-plan1-try3.log) for its first 1,226 s, not all of it; the load ran its last 64 s after the download ended. Every other figure stands.
+- **Verdict** - Blocked; vLLM + vllm-exl3 TP2 never answered a request under WSL2 in four plan-1 attempts on 2026-12-05 (loads 2,118 / 1,209 / 1,290 s, then profile-run failures); two WSL2 causes fixed (cudart driverStatus never written; cudaHostRegister GPU alias differs from the host address), one not: a Gloo all-reduce cannot be captured in CUDA graphs and NCCL 2.29.7 segfaults, so plan 1 cannot run on this host; stopped at the orchestrator's 22:00 time limit with no CSV (tmp/workflows/deepseek-v41-exl3-tp2/serve.md)
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-05 @kj - result recorded
+  - log: 2026-12-05 @kj - result recorded (correction)
+  - log: 2026-12-05 @kj - verdict recorded: Blocked
+  - log: 2026-12-05 @kj - Star Colonel declined a retry with plan 2 (eager, one sequence): 'no, too much hassle'; the EXL3 kit may be removed locally once archived
+
+### E31-H122 strata200-two-cards
+
+- **Hypothesis** - Strata 0.2.13 serving the ISTA 2.00 set over the PRO 6000 and the PRO 5000 (--gpu 1,2) raises the 512-token single-stream mean from 59.2 tok/s (one card, report 20) to at least 70 tok/s
+- **Lever** - layout - two cards instead of one; same pack, engine 0.1.59, prompts and script
+- **Mechanism** - on one card 5,632 of 15,744 routed experts (48.4 GB) run on the CPU lane, which served 9.9-20.6 percent of expert reads per request (engine log 2026-12-04); the 72 GB card holds them all, so no token waits on the CPU; the layer hand-off between cards crosses host memory (no P2P under WSL2)
+- **Prediction** - Confirmation band - 512-token single-stream mean 70 tok/s or more; refuted at 62.2 or below (+5 percent over 59.2); between is partial
+- **Acceptance bar** - Confirmed at 70 or more with both probes passing; refuted at 62.2 or below; a load failure or a plan that keeps experts on the CPU lane is recorded as Blocked with the engine's per-card plan lines
+- **Result** - 62.20 mean (57.87 / 64.67 / 64.06), max 64.7; +5.07% over 59.2 and +14.3% over S0 54.4; all 15,744 experts in VRAM, 0 on the CPU lane; probes pass (report 25)
+- **Verdict** - Refuted; 62.20 sits on the 62.2 refute line and below the 70 band
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Refuted
+
+### E31-H123 strata200-tuner
+
+- **Hypothesis** - The Strata engine tuner (--tune quick, then --tune thorough when quick gains) raises the 512-token single-stream mean of the best Strata 2.00 layout by at least 5 percent
+- **Lever** - engine settings chosen by the tuner against the untuned launch of the same layout
+- **Mechanism** - the tuner searches engine settings (prefill chunk, threads, expert placement) on this card and host instead of the built-in profile; untried on this rig
+- **Prediction** - Confirmation band - +5 percent or more on the 512-token single-stream mean; refuted below +2 percent
+- **Acceptance bar** - Confirmed at +5 percent or more; refuted below +2 percent; a tuner run over 30 minutes or one that changes answers (--tune-allow-small) is recorded and not counted
+- **Result** - 67.36 against 67.20, +0.24%; the quick tuner took 356 s, no thorough run, its choices restored away (report 25)
+- **Verdict** - Refuted; +0.24% is below the 2% line
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Refuted
+
+### E31-H124 strata200-parallel-one
+
+- **Hypothesis** - Strata with --parallel 1 raises the 512-token single-stream mean of the best Strata 2.00 layout by at least 3 percent over the engine's default lane count
+- **Lever** - lane count - one request at a time instead of the fitted default
+- **Mechanism** - one lane frees cache memory for experts and removes per-lane bookkeeping from each decode step
+- **Prediction** - Confirmation band - +3 percent or more; refuted below +1 percent
+- **Acceptance bar** - Confirmed at +3 percent or more; refuted below +1 percent; recorded for the single-user workload only
+- **Verdict** - Dropped; Strata decodes one conversation at a time by default ('Off by default: no flag means requests take turns', engine --help; the engine start lines of reports 11, 19 and 20 carry no --parallel), so --parallel 1 is the configuration already measured; the many-user counterpart is E31-H132 (--parallel 8)
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-05 @kj - verdict recorded: Dropped
+  - log: 2026-12-06 @kj - report 25 confirms the drop; --parallel 1 is the measured Strata configuration
+
+### E31-H125 strata200-speed-faster
+
+- **Hypothesis** - Strata --speed faster (5 of 6 routed experts per token) raises the 512-token single-stream mean of the best Strata 2.00 layout by at least 10 percent
+- **Lever** - experts per token - 5 instead of 6; changes answers
+- **Mechanism** - decode time is spent mostly on expert reads; one expert fewer per token removes about one sixth of them
+- **Prediction** - Confirmation band - +10 percent or more; refuted below +5 percent
+- **Acceptance bar** - Confirmed at +10 percent or more; refuted below +5 percent; it changes answers and no publisher quality figure covers it, so it is recorded and never recommended
+- **Result** - 71.18 against 67.20, +5.9%; --speed faster removes a routed expert per token and changes answers, not carried into the sweep (report 25)
+- **Verdict** - Partial; +5.9% above the 5% refute floor and below the 10% band, answer-changing
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Partial
+
+### E31-H126 strata-dspark-share
+
+- **Hypothesis** - Switching the DSpark drafter off lowers the 512-token single-stream mean of the best Strata 2.00 layout by at least 15 percent, so DSpark is part of Strata's lead
+- **Lever** - drafter - --dspark off against the default (DSpark active, block size 5)
+- **Mechanism** - the engine log of 2026-12-04 shows DSpark drafts kept (13 of 18 on one request); each kept draft saves a full decode step
+- **Prediction** - Confirmation band - a loss of 15 percent or more with DSpark off; refuted at a loss below 5 percent
+- **Acceptance bar** - Confirmed at a 15 percent loss or more; refuted below 5 percent; a control run, it informs the speculative-decoding law in the SOTA doc
+- **Result** - DSpark off 48.52 against 67.20, -27.8%; decode-only 48.7 against 73.2; first-token wait 0.04 s from 0.63 s (report 25)
+- **Verdict** - Confirmed; -27.8% with DSpark off
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Confirmed
+
+### E31-H127 ninfer-draft-depth
+
+- **Hypothesis** - On NInfer with the WaveCut IQ1_M build and the DSpark drafter, the best draft-token count among 1 to 5 beats the count of 3 used on 2026-12-05 (50.8 tok/s, report 23) by at least 5 percent on the 512-token single-stream mean
+- **Lever** - --draft-tokens 1, 2, 3, 4, 5 with --spec dspark; all else as plan 2 of report 23
+- **Mechanism** - acceptance was 73.1 percent (274 of 375); each extra draft token adds fewer expected kept tokens while the verification step reads more distinct experts from host memory, so the optimum depends on this rig's expert-read cost
+- **Prediction** - Confirmation band - best count +5 percent or more over 3; refuted when 3 is within 2 percent of the best
+- **Acceptance bar** - Confirmed at +5 percent or more; refuted within 2 percent; the 3-token rerun is the control for drift since 2026-12-05
+- **Result** - depth 1 = 69.27, 2 = 79.51, 3 = 82.34, 4 = 82.21, 5 = 73.62; 3 best; 6 and 8 not run (report 25)
+- **Verdict** - Refuted; depth 5 73.62 is -10.6% against depth 3 82.34
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Refuted
+
+### E31-H128 ninfer-cuda-graphs
+
+- **Hypothesis** - Forcing CUDA graphs in NInfer, if the engine offers a flag for it under WSL2, raises the 512-token single-stream mean of the IQ1_M build by at least 10 percent with and without the drafter
+- **Lever** - CUDA graphs on against the engine's WDDM default (off for host experts)
+- **Mechanism** - the engine log reads 'CUDA Graphs off: host or disk experts decode eagerly under WDDM'; eager launch overhead per layer is one candidate for the 38 percent gap to the publisher's native-Linux figures
+- **Prediction** - Confirmation band - +10 percent or more; refuted below +3 percent
+- **Acceptance bar** - Confirmed at +10 percent or more with both probes passing; refuted below +3 percent; Blocked when no flag exists, the engine refuses it under WSL2, or answers change
+- **Result** - T2 82.34 against N0 44.67, +84.3%; T16 +174% single stream and +44% at 8 over T14; two-card graphs hang (T4, T17) (report 25)
+- **Verdict** - Confirmed; +84.3% single stream on one card
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Confirmed
+
+### E31-H129 ninfer-expert-cache
+
+- **Hypothesis** - A fixed NInfer device expert cache at the largest size the card allows raises the IQ1_M build's 512-token single-stream mean and its 32-request aggregate (297.1 tok/s, report 23) by at least 5 percent each
+- **Lever** - --expert-cache-mib fixed at the maximum against the elastic default
+- **Mechanism** - the elastic cache grew from 8,426 MiB at load to about 42 GB more during the sweep without a log line; a full cache from the start serves more experts from VRAM in every round
+- **Prediction** - Confirmation band - +5 percent or more on both readings; refuted below +2 percent on both
+- **Acceptance bar** - Confirmed when both rise 5 percent or more; refuted when both rise less than 2 percent; partial otherwise
+- **Result** - T1 72,000 MiB refused (needs 75,612 MiB); 70,000 refused (needs 73,612 MiB); free 3.84 GiB after startup, the automatic cache is the maximum (report 25)
+- **Verdict** - Blocked; every fixed cache refused, the smallest needs 73,612 MiB
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Blocked
+
+### E31-H130 ninfer-one-lane
+
+- **Hypothesis** - NInfer with --max-concurrency 1 and the DSpark drafter raises the IQ1_M build's 512-token single-stream mean by at least 3 percent over 8 lanes
+- **Lever** - lane count - 1 against 8 with --spec dspark
+- **Mechanism** - one lane frees lane buffers for the device expert cache and drafter experts
+- **Prediction** - Confirmation band - +3 percent or more; refuted below +1 percent
+- **Acceptance bar** - Confirmed at +3 percent or more; refuted below +1 percent; single-user workload only
+- **Result** - 81.32 against 82.34, -1.2%; cache raised to 3,688 MiB (518 slots), KV cut to 32,768 tokens (report 25)
+- **Verdict** - Refuted; -1.2% on one lane
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Refuted
+
+### E31-H131 llamacpp200-two-cards
+
+- **Hypothesis** - llama.cpp c1d3746 serving the ISTA 2.00 set split over both cards beats the 2.25 pair on steady many-user speed at 512 tokens: per-request mean at 8 requests at least 12.4 tok/s (+10 percent over 11.32) and aggregate at 32 at least 155 tok/s (+10 percent over 141.4, report 19)
+- **Lever** - build on the pair - 2.00 instead of 2.25 with -ts across both cards; flags as report 18
+- **Mechanism** - the 2.00 set is 17.0 GB smaller, so more experts fit in VRAM across the pair; on one card 2.00 led 2.25 on every shared aggregate (report 10)
+- **Prediction** - Confirmation band - both readings +10 percent or more over the 2.25 pair; refuted when both are at or below the 2.25 pair
+- **Acceptance bar** - Confirmed when both clear +10 percent; refuted when both are at or below 11.32 and 141.4; partial otherwise
+- **Result** - 27.63 per request at 8 against 11.32 (+144.1%); 164.6 max / 160.5 mean at 32 against 141.4 / 140.6 (+16.4% / +14.2%) (report 25)
+- **Verdict** - Confirmed; +144.1% per request at 8 and +16.4% aggregate maximum
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Confirmed
+
+### E31-H132 strata200-parallel-eight
+
+- **Hypothesis** - Strata --parallel 8 on the best 2.00 layout gives steady many-user speed at 512 tokens: per-request mean at 8 requests at least 12.4 tok/s with a mean first-token wait at 8 of 2 s or less, against 23.4 tok/s from a queue with a 25.8 s wait (report 20)
+- **Lever** - conversations decoded together - --parallel 8 against the default, where requests take turns (trials T18)
+- **Mechanism** - decoding 8 conversations in one step reads each routed expert once for every conversation that uses it, so per-request speed holds while the queue wait disappears
+- **Prediction** - Confirmation band - per-request mean at 8 of 12.4 tok/s or more and first-token wait at 8 of 2 s or less; refuted when per-request at 8 is below 9.4 (llama.cpp 2.00 one card) or the wait exceeds 5 s
+- **Acceptance bar** - Confirmed inside both; refuted at either bound; partial otherwise
+- **Result** - screen 11.8 per request at 8 with 4.9 s wait; sweep 13.3 and 4.9 s, 28.2 and 0.9 s at 4, 114.4 / 113.9 at 32, half-rate (2, 42.4) (report 25)
+- **Verdict** - Partial; 11.8-13.3 above the 9.4 refute bound and 4.9 s under 5 s, the 12.4 and 2 s pair not met
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Partial
+
+### E31-H133 strata200-dspark-settings
+
+- **Hypothesis** - The best of three Strata DSpark settings - --dspark on instead of auto, block size 3 instead of 5, confidence 0.5 instead of 0.65 - raises the 512-token single-stream mean of the best Strata 2.00 layout by at least 5 percent
+- **Lever** - drafter settings - trials T6, T7, T8, each against the best Strata configuration so far
+- **Mechanism** - the default drafter block and confidence were tuned on the publisher's hardware; on this rig the verify step reads experts at a different cost, which moves the best block size and threshold
+- **Prediction** - Confirmation band - +5 percent or more for the best setting; refuted below +2 percent for all three
+- **Acceptance bar** - Confirmed at +5 percent or more; refuted below +2 percent
+- **Result** - T6 +0.3% (62.41 against 62.20), T7 -2.0% (61.19), T8 +7.7% (67.20 against 62.41) (report 25)
+- **Verdict** - Confirmed; +7.7% for confidence 0.5
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Confirmed
+
+### E31-H134 ninfer200-converted
+
+- **Hypothesis** - NInfer serving the ISTA 2.00 set converted to its own format, with the DSpark drafter and the winning 1.75 levers, decodes one 512-token stream at 65 tok/s or more, 10 percent above Strata 2.00 on one card (59.2, report 20)
+- **Lever** - engine for the 2.00 build - NInfer on the converted set (conversion C0, trial T3) against Strata
+- **Mechanism** - NInfer's elastic device expert cache and fused decode gave the 1.75 build 1.62x with its drafter; the same engine on the 2.00 experts removes the build difference from the comparison
+- **Prediction** - Confirmation band - 65 tok/s or more; refuted at 59.2 or below
+- **Acceptance bar** - Confirmed at 65 or more with both probes passing; refuted at 59.2 or below; Blocked when the conversion fails, the Engram table refuses the converted model, or the disk cannot hold it
+- **Result** - 76.73 (max 77.8, 128-token mean 62.6), +14.2% over the same-day Strata best 67.2; both probes pass; artifact 146.5 GB (report 25)
+- **Verdict** - Confirmed; +14.2% over Strata 2.00
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Confirmed
+
+### E31-H135 ninfer200-many-users
+
+- **Hypothesis** - NInfer serving the converted ISTA 2.00 set without a drafter at 32 lanes beats the llama.cpp 2.25 pair on steady many-user speed at 512 tokens: per-request mean at 8 of 12.4 tok/s or more and aggregate at 32 of 155 tok/s or more
+- **Lever** - engine for the 2.00 build under load - NInfer, --max-concurrency 32, no drafter (trial T13)
+- **Mechanism** - on the 1.75 build NInfer held 21.9 tok/s per request at 8 requests and 297.1 aggregate at 32 (report 23); the 2.00 experts are about 14 percent larger, which costs some cache hits but not the batching
+- **Prediction** - Confirmation band - both readings 10 percent or more above the 2.25 pair (11.32 and 141.4, report 19); refuted when both are at or below them
+- **Acceptance bar** - Confirmed when both clear the band; refuted when both are at or below the pair; partial otherwise; Blocked as ninfer200-converted
+- **Result** - T13's 64,000 MiB cache refused (needs 67,747 MiB); automatic retry refused (needs 3,747 MiB beside 896 MiB growing and 320 MiB reserve, under 4,963 MiB free) (report 25)
+- **Verdict** - Blocked; no many-user launch fits on one card
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Blocked
+
+### E31-H136 ninfer-two-cards
+
+- **Hypothesis** - NInfer expert parallelism over the PRO 6000 and the PRO 5000 raises the best one-card readings of the 1.75 build by at least 10 percent: the 512-token single-stream mean with the drafter and the 32-request aggregate without it
+- **Lever** - layout - --devices 0,1 --tensor-parallel, 54,000 MiB expert cache per card (trials T4, T17)
+- **Mechanism** - each card caches its own share of the routed experts, so about twice as many experts are served from VRAM; without peer access the exchange runs through pinned host memory
+- **Prediction** - Confirmation band - +10 percent or more on both readings; refuted below +3 percent on both
+- **Acceptance bar** - Confirmed when both rise 10 percent or more; refuted when both rise less than 3 percent; Blocked when the engine refuses the layout under WSL2
+- **Result** - T4 and T17 refused 54,000 MiB per card (needs 55,825 / 55,815) and hung with automatic caches under graphs (requested 1,400 / 760, completed 0, 120 s), T17 HTTP 503 (report 25)
+- **Verdict** - Blocked; the two-card graph delivery hang under WSL2
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Blocked
+  - log: 2026-12-07 @kj - Coder IQ2_XXS two-card retry 2026-12-07 (ACC-DSV-28): ninfer-serve 2026-12-03.2 refused both layouts at engine start, 594 ms and 603 ms, before any weights loaded - --devices 0,1 with device experts (DeepSeek-V4.1 runs on one device) and --tensor-parallel --no-cuda-graph with device experts (needs --expert-residency host|disk); no tok/s; the one-card K1 114.05 tok/s at 512 stands (tmp/workflows/decisions/twocard.md)
+
+### E31-H137 ninfer-draft-settings
+
+- **Hypothesis** - The best of NInfer's other drafter settings - --draft-confidence 0.65, --draft-experts 0 or 32, --lookup-ngram - raises the 1.75 build's 512-token single-stream mean by at least 3 percent over the best draft-token count
+- **Lever** - drafter settings other than depth - trials T11, T12 and the lookup and drafter-expert levers the plan lists as available
+- **Mechanism** - a confidence threshold stops weak drafts early; more drafter experts raise acceptance at a read cost; n-gram lookup adds free drafts for repeated text
+- **Prediction** - Confirmation band - +3 percent or more for the best setting; refuted below +1 percent for all
+- **Acceptance bar** - Confirmed at +3 percent or more; refuted below +1 percent
+- **Result** - draft-experts 0 85.50 (+3.8% over T2); confidence 0.65 76.09 (-7.6%); draft-experts 32 79.42 (-7.1% against T12); lookup-ngram refused beside --spec dspark (report 25)
+- **Verdict** - Confirmed; +3.8% from all 128 draft experts on the GPU
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Confirmed
+
+### E31-H138 llamacpp200-pair-dspark
+
+- **Hypothesis** - The DSpark drafter on the llama.cpp 2.00 pair raises the 512-token single-stream mean by at least 5 percent over the pair without it, while the 32-request aggregate falls by less than 10 percent
+- **Lever** - drafter on the pair - DSpark on CUDA0 with its experts on the CPU, n-max 3 (trial T19)
+- **Mechanism** - on one card DSpark added 5 percent to the single stream and cost 20-37 percent of the aggregate (reports 21, 22); with every main-model expert in VRAM the verify step is cheaper
+- **Prediction** - Confirmation band - single stream +5 percent or more and aggregate loss below 10 percent; refuted when the single-stream gain is below 2 percent
+- **Acceptance bar** - Confirmed inside both; refuted below +2 percent single stream; partial otherwise
+- **Result** - 68.05 against 62.07, +9.64% single stream; 111.0 max / 110.5 mean at 32 against 164.6 / 160.5, -32.6% / -31.2% (report 25)
+- **Verdict** - Partial; +9.64% single stream but -32.6% aggregate
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Partial
+
+### E31-H139 ninfer-coder-single
+
+- **Hypothesis** - NInfer serving the WaveCut Coder IQ2_XXS build (ISTA's coding build, 192 of 384 routed experts a layer) with its drafter on the PRO 6000 decodes one 512-token stream at 100 tok/s or more
+- **Lever** - model and placement - the expert-pruned coding build with every expert in VRAM, so CUDA graphs stay on under WSL2, against the full builds with host experts
+- **Mechanism** - with every expert on the card no decode step waits on host memory or eager launches; the publisher reports 173.4-175.9 tok/s with its drafter on a 600 W RTX PRO 6000 for a 256-token code answer (WaveCut model card, via trials.md); this rig ran NInfer about 38 percent below the publisher with host experts (report 23)
+- **Prediction** - Confirmation band - 512-token single-stream mean 100 tok/s or more; refuted below 80 tok/s
+- **Acceptance bar** - Confirmed at 100 or more with both probes passing; refuted below 80; partial between; it is a different, expert-pruned model, so no quality claim for the full model carries over
+- **Result** - 114.05 tok/s mean at 512 tokens (max 115.43, 128-token mean 109.67, decode-only 114.86), K1, DSpark 5 drafts, every expert on the card; both probes pass; depth 4 -0.4%, depth 6 refused (report 25)
+- **Verdict** - Confirmed; 114.05 tok/s at 512 tokens against the 100 target with both probes passing
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Confirmed
+
+### E31-H140 ninfer-coder-many
+
+- **Hypothesis** - NInfer serving the WaveCut Coder IQ2_XXS build without a drafter at 32 lanes, every expert in VRAM, gives steady many-user speed at 512 tokens of at least 40 tok/s per request at 8 requests and 450 tok/s aggregate at 32
+- **Lever** - model and placement - the coding build with every expert on the card, --max-concurrency 32, no drafter
+- **Mechanism** - batched decode reads each expert once per step for every request that uses it, and with no host experts the step cost no longer grows with the number of distinct experts touched
+- **Prediction** - Confirmation band - per-request mean at 8 of 40 tok/s or more and aggregate at 32 of 450 or more; refuted when both are at or below NInfer 1.75 (21.9 and 297.1, report 23)
+- **Acceptance bar** - Confirmed inside both; refuted at or below both; partial otherwise
+- **Result** - 28.80 per request at 8 (wait 0.122 s), 291.9 mean / 299.4 max at 32, 189 of 189 served; 72% and 65% of the 40 and 450 bars (report 25)
+- **Verdict** - Partial; 28.80 and 291.9 are 72% and 65% of the 40 and 450 bars
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Partial
+
+### E31-H141 ninfer200-stq-drafter
+
+- **Hypothesis** - Converting the ISTA 2.00 set with the beamster STQ drafter instead of the Unsloth DSpark Q8_0 drafter raises the converted build's 512-token single-stream mean by at least 3 percent
+- **Lever** - drafter for the converted 2.00 set - STQ (3.58 GiB on the card) against Unsloth DSpark Q8_0 (7.4 GiB)
+- **Mechanism** - the smaller drafter leaves about 5 GiB more VRAM for the expert cache; the publisher reports STQ acceptance within 1 percent of the larger drafter and speed from -6 to +4 percent per request (via trials.md)
+- **Prediction** - Confirmation band - +3 percent or more; refuted below +1 percent
+- **Acceptance bar** - Confirmed at +3 percent or more; refuted below +1 percent; Blocked when the converter has no STQ drafter component
+- **Result** - 71.59 against 76.73, -6.7%; cache 3,822 against 3,984 MiB; acceptance 72.4% from 75.7%; prompt chunk halved to 512 (report 25)
+- **Verdict** - Refuted; -6.7% against the Unsloth drafter
+- **Log**
+  - log: 2026-12-05 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Refuted
+
+### E31-H142 ninfer-iq1m-quality
+
+- **Hypothesis** - NInfer on the WaveCut IQ1_M 1-bit artifact answers a fixed exact-answer question set within 5 percentage points of the hosted DeepSeek API, the full-precision reference, so its 297.1 tok/s aggregate at 32 requests can be recommended for many users on measured quality, not bit width
+- **Lever** - model precision - the 1-bit NInfer artifact against the hosted full-precision API; same items, temperature 0, default reasoning; the ISTA 2.00 build on Strata is the 2-bit rung
+- **Mechanism** - 1-bit expert weights add quantization error at every MoE layer; the error shows as wrong exact answers on arithmetic and short reasoning items, and the size of the drop decides whether the speed advantage is usable
+- **Prediction** - Confirmation band - accuracy within 5 percentage points of the hosted API on 60 items; refuted at 15 points or more below; null between
+- **Acceptance bar** - Confirmed inside the band; refuted at 15 points or more; null between. The Star Colonel sets the final acceptable drop
+- **Result** - IQ1_M 60/60 = 100.0% against the hosted reference 60/60 = 100.0%, 0.0 points below; ISTA 2.00 converted 60/60 and Coder IQ2_XXS 60/60; the 100% reference ceiling cannot resolve drops under about 5 points (report 27)
+- **Verdict** - Confirmed; 0.0 points below the hosted reference on 60 items
+- **Log**
+  - log: 2026-12-06 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Confirmed
+  - log: 2026-12-06 @kj - ceiling caveat: the hosted reference scores 60 of 60, so the set cannot resolve a drop smaller than about 5 points; the Coder build answered 60 of 60 too
+
+### E31-H143 deepseek-vs-qwen
+
+- **Hypothesis** - The best served DeepSeek V4.1 Flash build beats Qwen3.8-Flash-Next and Qwen 4 on the public benchmark scores the Star Colonel uses, and keeps a single-stream mean near the 100 tok/s comfort target, so DeepSeek stays the served default
+- **Lever** - model choice - public benchmark scores plus the measured on-rig speeds for DeepSeek V4.1 Flash, Qwen3.8-Flash-Next (architecture Qwen4Exp) and Qwen 4 if a distinct release exists
+- **Mechanism** - public benchmark accuracy measures capability; the comfort rule measures whether that capability is usable at the achieved speed; a model that leads both stays
+- **Prediction** - Confirmation band - DeepSeek benchmark average at least equal to Qwen3.8-Flash-Next and Qwen 4, with a single-stream mean of 59 tok/s or more (the current best); refuted when either Qwen model leads the average; null while Qwen 4 data is unavailable
+- **Acceptance bar** - Confirmed when DeepSeek leads both on the public average and the speed satisfies the Star Colonel; refuted when either Qwen leads; null when Qwen 4 data is unavailable
+- **Result** - DeepSeek V4.1 Flash leads Qwen3.8-Flash-Next, the Qwen4Exp model, on both published averages: AA Intelligence Index v5.0.2 32 against 28 and LiveBench Overall 81.11 against 76.19, and on all seven AA v5.0.2 sub-benchmarks (HLE 43.3 vs 38.0, AA-LCR 82.7 vs 79.7, SciCode 55.9 vs 50.6, TB 4.0 33.8 vs 25.3, TB 4.1 32.3 vs 24.2, FrontierCode 2.0 28.2 vs 27.1, MMMU-Pro 81 vs 79); GLM-5.3 full ties the AA composite at 32. On-rig speed: DeepSeek 59.2 one card and 67.2 two cards at 512 tokens; Qwen3.8's fastest measured decode is 187.1 tok/s at 100 tokens with no 512-token measurement, so the speed rows are not like-for-like. No distinct Qwen 4 model exists in the saved data. Report reports/research/public-benchmarks/model-choice-2026-12-06.md, verifier PASS 331 numbers.
+- **Verdict** - Confirmed on the benchmark criterion for Qwen3.8-Flash-Next (Qwen4Exp) and null for a distinct Qwen 4 release, which has no data; the satisfactory tok/s threshold is the Star Colonel's to set, so ACC-DSV-27 stays open
+- **Log**
+  - log: 2026-12-06 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Confirmed
+  - log: 2026-12-06 @kj - Star Colonel clarified 2026-12-06 that the comparison means DeepSeek at 1.xx-bit quantization; the Confirmed verdict covers the full-precision models only, and the quantized reading uses E31-H142's measured accuracy drop plus the 4-point AA lead over Qwen3.8-Flash-Next
+  - log: 2026-12-07 @kj - Star Colonel tie rule 2026-12-07: when the fixed local quality set ties, the public full-precision lead decides; the 60/60 tie (report 28) goes to DeepSeek on AA 32 vs 28 and LiveBench 81.11 vs 76.19, DeepSeek V4.1 Flash stays the served model, and ACC-DSV-27 closed on this rule
+
+### E31-H144 ninfer-175-single-stream
+
+- **Hypothesis** - NInfer on the WaveCut IQ1_M 1.75 build with its DSpark drafter and CUDA graphs lifts the single-user single-stream mean at 512 tokens from 50.8 to 60 tok/s or more on one PRO 6000, so the 1.xx build is usable for one user without a second stream
+- **Lever** - engine settings - draft depth, CUDA graphs, expert cache on the 1.75 NInfer artifact; one PRO 6000; level 1 at 512 tokens, three rounds
+- **Mechanism** - speculative decoding shortens the per-token host step and CUDA graphs remove launch overhead, so the single-stream decode rate rises toward the comfort target
+- **Prediction** - Confirmation band - 512-token level-1 mean 60 tok/s or more; refuted at 52 or below; null between
+- **Acceptance bar** - Confirmed inside the band; refuted at 52 or below; null between. The comfort target remains 100 tok/s
+- **Result** - T12 85.50 mean at 512 tokens (max 87.1), T2 82.34 with graphs, N0 control 44.67; above the 60 tok/s band (report 25)
+- **Verdict** - Confirmed; 85.50 against the 60 tok/s band and the 52 refute line
+- **Log**
+  - log: 2026-12-06 @kj - registered
+  - log: 2026-12-06 @kj - result recorded
+  - log: 2026-12-06 @kj - verdict recorded: Confirmed
+
+### E31-H145 iq1m-vs-base-agentic
+
+- **Hypothesis** - The WaveCut IQ1_M 1.75-bit build's agentic task pass rate is within 10 percentage points of the full-precision DeepSeek V4.1 Flash, served as the hosted deepseek-flash, on the same Harbor task set and agent scaffold, so quantization does not break agentic work
+- **Lever** - model precision - the 1.75-bit NInfer build against the hosted full-precision base; same Harbor tasks, same agent scaffold, temperature 0
+- **Mechanism** - agentic tasks chain many tool calls and long contexts, so quantization errors compound across steps and the pass-rate gap can grow beyond the single-answer gap measured by the 60-item set
+- **Prediction** - Confirmation band - pass-rate gap 10 percentage points or less; refuted at 25 or more; null between. The task set and scaffold are fixed before the first run
+- **Acceptance bar** - Confirmed inside the band; refuted at 25 points or more; null between
+- **Result** - Local WaveCut IQ1_M 1.75 (NInfer 2026-12-03.2, Setup 15 at 262,144 context, one lane, RTX PRO 6000): jupyterlab-hello-anim r1-r8 passed 8/8 = 100% (reward 1 and 6/6 verifier checks on every run; 0 infrastructure failures, 0 retries, 0 reward-0 runs; Harbor wall median 386 s, range 330-558 s, cap 3,600 s); hosted arm dropped with no trial; gap (hosted minus local) <= 0 pp for any hosted result; resolution 100/8 = 12.5 points per run; 8/8 is compatible with a true local pass rate down to 68.8% (one-sided 95% Clopper-Pearson); report 29
+- **Verdict** - Confirmed; pass-rate gap <= 0 pp bound (local 8/8 on one task, hosted arm dropped), inside the 10-point band
+- **Log**
+  - log: 2026-12-06 @kj - registered
+  - log: 2026-12-07 @kj - design fixed before the first trial, amendment: Terminal-Bench 2.0 tasks fail the offline oracle (their verifiers install pytest or uv from the internet; 0 of 6 screened, hello-anim 1), so the fallback runs jupyterlab-hello-anim 8 times per arm (r1-r8) at each endpoint's default sampling instead of temperature 0; scaffold DeepSeek Harness 0.1.5-rc.1 headless with goal rounds (qbench_agent.py --agent dsh, patched tarball), max_tokens 65,536, context window 262,144, model id deepseek-flash, no reasoning effort sent (both endpoints default high); caps agent 3,600 s per trial, verifier 1,200 s; sandbox internal Docker network hb-e31-offline with a forwarder to openai_relay.py on 10.230.6.3; local NInfer 2026-12-03.2 WaveCut IQ1_M 1.75 (Setup 15, 262,144 context, one lane) on the RTX PRO 6000 via relay port 8092; hosted api.deepseek.com deepseek-flash via relay port 8091, key added on the host; local tool-call probe passes; hosted tool-call probe returns HTTP 402 insufficient balance (account -0.02 USD, rerun 16:33), so the hosted arm waits for a top-up
+  - log: 2026-12-07 @kj - amendment: hosted arm dropped by the Star Colonel 2026-12-07 18:26 CET; the hosted tool-call probe returned HTTP 402 insufficient balance (16:31, 16:33, 16:35; account -0.02 USD), so no hosted trial ran; the local arm passed 8 of 8 runs, so the gap (hosted pass rate minus local pass rate) is at most 0 pp for any hosted result and the registered band cannot change; the verdict is scored from that bound
+  - log: 2026-12-07 @kj - result recorded
+  - log: 2026-12-07 @kj - verdict recorded: Confirmed
+  - log: 2026-12-07 @kj - correction: the hosted tool-call probe HTTP 402 times in the 18:26 amendment are 16:11, 16:23, 16:33 and 16:35 (logs/e31-h145-relay-hosted.jsonl); no probe ran at 16:31; found by the E31-H145 verify stage

@@ -1,8 +1,22 @@
 # gpu-benchmark - project instructions
 
+## Model downloads and NAS access
+
+The NAS archive exists so we do not download the same model from the internet twice. Check `/mnt/nas-shared/models/<org>--<name>/` and its sidecar first. If the revision is there, copy it to the local NVMe cache and serve from the local copy; do not download it. Download only a checkpoint the archive lacks, and archive it to the NAS afterwards.
+
+Never access the NAS over SSH. Every read and every write goes through the shared volume `/mnt/nas-shared`.
+
 ## No Claude Code sessions in other folders
 
 Do not start Claude Code sessions outside the current session: no `claude`, `claude -p` or launcher run (`.claude/skills/my-gpu/scripts/claude-*.sh` included) from a subfolder, `tmp/` or a scratch folder. Every such run leaves a session folder under `~/.claude/projects/<encoded folder>/` that the Star Colonel has to remove by hand.
 
 - **Delegate inside this session** - run multi-step or long work as a dynamic workflow (the `Workflow` tool) or as `Agent` subagents; both stay tied to this session
 - **A test that needs a real Claude Code client** (for example checking a local-model launcher) - ask first, name the folder it will run in, and delete its `~/.claude/projects/<encoded folder>/` afterwards
+
+## Recipes
+
+- A recipe is the state of the art for one model on this workstation: the best setup measured here for each workload, and every other setup measured here with its numbers and a status (winner, recorded, not recommended). A publisher's number from other hardware is context, never the state of the art
+- One file per model in `docs/recipes/models/`, every file in the format of `docs/recipes/TEMPLATE.md`; the parts that serve every model (toolchain, llama.cpp build, Claude Code launcher, speculative decoding) live in `docs/recipes/shared/`
+- Experiments run against the current recipe: each hypothesis names the recipe setup it tries to beat, that setup is the control, and its result updates the recipe - a win replaces the winner, a loss goes under "Tested, no gain"
+- `docs/quantized-inference-sota.md` is the one cross-model document: it helps choose a model for a job on this rig, keeps the benchmarks and the performance results with every number copied from the recipes, and the rules that hold across models
+- Edit recipes only in `docs/recipes/`; the my-gpu skill gets exact copies through `/export-as-skill`

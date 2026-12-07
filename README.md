@@ -1,6 +1,6 @@
 # stellars-tech-workbench-gpu-inference
 
-Hypothesis-driven research workbench for making quantized transformer inference truly faster on the lab's workstation GPUs - RTX PRO 4000 Blackwell (24 GB, sm_120), RTX PRO 6000 Blackwell Max-Q (96 GB, sm_120), RTX 5000 Ada (32 GB, sm_89). 105 hypotheses across 29 rounds, every one with a pre-registered prediction and a recorded verdict.
+Hypothesis-driven research workbench for making quantized transformer inference truly faster on the lab's workstation GPUs - RTX PRO 4000 Blackwell (24 GB, sm_120), RTX PRO 6000 Blackwell Max-Q (96 GB, sm_120), RTX 5000 Ada (32 GB, sm_89). 145 hypotheses across 31 rounds, every one with a pre-registered prediction and a recorded verdict.
 
 ## Findings in one paragraph
 
@@ -12,7 +12,7 @@ Copier-data-science structure, with the benchmark harness under `src/`:
 
 - `src/gpu_inference/` - installable package; `config.py` exposes project paths (`PROJ_ROOT`, `DATA_DIR`, `MODELS_DIR`, ...)
 - `src/scripts/` - the benchmark harness: `qbench_*.py` workers, one regime each (`qbench_worker` encoders, `qbench_decoder`, `qbench_vllm`, `qbench_llamaserver` concurrent HTTP load, `qbench_sage` quantized attention, `qbench_trt`, `qbench_alt` gemlite/bnb/torchao-MX, `qbench_accuracy` retrieval guardrail), the `run_matrix.py` orchestrator (one subprocess per config, GPU pinned by UUID), and the per-hypothesis `run_*.sh` drivers (E23+)
-- `docs/` - canonical SOTA design doc, canonical experiments log (append-only), `recipes/` (r0-r13 copy-paste recipes, incl. the llama.cpp build, Claude Code against a local model and Strata)
+- `docs/` - canonical SOTA design doc, canonical experiments log (append-only), `recipes/` (one recipe per model in `models/`, the shared parts in `shared/`, each in the format of `recipes/TEMPLATE.md`)
 - `configs/` - matrix config lists (JSON), one per round
 - `reports/results/` - measured JSON, one file per config; `logs/` - run logs
 - `notebooks/` - motivating benchmark and analysis notebooks
@@ -25,8 +25,8 @@ Build tooling is standard copier-data-science - `pyproject.toml` (installable `g
 
 ## Running
 
-Run from the project root. Each worker is standalone: set `CUDA_DEVICE_ORDER=PCI_BUS_ID` + `CUDA_VISIBLE_DEVICES=<idx>`, then `python src/scripts/qbench_<regime>.py --out reports/results/<name>.json`. `python src/scripts/run_matrix.py --configs configs/<round>.json` drives per-GPU config lists in subprocess isolation; the `src/scripts/run_*.sh` drivers reproduce individual hypotheses. The serving stacks (vLLM, llama.cpp, TensorRT) need the pip-CUDA + conda-gcc toolchain described in [docs/recipes/r9-llamacpp-build-recipe.md](docs/recipes/r9-llamacpp-build-recipe.md) - the host has no system compiler.
+Run from the project root. Each worker is standalone: set `CUDA_DEVICE_ORDER=PCI_BUS_ID` + `CUDA_VISIBLE_DEVICES=<idx>`, then `python src/scripts/qbench_<regime>.py --out reports/results/<name>.json`. `python src/scripts/run_matrix.py --configs configs/<round>.json` drives per-GPU config lists in subprocess isolation; the `src/scripts/run_*.sh` drivers reproduce individual hypotheses. The serving stacks (vLLM, llama.cpp, TensorRT) need the pip-CUDA + conda-gcc toolchain described in [docs/recipes/shared/llamacpp-build.md](docs/recipes/shared/llamacpp-build.md) - the host has no system compiler.
 
 ## Skill export
 
-The findings ship as the `my-gpu` Claude Code skill. `/export-as-skill` (`.claude/commands/export-as-skill.md`) scans the canonical docs and regenerates the skill from whatever they contain - it is findings-free and repeatable after every research round. The skill is written locally to `.claude/skills/my-gpu/` (checkpointed with the research that produced it) and synced to `~/.claude/skills/my-gpu/`; the canonical docs are copied verbatim into its `references/`. Its `scripts/` holds the launchers that run Claude Code on a locally served model (`claude-qwen38.sh`, recipe r12).
+The findings ship as the `my-gpu` Claude Code skill. `/export-as-skill` (`.claude/commands/export-as-skill.md`) scans the canonical docs and regenerates the skill from whatever they contain - it is findings-free and repeatable after every research round. The skill is written locally to `.claude/skills/my-gpu/` (checkpointed with the research that produced it) and synced to `~/.claude/skills/my-gpu/`; the canonical docs are copied verbatim into its `references/`, and `references/recipes/` is an exact copy of `docs/recipes/`. Its `scripts/` holds the launchers that run Claude Code on a locally served model (`claude-qwen38.sh`, shared recipe [docs/recipes/shared/claude-code-launcher.md](docs/recipes/shared/claude-code-launcher.md)).

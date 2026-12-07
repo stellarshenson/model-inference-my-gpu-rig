@@ -4,7 +4,7 @@ A repeatable benchmark in which a locally served model, driven headlessly by the
 
 ## Scope
 
-- **In** - one Harbor task, one agent, any OpenAI-compatible endpoint; first system under test is Qwen3.8-Flash-Next on vLLM ([`../recipes/r10-qwen38-flash-next-vllm.md`](../recipes/r10-qwen38-flash-next-vllm.md))
+- **In** - one Harbor task, one agent, any OpenAI-compatible endpoint; first system under test is Qwen3.8-Flash-Next on vLLM ([`../recipes/models/qwen38-flash-next.md`](../recipes/models/qwen38-flash-next.md))
 - **Out** - multi-task suites, human-in-the-loop use, visual review of the animation, running the Meta-Harness search loop itself
 - **Baseline** - the single-shot benchmark [`qbench_codegen.py`](../../src/scripts/qbench_codegen.py) (`make bench_codegen`): same frozen prompts, no tools, files printed in one response
 

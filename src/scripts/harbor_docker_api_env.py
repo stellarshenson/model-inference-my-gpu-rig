@@ -26,6 +26,9 @@ from harbor.models.environment_type import EnvironmentType
 from harbor.models.trial.paths import EnvironmentPaths
 
 SOCKET = os.environ.get("DOCKER_HOST", "unix:///var/run/docker.sock").removeprefix("unix://")
+# Task containers on the default per-user bridge have internet access since 2026-12; HARBOR_DOCKER_NETWORK names an
+# internal network (no internet) for offline trials, e.g. hb-e31-offline with a forwarder to the workstation (E31-H145)
+NETWORK = ["--network", os.environ["HARBOR_DOCKER_NETWORK"]] if os.environ.get("HARBOR_DOCKER_NETWORK") else []
 
 
 class _UnixConnection(http.client.HTTPConnection):
@@ -98,8 +101,9 @@ class DockerApiEnvironment(BaseEnvironment):
         image = _sanitize_docker_image_name(f"hb__{self.environment_name}")
         # The classic builder reuses its layer cache, so building on every trial costs seconds after the first
         await self._docker("build", "-t", image, str(self.environment_dir))
+        # the proxy reserves names that match its platform containers (jupyterlab-*), so every trial name gets a prefix
         self._id = (await self._docker(
-            "run", "-d", "--name", _sanitize_docker_image_name(self.session_id), "--cpus", str(self.task_env_config.cpus),
+            "run", "-d", "--name", "hb-" + _sanitize_docker_image_name(self.session_id), *NETWORK, "--cpus", str(self.task_env_config.cpus),
             "--memory", f"{self.task_env_config.memory_mb}m", image, "sh", "-c", "sleep infinity")).strip()
         dirs = f"{EnvironmentPaths.agent_dir} {EnvironmentPaths.verifier_dir} {EnvironmentPaths.artifacts_dir}"
         await self.exec(f"mkdir -p {dirs} && chmod 777 {dirs}", user="root")

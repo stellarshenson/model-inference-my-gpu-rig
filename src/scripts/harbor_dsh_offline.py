@@ -16,6 +16,7 @@ tarball is kept as dsh-0.1.5-rc.1-offline-stock.tgz), and run() appends a create
 Select with: harbor run --agent-import-path harbor_dsh_offline:OfflineDeepSeekHarness -m <model> --ak base_url=<url>/v1
 """
 import json
+import os
 import shlex
 from pathlib import Path
 
@@ -63,7 +64,8 @@ class OfflineDeepSeekHarness(BaseInstalledAgent):
                 "above\" and max_goal_rounds 200. Leave the goal active while work remains; mark it complete only after "
                 "a fresh jlpm build has exited 0.")
         env = {"DSH_HOME": "/logs/agent/dsh-home", "DSH_PERMISSION_MODE": "danger-full-access",
-               "DSH_TELEMETRY_MODE": "DISABLED", "VLLM_API_KEY": "local"}
+               # RELAY_TOKEN (host env, E31-H145): the token openai_relay.py requires; read here so it stays out of job files
+               "DSH_TELEMETRY_MODE": "DISABLED", "VLLM_API_KEY": os.environ.get("RELAY_TOKEN", "local")}
         await self.exec_as_agent(environment, env=env, cwd="/app", command=(
             f"mkdir -p /logs/agent/dsh-home; {PREFIX}/node_modules/.bin/dsh --profile headless --patch {PATCH} "
             f"{shlex.quote(task)} > /logs/agent/dsh.stdout 2> /logs/agent/dsh.stderr; echo $? > /logs/agent/dsh.exit"))

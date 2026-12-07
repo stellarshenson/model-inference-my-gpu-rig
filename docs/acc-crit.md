@@ -7,6 +7,7 @@ Acceptance criteria for the gpu-benchmark project.
 ## Authors
 
 - `@kj` Konrad Jelen
+- `@cc` Claude Code
 
 ## Serving `SERVE`
 
@@ -19,21 +20,24 @@ The inference engine, its endpoint and the model it serves
   - mechanism: 2026-09-02T08:04:00Z @kj vLLM nightly 0.28.1rc1.dev284+gc00091e02 patched with PR 54129 is the only vLLM that can do this - main registers Qwen4Exp but ships no PLE offload, and without offload the checkpoint exceeds the card; SGLang main has no qwen4_exp model file at all, so it is not a candidate
   - log: 2026-09-02T08:04:00Z @kj added
   - log: 2026-09-13T10:34:13Z @kj closed
-- [ ] `ACC-SERVE-2` **Weights are 4-bit quantized** - HIGH; the served checkpoint is a 4-bit quantization of Qwen3.8-Flash-Next, not fp8 or bf16
+- [x] `ACC-SERVE-2` **Weights are 4-bit quantized** - HIGH; the served checkpoint is a 4-bit quantization of Qwen3.8-Flash-Next, not fp8 or bf16
+  - evidence: 2026-09-15 FreeToken run, logs/e30-freetoken-serve.log:2,18 and recipe r11: served checkpoint 7b719225242aacd3dbd3f9407468c2ee9a9d2594 has quantization_config quant_method=modelopt quant_algo=NVFP4 4-bit float group size 16; MoE experts nvfp4 via triton
   - test: read the served model's quantization config and assert a 4-bit scheme (NVFP4 or a Q4-class GGUF)
   - test-tags: FUNCTIONAL
   - mechanism: 2026-09-02T08:04:18Z @kj the bf16 release is 335 GiB against 119.5 GiB of total VRAM, so 4-bit is the capacity enabler rather than a speed choice; the per-layer-embedding table is the exception and may sit at FP8, since PR 53899 states NVFP4 PLE is not supported for offload
   - log: 2026-09-02T08:04:18Z @kj added
+  - log: 2026-12-03T11:43:40Z @kj closed: closed on the 2026-09-15 FreeToken run
 
 ## Context window `CTX`
 
 The usable context length and how it is reached
 
-- [ ] `ACC-CTX-3` **Native 262,144-token context without RoPE scaling** - HIGH; the endpoint accepts a 262,144-token request and no YaRN or other RoPE scaling is configured
+- [-] `ACC-CTX-3` **Native 262,144-token context without RoPE scaling** - HIGH; the endpoint accepts a 262,144-token request and no YaRN or other RoPE scaling is configured
   - test: start the server with the native window and assert max_model_len is 262144 and rope_type is not yarn
   - test-tags: FUNCTIONAL
   - mechanism: 2026-09-02T08:04:18Z @kj the model card warns that all open-source frameworks implement static YaRN, so a scaling factor set for long contexts degrades shorter ones; the user chose the stock window, so scaling stays off
   - log: 2026-09-02T08:04:18Z @kj added
+  - log: 2026-12-04T02:19:51Z @kj rejected: Star Colonel's decision 2026-12-04: DeepSeek first, Qwen out for now; no full 262,144-token request is planned. Reopen when Qwen returns to scope.
 
 ## Capacity `CAP`
 
@@ -51,14 +55,203 @@ How the model is made to fit the available VRAM
 
 Throughput and latency for the intended single-user workload
 
-- [ ] `ACC-PERF-5` **Single-stream decode stays in the reported band** - MEDIUM; batch-1 decode reaches at least 60 tok/s at the native window with the embedding table off-card
+- [x] `ACC-PERF-5` **Single-stream decode stays in the reported band** - MEDIUM; batch-1 decode reaches at least 60 tok/s at the native window with the embedding table off-card
+  - evidence: 2026-09-15 FreeToken run, logs/e30-freetoken-serve.log:145-146 and recipe r11:29: batch-1 decode 87.2 tok/s median over three 4,096-token outputs at ~4.2k context on the server configured at the native 262,144 window
   - test: run a single-stream generation of 128 tokens and report tok/s, comparing against the fully-resident case where it fits
   - test-tags: FUNCTIONAL
   - mechanism: 2026-09-02T08:05:21Z @kj the per-layer-embedding table is an embedding lookup, so offloading it costs tens of KB per token rather than whole expert matrices, and third-party runs on this same card measured 87.3 tok/s mmapped against ~87 resident; only 6B of 125B parameters are active per token
   - log: 2026-09-02T08:05:21Z @kj added
-- [ ] `ACC-PERF-6` **Server is tuned for one user, not for throughput** - MEDIUM; prefix caching is on and concurrency limits are set for a single stream rather than for aggregate throughput
+  - log: 2026-12-03T11:43:47Z @kj closed: closed on the 2026-09-15 FreeToken run
+- [x] `ACC-PERF-6` **Server is tuned for one user, not for throughput** - MEDIUM; prefix caching is on and concurrency limits are set for a single stream rather than for aggregate throughput
+  - evidence: 2026-09-15 FreeToken run, logs/e30-freetoken-serve.log:2,14 and recipe r11:32: radix prefix caching on (resolved cache_type hybrid_radix), max_running_req=4, 98.4% of 7.67M prompt tokens served from the cache
   - test: inspect the launch flags and assert prefix caching enabled and a low max concurrent sequence count
   - test-tags: MANUAL
   - mechanism: 2026-09-02T08:05:21Z @kj the campaign's law is that batching is the first-order throughput lever and irrelevant to one user, while prefix caching gives 4.26x wall-clock and 12.5x lower time-to-first-token on shared prefixes; MTP speculative decoding is the natural single-user lever but is reported to fail startup at the full 262,144 window
   - log: 2026-09-02T08:05:21Z @kj added
+  - log: 2026-12-03T11:43:47Z @kj closed: closed on the 2026-09-15 FreeToken run
+
+## DeepSeek V4.1 `DSV`
+
+Serving DeepSeek V4.1 Flash-1017 on this workstation
+
+- log: 2026-12-03T10:55:41Z @kj category created
+
+- [x] `ACC-DSV-7-RESEARCH-NOTE` **Dated research revision names llama.cpp, Strata and SGLang status** - HIGH; The research note carries a 2026-12-03 revision with the status of llama.cpp, Strata and SGLang for DeepSeek V4.1 Flash-1017 and its sources
+  - evidence: grep found 'Revised 2026-12-03' at line 3 and the engine table at lines 48-54 naming llama.cpp, Strata and SGLang (27/13/10 hits)
+  - test: grep the note for the date and the three engine names
+  - test-tags: MANUAL
+  - log: 2026-12-03T10:55:41Z @kj added
+  - log: 2026-12-03T21:43:31Z @kj closed: checked the 2026-12-03 revision
+- [-] `ACC-DSV-8-CHECKPOINT-SERVED` **A non-2-bit quantized V4.1 Flash-1017 checkpoint is served** - CRITICAL; An OpenAI-compatible endpoint on this workstation returns completions from a quantized DeepSeek V4.1 Flash-1017 checkpoint at 3 bits or above
+  - overridden-by: ACC-DSV-11-SERVED-ANYBIT
+  - test: curl /v1/models and /v1/chat/completions; read the checkpoint config
+  - test-tags: FUNCTIONAL, MANUAL
+  - log: 2026-12-03T10:58:50Z @kj added
+  - log: 2026-12-03T17:48:01Z @kj rejected: superseded by ACC-DSV-11-SERVED-ANYBIT - the no-2-bit floor was amended 2026-12-03
+- [x] `ACC-DSV-9-SATURATION-CURVE` **Saturation curve records concurrency tok/s and max tok/s** - HIGH; The campaign report records per-request and aggregate tok/s at concurrency 1, 2, 4, 8, 16 and 32, and the maximum aggregate tok/s
+  - evidence: logs/ista225-sat.csv and 09-ista225-2026-12-03.md: per-request mean 27.3,19.9,14.1,5.9,5.1,3.4 and aggregate max 27.8,46.0,57.5,55.4,83.3,109.8 tok/s at levels 1,2,4,8,16,32; maximum 109.8 at 32
+  - test: read reports/research/deepseek-v41/09-ista225-2026-12-03.md and logs/ista225-sat.csv
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-03T10:58:50Z @kj added
+  - log: 2026-12-03T21:43:31Z @kj closed: checked the concurrency sweep and CSV
+  - log: 2026-12-04T01:34:34Z @kj edited test "read reports/research/deepseek-v41/05-saturation-2026-12-03.md and its CSV" -> "read reports/research/deepseek-v41/09-ista225-2026-12-03.md and logs/ista225-sat.csv"
+- [x] `ACC-DSV-10-HARDWARE-RECIPE` **Best recipe for this workstation is written** - HIGH; A recipe in the my-gpu skill serves the checkpoint with the exact engine, flags and measured numbers for this workstation
+  - evidence: r15-deepseek-v4-flash-ista225.md Serve section holds the exact llama-server command with -t 16, --n-cpu-moe 20 and no --ple; measured tables give 30.51 max / 25.53 mean single stream and 109.8 tok/s at 32 requests; the 109.8 aggregate is labelled default-32-threads, not -t 16
+  - test: read docs/recipes/models/deepseek-v41-flash-1017.md (old id r15)
+  - test-tags: MANUAL
+  - log: 2026-12-03T10:58:50Z @kj added
+  - log: 2026-12-03T21:43:32Z @kj closed: read recipe r15
+  - log: 2026-12-03T22:43:24Z @kj edited evidence "r15-deepseek-v4-flash-ista225.md Serve section holds the exact llama-server command with -t 16, --n-cpu-moe 20 and no --ple; measured tables give 30.51 max / 25.53 mean single stream and 109.8 tok/s at 32 requests" -> "r15-deepseek-v4-flash-ista225.md Serve section holds the exact llama-server command with -t 16, --n-cpu-moe 20 and no --ple; measured tables give 30.51 max / 25.53 mean single stream and 109.8 tok/s at 32 requests; the 109.8 aggregate is labelled default-32-threads, not -t 16"
+  - log: 2026-12-06T23:53:29Z @cc edited test "read .claude/skills/my-gpu/references/recipes/r15-*.md" -> "read docs/recipes/models/deepseek-v41-flash-1017.md (old id r15)"
+  - log: 2026-12-06T23:53:57Z @cc path updated to the per-model layout; old-id map at docs/recipes/README.md:33-52
+- [x] `ACC-DSV-11-SERVED-ANYBIT` **A quantized V4.1 Flash-1017 checkpoint is served** - CRITICAL; An OpenAI-compatible endpoint on this workstation returns completions from a quantized DeepSeek V4.1 Flash-1017 checkpoint, whatever its bit width
+  - evidence: /v1/chat/completions (bench_saturation.py) returned completions from the ISTA IQ2_XS checkpoint served as deepseek-v41-flash; probes answered 4 and 2468 (09-ista225-2026-12-03.md Correctness; probe.md)
+  - overrides: ACC-DSV-8-CHECKPOINT-SERVED
+  - test: curl /v1/models and /v1/chat/completions; read the checkpoint config
+  - test-tags: FUNCTIONAL, MANUAL
+  - mechanism: 2026-12-04T01:34:34Z @kj llama.cpp serves the ISTA-DASLab IQ2_XS 2.25 bpw set with the IQ4_NL Engram as shard 6 (no --ple), -t 16; the UD-Q4_K_XL serve it replaced is described in the older record below
+  - mechanism: 2026-12-03T17:48:01Z @kj llama.cpp serves the UD-Q4_K_XL GGUF with the Q6_K Engram via --ple; any released build, 2-bit included, may replace it after a measured trial per the 2026-12-03 amendment
+  - log: 2026-12-03T17:48:01Z @kj added
+  - log: 2026-12-03T21:43:32Z @kj closed: recorded the measured 2.25 bpw trial
+  - log: 2026-12-04T01:34:34Z @kj mechanism overridden; reason: the mechanism changed to the ISTA serve after the measured trial
+- [x] `ACC-DSV-12-XXS-MEASURED` **The IQ2_XXS 2.00 bpw build is measured against the 2.25 build** - HIGH; The IQ2_XXS 2.00 bpw backbone, served with the shared IQ4_NL Engram in llama.cpp, answers the correctness probes and records single-stream and concurrency throughput in a dated report with the 2.00-versus-2.25 comparison
+  - evidence: Report 10-ista200-2026-12-04.md and logs/ista200-sat*.csv: the 2.00 build at ncm 15 beats 2.25 on every throughput point - 32.7 mean single stream at 512 tokens, 115.9 aggregate at 256 - at 90,146 MiB VRAM; E31-H114 partially confirmed.
+  - test: read reports/research/deepseek-v41/10-ista200-2026-12-04.md, logs/ista200-l1-*.csv and logs/ista200-sat.csv; check hypothesis E31-H114's verdict
+  - test-tags: FUNCTIONAL, MANUAL
+  - mechanism: 2026-12-04T03:46:28Z @kj serve at --n-cpu-moe 15 (fallbacks 20 and 12), probes 4 and 2468, bench levels 1 and 1..32 at 128 and 256 tokens, then verdict E31-H114 against the pre-registered 1.08-1.15x band
+  - log: 2026-12-04T03:46:28Z @kj added
+  - log: 2026-12-04T04:57:42Z @kj closed
+- [x] `ACC-DSV-13-DSPARK-EVALUATED` **DSpark draft model evaluated on both builds** - HIGH; Both the 2.00 and the 2.25 builds are measured with the DSpark draft model, ungated and with the 0.75 confidence gate, and the best recipe states whether speculation pays and at what VRAM cost
+  - evidence: Reports 21-dspark-2026-12-04.md and 22-dspark225-2026-12-04.md with E31-H116 and H117 both refuted: the drafter added at most 5 percent single stream and cost 17-37 percent aggregate on both builds; the recipe serves without it.
+  - test: read reports 21-dspark-2026-12-04.md and 22-dspark225-2026-12-04.md and the E31-H116 and H117 verdicts
+  - test-tags: MANUAL
+  - mechanism: 2026-12-04T05:18:15Z @kj the drafter proposes up to three tokens per step and an accepted token costs no target forward; the Q8_0 drafter is 7,607 MiB, which fits the 2.25 build's 17 GB headroom comfortably and the 2.00 build's 7.7 GB only at the edge
+  - log: 2026-12-04T05:18:15Z @kj added
+  - log: 2026-12-04T06:59:25Z @kj closed
+- [x] `ACC-DSV-14-ALTERNATIVES-TRIED` **Every runnable alternative engine is tried before the recipe is final** - HIGH; The latest llama.cpp release, ik_llama.cpp, NInfer and vLLM with EXL3 TP2 are each measured on this rig under the 512-token protocol, on the 2.00 and 2.25 sets where the engine reads them, or recorded as blocked with the reason
+  - evidence: llama.cpp v1.1.1 and c1d3746, ik_llama.cpp, NInfer and vLLM+EXL3 TP2 each measured under the 512-token protocol or blocked with the reason: E31-H118, H119, H120, H121, H134, H139; reports 23 and 25
+  - test: read reports 23-others-2026-12-05.md and 15-exl3-tp2-2026-12-04.md and the E31-H118 to H121 verdicts
+  - test-tags: MANUAL
+  - mechanism: 2026-12-05T15:05:26Z @kj each engine is served on GPU 1 (or both cards for TP2), probed with 2+2 and 1234*2, measured at 128 tokens single stream and with the 512-token sweep and half-rate rule; an engine that fails to build, load or answer is recorded as blocked
+  - log: 2026-12-05T15:05:26Z @kj added
+  - log: 2026-12-06T19:26:32Z @kj closed
+- [x] `ACC-DSV-15-FINAL-RECIPE` **Recipe, research note and campaign page carry the final per-workload choice** - HIGH; Recipe r15, the research note and the campaign page name the measured best configuration for one user and for many users, with the 128, 256 and 512-token single-stream numbers, the aggregate and the half-rate concurrency of each
+  - evidence: Reports 25-28; revised research note references/[research] DeepSeek V4.1 Flash.md; campaign page tmp/artefacts/deepseek-v41-campaign.html; exported my-gpu skill (14 chooser lines, 5 checks pass): K1 114.05, 256 readings 111.84/80.61/60.97, context results, Qwen 60/60 tie.
+  - test: read docs/recipes/models/deepseek-v41-flash-1017.md, the research note and tmp/artefacts/deepseek-v41-campaign.html
+  - test-tags: MANUAL
+  - mechanism: 2026-12-05T15:05:26Z @kj the documents are rewritten from the measured reports 10, 19, 20, 21, 22 and 23 after the alternative-engine trials finish
+  - log: 2026-12-05T15:05:26Z @kj added
+  - log: 2026-12-05T19:32:32Z @kj 2026-12-05 direction: a recipe for every measured build and engine; the winner named per workload by working comfort - single user by the 512-token single-stream mean against a 100 tok/s target, multi-agent by steady per-request speed (per-request mean at 4 and 8 requests, mean first-token wait at 8, aggregate at 32); quality from publisher figures; 1-bit builds recorded, not recommended; reason: records the Star Colonel's direction in full
+  - log: 2026-12-06T23:29:33Z @kj closed
+  - log: 2026-12-06T23:53:29Z @cc edited test "read .claude/skills/my-gpu/references/recipes/r15-*.md, the research note and tmp/artefacts/deepseek-v41-campaign.html" -> "read docs/recipes/models/deepseek-v41-flash-1017.md, the research note and tmp/artefacts/deepseek-v41-campaign.html"
+  - log: 2026-12-06T23:53:57Z @cc path updated to the per-model layout; old-id map at docs/recipes/README.md:33-52
+- [x] `ACC-DSV-16-HALFRATE-LENGTH` **Half-rate concurrency stated per output length** - HIGH; Every measured stack states its nominal single-stream rate and its half-rate concurrency at 256 and at 512 output tokens, extended past 32 requests when 32 has not halved the rate
+  - evidence: Report 19-sat512-2026-12-04.md: one card 27.28/25.33 nominal at 256/512 with half-rate 4/2, pair 41.68/35.74 with 2/4, Strata 50.83/54.01 with 4/4; level 8 is below half everywhere, so no extension was needed
+  - test: read reports/research/deepseek-v41/19-sat512-2026-12-04.md and the 512-token CSVs under logs/
+  - test-tags: MANUAL
+  - mechanism: 2026-12-05T15:05:30Z @kj the level-1 per-request mean is the nominal; the half-rate point is the largest level whose per-request mean is still at or above half of it; if level 32 is still above half the server restarts with -np 64 and levels 32, 64 and 128 run
+  - log: 2026-12-05T15:05:30Z @kj added
+  - log: 2026-12-05T15:05:30Z @kj closed
+- [x] `ACC-DSV-17-MAX-PERF` **Drafters and tuning levers screened for maximum performance on the 1.75 and 2.00 builds** - HIGH; For the 1.75 build (NInfer) and the 2.00 build (Strata, NInfer, llama.cpp), every available drafter and tuning lever is screened with both probes and level 1 at 128 and 512 tokens; the best single-user and the best multi-agent configuration per build run the 512-token saturation sweep; the results are in the hypothesis ledger and a dated report in reports/research/deepseek-v41/
+  - evidence: report 25 25-maxperf-2026-12-06.md (231 lines, verifier FIXED 11); E31-H122..H141 recorded in the ledger: 7 Confirmed, 5 Refuted, 4 Partial, 3 Blocked, 1 Dropped
+  - test: read the screen and sweep CSVs logs/comfort-<ID>-l1-128.csv, logs/comfort-<ID>-l1-512.csv, logs/comfort-<ID>-l48.csv and logs/comfort-<ID>-sat512.csv (trials T1-T19 and sweeps S1-S4 of tmp/workflows/deepseek-v41-comfort/trials.md), reports/research/deepseek-v41/*-maxperf-2026-12-*.md and the E31 verdicts of these trials in docs/experiments/quantized-inference-experiments.md
+  - test-tags: FUNCTIONAL, MANUAL
+  - log: 2026-12-05T19:32:38Z @kj added; reason: names both builds, the four engine pairings and the screen and sweep protocol
+  - log: 2026-12-05T19:57:58Z @kj edited test "read the screen and sweep CSVs logs/max175-*.csv and logs/max200-*.csv (level 1 at 128 and 512 tokens, 512-token saturation), reports/research/deepseek-v41/*-maxperf-2026-12-*.md and the E31 verdicts of these trials in docs/experiments/quantized-inference-experiments.md" -> "read the screen and sweep CSVs logs/comfort-<ID>-l1-128.csv, logs/comfort-<ID>-l1-512.csv, logs/comfort-<ID>-l48.csv and logs/comfort-<ID>-sat512.csv (trials T1-T19 and sweeps S1-S4 of tmp/workflows/deepseek-v41-comfort/trials.md), reports/research/deepseek-v41/*-maxperf-2026-12-*.md and the E31 verdicts of these trials in docs/experiments/quantized-inference-experiments.md"; reason: the test named logs/max175-*.csv and logs/max200-*.csv, which the trial plan does not write; the plan writes logs/comfort-<ID>-*.csv
+  - log: 2026-12-05T21:03:29Z @kj scope of this round. Screened: every trial of tmp/workflows/deepseek-v41-comfort/trials.md (T1-T19, C0), a Strata one-card control, the Strata tuner (--tune quick, then thorough), DSpark off, --speed faster (measured, marked as changing answers), a NInfer control, NInfer --draft-tokens 1, 2 and 4, --draft-experts 32 and --lookup-ngram; registered as E31-H122 to E31-H138 (E31-H124 dropped: Strata already decodes one conversation at a time by default). Excluded: the llama.cpp drafter variations (--spec-draft-n-max 1/2/4/5, --spec-draft-n-min, p-min, probabilistic sampling, -np 1, the drafter on v1.1.1, --spec-type ngram-*), because llama.cpp's single stream on the 2.00 set is 32.7 tok/s and DSpark at n-max 3 added 5 percent to it while costing 20-37 percent of the aggregate (reports 21, 22), so no variation reaches Strata's 59.2 tok/s or keeps llama.cpp's many-user lead; one DSpark trial on the pair (T19, E31-H138) checks the case with every expert in VRAM. NInfer --ngram-residency, because the 103 GiB Engram table is read through the page cache, which the 503 GiB host keeps warm; the CPU share levers (--expert-dma-share, --expert-cpu-threads), because with a large expert cache few experts miss and expert parallelism refuses the CPU share (lever inventory of the same trials.md); reason: fixes the lever set this round screens and the levers it leaves out, so the screen is judged against a stated scope
+  - log: 2026-12-06T19:26:32Z @kj closed
+- [x] `ACC-DSV-26-BIT-QUALITY` **The 1-bit build's quality is measured before it is recommended or ruled out** - HIGH; The WaveCut IQ1_M NInfer build and the ISTA 2.00 build answer a fixed exact-answer question set; the hosted DeepSeek API is the full-precision reference. The accuracy drop decides the recommendation; bit width alone never rules a build out.
+  - evidence: report 27 (verified PASS 46 numbers): WaveCut IQ1_M, ISTA 2.00 converted and Coder IQ2_XXS each 60/60 on the fixed exact-answer set against the hosted 60/60; measured drop 0.0 points; the recommendation follows that measurement, not bit width
+  - test: Run the fixed set against the hosted API, NInfer IQ1_M and Strata 2.00; score exact answers and report the drop
+  - test-tags: FUNCTIONAL, MANUAL
+  - log: 2026-12-06T14:02:00Z @kj added
+  - log: 2026-12-06T20:08:20Z @kj closed
+- [x] `ACC-DSV-27-MODEL-CHOICE` **DeepSeek V4.1 Flash stays the served model while it beats Qwen3.8-Flash-Next and Qwen 4 at satisfactory speed** - HIGH; The DeepSeek build at the quantization actually served is compared with Qwen3.8-Flash-Next and Qwen 4 at their served quantization, on the same fixed quality set and speed tests. Full-precision scores are context only. DeepSeek stays the default only while it leads at satisfactory tok/s. When the fixed local quality set ties, the public full-precision lead decides (Star Colonel, 2026-12-07).
+  - evidence: Report 28: fixed 60-item set ties 60/60, Qwen3.8-Flash-Next and every served DeepSeek build; public full-precision lead decides: DeepSeek AA Intelligence Index v5.0.2 32 vs 28, LiveBench Overall 81.11 vs 76.19; served Coder IQ2_XXS 114.05 tok/s single stream, above the 100 tok/s floor (report 25)
+  - test: Compare the public benchmark scores and the measured on-rig speeds; apply the Star Colonel's satisfactory tok/s threshold
+  - test-tags: MANUAL
+  - log: 2026-12-06T14:02:35Z @kj added
+  - log: 2026-12-06T14:21:52Z @kj amended text "The best served DeepSeek build is compared with Qwen3.8-Flash-Next and Qwen 4 on the public benchmarks the Star Colonel uses, and with their measured speeds on this rig. DeepSeek stays the default only while it leads and its tok/s is satisfactory; otherwise the winner replaces it." -> "The DeepSeek build at the quantization actually served is compared with Qwen3.8-Flash-Next and Qwen 4 at their served quantization, on the same fixed quality set and speed tests. Full-precision scores are context only. DeepSeek stays the default only while it leads at satisfactory tok/s."
+  - log: 2026-12-06T22:59:53Z @kj closed
+  - log: 2026-12-06T23:53:18Z @cc reopened; evidence retired: Report 28: same-set 60/60 both at served quantization; public scores DeepSeek AA 32 vs Qwen 28, LiveBench 81.11 vs 76.19; Coder 114.05 tok/s at the 100 tok/s floor; Qwen 4 has no distinct checkpoint (Qwen4Exp is Qwen3.8-Flash-Next).; reason: the round-1 review reopens it on its own evidence
+  - log: 2026-12-06T23:53:24Z @cc edited evidence added "Report 28: on the same fixed 60-item exact-answer set, Qwen3.8-Flash-Next answers 60/60 and each served DeepSeek build answers 60/60 at the served quantization - a tie at the set's 100 percent ceiling, no measured lead in either direction (report 28:75,78,82). The public full-precision averages, AA Intelligence Index v5.0.2 32 vs 28 and LiveBench Overall 81.11 vs 76.19, are context only under this criterion's amended text. The 1.75-bit WaveCut IQ1_M build measures 85.50 tok/s at the 512-token level-1 protocol, below the Star Colonel's 100 tok/s floor; the served WaveCut Coder IQ2_XXS build measures 114.05, above it (report 25). Qwen's 187.1 tok/s is a 100-token median on the pinned v0.1.44.1 install, not a 512-token reading, so the speed comparison is not like-for-like (report 28:68-70,89-90). Qwen 4: no distinct checkpoint in the saved data; a separate Qwen 4 release is unmeasured (reports/research/public-benchmarks/model-choice-2026-12-06.md:11,315-316)."; reason: the round-1 review requires the criterion evidence to state the tie with its sources in full
+  - log: 2026-12-06T23:53:26Z @cc reopened: the lead limb this criterion requires is not established by the 60/60 tie, and E31-H143's recorded verdict says ACC-DSV-27 stays open. The served model remains DeepSeek under docs/model-benchmarking-plan.md:71 (the challenger must lead to replace). The next comparison needs a quality set with headroom and a Qwen 512-token level-1 run.; reason: records why the criterion reopens and what the next comparison needs
+  - log: 2026-12-07T14:38:25Z @kj amended text "The DeepSeek build at the quantization actually served is compared with Qwen3.8-Flash-Next and Qwen 4 at their served quantization, on the same fixed quality set and speed tests. Full-precision scores are context only. DeepSeek stays the default only while it leads at satisfactory tok/s." -> "The DeepSeek build at the quantization actually served is compared with Qwen3.8-Flash-Next and Qwen 4 at their served quantization, on the same fixed quality set and speed tests. Full-precision scores are context only. DeepSeek stays the default only while it leads at satisfactory tok/s. When the fixed local quality set ties, the public full-precision lead decides (Star Colonel, 2026-12-07)."; reason: the existing criterion text is kept whole and the Star Colonel's 2026-12-07 tie rule is appended
+  - log: 2026-12-07T14:38:29Z @kj closed: closed on the Star Colonel's 2026-12-07 tie rule: the 60/60 tie goes to the public full-precision lead; DeepSeek V4.1 Flash stays the served model
+- [x] `ACC-DSV-28-SINGLE-STREAM` **The served DeepSeek build reaches a satisfactory single-user single-stream speed** - HIGH; One user, one request at a time, 512-token stream: the served build's level-1 mean is measured on one and two cards and reported against the 100 tok/s comfort target. The Star Colonel sets the acceptable floor.
+  - evidence: Star Colonel set the floor at 100 tok/s on 2026-12-06; one card: Coder IQ2_XXS measured 114.05 tok/s at 512 (max 115.43, report 25), above it; best unpruned build 85.50 below it, recorded; two cards: Strata best 67.20; Coder IQ2_XXS retry 2026-12-07 refused at engine start in both layouts, no weights loaded (tmp/workflows/decisions/twocard.md); NInfer host-expert layout blocked (E31-H136)
+  - test: Run bench_saturation at level 1, 512 tokens, three rounds, on one and two cards; report the mean
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-06T14:30:29Z @kj added
+  - log: 2026-12-06T20:09:47Z @kj closed
+  - log: 2026-12-07T14:38:34Z @kj edited evidence "Star Colonel set the floor at 100 tok/s on 2026-12-06; Coder IQ2_XXS measured 114.05 tok/s at 512 on one card (max 115.43, report 25), above it; best unpruned build 85.50 below it, recorded; two-card best Strata 67.20; NInfer two-card blocked (E31-H136)" -> "Star Colonel set the floor at 100 tok/s on 2026-12-06; one card: Coder IQ2_XXS measured 114.05 tok/s at 512 (max 115.43, report 25), above it; best unpruned build 85.50 below it, recorded; two cards: Strata best 67.20; Coder IQ2_XXS retry 2026-12-07 refused at engine start in both layouts, no weights loaded (tmp/workflows/decisions/twocard.md); NInfer host-expert layout blocked (E31-H136)"; reason: the evidence now names the one-card and the two-card results, including the 2026-12-07 Coder two-card retry
+  - log: 2026-12-07T14:38:34Z @kj two-card retry of the served Coder IQ2_XXS (Star Colonel decision 2026-12-07): ninfer-serve 2026-12-03.2 refused --devices 0,1 with device experts (one device only) and --tensor-parallel with device experts (needs --expert-residency host|disk); stays closed on the one-card 114.05 tok/s
+
+## Recipes `RCP`
+
+The recipe reorganisation: one file per model in docs/recipes/models/ in one template, the shared parts in docs/recipes/shared/, the one cross-model choice doc, and the skill export
+
+- log: 2026-12-06T10:42:53Z @kj category created
+
+- [x] `ACC-RCP-18-MODELS` **One file per model in docs/recipes/models/ in the template's heading order** - CRITICAL; Every model the old recipes and the docs cover has exactly one file in docs/recipes/models/, and each file carries the model template's headings in order.
+  - evidence: 14 model files match the plan's 14 paths; every file in the model template heading order (verify.md gate 1, 0 bad)
+  - test: Compare docs/recipes/models/ with the model list in tmp/workflows/recipes-per-model/plan.md and diff each file's '## ' heading sequence against docs/recipes/TEMPLATE.md
+  - test-tags: MANUAL
+  - log: 2026-12-06T10:42:53Z @kj added
+  - log: 2026-12-06T11:13:00Z @cc closed
+- [x] `ACC-RCP-19-SHARED` **The four shared parts in docs/recipes/shared/ in the shared template** - HIGH; toolchain-env.md, llamacpp-build.md, claude-code-launcher.md and speculative-decoding.md live in docs/recipes/shared/, each in the shared template's heading order and naming the model recipes that use it.
+  - evidence: 4 shared files in the shared template heading order, each naming the model recipes that use it (verify.md gate 1, 0 bad)
+  - test: List docs/recipes/shared/ and diff each file's '## ' heading sequence against the shared template in docs/recipes/TEMPLATE.md
+  - test-tags: MANUAL
+  - log: 2026-12-06T10:42:57Z @kj added
+  - log: 2026-12-06T11:13:00Z @cc closed
+- [x] `ACC-RCP-20-NUMBERS` **No measured number of the old recipes lost** - CRITICAL; Every measured number and every verbatim serve command in the snapshot copies under tmp/workflows/recipes-per-model/before/ appears in the new docs/recipes/ files, except a number superseded by a later measurement of the same setup, listed as dropped with its reason.
+  - evidence: Every numeric token of the 30 before r0-r15 copies carried except 262k=262,144 and 4,700=4,700.0; every command carried; dropped measurements: none (verify.md gate 2)
+  - test: Extract the numbers and code blocks of each before copy and check each against the new recipe files it maps to
+  - test-tags: MANUAL
+  - log: 2026-12-06T10:42:57Z @kj added
+  - log: 2026-12-06T11:13:01Z @cc closed
+- [x] `ACC-RCP-21-SOTA` **The SOTA doc helps choose a model and keeps the benchmarks and performance results, each number equal to its recipe's** - HIGH; docs/quantized-inference-sota.md has a chooser of job to model to winning setup to headline numbers to recipe link, keeps every benchmark and performance table with its recipe named, and every number equals the recipe's value.
+  - evidence: 24-row chooser plus DeepSeek E31/comfort/publisher tables and Qwen3.8 paragraph equal the recipes; only derived shares 163%/33%, 8 of 8 equal round(mean); fixed 96,910, 22.6/20.9/2.1, 189 counts, Qwen3.8 exact values (verify.md gate 3)
+  - test: Compare every number in the SOTA chooser, benchmark and performance tables with the recipe file it cites
+  - test-tags: MANUAL
+  - log: 2026-12-06T10:42:57Z @kj added
+  - log: 2026-12-06T11:13:01Z @cc closed
+- [x] `ACC-RCP-22-RULES` **The recipe rules written in .claude/CLAUDE.md, docs/recipes/README.md and the export-as-skill command** - HIGH; All three carry the five rules: a recipe is the state of the art for one model on this rig, one file per model in the template, experiments run against the current recipe as control, the SOTA doc is the one cross-model document, and recipes are edited only in docs/recipes/.
+  - evidence: The five rules are in .claude/CLAUDE.md, docs/recipes/README.md and, after the added Rules bullet, .claude/commands/export-as-skill.md (verify.md gate 3 and criterion 22)
+  - test: Grep .claude/CLAUDE.md, docs/recipes/README.md and .claude/commands/export-as-skill.md for each of the five rules
+  - test-tags: MANUAL
+  - log: 2026-12-06T10:42:58Z @kj added
+  - log: 2026-12-06T11:13:01Z @cc closed
+- [x] `ACC-RCP-23-SKILL-COPY` **The skill's references/recipes/ is an exact copy of docs/recipes/ and the home skill equals the project skill** - HIGH; The my-gpu skill's references/recipes/ holds an exact copy of docs/recipes/ (README.md, TEMPLATE.md, models/, shared/), and the global ~/.claude/skills/my-gpu is equal to the project skill.
+  - evidence: diff -rq --exclude=.ipynb_checkpoints docs/recipes .claude/skills/my-gpu/references/recipes empty; diff -rq .claude/skills/my-gpu ~/.claude/skills/my-gpu empty (verify.md gate 5)
+  - test: diff -r docs/recipes .claude/skills/my-gpu/references/recipes and diff -r .claude/skills/my-gpu ~/.claude/skills/my-gpu, both empty
+  - test-tags: FUNCTIONAL, MANUAL
+  - log: 2026-12-06T10:42:58Z @kj added
+  - log: 2026-12-06T11:13:01Z @cc closed
+- [x] `ACC-RCP-24-LINKS` **No broken relative link in docs/, README.md or .claude/CLAUDE.md; skill copies documented** - MEDIUM; Every relative markdown link in docs/, README.md and .claude/CLAUDE.md resolves to an existing file or directory. The skill's recipes are exact copies of docs/recipes and keep their repository-relative evidence links, which resolve in the repository; the recipes README states this.
+  - evidence: tmp/workflows/recipes-links-fix/verify.md PASS 2026-12-06: 323 relative links in docs/, README.md and .claude/CLAUDE.md resolve; skill copies byte-identical (diff -rq empty); README line present in both; criterion amended per the Star Colonel's 2026-12-06 decision
+  - test: Resolve every relative link target in those files against the filesystem and report each miss
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-06T10:42:58Z @kj added
+  - log: 2026-12-06T11:13:12Z @cc verify-fail; reason: 78 relative evidence links in the exact skill copies do not resolve inside .claude/skills/my-gpu (reports 52, src 10, tmp 4, logs 3, experiments 2, notebooks 2, defects 2, old recipe ids 2, references 1); all resolve at their docs/ source; exactness (ACC-RCP-23) forbids rewriting; policy decision needed
+  - log: 2026-12-06T11:16:27Z @kj amended title "No broken relative link in docs/, README.md, .claude/CLAUDE.md or the skill" -> "No broken relative link in docs/, README.md or .claude/CLAUDE.md; skill copies documented"; text "Every relative markdown link in docs/, README.md, .claude/CLAUDE.md, the project skill and the home skill resolves to an existing file or directory." -> "Every relative markdown link in docs/, README.md and .claude/CLAUDE.md resolves to an existing file or directory. The skill's recipes are exact copies of docs/recipes and keep their repository-relative evidence links, which resolve in the repository; the recipes README states this."
+  - log: 2026-12-06T11:20:15Z @kj closed
+- [x] `ACC-RCP-25-RECORD` **The record workflow writes DeepSeek results into the DeepSeek recipe and then the SOTA doc** - MEDIUM; tmp/workflows/deepseek-v41-record.js tells its SOTA stage to update docs/recipes/models/deepseek-v41-flash-1017.md first (Pick, the Setup sections, Tested no gain, Under test, Not measured or blocked) and then copy the changed numbers into the SOTA chooser and performance tables.
+  - evidence: Step 1 of tmp/workflows/deepseek-v41-record.js writes docs/recipes/models/deepseek-v41-flash-1017.md first, Step 2 copies into the SOTA doc; syntax passes under the Workflow async wrapper (verify.md gate 6)
+  - test: Read the record workflow's stage instructions, confirm they name the DeepSeek recipe before the SOTA doc, and run node --check on it
+  - test-tags: MANUAL
+  - log: 2026-12-06T10:42:58Z @kj added
+  - log: 2026-12-06T11:13:01Z @cc closed
+
+## GLM-5.3 `GLM`
+
+GLM-5.3-Flash investigation after the DeepSeek V4.1 campaign
+
+- log: 2026-12-06T17:08:54Z @kj category created
+
+- [ ] `ACC-GLM-29-FLASH-STUDY` **GLM-5.3-Flash is investigated after DeepSeek V4.1 completes** - MEDIUM; After the DeepSeek V4.1 campaign closes, the GLM-5.3-Flash checkpoints that fit the pair (EXL3 3.05 bpw 116 GiB, unsloth UD-Q3_K_XL 137.4 GiB, Maya-L 145.6 GiB) are tried on this rig. The measured speed and quality against DeepSeek decide the served model.
+  - test: Run docs/model-benchmarking-plan.md on GLM-5.3-Flash after the DeepSeek criteria close; compare with the DeepSeek numbers
+  - test-tags: FUNCTIONAL, MANUAL
+  - log: 2026-12-06T17:08:54Z @kj added
 
