@@ -70,6 +70,7 @@
 
 - The served default changes only when the new model leads on quality and keeps satisfactory comfort. Otherwise the current model stays and the new one is recorded. A tie on the fixed local quality set is broken by the public full-precision scores: the model that leads them leads on quality (Star Colonel, 2026-12-07).
 - Records: one numbered report with Scope, Protocol, Results, Half-rate point, Limitations; an independent verifier that traces every number to a CSV or a checkpoint; a result and a verdict per hypothesis; criteria closed through `pm-tools`; a journal entry through the journal plugin.
+- Hypothesis document per model: each model campaign keeps its own `docs/experiments/<model>-experiments.md`, named for the model; the probing ladder and its hypotheses run per model. The shared `docs/experiments/quantized-inference-experiments.md` remains the legacy cross-model log E01-E31.
 - Cleanup: stop every server, confirm the ports and both cards are idle, archive the downloads, and record the freed disk.
 
 ## 9. Traps collected from the campaigns

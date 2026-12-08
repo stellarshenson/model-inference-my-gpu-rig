@@ -255,3 +255,73 @@ GLM-5.3-Flash investigation after the DeepSeek V4.1 campaign
   - test-tags: FUNCTIONAL, MANUAL
   - log: 2026-12-06T17:08:54Z @kj added
 
+## Qwen 4 35B-A3B `QWEN`
+
+The Qwen 4 35B-A3B screening and campaign on this rig
+
+- log: 2026-12-08T10:38:55Z @cc category created
+
+- [ ] `ACC-QWEN-30-FIT` **Fit arithmetic and shortlist** - HIGH; before any load, each candidate build's weights, KV at 32k and 262k, activations and 2 GiB headroom are computed against the PRO 6000 and PRO 5000, and two to three builds are shortlisted
+  - test: read tmp/workflows/qwen4-scout/shortlist.md; every build has its arithmetic and one is marked first load
+  - test-tags: MANUAL
+  - mechanism: 2026-12-08T10:38:55Z @cc docs/model-benchmarking-plan.md section 3: fit and placement before any load; never start with one build
+  - log: 2026-12-08T10:38:55Z @cc added
+- [ ] `ACC-QWEN-31-HYPOTHESES` **New hypothesis pack** - HIGH; the model hypothesis document docs/experiments/qwen4-35b-a3b-experiments.md carries every hypothesis with its lever, prediction and acceptance bar before its first trial, and every trial result and verdict is recorded there through hypothesis-tools
+  - test: hypothesis-tools list docs/experiments/qwen4-35b-a3b-experiments.md and every Qwen 4 hypothesis has a prediction, an acceptance bar and a verdict
+  - test-tags: MANUAL
+  - mechanism: 2026-12-08T10:38:55Z @cc the plan's sections 2 and 3 and the experiments log: a new model gets its own round; hypotheses registered before trials
+  - log: 2026-12-08T10:38:55Z @cc added
+  - log: 2026-12-08T10:49:45Z @cc amended text "the experiments ledger opens a new round for Qwen 4 with every hypothesis carrying its lever, prediction and acceptance bar before its first trial, and every trial's result and verdict is recorded through hypothesis-tools" -> "the model hypothesis document docs/experiments/qwen4-35b-a3b-experiments.md carries every hypothesis with its lever, prediction and acceptance bar before its first trial, and every trial result and verdict is recorded there through hypothesis-tools"; reason: per-model hypothesis document doctrine 2026-12-08
+  - log: 2026-12-08T10:49:47Z @cc edited test "hypothesis-tools list docs/experiments/quantized-inference-experiments.md; every Qwen 4 hypothesis has a prediction, an acceptance bar and a verdict" -> "hypothesis-tools list docs/experiments/qwen4-35b-a3b-experiments.md and every Qwen 4 hypothesis has a prediction, an acceptance bar and a verdict"; reason: per-model hypothesis document doctrine 2026-12-08
+- [ ] `ACC-QWEN-32-LOADGATE` **Load gate** - HIGH; the first build loads on the PRO 6000 and the record carries the exact launch line, ready time, CUDA free memory before and after, and every refusal verbatim; the readiness poll also watches the server process
+  - test: read tmp/workflows/qwen4-scout/loadgate.md and compare the launch line with the engine recipe
+  - test-tags: FUNCTIONAL, MANUAL
+  - mechanism: 2026-12-08T10:38:55Z @cc plan section 3: the load gate names the launch, the ready time and the free memory; a refused startup must not leave the port poll blocked
+  - log: 2026-12-08T10:38:55Z @cc added
+- [ ] `ACC-QWEN-33-PROBES` **Exact-answer probes** - HIGH; before any measurement, the prompt What is 2+2? answers 4 and the prompt What is 1234*2? answers 2468 at temperature 0
+  - test: POST both prompts to /v1/chat/completions and compare the exact answers
+  - test-tags: FUNCTIONAL
+  - mechanism: 2026-12-08T10:38:55Z @cc plan section 3: the two probes catch a wrong chat template before any measurement
+  - log: 2026-12-08T10:38:55Z @cc added
+- [ ] `ACC-QWEN-34-READING` **Decisive reading** - HIGH; one level-1 reading at 512 completion tokens, three rounds at temperature 0, with a control repeated in the same batch; the CSV and MD carry the mean and maximum
+  - test: read logs/qwen4-*-l1-512.csv and recompute the mean and maximum
+  - test-tags: MANUAL
+  - mechanism: 2026-12-08T10:38:55Z @cc plan section 3: one decisive reading, read against a control repeated at the start of its batch
+  - log: 2026-12-08T10:38:55Z @cc added
+- [ ] `ACC-QWEN-35-LEVERS` **Lever sweep** - MEDIUM; CUDA graphs, draft depth, all draft experts on the GPU, cache size, lanes and card placement are tried in that order on the winner only, and the sweep stops at the first loss
+  - test: read the trial records; check the order and that the first losing lever ends the sweep
+  - test-tags: MANUAL
+  - mechanism: 2026-12-08T10:38:55Z @cc plan section 3: levers in order, stop at the first loss, sweep only the winner
+  - log: 2026-12-08T10:38:55Z @cc added
+- [ ] `ACC-QWEN-36-PERF` **Performance protocol** - HIGH; single stream at 128 and 512 tokens and saturation at levels 1, 2, 4, 8, 16 and 32 are measured, with the per-request mean, the aggregate and the half-rate point reported
+  - test: read the bench CSVs; check every level present and the half-rate point computed
+  - test-tags: MANUAL
+  - mechanism: 2026-12-08T10:38:55Z @cc plan section 5: bench_saturation.py, fixed prompt, temperature 0, three rounds, CSV and MD always
+  - log: 2026-12-08T10:38:55Z @cc added
+- [ ] `ACC-QWEN-37-QUALITY` **Fixed 60-item set** - HIGH; the served build answers the fixed 60-item exact-answer set and the score is recorded against the reference with the ceiling caveat; no recommendation rests on speed or bit width alone
+  - test: run the fixed 60-item set against the server and score by exact match
+  - test-tags: FUNCTIONAL, MANUAL
+  - mechanism: 2026-12-08T10:38:56Z @cc plan section 6: public scores first, then the fixed set against the reference; bit width alone never rules a build out
+  - log: 2026-12-08T10:38:56Z @cc added
+- [ ] `ACC-QWEN-38-AGENTIC` **Agentic pass rate** - HIGH; the jupyterlab-hello-anim task runs under the DeepSeek Harness on the Qwen 4 build and the pass rate is recorded against DeepSeek 8/8 on the same task, with the harness named
+  - test: run qbench_agent.py --agent dsh against the server and count reward-1 runs
+  - test-tags: MANUAL
+  - mechanism: 2026-12-08T10:38:56Z @cc plan section 7: the same task set and scaffold on both models; name the harness with every number
+  - log: 2026-12-08T10:38:56Z @cc added
+- [ ] `ACC-QWEN-39-RECORDS` **Recipe and SOTA records** - HIGH; docs/recipes/models/qwen4-35b-a3b.md follows TEMPLATE with every setup and its status, and docs/quantized-inference-sota.md carries the same Qwen 4 numbers in its chooser and tables
+  - test: diff the skill references against docs/recipes/ and compare the SOTA numbers with the recipe
+  - test-tags: MANUAL
+  - mechanism: 2026-12-08T10:38:56Z @cc plan section 8: recipe and SOTA carry every number from the same runs
+  - log: 2026-12-08T10:38:56Z @cc added
+- [ ] `ACC-QWEN-40-REPORT` **Report and verifier** - HIGH; one numbered report carries Scope, Protocol, Results, Half-rate point and Limitations, and an independent verifier traces every number to a CSV or a checkpoint and passes
+  - test: read the report and the verify checkpoint; trace three numbers to their CSVs
+  - test-tags: MANUAL
+  - mechanism: 2026-12-08T10:38:56Z @cc plan section 8: one numbered report and an independent verifier that traces every number
+  - log: 2026-12-08T10:38:56Z @cc added
+- [ ] `ACC-QWEN-41-DECISION` **Served-model decision** - CRITICAL; the Qwen 4 build is compared with the served DeepSeek V4.1 build on the fixed quality set and the speed tests, and the served model is chosen under ACC-DSV-27's rule, the decision recorded with its evidence
+  - related: ACC-DSV-27-MODEL-CHOICE
+  - test: read the report decision section and ACC-DSV-27 log; check the chosen model matches the evidence
+  - test-tags: MANUAL
+  - mechanism: 2026-12-08T10:38:56Z @cc ACC-DSV-27: served quantization, same fixed quality set and speed tests; a tie is broken by the public full-precision scores
+  - log: 2026-12-08T10:38:56Z @cc added
+
