@@ -29,7 +29,7 @@ Status: winner for speech transcription
 
 ### Serve
 
-Environment - Transformers `5.23.0.dev0` built from git, torch `2.7.1+cu128`, `librosa` 0.11.0 (audio front end), in `leftenant_voice/.venv-tools` (`make install`); no `mamba_ssm` and no `causal_conv1d`, so Transformers runs its slower reference Mamba code and the results are correct.
+Environment - Transformers `5.23.0.dev0` built from git, torch `2.7.1+cu128`, `librosa` 0.11.0 (audio front end), installed with `make install` in the private speech project's virtual environment; no `mamba_ssm` and no `causal_conv1d`, so Transformers runs its slower reference Mamba code and the results are correct.
 
 Pin the card before importing torch. One call per clip of up to about 2 minutes (`generate` with `max_new_tokens=8192` for long windows).
 
@@ -75,33 +75,33 @@ aligned = processor.align_word_timestamps(
 words = [{"text": c["text"], "start": c["timestamp"][0], "end": c["timestamp"][1]} for c in aligned["chunks"]]  # seconds
 ```
 
-Ready scripts in `leftenant_voice/`, run in `.venv-tools` from the project folder:
+Ready scripts in the private speech project, run in its virtual environment from the project folder:
 
-- `src/score_words.py <gpu> out.json a.wav b.wav` - transcript per file
-- `src/fish/asr_words.py <gpu> out.json a.wav b.wav` - transcript and word times per file
-- `src/transcribe.py <gpu> <voice> ...` - 2-minute windows cut at quiet points, resumable (skips existing `window-NNN.pt`)
+- `score_words.py <gpu> out.json a.wav b.wav` - transcript per file
+- `asr_words.py <gpu> out.json a.wav b.wav` - transcript and word times per file
+- `transcribe.py <gpu> <voice> ...` - 2-minute windows cut at quiet points, resumable (skips existing `window-NNN.pt`)
 
-One GPU 2 job at a time - Nemotron (about 62 GB) never shares GPU 2 with Fish Audio Drama 3 (about 42 GB); `tmp/workflows/gpu2-queue.sh` serialises them with `flock` on `wip/locks/gpu2.lock`, waits until GPU 2 shows under 2000 MiB, sets `CUDA_VISIBLE_DEVICES=2` and runs the command, with no deadline
+One GPU 2 job at a time - Nemotron (about 62 GB) never shares GPU 2 with Fish Audio Drama 3 (about 42 GB); the private speech project's queue script serialises them with `flock` on a lock file, waits until GPU 2 shows under 2000 MiB, sets `CUDA_VISIBLE_DEVICES=2` and runs the command, with no deadline
 
 ```bash
-cd leftenant_voice && tmp/workflows/gpu2-queue.sh .venv-tools/bin/python src/fish/asr_words.py 2 out.json a.wav 2>&1 | tee wip/logs/asr.log
+cd <private-speech-project> && <queue-script> <venv>/bin/python asr_words.py 2 out.json a.wav 2>&1 | tee <log>
 ```
 
 ### Measured
 
-Measured on this workstation 2026-11-06/07 in `leftenant_voice`: 62.4 minutes of game dialogue, 32 windows of about 2 minutes, 3,747 s of audio transcribed in 895 s = 4.19x real time on GPU 2. Peak 62.4 GiB allocated (`torch.cuda.max_memory_allocated`); the card showed 65.7 GB used with the display (r14).
+Measured on this workstation 2026-11-06/07 in the private speech project: 62.4 minutes of speech audio, 32 windows of about 2 minutes, 3,747 s of audio transcribed in 895 s = 4.19x real time on GPU 2. Peak 62.4 GiB allocated (`torch.cuda.max_memory_allocated`); the card showed 65.7 GB used with the display (r14).
 
 Accuracy, measured here:
 
 - Two transcriptions of the same clips differ by a mean word error rate of 0.020
-- Speaker labels: one label per 2-minute window (`<spk:0>`) even where other characters speak; separate speakers with ECAPA embeddings
-- Names misheard: Avallac'h "Avalorax", Ciri "Syria", Grimaldus "Grimaldi", Eskel probably "Esco's"; character names come out in lower case
+- Speaker labels: one label per 2-minute window (`<spk:0>`) even where several speakers talk; separate speakers with ECAPA embeddings
+- Names misheard: four character names came out as different words; character names come out in lower case
 - Scoring TTS: a spoken `[hmm]` counts as an inserted word
 
 ### Traps
 
 - Offline load - the cache has no `refs/main`; pass `revision` with `HF_HUB_OFFLINE=1`, or the load fails with "couldn't find them in the cached files"
-- Idle holder - a transcription job (`score_words.py` on GPU 1, pid 1937986) went idle and held 32 GB for over 16 hours; list holders with `nvidia-smi --query-compute-apps=pid,used_memory --format=csv` before a 62 GB load, and stop one only with the Star Colonel's word
+- Idle holder - a transcription job (`score_words.py` on GPU 1, pid 1937986) went idle and held 32 GB for over 16 hours; list holders with `nvidia-smi --query-compute-apps=pid,used_memory --format=csv` before a 62 GB load, and stop one only with the owner's word
 - WSL2 reading - `nvidia-smi` memory.used includes the display and other tenants; the 62.4 GiB peak is the CUDA allocator's number, not the card reading
 
 ## Tested, no gain
@@ -124,6 +124,6 @@ None - the model has no ledger hypothesis, so nothing is pending.
 
 - Snapshot old recipe r14, `tmp/workflows/recipes-per-model/before/skill-recipes/r14-nemotron-transcribe.md`
 - my-gpu SKILL snapshot, Recipe - speech transcription
-- `leftenant_voice/src/score_words.py`, `leftenant_voice/src/fish/asr_words.py`, `leftenant_voice/src/transcribe.py`
-- `tmp/workflows/gpu2-queue.sh`
-- No ledger entry - the model was measured in the `leftenant_voice` project, outside the quantized-inference rounds
+- The private speech project's `score_words.py`, `asr_words.py` and `transcribe.py`
+- The private speech project's GPU 2 queue script
+- No ledger entry - the model was measured in the private speech project, outside the quantized-inference rounds

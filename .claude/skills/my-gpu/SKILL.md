@@ -1,6 +1,6 @@
 ---
 name: my-gpu
-description: GPU/CUDA quirks and benchmarked fast-inference recipes for the lab's three-GPU WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Quirks: CUDA device ordering, Blackwell torch wheels, CUDA-assert subprocess isolation, ModernBERT compile hangs, HF Hub download stalls, WSL2 VRAM and driver traps, NAS weight storage. Recipes with measured numbers cover DeepSeek V4.1, Qwen3.8-Flash-Next, gpt-oss-120b, Qwen2.5/3 decoders, Mistral-Large, mmBERT/bge-m3/XLM-R encoders, mDeBERTa NLI and Nemotron Transcribe, with vLLM and llama.cpp serving, speculation, Claude Code on a local model, 256k/512k context and quant rules. Use when speeding up GPU inference, choosing a model or serving stack on this rig, quantizing a model, checking a quantized build's quality, serving MoE or > 96 GB models, running Claude Code on a local model, or debugging CUDA asserts, model-load hangs, flaky downloads, weight storage or reasoning loops.
+description: GPU and CUDA quirks plus benchmarked fast-inference recipes for the lab's three-GPU WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries the model chooser with measured numbers, the SOTA performance tables, the GPU quirks and exact recipe copies. Models: DeepSeek V4.1, Qwen3.8-Flash-Next, Qwen 4 35B-A3B, GLM-5.3-Flash, gpt-oss-120b, Qwen2.5/3, Mistral-Large, mmBERT/bge-m3/XLM-R, mDeBERTa NLI; media FLUX 3 Klein, SeedVR2, LivePortrait, MiniMax H3; voice Underdog Bark 3.0 Clean, Nemotron 3.5 Transcribe, Fish Audio S2 Pro, Ming-3.0-TTS. Use when choosing a model or serving stack on this rig, reading a measured benchmark, quantizing or checking quantized quality, serving MoE or > 96 GB models, running Claude Code on a local model, serving media or voice models, or debugging CUDA device ordering, Blackwell torch wheels, CUDA device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS weight storage, hangs and flaky downloads.
 ---
 
 # GPU / CUDA / Fast Inference
@@ -22,8 +22,8 @@ WEAPONS ....... `ONLINE ` NVFP4 kernels armed, 262,144 tokens loaded\
 HEAT .......... WARNING card throttles at 91 C, Star Colonel never does
 
 [P6] RTX PRO 6000 Blackwell 96 GB - assault class - eats a 180B MoE whole\
-[P4] RTX PRO 4000 Blackwell 24 GB - scout class - light, fast, still bites\
-[P5] RTX PRO 5000 Blackwell 72 GB - heavy class - also holds the display line
+[P4] RTX PRO 4000 Blackwell 24 GB - scout class - light, fast, holds the display line\
+[P5] RTX PRO 5000 Blackwell 72 GB - heavy class - the reserve line\
 
 ALL SYSTEMS NOMINAL. Awaiting orders, Star Colonel.\
 ══════════════════════════════════════════════════════════════════════
@@ -120,23 +120,26 @@ Weights live on NAS share `/mnt/nas-shared/models/`; copy leaves share only for 
 - **NLI cross-encoders** (mDeBERTa-mnli-xnli) - 3-label; read `model.config.id2label` for entailment index, then softmax
 - Pass only `input_ids` + `attention_mask` if model chokes on `token_type_ids`
 
-## Choose a model
+## Choose a language model
+
+**Promoted** - DeepSeek V4.1 Flash-1017 is the served model; Qwen 4 35B-A3B is the fastest 512-token single stream and the highest aggregate at 32 lanes on the 512-token saturation protocol among the builds measured here.
 
 - **Input and chooser** - the reader states the required model and the job first; routing maps job to model, and the model's line names the winning setup and the measured number
 - **Recipe** - open only for the exact launch line; it is the source of every number
 
 - **Claude Code on a local model** - Qwen3.8-Flash-Next on Strata is the one measured launcher: Claude Code 2.1.301, 4 turns, 26.6 s; `scripts/claude-qwen38.sh` is the only launcher script; DeepSeek V4.1 is the served pick, but Claude Code on NInfer is not measured
 - **Agent harness** - DeepSeek V4.1 Flash-1017; WaveCut IQ1_M 1.75, DSpark 3 drafts, 262,144 context, one lane, 8 of 8 runs, median 386 s
-- **Many users, steady per-request speed** - DeepSeek V4.1 general build; dense 7B: Qwen2.5-7B-Instruct, Qwen3-8B, Qwen3-30B-A3B
+- **Many users, steady per-request speed** - Qwen 4 35B-A3B FP8; DeepSeek V4.1 general build; dense 7B: Qwen2.5-7B-Instruct, Qwen3-8B, Qwen3-30B-A3B
 - **Verbatim-copy output** - Qwen2.5-7B-Instruct target, Qwen2.5-0.5B Q8_0 draft
 - **MoE on one card** - gpt-oss-120b
 - **72B and beyond one card** - Qwen2.5-72B-Instruct, Mistral-Large-Instruct-2407
-- **Encoder throughput** - mmBERT-base, 748,662 tok/s; name the model for other encoders, embeddings, NLI or speech
+- **Encoder throughput** - mmBERT-base, 748,662 tok/s; name the model for other encoders, embeddings or NLI
 
-- **DeepSeek V4.1 Flash-1017** (763B MoE, 16B active) - one user: NInfer 2026-12-03.2, WaveCut Coder IQ2_XXS, DSpark 5 drafts, 8 lanes, PRO 6000, 114.05 tok/s mean at 512 tokens; many users: same artifact, no drafter, 32 lanes, 45.3 / 28.80 tok/s per request at 4 / 8, 291.9 mean aggregate at 32; agent harness: WaveCut IQ1_M 1.75, DSpark 3 drafts, 262,144 context, one lane, 8 of 8 runs, median 386 s - [recipe](references/recipes/models/deepseek-v41-flash-1017.md)
+- **DeepSeek V4.1 Flash-1017** (763B MoE, 16B active) - one user: NInfer 2026-12-03.2, WaveCut Coder IQ2_XXS, DSpark 5 drafts, 8 lanes, PRO 6000, 114.05 tok/s mean at 512 tokens; many users: the general build, WaveCut IQ1_M 1.75, no drafter, 32 lanes, 36.2 / 26.7 tok/s per request at 4 / 8, 2.0 s mean first-token wait at 8, 270.7 mean aggregate at 32, while the expert-pruned Coder artifact measures 45.3 / 28.80 and 291.9 and its publisher recommends the unpruned releases for general use; agent harness: WaveCut IQ1_M 1.75, DSpark 3 drafts, 262,144 context, one lane, 8 of 8 runs, median 386 s - [recipe](references/recipes/models/deepseek-v41-flash-1017.md)
 - **Qwen3.8-Flash-Next** (180B hybrid MoE) - no routed job, DeepSeek V4.1 wins both agentic jobs; one user: Strata v0.1.44.1, IQ3_S, PRO 6000, 187.1 tok/s decode and 0.20 s first token; agent harness: FreeToken nightly e0886ccfb, NVFP4, reward 1, 1,283 s - [recipe](references/recipes/models/qwen38-flash-next.md)
+- **Qwen 4 35B-A3B** (56.8B MoE, 3B active) - one user: vLLM pip nightly `0.35.0rc1.dev528+gfce098680`, FP8 with MTP 3, one RTX PRO 6000, under the per-process booking-shim forwarder, 269.92 tok/s mean at 512 tokens (control repeat 263.47) and 253.15 mean at 128, 60/60 fixed set, 2.37x the served DeepSeek Coder's 114.05; many users: same carrier, saturation ladder 261.1 / 448.6 / 817.5 / 1444.0 / 2089.5 / 3047.4 mean aggregate at 1 / 2 / 4 / 8 / 16 / 32 lanes, 96.7 per request at 32, half-rate 16 lanes (E01-H14); agentic: llama.cpp b12977, Q4_K_M GGUF with the Q8_0 MTP draft at 3 drafts, 32,768-token context, 187.6 tok/s mean at 512 (197.5 maximum) and 162.4 at 128, 193.3 aggregate at 32 on its one-slot launch, 5 of 8 agentic runs - [recipe](references/recipes/models/qwen4-35b-a3b.md)
+- **GLM-5.3-Flash** (321B MoE, 16.7-18B active) - bar challenger, won no job: Setup 1, ExLlamaV3 1.6.2 + TabbyAPI main 63860e6, EXL3 3.05 bpw, gpu_split [80, 50] and draft_gpu_split [0, 8], MTP 3 drafts, the PRO 6000 + PRO 5000 pair, 81.40 tok/s mean at 512 (81.17 / 81.73 / 81.29) and 80.12 at 128, 60/60 fixed set; the highest kept configuration, 1.40x below the served DeepSeek V4.1 Coder's 114.05 and 3.32x below Qwen 4's 269.92, did not replace the served model - [recipe](references/recipes/models/glm-53-flash.md)
 - **gpt-oss-120b** (120B MoE, 5.1B active) - one user: llama.cpp MXFP4, PRO 6000, 242.19 tok/s bs=1 and 387.12 aggregate at p8; 24 GB card: `--n-cpu-moe 24`, PRO 4000, 32.35 tok/s - [recipe](references/recipes/models/gpt-oss-120b.md)
-- **NVIDIA-Nemotron-3.5-Transcribe-30B-A4B** (30B MoE speech) - transcription: Transformers 5.23.0.dev0, bf16, PRO 5000, 4.19x real time, word-level timestamps from the same run - [recipe](references/recipes/models/nemotron-35-transcribe-30b-a4b.md)
 - **mmBERT-base** (150M encoder) - throughput: int8-dynamic + sdpa + compile, PRO 6000, 748,662 tok/s, 2.86x eager bf16; record: MXFP8, 771,349; s1024: bf16 + flex_attention, 701,553; warmup-free: AOTI `.pt2`, 746,872; bs=1: 1.00 ms - [recipe](references/recipes/models/mmbert-base.md)
 - **bge-m3** (560M encoder) - throughput: fp8-dynamic + sdpa + compile, PRO 6000, 386,240 tok/s, 1.33x compiled bf16 - [recipe](references/recipes/models/bge-m3.md)
 - **XLM-R base** (278M encoder) - crossover probe: fp8-dynamic + sdpa + compile, PRO 6000, 1,234,927 tok/s, 1.307x bf16 - [recipe](references/recipes/models/xlm-roberta-base.md)
@@ -148,13 +151,170 @@ Weights live on NAS share `/mnt/nas-shared/models/`; copy leaves share only for 
 - **Qwen3-30B-A3B** (30.5B MoE, 3.3B active) - one user: llama.cpp Q4_K_M, PRO 6000, 282.98 tok/s, 4.60x dense 32B; high concurrency: vLLM FP8, 9,433 at b128 - [recipe](references/recipes/models/qwen3-30b-a3b.md)
 - **Mistral-Large-Instruct-2407** (123B dense) - beyond one card: llama.cpp Q6_K, `-ts 82/18`, PRO 6000 + PRO 4000, 11.2 tok/s bs=1 - [recipe](references/recipes/models/mistral-large-instruct-2407.md)
 
+## Choose a media model
+
+**Promoted** - FLUX 3 Klein for outpainting (selected) and SeedVR2 for upscaling (chosen); photo animation and image-to-video have no promoted model yet, each candidate stays marked untested.
+
+- **Image outpainting and extension** - FLUX 3 Klein 5.6B plus ausboss Outpaint LoRA, FLUX Kommunity License v1.0 gated; 20.47 GB download, about 45-55 GB bf16 at 1704x1278 (estimate); selected: bench-selected production extender, no per-model bench score - [experiments](references/experiments/vision-video-experiments.md)
+- **Upscaling and restoration** - SeedVR2 3B fp16, Apache-2.0; 7.29 GB download, about 12-18 GB VRAM at 2048x1536 (estimate); candidate: decision record only, no local run, the production pipeline names no upscaler - [experiments](references/experiments/vision-video-experiments.md)
+- **Photo animation** - LivePortrait via ComfyUI-AdvancedLivePortrait, MIT weights; 0.53 GB download, about 4 GB VRAM expected; untested: rank 1 in a scored assessment, no Blackwell frame, the plan unrun - [experiments](references/experiments/vision-video-experiments.md)
+- **Image-to-video** - MiniMax H3, licence and download size not recorded in the source set; one local render 11-23 min; untested: research synthesis, the ranked test plan unrun, LTX-2.5 the alternative arm - [experiments](references/experiments/vision-video-experiments.md)
+
+## Choose a voice model
+
+**Promoted** - Underdog Bark 3.0 Clean for streaming dictation, NVIDIA Nemotron 3.5 Transcribe 30B-A4B for batch transcription, and Fish Audio S2 Pro for text to speech, with Ming-3.0-TTS 0.5B as the MIT control.
+
+- **Streaming dictation** - Underdog Bark 3.0 Clean, int8 ONNX on the CPU at 4 threads, CC BY 4.0 on the pinned revision; kept by the 2026-11-23 design decision with 0.620-0.893 s per 5.86 s fixture against 11.795-13.119 s for Whisper large-v3-turbo int8 and 0.1% wrong draft words - [experiments](references/experiments/speech-experiments.md)
+- **Batch transcription** - NVIDIA Nemotron 3.5 Transcribe 30B-A4B, bf16 through Transformers 5.23.0.dev0 on the PRO 5000, OpenMDW 1.1 (the Hub tag says other); measured 4.19x real time (3,747 s of audio in 895 s), 62.4 GiB peak, second-pass mean WER 0.020 - [recipe](references/recipes/models/nemotron-35-transcribe-30b-a4b.md), [experiments](references/experiments/speech-experiments.md)
+- **Text to speech** - Fish Audio S2 Pro, 11 GB and gated, Fish Audio Research License for research and non-commercial use; chosen by ear from the 18-render trial, WER 0.0-0.4%, own-voice ECAPA similarity 0.782, real-time factor 2.55, 18.4 GiB peak - [experiments](references/experiments/speech-experiments.md)
+- **Text to speech, MIT control** - Ming-3.0-TTS 0.5B, MIT; kept with WER 0.019 and 0.009, ECAPA similarity 0.773 and 0.757, 3.0 GiB peak, real-time factor 1.81-1.97 uncontended - [experiments](references/experiments/speech-experiments.md)
+
+## Benchmarks
+
+Tables carried from the SOTA doc's Performance section; the recipes distill, these compare configurations the recipes did not pick.
+
+mmBERT-150M, b32 s256, one RTX PRO 6000, tokens/s; the shipped recipe against baselines (recipes mmBERT-base Setups 1-3 and 8; hypotheses E01-H1, E01-H5, E02-H7, E05-H16, E02-H8, E06-H21, E19-H72, E02-H9).
+
+| configuration | tokens/s | vs eager bf16 | vs compiled bf16 | fidelity |
+|---|---|---|---|---|
+| fp32 eager (floor) | 96,971 | 0.37x | - | 1.0000 |
+| bf16 eager (reference) | 261,642 | 1.00x | - | 1.0000 |
+| int8-dynamic eager | 19,459 | 0.07x | - | 0.9980 |
+| bf16 + compile | 558,043 | 2.13x | 1.00x | 1.0000 |
+| bf16 + sdpa + compile | 645,187 | 2.47x | 1.16x | 1.0000 |
+| int8-dynamic + compile | 673,197 | 2.57x | 1.21x | 0.9980 |
+| int8-dynamic + sdpa + compile | 748,662 | 2.86x | 1.34x | 0.9980 |
+| **MXFP8-dynamic + sdpa + compile** | **771,349** | **2.95x** | **1.38x** | 0.9696 |
+| NVFP4-dynamic + sdpa + compile | 453,302 | 1.73x | 0.81x | 0.8907 |
+| fp8-dynamic + compile | 335,806 | 1.28x | 0.60x | 0.9994 |
+
+Decoder cross-stack, bs=1 decode / batched aggregate, tokens/s; Qwen2.5-0.5B on the RTX PRO 4000, Qwen2.5-7B on the RTX PRO 4000 and PRO 6000, Qwen2.5-72B on the PRO 6000 (recipes Qwen2.5-0.5B, Qwen2.5-7B, Qwen2.5-72B).
+
+| stack + method | 0.5B (PRO 4000) | 7B (PRO 4000) | 7B (PRO 6000) | 72B (PRO 6000) |
+|---|---|---|---|---|
+| HF bf16 + compile | 95.1 / - | - | - | does not fit |
+| vLLM bf16 | 373.30 / 11,789.49 (b64) | 41.28 / 1,167.36 (b32) | - | does not fit |
+| vLLM fp8 | 453.31 / 20,124.63 | 71.93 / 2,109.31 | - | 19.2 / 275 (b16, fp8-dyn ckpt) |
+| vLLM GPTQ-int4 | 469.83 / 18,451.62 | 115.74 / 2,786.16 | - | 17.9 / 255 (int8 ckpt) |
+| vLLM AWQ-int4 | **494.85** / 18,847.86 | - | - | - |
+| llama.cpp Q4_K_M | 584.27 / - | 110.12 / - | 212.85 / 3,316.53 (B32) | - |
+| llama.cpp F16 | 375.75 / - | 40.97 / - | 93.63 / 1,191.52 (B16) | does not fit |
+
+Qwen 4 35B-A3B FP8 vLLM carrier, saturation at 512 completion tokens, one RTX PRO 6000, three rounds per level, 189 requests, 0 failed (report 30, E01-H14).
+
+| level | aggregate tok/s mean | aggregate tok/s max | per-request tok/s mean | per-request / level 1 | source |
+|---:|---:|---:|---:|---:|---|
+| 1 | 261.1 | 262.0 | 261.1 | 1.000 | report 30, E01-H14 |
+| 2 | 448.6 | 460.5 | 224.3 | 0.859 | report 30, E01-H14 |
+| 4 | 817.5 | 832.2 | 204.5 | 0.783 | report 30, E01-H14 |
+| 8 | 1,444.0 | 1,523.0 | 180.8 | 0.692 | report 30, E01-H14 |
+| 16 | 2,089.5 | 2,208.7 | 131.9 | 0.505 | report 30, E01-H14 |
+| 32 | 3,047.4 | 3,079.2 | 96.7 | 0.370 | report 30, E01-H14 |
+
+Qwen 4 35B-A3B Q4_K_M GGUF on llama.cpp b12977 with the Q8_0 MTP draft at 3 drafts, one-slot launch, saturation at 512 tokens, one RTX PRO 6000, three rounds per level, 189 requests, 0 failed (report 30, E01-H3).
+
+| level | aggregate tok/s mean | aggregate tok/s max | per-request tok/s mean | TTFT mean s | source |
+|---:|---:|---:|---:|---:|---|
+| 1 | 202.9 | 209.7 | 202.9 | 0.183 | report 30, E01-H3 |
+| 2 | 211.7 | 217.7 | 158.9 | 1.289 | report 30, E01-H3 |
+| 4 | 214.4 | 217.1 | 111.3 | 3.699 | report 30, E01-H3 |
+| 8 | 205.3 | 206.9 | 69.5 | 8.877 | report 30, E01-H3 |
+| 16 | 199.3 | 204.6 | 41.7 | 19.459 | report 30, E01-H3 |
+| 32 | 193.3 | 195.5 | 24.1 | 41.463 | report 30, E01-H3 |
+
+GLM-5.3-Flash campaign, 512 and 128 completion-token means, RTX PRO 6000 + PRO 5000 pair unless marked; quality is the fixed 60-item set (matrix C0, E01-H6).
+
+| setup, cards | 512 tok/s mean | 128 tok/s mean | quality | source |
+|---|---:|---:|---|---|
+| EXL3 3.05 bpw, MTP 3, gpu_split [80, 50], pair - carrier | 81.40 (81.17 / 81.73 / 81.29) | 80.12 | 60/60 | matrix C0, E01-H6 |
+| EXL3 3.05 bpw, MTP 3, tuning-block reading, pair | 79.67 (79.70 / 80.49 / 78.83) | 72.04 | 60/60 (reused from E01-H4) | E01-H6 |
+| EXL3 2.05 bpw, MTP, gpu_split [54, 34], pair | 75.94 (74.85 / 76.58 / 76.40) | 65.94 | 60/60 | E01-H11 |
+| EXL3 2.05 bpw, MTP, one PRO 6000 | 77.20 (77.52 / 75.93 / 78.16) | 68.21 | not run | E01-H16 |
+| EXL3 3.05 bpw, dynamic draft, pair | 81.47 (82.24 / 81.04 / 81.13) | 78.27 | not re-measured | E01-H12 |
+| EXL3 3.05 bpw, 2 drafts, pair | 78.12 | 74.65 | not re-measured | E01-H7 |
+| EXL3 3.05 bpw, 4 drafts, pair | 74.19 | 78.18 | not re-measured | E01-H13 |
+| EXL3 3.05 bpw, gpu_split [88, 44], pair | 78.74 | 74.52 | not re-measured | E01-H8 |
+| EXL3 3.05 bpw, no drafter, pair | 46.63 | 50.67 | not re-measured | E01-H14 |
+| Maya-L IQ3_S, Project Maya MTP, pair | 60.73 (52.91 / 65.22 / 64.07) | 68.27 | 59/60 | E01-H3 |
+| Maya-L IQ3_S, Project Maya DFlash2, pair | 40.60 (35.86 / 43.86 / 42.09) | 46.12 | not run | E01-H17 |
+
+DeepSeek V4.1 Flash-1017, single stream and aggregate, 128 / 256 / 512 completion tokens, one RTX PRO 6000 unless marked; max / mean tok/s (E31, 2026-12-03 to 2026-12-05).
+
+| stack, cards, split | build | single stream 128 | single stream 256 | single stream 512 | aggregate at 32, 256 tokens | aggregate at 32, 512 tokens | half-rate (c, tokens) | VRAM MiB | source |
+|---|---|---|---|---|---|---|---|---|---|
+| llama.cpp, PRO 6000, `--n-cpu-moe 30` | UD-Q4_K_XL (MXFP4 experts) | 13.23 decode-only, 1 request | 16.2 / 13.8 | - | 54.7 / 54.1 | - | - | 79,621 | report 05, 2026-12-03 |
+| llama.cpp, PRO 6000, `--n-cpu-moe 20` | 2.25 | 26.8 / 23.1; `-t 16` 30.51 / 25.53 | 27.8 / 27.3 | 27.4 / 25.3 | 109.8 / 109.0 | 83.1 / 82.6 | (4, 256), (2, 512) | 80,775 | reports 08, 09 (2026-12-03), 19 (512, 2026-12-04) |
+| llama.cpp, PRO 6000, `--n-cpu-moe 15` | 2.00 | 32.1 / 27.3; `-t 16` 31.7 / 26.5 | 32.0 / 30.6 | 33.2 / 32.7 | 115.9 / 115.1 | 101.7 / 99.1 | (4, 256), (4, 512) | 90,146 | report 10, 2026-12-04 |
+| llama.cpp v1.1.1 (b12977), PRO 6000, `--n-cpu-moe 20` | 2.25 | 27.40 / 23.09 | - | 28.0 / 26.8 | - | 92.2 / 91.1 | (4, 512) | 80,776 | E31-H118, 2026-12-05 |
+| llama.cpp v1.1.1 (b12977), PRO 6000, `--n-cpu-moe 15` | 2.00 | 34.19 / 23.85 (cold first round 3.56) | - | 33.5 / 33.0 | - | 97.0 / 95.1 (rerun with no external loops) | (2, 512) | 90,130 | E31-H118, 2026-12-05 |
+| ik_llama.cpp 4c44dea7 (build 5380), PRO 6000, experts of layers 0-14 on the CPU, 32 slots | 2.00 | 4.62 / 4.05 | - | - | - | - | - | 97,400 (110,376 requested) | E31-H119, 2026-12-05 |
+| ik_llama.cpp 4c44dea7 (build 5380), PRO 6000, experts of layers 0-19 on the CPU, 32 slots | 2.25 | 4.21 / 3.67; layers 0-20 12.93 / 11.32 | - | - | - | - | - | 97,420; layers 0-20 97,428 (100,380 / 96,910 requested) | E31-H119, 2026-12-05 |
+| llama.cpp, PRO 6000 + PRO 5000, `-ts 96,72 --n-cpu-moe 6 -t 16` | 2.25 | 40.87 / 35.02 | 43.2 / 41.7 | 39.3 / 35.7 | 179.1 / 159.4 | 141.4 / 140.6 | (2, 256), (4, 512) | 69,596 + 70,395 | reports 18, 19, 2026-12-04 |
+| Strata 0.2.13, PRO 6000 | 2.25 | 35.9 / 29.25 | 55.3 / 50.8 | 62.3 / 54.0 | 51.5 / 45.5 | 67.7 / 66.7 | (4, 256), (4, 512) | 96,246 | reports 11, 19, 2026-12-04 |
+| Strata 0.2.13, PRO 6000 | 2.00 | 73.5 / 54.0 | 67.1 / 59.6 | 61.4 / 59.2 | 68.6 / 64.0 | 70.7 / 70.4 | (2, 256), (4, 512) | 96,242 | report 20, 2026-12-04 |
+| NInfer 2026-12-03.2 (5e19e3d5), PRO 6000, `--expert-residency host --expert-host-mib 109260`, 32 lanes, no drafter | WaveCut IQ1_M (IQ4_NL Engram) | 31.62 / 25.92 (cold first round 16.81) | - | 32.5 / 31.4 | - | 297.1 / 280.9 | (8, 512) | 71,634 | E31-H120, report 23, 2026-12-05 |
+| NInfer + embedded DSpark drafter, PRO 6000, `--spec dspark --draft-tokens 3`, 8 lanes | WaveCut IQ1_M (IQ4_NL Engram) | 63.07 / 49.38 | - | 51.6 / 50.8 | - | 175.0 / 171.0 (24 of 189 requests failed, all at level 32, HTTP 429) | (1, 512) | 58,972 | E31-H120, report 23, 2026-12-05 |
+| llama.cpp + DSpark drafter on the same card, `--n-cpu-moe 20` | 2.25 | 28.4 / 24.3 | 29.6 / 29.3 | 29.6 / 28.5 (dedicated run) | 68.8 / 68.5 | - | (2, 256) | 89,452 | report 22, 2026-12-04 |
+| llama.cpp + DSpark drafter on the PRO 5000, `--n-cpu-moe 15` | 2.00 | 25.8 / 21.9 | 25.8 / 25.8 | 24.3 / 24.0 (dedicated run) | 89.9 / 89.4 | - | (2, 256) | 90,834 + 9,443 | report 21, 2026-12-04 |
+
+DeepSeek V4.1 Flash-1017 maximum-performance results, 512 completion tokens, one RTX PRO 6000 unless marked, 2026-12-06; every value is from report 25 and is recorded with its recipe setup (workflow deepseek-v41-maxperf).
+
+| stack, cards | build | single stream 512 | per-request at 4 / 8 | mean first-token wait at 8, s | aggregate at 32 max / mean | half-rate (level, tok/s) | setup | source |
+|---|---|---|---:|---|---:|---|---|---|
+| Strata 0.2.13, PRO 6000 + PRO 5000 | 2.00 ISTA IQ2_XXS | 67.20 | 34.8 / 19.8 | 31.8 | 52.2 / 50.8 | (4, 34.8) | T8 S-best queue (Setup 13) | T8, report 25 |
+| NInfer + DSpark 3 drafts, 8 lanes, PRO 6000 | WaveCut IQ1_M 1.75 | 85.50 (screen) | not measured | not measured | not measured | not measured | Setup 15 | T12, report 25 |
+| NInfer, no drafter, 32 lanes, PRO 6000 | WaveCut IQ1_M 1.75 | 60.63 (T16 screen; level-1 sweep 51.2) | 36.2 / 26.71 | 2.0 | 284.2 / 270.7 | (8, 26.71) | Setup 16 | N-multi175, report 25 |
+| NInfer + DSpark 3 drafts, 8 lanes, PRO 6000 | 2.00 Unsloth DSpark | 76.73 (screen; sweep level 1 77.5) | 32.6 / 23.9 | 2.7 | 209.3 / 202.6 | (2, 38.8) | Setup 18 | T3, report 25 |
+| NInfer + DSpark 5 drafts, 8 lanes, PRO 6000 | Coder IQ2_XXS | 114.05 | 44.49 / 27.68 | 0.451 | 230.3 / 229.9 | (2, 63.3) | Setup 20 | K1, report 25 |
+| NInfer, no drafter, 32 lanes, PRO 6000 | Coder IQ2_XXS | 83.77 | 45.3 / 28.80 | 0.122 | 299.4 / 291.9 | (4, 45.3) | Setup 23 | K2, report 25 |
+| NInfer, no drafter, 32 lanes, PRO 6000, many-user screen, graphs off | WaveCut IQ1_M 1.75 | 22.1 | 22.5 / 19.4 | 0.9 | level 8: 167.7 / 155.1 | not measured | Setup 17 | T14, report 25 |
+| NInfer, no drafter, 32 lanes, PRO 6000, many-user screen, graphs on | WaveCut IQ1_M 1.75 | 60.63 | 38.1 / 27.9 | 0.8 | level 8: 234.5 / 223.0 | not measured | Setup 17 | T16, report 25 |
+| llama.cpp c1d3746, PRO 6000 + PRO 5000 | 2.00 ISTA IQ2_XXS | 62.07 | 36.3 / 27.63 | 0.28 | 164.6 / 160.5 | (4, 40.3) | Setup 24 | T15, report 25 |
+| llama.cpp c1d3746 + DSpark, PRO 6000 + PRO 5000 | 2.00 ISTA IQ2_XXS | 68.05 | 13.6 / 9.02 | 0.32 | 111.0 / 110.5 | (2, 39.1) | Setup 25 | T19, report 25 |
+
+DeepSeek V4.1 context-window trials, 2026-12-06; passkey at 50 percent depth, one request per configuration (report 26).
+
+| configuration | context | request tokens | passkey | first-token wait | decode tok/s |
+|---|---:|---:|---|---:|---:|
+| Strata 0.2.13.1 (engine 0.1.59), ISTA 2.00, two cards, dspark on | 262,144 | 160,062 | correct | 87.5 s | 79.8 |
+| Strata 0.2.13.1 (engine 0.1.59), ISTA 2.00, one card, dspark on | 262,144 | 160,062 | correct | 70.7 s | 89.7 |
+| Strata 0.2.13.1 (engine 0.1.59), ISTA 2.00, two cards, dspark on | 524,288 | 320,052 | correct | 190.3 s | 72.8 |
+| NInfer 2026-12-03.2, WaveCut IQ1_M 1.75, one card, bf16 KV | 524,288 | 320,052 | correct | 166.1 s | 98.7 |
+
+DeepSeek V4.1 working comfort, 512 completion tokens; the ranking criterion the Star Colonel set on 2026-12-05: for one user the single-stream mean as close to 100 tok/s as possible, for many users per-request speed that holds as requests are added (mean tok/s unless marked).
+
+| stack, cards | build | single stream 512 (share of 100 tok/s) | per-request at 4 / 8 | mean first-token wait at 8, s | aggregate max at 32 | source |
+|---|---|---|---|---|---|---|
+| hosted DeepSeek API `deepseek-flash`, reference only | DeepSeek's own | 162.6 (163%) | - | - | - | `logs/api-quick-2026-12-05.log`, 2026-12-05 |
+| Strata 0.2.13, PRO 6000 | 2.00 | 59.2 (59%) | 36.6 / 23.4 | 25.8 | 70.7 | report 20, 2026-12-04 |
+| Strata 0.2.13, PRO 6000 | 2.25 | 54.0 (54%) | 32.81 / 21.78 | 27.67 | 67.7 | report 19, 2026-12-04 |
+| NInfer + DSpark drafter, PRO 6000, 8 lanes | WaveCut IQ1_M | 50.8 (51%) | 22.6 / 20.9 | 2.1 | 175.0 (24 of 189 failed, all at level 32) | report 23, `tmp/workflows/deepseek-v41-others/ninfer.md`, 2026-12-05 |
+| llama.cpp c1d3746, PRO 6000 + PRO 5000 | 2.25 | 35.7 (36%) | 18.84 / 11.32 | 1.12 | 141.4 | report 19, 2026-12-04 |
+| llama.cpp c1d3746, PRO 6000 | 2.00 | 32.7 (33%) | 17.0 / 9.4 | 0.4 | 101.7 | report 10, 2026-12-04 |
+| NInfer, no drafter, PRO 6000, 32 lanes | WaveCut IQ1_M | 31.4 (31%) | 26.8 / 21.9 | 0.8 | 297.1 | report 23, `tmp/workflows/deepseek-v41-others/ninfer.md`, 2026-12-05 |
+| llama.cpp c1d3746, PRO 6000 | 2.25 | 25.3 (25%) | 12.51 / 6.97 | 2.34 | 83.1 | report 19, 2026-12-04 |
+
+DeepSeek V4.1 publisher quality per build, ISTA-DASLab model card read 2026-12-05, reasoning effort 50; publisher figures, not measured here (Unsloth disputes the 2.00 figures).
+
+| variant | bpw | AIME25 | GPQA-D | LCB v6 | task average | recovery | card note |
+|---|---|---|---|---|---|---|---|
+| base (FP8 / FP4) | n/a | 100.00 | 90.91 | 89.71 | 93.54 | 100.0% | - |
+| GSQ-RCO IQ1_M | 1.75 | 100.00 | 88.38 | 88.57 | 92.32 | 98.7% | smallest |
+| GSQ-RCO IQ2_XXS | 2.00 | 100.00 | 90.91 | 89.71 | 93.54 | 100.0% | recommended; closest to the base model |
+| GSQ-RCO IQ2_XS | 2.25 | 100.00 | 90.40 | 89.71 | 93.37 | 99.8% | - |
+
 ## This workstation (context)
 
-- **Cards** - PCI_BUS_ID 0 = RTX PRO 4000 24 GB, 1 = RTX PRO 6000 96 GB, 2 = RTX PRO 5000 72 GB; Threadripper PRO 7975WX, 503 GiB RAM, driver 621.14; no GPU P2P, capacity pooling only
+- **Cards** - PCI_BUS_ID 0 = RTX PRO 4000 24 GB (drives the Windows display), 1 = RTX PRO 6000 96 GB, 2 = RTX PRO 5000 72 GB; Threadripper PRO 7975WX, 503 GiB RAM, driver 621.14; no GPU P2P, capacity pooling only
 - **WSL2 traps** - `nvidia-smi` free memory untrusted, read `cudaMemGetInfo` from a fresh process; PRO 6000 Max-Q 300 W limit, slowdown at 91 C, long runs slower hot
+- **GPU booking shim** - `/etc/ld.so.preload` loads `/usr/local/libgpubooking/libgpubooking.so`; its `dlopen` intercept returns a fake libcuda handle and every CuTe-DSL kernel dies in `cuda_dialect_init_library_once` with `cudaErrorUnknown` (999). Per-process fix: LD_PRELOAD the 43-line dlopen forwarder `tmp/workflows/qwen4-vllm-fix/shim/libgpu-noshim.so`; never edit the preload file; no namespace mask (`unshare -m` EPERM, no `CAP_SYS_ADMIN`)
 
 ## References
 - [references/quantized-inference-sota.md](references/quantized-inference-sota.md) - full cross-model design: chooser, rules by regime, mechanism, limits; the [Performance](references/quantized-inference-sota.md#performance) section carries every benchmark table; open for evidence or an unlisted regime
 - [references/experiments/quantized-inference-experiments.md](references/experiments/quantized-inference-experiments.md) - canonical experiments log E01-E31, every hypothesis with prediction, result and verdict; open to check whether an idea was already tested
-- [references/recipes/README.md](references/recipes/README.md) - index of the 14 model recipes, 4 shared recipes, the template and the old r0-r15 id map; open to resolve an old id
+- [references/experiments/qwen4-35b-a3b-experiments.md](references/experiments/qwen4-35b-a3b-experiments.md) - Qwen 4 35B-A3B hypothesis ledger E01, every hypothesis with its lever, prediction, result and verdict; open to check a Qwen 4 claim
+- [references/experiments/glm-53-flash-experiments.md](references/experiments/glm-53-flash-experiments.md) - GLM-5.3-Flash hypothesis ledger E01, every hypothesis with its lever, prediction, result and verdict; open to check a GLM-5.3-Flash claim
+- [references/experiments/vision-video-experiments.md](references/experiments/vision-video-experiments.md) - vision and video track E01, one hypothesis per adopted model and job with licence, size and evidence status; open for the vision or video models
+- [references/experiments/speech-experiments.md](references/experiments/speech-experiments.md) - speech track E01, one hypothesis per adopted model and job with licence, number and evidence status; open for the voice models
+- [references/recipes/README.md](references/recipes/README.md) - index of the 16 model recipes, 4 shared recipes, the template and the old r0-r15 id map; open to resolve an old id
 - `[recipe] eagle3 head training and wiring.md` and `[paper digest] *.md` - EAGLE-3 head training for a target without a published head; one-page digests of the quantization and speculation literature

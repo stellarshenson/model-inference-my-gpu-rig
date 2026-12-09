@@ -1,0 +1,138 @@
+<!--
+  model_inference_my_gpu_rig.svg - README banner for the model-inference-my-gpu-rig project.
+  Three model types, one workstation: three zones sit above one continuous signal
+  line that runs beneath them as a baseline - blue under the code zone, amber under
+  the media zone, teal under the voice zone - each zone tied to the line by a short
+  riser in its accent. Above the labels: a stepped code trace, picture frames and
+  an audio waveform.
+  Static, self-contained: no scripts, no external fonts, no external images.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 400" width="1600" height="400" role="img" aria-labelledby="banner-title banner-desc">
+  <title id="banner-title">Model inference on my GPU rig</title>
+  <desc id="banner-desc">Three model types, one workstation: a continuous signal line runs left to right beneath three zones, each tied to it by a short riser. Above the labels sit a stepped code trace for language models and coders, picture frames for media models and an audio waveform for voice models.</desc>
+
+  <defs>
+    <linearGradient id="bg-slate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0e1620"/>
+      <stop offset="1" stop-color="#1a2634"/>
+    </linearGradient>
+    <radialGradient id="title-glow" gradientUnits="userSpaceOnUse" cx="330" cy="118" r="470">
+      <stop offset="0" stop-color="#4d90ff" stop-opacity="0.16"/>
+      <stop offset="0.55" stop-color="#4d90ff" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#4d90ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent-rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="0.5" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <pattern id="blueprint" width="100" height="100" patternUnits="userSpaceOnUse">
+      <path d="M20 0V100 M40 0V100 M60 0V100 M80 0V100 M0 20H100 M0 40H100 M0 60H100 M0 80H100" fill="none" stroke="#8fb0d0" stroke-opacity="0.045" stroke-width="1"/>
+      <path d="M0 0H100 M0 0V100" fill="none" stroke="#8fb0d0" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <style>
+    .title { font-family: "Arial Narrow", "Helvetica Neue", "Liberation Sans", "DejaVu Sans", sans-serif; font-size: 72px; font-weight: 800; fill: #eef4fa; }
+    .subtitle { font-family: "Arial Narrow", "Helvetica Neue", "Liberation Sans", "DejaVu Sans", sans-serif; font-size: 40px; font-weight: 600; fill: #c9d8e6; letter-spacing: 8px; }
+    .mono-id { font-family: "DejaVu Sans Mono", "Liberation Mono", "Consolas", "Menlo", monospace; font-size: 20px; fill: #7691aa; }
+    .glyph { font-family: "DejaVu Sans Mono", "Liberation Mono", "Consolas", "Menlo", monospace; font-size: 20px; fill: #60a5fa; opacity: 0.5; }
+    .zone-label { font-family: "Arial Narrow", "Helvetica Neue", "Liberation Sans", "DejaVu Sans", sans-serif; font-size: 23px; font-weight: 700; }
+    .zone-copy { font-family: "Helvetica Neue", "Segoe UI", "Liberation Sans", "DejaVu Sans", sans-serif; font-size: 20px; fill: #a8bbce; }
+    .strap { font-family: "Helvetica Neue", "Segoe UI", "Liberation Sans", "DejaVu Sans", sans-serif; font-size: 20px; fill: #8fa5ba; }
+    .blue { fill: #60a5fa; }
+    .amber { fill: #fbbf24; }
+    .teal { fill: #2dd4bf; }
+  </style>
+
+  <!-- canvas: deep slate gradient, glow behind the title, blueprint grid -->
+  <rect x="0" y="0" width="1600" height="400" fill="url(#bg-slate)"/>
+  <rect x="0" y="0" width="1600" height="400" fill="url(#title-glow)"/>
+  <rect x="0" y="0" width="1600" height="400" fill="url(#blueprint)"/>
+
+  <!-- title block: name left, repo id right, tri-colour rule between -->
+  <g id="title-block">
+    <text class="title" x="80" y="98" textLength="620" lengthAdjust="spacing">MODEL INFERENCE</text>
+    <rect x="80" y="116" width="560" height="3" rx="1.5" fill="url(#accent-rule)" opacity="0.9"/>
+    <text class="subtitle" x="80" y="160">MY GPU RIG</text>
+    <text class="mono-id" x="1520" y="98" text-anchor="end">model-inference-my-gpu-rig</text>
+  </g>
+
+  <!-- under-line: one continuous baseline beneath the three zones, accent per zone -->
+  <g id="under-line">
+    <path d="M93 346H574" fill="none" stroke="#60a5fa" stroke-width="9" stroke-opacity="0.10"/>
+    <path d="M93 346H574" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+    <path d="M574 346H1052" fill="none" stroke="#fbbf24" stroke-width="9" stroke-opacity="0.10"/>
+    <path d="M574 346H1052" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+    <path d="M1052 346H1520" fill="none" stroke="#2dd4bf" stroke-width="9" stroke-opacity="0.10"/>
+    <path d="M1052 346H1520" fill="none" stroke="#2dd4bf" stroke-width="2.2"/>
+    <circle cx="93" cy="346" r="3.5" fill="#60a5fa"/>
+    <circle cx="574" cy="346" r="3.5" fill="#fbbf24"/>
+    <circle cx="1052" cy="346" r="3.5" fill="#2dd4bf"/>
+    <circle cx="1520" cy="346" r="3.5" fill="#2dd4bf"/>
+  </g>
+
+  <!-- risers: each zone descends to the under-line on a short stem in its accent -->
+  <g id="risers">
+    <line x1="93" y1="333" x2="93" y2="346" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="574" y1="333" x2="574" y2="346" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="1052" y1="333" x2="1052" y2="346" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- language zone: stepped code trace and code glyphs, above the label -->
+  <g id="zone-code" transform="translate(-107 0)">
+    <path d="M200 250H228L236 232H282L290 250H350L358 232H404L412 250H440" fill="none" stroke="#60a5fa" stroke-width="8" stroke-opacity="0.10"/>
+    <path d="M200 250H228L236 232H282L290 250H350L358 232H404L412 250H440" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linejoin="miter"/>
+    <text class="glyph" x="205" y="228">{</text>
+    <text class="glyph" x="237" y="228">0x3F</text>
+    <text class="glyph" x="305" y="228">&lt;/&gt;</text>
+    <text class="glyph" x="361" y="228">0x9C</text>
+    <rect x="425" y="206" width="10" height="24" rx="1" fill="#60a5fa" opacity="0.75"/>
+  </g>
+
+  <!-- media zone: three picture frames above the label -->
+  <g id="zone-media" transform="translate(-136.5 0)">
+    <g fill="#fbbf24" fill-opacity="0.04" stroke="#fbbf24" stroke-opacity="0.8" stroke-width="1.4">
+      <rect x="711" y="210" width="54" height="40" rx="4"/>
+      <rect x="773" y="210" width="54" height="40" rx="4"/>
+      <rect x="835" y="210" width="54" height="40" rx="4"/>
+    </g>
+    <circle cx="722" cy="222" r="4" fill="#fbbf24" opacity="0.85"/>
+    <path d="M715 246L727 228L736 237L746 223L761 246" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M793 218V242L811 230Z" fill="#fbbf24"/>
+    <path d="M843 247L880 218M873 218H880V225" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- voice zone: audio waveform above the label -->
+  <g id="zone-voice" transform="translate(-85.5 0)">
+    <g stroke="#2dd4bf" stroke-width="5.5" stroke-linecap="round">
+      <line x1="1140" y1="213" x2="1140" y2="231" opacity="0.6"/>
+      <line x1="1168" y1="202" x2="1168" y2="242" opacity="0.75"/>
+      <line x1="1196" y1="196" x2="1196" y2="248" opacity="0.9"/>
+      <line x1="1224" y1="208" x2="1224" y2="236" opacity="0.65"/>
+      <line x1="1252" y1="198" x2="1252" y2="246" opacity="0.85"/>
+      <line x1="1280" y1="194" x2="1280" y2="250" opacity="0.95"/>
+      <line x1="1308" y1="207" x2="1308" y2="237" opacity="0.65"/>
+      <line x1="1336" y1="200" x2="1336" y2="244" opacity="0.8"/>
+      <line x1="1364" y1="205" x2="1364" y2="239" opacity="0.7"/>
+      <line x1="1392" y1="203" x2="1392" y2="241" opacity="0.75"/>
+      <line x1="1420" y1="210" x2="1420" y2="234" opacity="0.6"/>
+    </g>
+  </g>
+
+  <!-- three zones: label in the accent, one plain coverage line, common baselines -->
+  <g id="zone-labels">
+    <text class="zone-label blue" x="92" y="296">LANGUAGE MODELS AND CODERS</text>
+    <text class="zone-copy" x="92" y="324">text, code, embeddings and NLI</text>
+
+    <text class="zone-label amber" x="572" y="296">MEDIA MODELS</text>
+    <text class="zone-copy" x="572" y="324">outpainting, upscaling, video</text>
+
+    <text class="zone-label teal" x="1052" y="296">VOICE MODELS</text>
+    <text class="zone-copy" x="1052" y="324">dictation, transcription, text to speech</text>
+  </g>
+
+  <!-- quiet strap: one line, same left margin as the title -->
+  <rect x="80" y="358" width="1440" height="1" fill="#8fb0d0" opacity="0.10"/>
+  <text class="strap" x="80" y="382">language, media and voice models, benchmarked on one workstation</text>
+</svg>

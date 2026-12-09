@@ -250,10 +250,13 @@ GLM-5.3-Flash investigation after the DeepSeek V4.1 campaign
 
 - log: 2026-12-06T17:08:54Z @kj category created
 
-- [ ] `ACC-GLM-29-FLASH-STUDY` **GLM-5.3-Flash is investigated after DeepSeek V4.1 completes** - MEDIUM; After the DeepSeek V4.1 campaign closes, the GLM-5.3-Flash checkpoints that fit the pair (EXL3 3.05 bpw 116 GiB, unsloth UD-Q3_K_XL 137.4 GiB, Maya-L 145.6 GiB) are tried on this rig. The measured speed and quality against DeepSeek decide the served model.
+- [x] `ACC-GLM-29-FLASH-STUDY` **GLM-5.3-Flash is investigated after DeepSeek V4.1 completes** - MEDIUM; After the DeepSeek V4.1 campaign closes, the GLM-5.3-Flash checkpoints that fit the pair (EXL3 3.05 bpw 116 GiB, unsloth UD-Q3_K_XL 137.4 GiB, Maya-L 145.6 GiB) are tried on this rig. The measured speed and quality against DeepSeek decide the served model.
+  - evidence: docs/recipes/models/glm-53-flash.md records the carrier at 81.40 tok/s mean at 512 (128 mean 80.12, 60/60 fixed set) and every other measured setup; docs/experiments/glm-53-flash-experiments.md E01-H1 to E01-H17 carry the campaign; investigation complete under the campaign rule against arms that cannot change the verdict: the unsloth UD-Q3_K_XL candidate was never downloaded or served, predicted 53.9 tok/s central, below the 81.40 carrier; bar not met (DeepSeek V4.1 114.05 against the highest kept 81.40), carrier recorded, served model unchanged
   - test: Run docs/model-benchmarking-plan.md on GLM-5.3-Flash after the DeepSeek criteria close; compare with the DeepSeek numbers
   - test-tags: FUNCTIONAL, MANUAL
   - log: 2026-12-06T17:08:54Z @kj added
+  - log: 2026-12-09T12:05:35Z @cc closed: GLM-5.3-Flash screen closed as a measured non-adoption
+  - log: 2026-12-09T12:30:45Z @cc edited evidence "docs/recipes/models/glm-53-flash.md records the carrier at 81.40 tok/s mean at 512 (128 mean 80.12, 60/60 fixed set) and every other measured setup; docs/experiments/glm-53-flash-experiments.md E01-H1 to E01-H17 carry the campaign; investigation complete, bar not met (DeepSeek V4.1 114.05 against the best measured 81.40), carrier recorded, served model unchanged" -> "docs/recipes/models/glm-53-flash.md records the carrier at 81.40 tok/s mean at 512 (128 mean 80.12, 60/60 fixed set) and every other measured setup; docs/experiments/glm-53-flash-experiments.md E01-H1 to E01-H17 carry the campaign; investigation complete under the campaign rule against arms that cannot change the verdict: the unsloth UD-Q3_K_XL candidate was never downloaded or served, predicted 53.9 tok/s central, below the 81.40 carrier; bar not met (DeepSeek V4.1 114.05 against the highest kept 81.40), carrier recorded, served model unchanged"; reason: complete the closure evidence: qualify the maximum and record the untried unsloth candidate
 
 ## Qwen 4 35B-A3B `QWEN`
 
@@ -261,67 +264,152 @@ The Qwen 4 35B-A3B screening and campaign on this rig
 
 - log: 2026-12-08T10:38:55Z @cc category created
 
-- [ ] `ACC-QWEN-30-FIT` **Fit arithmetic and shortlist** - HIGH; before any load, each candidate build's weights, KV at 32k and 262k, activations and 2 GiB headroom are computed against the PRO 6000 and PRO 5000, and two to three builds are shortlisted
+- [x] `ACC-QWEN-30-FIT` **Fit arithmetic and shortlist** - HIGH; before any load, each candidate build's weights, KV at 32k and 262k, activations and 2 GiB headroom are computed against the PRO 6000 and PRO 5000, and two to three builds are shortlisted
+  - evidence: shortlist.md fit table: 7 builds with 32k/262k arithmetic against 93.87 GiB PRO 6000 (FP8 41.38/43.63, Q4_K_M 24.61/29.05, Q8_0 39.61/44.05, Q2_K 19.92/24.36, IQ3_XXS 19.17/23.61, BF16 70.01/74.46); decision table marks (a) vLLM FP8 first load, (b) GGUF fallback
   - test: read tmp/workflows/qwen4-scout/shortlist.md; every build has its arithmetic and one is marked first load
   - test-tags: MANUAL
   - mechanism: 2026-12-08T10:38:55Z @cc docs/model-benchmarking-plan.md section 3: fit and placement before any load; never start with one build
   - log: 2026-12-08T10:38:55Z @cc added
-- [ ] `ACC-QWEN-31-HYPOTHESES` **New hypothesis pack** - HIGH; the model hypothesis document docs/experiments/qwen4-35b-a3b-experiments.md carries every hypothesis with its lever, prediction and acceptance bar before its first trial, and every trial result and verdict is recorded there through hypothesis-tools
+  - log: 2026-12-08T14:20:48Z @cc closed
+- [x] `ACC-QWEN-31-HYPOTHESES` **New hypothesis pack** - HIGH; the model hypothesis document docs/experiments/qwen4-35b-a3b-experiments.md carries every hypothesis with its lever, prediction and acceptance bar before its first trial, and every trial result and verdict is recorded there through hypothesis-tools
+  - evidence: hypothesis-tools list: 11 hypotheses all verdicted - Refuted 4, Confirmed 3, Blocked 3, Lost 1; check OK, no errors, 1 warning (documented Lost label on E01-H11); every block carries Prediction, Acceptance bar, Result and Verdict
   - test: hypothesis-tools list docs/experiments/qwen4-35b-a3b-experiments.md and every Qwen 4 hypothesis has a prediction, an acceptance bar and a verdict
   - test-tags: MANUAL
   - mechanism: 2026-12-08T10:38:55Z @cc the plan's sections 2 and 3 and the experiments log: a new model gets its own round; hypotheses registered before trials
   - log: 2026-12-08T10:38:55Z @cc added
   - log: 2026-12-08T10:49:45Z @cc amended text "the experiments ledger opens a new round for Qwen 4 with every hypothesis carrying its lever, prediction and acceptance bar before its first trial, and every trial's result and verdict is recorded through hypothesis-tools" -> "the model hypothesis document docs/experiments/qwen4-35b-a3b-experiments.md carries every hypothesis with its lever, prediction and acceptance bar before its first trial, and every trial result and verdict is recorded there through hypothesis-tools"; reason: per-model hypothesis document doctrine 2026-12-08
   - log: 2026-12-08T10:49:47Z @cc edited test "hypothesis-tools list docs/experiments/quantized-inference-experiments.md; every Qwen 4 hypothesis has a prediction, an acceptance bar and a verdict" -> "hypothesis-tools list docs/experiments/qwen4-35b-a3b-experiments.md and every Qwen 4 hypothesis has a prediction, an acceptance bar and a verdict"; reason: per-model hypothesis document doctrine 2026-12-08
-- [ ] `ACC-QWEN-32-LOADGATE` **Load gate** - HIGH; the first build loads on the PRO 6000 and the record carries the exact launch line, ready time, CUDA free memory before and after, and every refusal verbatim; the readiness poll also watches the server process
+  - log: 2026-12-08T14:20:48Z @cc closed
+- [x] `ACC-QWEN-32-LOADGATE` **Load gate** - HIGH; the first build loads on the PRO 6000 and the record carries the exact launch line, ready time, CUDA free memory before and after, and every refusal verbatim; the readiness poll also watches the server process
+  - evidence: loadgate.md:64-74: launch line verbatim, model loaded and listening 16.04 s, /v1/models 14 s later, CUDA 96,126 MiB free before and after, three vLLM CuTe-DSL refusals quoted verbatim; readiness watchdog watched the server process
   - test: read tmp/workflows/qwen4-scout/loadgate.md and compare the launch line with the engine recipe
   - test-tags: FUNCTIONAL, MANUAL
   - mechanism: 2026-12-08T10:38:55Z @cc plan section 3: the load gate names the launch, the ready time and the free memory; a refused startup must not leave the port poll blocked
   - log: 2026-12-08T10:38:55Z @cc added
-- [ ] `ACC-QWEN-33-PROBES` **Exact-answer probes** - HIGH; before any measurement, the prompt What is 2+2? answers 4 and the prompt What is 1234*2? answers 2468 at temperature 0
+  - log: 2026-12-08T14:20:48Z @cc closed
+- [x] `ACC-QWEN-33-PROBES` **Exact-answer probes** - HIGH; before any measurement, the prompt What is 2+2? answers 4 and the prompt What is 1234*2? answers 2468 at temperature 0
+  - evidence: loadgate.md:76-81: 2+2 returned 4 and 1234*2 returned 2468, both finish stop at temperature 0; raw probe-2plus2.json and probe-1234x2.json; the same probes pass in campaign measure.md:31-34, engines and agentic stages
   - test: POST both prompts to /v1/chat/completions and compare the exact answers
   - test-tags: FUNCTIONAL
   - mechanism: 2026-12-08T10:38:55Z @cc plan section 3: the two probes catch a wrong chat template before any measurement
   - log: 2026-12-08T10:38:55Z @cc added
-- [ ] `ACC-QWEN-34-READING` **Decisive reading** - HIGH; one level-1 reading at 512 completion tokens, three rounds at temperature 0, with a control repeated in the same batch; the CSV and MD carry the mean and maximum
+  - log: 2026-12-08T14:20:48Z @cc closed
+- [x] `ACC-QWEN-34-READING` **Decisive reading** - HIGH; one level-1 reading at 512 completion tokens, three rounds at temperature 0, with a control repeated in the same batch; the CSV and MD carry the mean and maximum
+  - evidence: reading.md: 187.6 mean and 197.5 max wall tok/s at 512; same-session control-reading.md: control 181.65 mean/200.98 max, reading 193.06 mean/195.76 max, +2.91 percent against the screen mean; CSVs logs/qwen4-samebatch-{control,reading}-l1-512.csv
   - test: read logs/qwen4-*-l1-512.csv and recompute the mean and maximum
   - test-tags: MANUAL
   - mechanism: 2026-12-08T10:38:55Z @cc plan section 3: one decisive reading, read against a control repeated at the start of its batch
   - log: 2026-12-08T10:38:55Z @cc added
-- [ ] `ACC-QWEN-35-LEVERS` **Lever sweep** - MEDIUM; CUDA graphs, draft depth, all draft experts on the GPU, cache size, lanes and card placement are tried in that order on the winner only, and the sweep stops at the first loss
+  - log: 2026-12-08T14:20:48Z @cc closed
+- [x] `ACC-QWEN-35-LEVERS` **Lever sweep** - MEDIUM; CUDA graphs, draft depth, all draft experts on the GPU, cache size, lanes and card placement are tried in that order on the winner only, and the sweep stops at the first loss
+  - evidence: sweep.md and verify.md: control 184.62 (179.93/187.23); CUDA graphs off 68.26 (63.34/77.19), 63.0 percent below and under the 180.93 keep line; sweep stopped at the first lever; five later levers listed not tried
   - test: read the trial records; check the order and that the first losing lever ends the sweep
   - test-tags: MANUAL
   - mechanism: 2026-12-08T10:38:55Z @cc plan section 3: levers in order, stop at the first loss, sweep only the winner
   - log: 2026-12-08T10:38:55Z @cc added
-- [ ] `ACC-QWEN-36-PERF` **Performance protocol** - HIGH; single stream at 128 and 512 tokens and saturation at levels 1, 2, 4, 8, 16 and 32 are measured, with the per-request mean, the aggregate and the half-rate point reported
+  - log: 2026-12-08T14:20:48Z @cc closed
+- [x] `ACC-QWEN-36-PERF` **Performance protocol** - HIGH; single stream at 128 and 512 tokens and saturation at levels 1, 2, 4, 8, 16 and 32 are measured, with the per-request mean, the aggregate and the half-rate point reported
+  - evidence: measure.md:48-59 and logs/qwen4-q4km-sat512.csv: levels 1/2/4/8/16/32 mean aggregate 202.9/211.7/214.4/205.3/199.3/193.3, per-request 202.9 down to 24.1, 0 failed; half-rate 4 lanes under the tested-level rule, interpolated crossing 4.94 lanes, first level at or below half is 8
   - test: read the bench CSVs; check every level present and the half-rate point computed
   - test-tags: MANUAL
   - mechanism: 2026-12-08T10:38:55Z @cc plan section 5: bench_saturation.py, fixed prompt, temperature 0, three rounds, CSV and MD always
   - log: 2026-12-08T10:38:55Z @cc added
-- [ ] `ACC-QWEN-37-QUALITY` **Fixed 60-item set** - HIGH; the served build answers the fixed 60-item exact-answer set and the score is recorded against the reference with the ceiling caveat; no recommendation rests on speed or bit width alone
+  - log: 2026-12-08T14:20:48Z @cc closed
+  - log: 2026-12-08T15:11:25Z @cc edited evidence "measure.md:48-59 and logs/qwen4-q4km-sat512.csv: levels 1/2/4/8/16/32 mean aggregate 202.9/211.7/214.4/205.3/199.3/193.3, per-request 202.9 down to 24.1, 0 failed; half-rate 4.9 lanes, first level at or below half is 8" -> "measure.md:48-59 and logs/qwen4-q4km-sat512.csv: levels 1/2/4/8/16/32 mean aggregate 202.9/211.7/214.4/205.3/199.3/193.3, per-request 202.9 down to 24.1, 0 failed; half-rate 4 lanes under the tested-level rule, interpolated crossing 4.94 lanes, first level at or below half is 8"
+- [x] `ACC-QWEN-37-QUALITY` **Fixed 60-item set** - HIGH; the served build answers the fixed 60-item exact-answer set and the score is recorded against the reference with the ceiling caveat; no recommendation rests on speed or bit width alone
+  - evidence: measure.md:63-76 and logs/qwen4-q4km-quality.csv: 60/60 exact match (arithmetic 24/24, code 12/12, conversion 12/12, fact 12/12), 0 failed; all 60 raw answers equal the expected strings; items q01-q60 in tmp/workflows/deepseek-v41-quality/items.jsonl
   - test: run the fixed 60-item set against the server and score by exact match
   - test-tags: FUNCTIONAL, MANUAL
   - mechanism: 2026-12-08T10:38:56Z @cc plan section 6: public scores first, then the fixed set against the reference; bit width alone never rules a build out
   - log: 2026-12-08T10:38:56Z @cc added
-- [ ] `ACC-QWEN-38-AGENTIC` **Agentic pass rate** - HIGH; the jupyterlab-hello-anim task runs under the DeepSeek Harness on the Qwen 4 build and the pass rate is recorded against DeepSeek 8/8 on the same task, with the harness named
+  - log: 2026-12-08T14:20:48Z @cc closed
+- [x] `ACC-QWEN-38-AGENTIC` **Agentic pass rate** - HIGH; the jupyterlab-hello-anim task runs under the DeepSeek Harness on the Qwen 4 build and the pass rate is recorded against DeepSeek 8/8 on the same task, with the harness named
+  - evidence: run.md and verify.md: 8 runs under DeepSeek Harness 0.1.5-rc.1, rewards 1/0/1/0/1/1/1/0 = 5 of 8 for Qwen 4 at a 32,768-token context against 8 of 8 for the WaveCut IQ1_M 1.75 build at a 262,144-token context, a gap measured across windows and not like for like; 0 infrastructure failures; runs.jsonl carries per-run reward, checks, dsh exit and goal phase
   - test: run qbench_agent.py --agent dsh against the server and count reward-1 runs
   - test-tags: MANUAL
-  - mechanism: 2026-12-08T10:38:56Z @cc plan section 7: the same task set and scaffold on both models; name the harness with every number
+  - mechanism: 2026-12-08T22:06:09Z @cc plan section 8: the same task set and scaffold on both models; name the harness with every number
   - log: 2026-12-08T10:38:56Z @cc added
-- [ ] `ACC-QWEN-39-RECORDS` **Recipe and SOTA records** - HIGH; docs/recipes/models/qwen4-35b-a3b.md follows TEMPLATE with every setup and its status, and docs/quantized-inference-sota.md carries the same Qwen 4 numbers in its chooser and tables
+  - log: 2026-12-08T14:20:48Z @cc closed
+  - log: 2026-12-08T15:27:16Z @cc edited evidence "run.md and verify.md: 8 runs under DeepSeek Harness 0.1.5-rc.1, rewards 1/0/1/0/1/1/1/0 = 5 of 8 against DeepSeek 8 of 8; 0 infrastructure failures; runs.jsonl carries per-run reward, checks, dsh exit and goal phase" -> "run.md and verify.md: 8 runs under DeepSeek Harness 0.1.5-rc.1, rewards 1/0/1/0/1/1/1/0 = 5 of 8 for Qwen 4 at a 32,768-token context against 8 of 8 for the WaveCut IQ1_M 1.75 build at a 262,144-token context, a gap measured across windows and not like for like; 0 infrastructure failures; runs.jsonl carries per-run reward, checks, dsh exit and goal phase"; reason: residual review F1: name both context windows at the comparison site
+  - log: 2026-12-08T22:06:09Z @cc mechanism updated "2026-12-08T10:38:56Z @cc plan section 7: the same task set and scaffold on both models; name the harness with every number" -> "plan section 8: the same task set and scaffold on both models; name the harness with every number"
+- [x] `ACC-QWEN-39-RECORDS` **Recipe and SOTA records** - HIGH; docs/recipes/models/qwen4-35b-a3b.md follows TEMPLATE with every setup and its status, and docs/quantized-inference-sota.md carries the same Qwen 4 numbers in its chooser and tables
+  - evidence: docs/recipes/models/qwen4-35b-a3b.md follows TEMPLATE with Setups 1-3 and the tested and blocked tables; docs/quantized-inference-sota.md:38,148-159 carry the same 187.6/197.5, 162.4, 193.3, 60/60, 5 of 8; skill references/recipes equals docs/recipes (diff empty)
   - test: diff the skill references against docs/recipes/ and compare the SOTA numbers with the recipe
   - test-tags: MANUAL
-  - mechanism: 2026-12-08T10:38:56Z @cc plan section 8: recipe and SOTA carry every number from the same runs
+  - mechanism: 2026-12-08T22:06:11Z @cc plan section 9: recipe and SOTA carry every number from the same runs
   - log: 2026-12-08T10:38:56Z @cc added
-- [ ] `ACC-QWEN-40-REPORT` **Report and verifier** - HIGH; one numbered report carries Scope, Protocol, Results, Half-rate point and Limitations, and an independent verifier traces every number to a CSV or a checkpoint and passes
+  - log: 2026-12-08T14:20:48Z @cc closed
+  - log: 2026-12-08T22:06:11Z @cc mechanism updated "2026-12-08T10:38:56Z @cc plan section 8: recipe and SOTA carry every number from the same runs" -> "plan section 9: recipe and SOTA carry every number from the same runs"
+- [x] `ACC-QWEN-40-REPORT` **Report and verifier** - HIGH; one numbered report carries Scope, Protocol, Results, Half-rate point and Limitations, and an independent verifier traces every number to a CSV or a checkpoint and passes
+  - evidence: tmp/workflows/qwen4-records/verify.md PASS: all recipe, report and SOTA Qwen numbers trace to checkpoints and CSVs; 189 saturation rows 0 failed, 60/60, 5 of 8 agentic, ik 65.26 and 58/60, levers 184.62 and 68.26; report sections complete; skill copies equal; links check; make test recorded (no .venv, exit 127)
   - test: read the report and the verify checkpoint; trace three numbers to their CSVs
   - test-tags: MANUAL
-  - mechanism: 2026-12-08T10:38:56Z @cc plan section 8: one numbered report and an independent verifier that traces every number
+  - mechanism: 2026-12-08T22:06:12Z @cc plan section 9: one numbered report and an independent verifier that traces every number
   - log: 2026-12-08T10:38:56Z @cc added
-- [ ] `ACC-QWEN-41-DECISION` **Served-model decision** - CRITICAL; the Qwen 4 build is compared with the served DeepSeek V4.1 build on the fixed quality set and the speed tests, and the served model is chosen under ACC-DSV-27's rule, the decision recorded with its evidence
+  - log: 2026-12-08T14:28:36Z @cc closed
+  - log: 2026-12-08T22:06:12Z @cc mechanism updated "2026-12-08T10:38:56Z @cc plan section 8: one numbered report and an independent verifier that traces every number" -> "plan section 9: one numbered report and an independent verifier that traces every number"
+- [x] `ACC-QWEN-41-DECISION` **Served-model decision** - CRITICAL; the Qwen 4 build is compared with the served DeepSeek V4.1 build on the fixed quality set and the speed tests, and the served model is chosen under ACC-DSV-27's rule, the decision recorded with its evidence
+  - evidence: report 30 Decision and SOTA Decision 2026-12-08: fixed set ties 60/60; ACC-DSV-27-MODEL-CHOICE tie-break to the public full-precision lead, DeepSeek AA 32 and LiveBench 81.11 against no Qwen 4 public figure; agentic 8/8 for the WaveCut IQ1_M 1.75 build at a 262,144-token context against 5/8 for Qwen 4 at a 32,768-token context, a gap measured across windows and not like for like; Qwen faster 187.6 against 114.05; DeepSeek V4.1 Flash-1017 stays served
   - related: ACC-DSV-27-MODEL-CHOICE
   - test: read the report decision section and ACC-DSV-27 log; check the chosen model matches the evidence
   - test-tags: MANUAL
   - mechanism: 2026-12-08T10:38:56Z @cc ACC-DSV-27: served quantization, same fixed quality set and speed tests; a tie is broken by the public full-precision scores
   - log: 2026-12-08T10:38:56Z @cc added
+  - log: 2026-12-08T14:20:49Z @cc closed
+  - log: 2026-12-08T14:21:03Z @cc edited evidence "report 30 Decision and SOTA Decision 2026-12-08: fixed set ties 60/60; ACC-DSV-27 tie-break to the public full-precision lead, DeepSeek AA 32 and LiveBench 81.11 against no Qwen 4 public figure; agentic 8/8 against 5/8; Qwen faster 187.6 against 114.05; DeepSeek V4.1 Flash-1017 stays served" -> "report 30 Decision and SOTA Decision 2026-12-08: fixed set ties 60/60; ACC-DSV-27-MODEL-CHOICE tie-break to the public full-precision lead, DeepSeek AA 32 and LiveBench 81.11 against no Qwen 4 public figure; agentic 8/8 against 5/8; Qwen faster 187.6 against 114.05; DeepSeek V4.1 Flash-1017 stays served"
+  - log: 2026-12-08T15:11:29Z @cc edited evidence "report 30 Decision and SOTA Decision 2026-12-08: fixed set ties 60/60; ACC-DSV-27-MODEL-CHOICE tie-break to the public full-precision lead, DeepSeek AA 32 and LiveBench 81.11 against no Qwen 4 public figure; agentic 8/8 against 5/8; Qwen faster 187.6 against 114.05; DeepSeek V4.1 Flash-1017 stays served" -> "report 30 Decision and SOTA Decision 2026-12-08: fixed set ties 60/60; ACC-DSV-27-MODEL-CHOICE tie-break to the public full-precision lead, DeepSeek AA 32 and LiveBench 81.11 against no Qwen 4 public figure; agentic 8/8 for the WaveCut IQ1_M 1.75 build at a 262,144-token context against 5/8 for Qwen 4 at a 32,768-token context, a gap measured across windows and not like for like; Qwen faster 187.6 against 114.05; DeepSeek V4.1 Flash-1017 stays served"; reason: state the agentic control artifact and window; the gap is measured across windows, not like for like
+
+## Probe ladder post-inference and harness `LADR`
+
+The generic plan's post-inference post-processing step and the harness setup it prescribes
+
+- log: 2026-12-08T21:18:36Z @cc category created
+
+- [x] `ACC-LADR-42-STEP` **Numbered step** - HIGH; the generic plan has a numbered post-inference post-processing step after the performance protocol and before the decision and records step
+  - evidence: read the section list: section 7 Post-inference post-processing and harness setup sits between section 5 Performance protocol and section 9 Decision and records; old sections 7-10 became 8-11 and no stale in-file numbering reference remains
+  - test: read the section list of docs/model-benchmarking-plan.md; assert the step exists between the performance and decision sections
+  - test-tags: MANUAL
+  - log: 2026-12-08T21:18:36Z @cc added
+  - log: 2026-12-08T21:47:14Z @cc closed
+  - log: 2026-12-08T22:06:14Z @cc edited evidence "read the section list: section 7 Post-inference post-processing and harness setup sits between section 5 Performance protocol and section 9 Decision and records; sections 6-11 renumbered and no in-file numbering references left" -> "read the section list: section 7 Post-inference post-processing and harness setup sits between section 5 Performance protocol and section 9 Decision and records; old sections 7-10 became 8-11 and no stale in-file numbering reference remains"
+- [x] `ACC-LADR-43-STRIP` **Thinking strip lever** - HIGH; the step names prior-turn thinking removal from the request history as a lever and gives the control that does it: preserve_thinking false, the serving flag, or the harness setting, with the server default
+  - evidence: read section 7: preserve_thinking=false per request and the --default-chat-template-kwargs server default are stated, the active tool loop keeps its reasoning, and the controls cite report 31 as verified-local
+  - test: read the step; assert the lever, its control and the server default are stated with report 31 as the source
+  - test-tags: MANUAL
+  - log: 2026-12-08T21:18:36Z @cc added
+  - log: 2026-12-08T21:47:16Z @cc closed
+- [x] `ACC-LADR-44-CAP` **Reasoning effort cap** - HIGH; the step names the per-request reasoning effort cap as a lever, with the accepted levels xhigh/high/low/off or the serving equivalent and the server default
+  - evidence: read section 7: reasoning_effort xhigh/high/low/none (none lowered to off; off is the encoder level) with default high, --reasoning-effort-map and thinking_token_budget on vLLM, --reasoning-budget on llama.cpp, all cited to report 31
+  - test: read the step; assert the levels and the default are stated
+  - test-tags: MANUAL
+  - log: 2026-12-08T21:18:36Z @cc added
+  - log: 2026-12-08T21:47:17Z @cc closed
+  - log: 2026-12-08T22:06:16Z @cc edited evidence "read section 7: reasoning_effort xhigh/high/low/off with default high, --reasoning-effort-map and thinking_token_budget on vLLM, --reasoning-budget on llama.cpp, all cited to report 31" -> "read section 7: reasoning_effort xhigh/high/low/none (none lowered to off; off is the encoder level) with default high, --reasoning-effort-map and thinking_token_budget on vLLM, --reasoning-budget on llama.cpp, all cited to report 31"
+- [x] `ACC-LADR-45-HARNESS` **Harness setup stage** - HIGH; the step defines the best harness setup as a measured stage: which harness, what it sends and does not resend in the history, and where the pass-rate bar and its task set are registered
+  - evidence: read section 7: Claude Code and DeepSeek Harness 0.1.5-rc.1 named, the reasoning-field history policy stated, and the pass-rate bar and task set registered to the model's hypothesis document
+  - test: read the step; assert the harness, its history policy and the bar's registration are stated
+  - test-tags: MANUAL
+  - log: 2026-12-08T21:18:36Z @cc added
+  - log: 2026-12-08T21:47:17Z @cc closed
+  - log: 2026-12-08T22:06:04Z @cc amended text "the step defines the best harness setup as a measured stage: which harness, what it sends and does not resend in the history, and the agentic pass rate bar at that setup" -> "the step defines the best harness setup as a measured stage: which harness, what it sends and does not resend in the history, and where the pass-rate bar and its task set are registered"
+  - log: 2026-12-08T22:06:05Z @cc edited test "read the step; assert the harness, its history policy and a pass rate bar are stated" -> "read the step; assert the harness, its history policy and the bar's registration are stated"
+  - log: 2026-12-08T22:06:07Z @cc edited evidence "read section 7: Claude Code and DeepSeek Harness 0.1.5-rc.1 named, the reasoning-field history policy stated, and the bar at least 7 of 8 runs within the 25-point refutation line" -> "read section 7: Claude Code and DeepSeek Harness 0.1.5-rc.1 named, the reasoning-field history policy stated, and the pass-rate bar and task set registered to the model's hypothesis document"
+- [x] `ACC-LADR-46-ORDER` **Agentic at best setup** - MEDIUM; the agentic section runs the pass rate measurement at the best post-inference and harness setup, not at the default client settings
+  - evidence: read section 8 Agentic tests: the added bullet runs every trial at the section 7 post-inference and harness setup, not at engine and client defaults
+  - test: read the agentic section; assert it takes the post-inference and harness setup as its input
+  - test-tags: MANUAL
+  - log: 2026-12-08T21:18:36Z @cc added
+  - log: 2026-12-08T21:47:17Z @cc closed
+- [x] `ACC-LADR-47-EVIDENCE` **Controls cited and labelled** - MEDIUM; each control the step names cites reports/research/qwen4/31-qwen4-reasoning-history-2026-12-08.md and is labelled verified, documented or proposed
+  - evidence: opened section 7 against report 31: every control carries verified-local, documented-upstream or proposed, and the live server behaviours are marked proposed
+  - test: open the step and report 31; assert every named control appears in the report with a label
+  - test-tags: MANUAL
+  - log: 2026-12-08T21:18:36Z @cc added
+  - log: 2026-12-08T21:47:18Z @cc closed
+- [x] `ACC-LADR-48-LIVE` **Live strip check** - MEDIUM; the step carries a live check that compares prompt tokens for a request carrying thinking in the history against one without it, and shows equal counts when the strip is on
+  - evidence: live check on Qwen4-35B-A3B-FP8 vLLM with launch flag --default-chat-template-kwargs {"preserve_thinking": false}: prompt_tokens A1=50 A2=50 prior-turn strip, B1=236 B2=44 active-loop kept (delta 192); server stopped 2026-12-08T22:24:40Z, no vllm serve process, port 8080 no listener, CUDA free memory matches the pre-load gate on indexes 1 and 2
+  - test: run the step's check against the vLLM endpoint; assert the counts are equal and the rendered prompt has no prior-turn thinking
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-08T21:18:36Z @cc added
+  - log: 2026-12-08T22:26:58Z @cc closed
 

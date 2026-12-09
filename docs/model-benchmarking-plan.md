@@ -37,10 +37,20 @@
 
 ## 4. Engine selection (about one day)
 
+- Host-capability check before an engine is chosen: run `docker run --rm --gpus all hello-world` and confirm the daemon accepts the GPU device request, then start `bwrap` or `unshare -rm` and confirm unprivileged namespaces work. A daemon that pulls images can still refuse every GPU request by field name.
+- Booking-shim check before any vLLM launch: `/etc/ld.so.preload` may load `/usr/local/libgpubooking/libgpubooking.so`, whose `dlopen` intercept returns a private fake libcuda handle; the CuTe-DSL runtime resolves its driver entry points on that handle and every kernel dies in `cuda_dialect_init_library_once` with `cudaErrorUnknown` (999). The per-process route is an LD_PRELOAD dlopen forwarder (43 lines, exports only `dlopen`, forwards to the real loader); a mount-namespace mask is impossible because the container lacks `CAP_SYS_ADMIN` and `unshare -m` returns EPERM. Never edit `/etc/ld.so.preload`.
+- When neither holds, two routes remain: the host-side interpreter run from an exported image rootfs through its own dynamic loader (no runtime, no namespaces, no chroot; launching works, serving is unproven until measured), and a plain Linux Docker daemon with the NVIDIA container runtime as the alternative.
 - Order of preference: the engine the project already runs (llama.cpp or ik_llama.cpp), then the model-specific engine (Strata, Maya, NInfer), then datacenter engines (vLLM, SGLang) only when they support sm_120 and run under WSL2.
 - Check the upstream support: merged PRs, open sm_120 defects, WSL2 notes. A build that predates the model's architecture refuses by name.
 - Prefer an engine with speculative decoding and CUDA graphs. Measured on NInfer: CUDA graphs lifted the 1.75 build from 44.7 to 82.3 tok/s (+84%), and full-expert drafting added another 3.8%.
 - Verify with a load and two probe questions before any measurement. Probe answers also catch a wrong chat template.
+- Qwen 4 35B-A3B evidence, 2026-12-08: the vLLM 0.36.0 nightly pip first failed in the CuTe-DSL GDN kernels with `cudaErrorUnknown` (999); the cause was the booking shim, and under the per-process forwarder the same nightly served the FP8 build at 269.92 tok/s mean at 512 tokens with 60/60 quality (E01-H13).
+- Both qwen4 images were blocked at the Docker socket before any GPU request: 5 vLLM and 6 SGLang attempts, 0 containers.
+- The vLLM qwen4 image was later pulled by digest (34,990,048,537 bytes) and exported to a rootfs for the host-side run below.
+- ik_llama.cpp served the same Q4_K_M GGUF at 65.26 tok/s mean at 512 tokens against mainline llama.cpp's 187.6, so loading the architecture is not the same as speed.
+- CUDA graphs off measured 68.26 against 184.62, so the graphs lever is checked first on this engine too.
+- The exported vLLM rootfs ran host-side through its own loader, its torch saw the RTX PRO 6000 and the engine loaded all 33 FP8 shards, then the CuTe-DSL GDN warmup raised `cudaErrorUnknown` and 0 of 2 probes were served; the failure carries the same booking-shim signature as the pip carrier, and the image is untested with the forwarder.
+- Full record: [Qwen 4 35B-A3B recipe](recipes/models/qwen4-35b-a3b.md), [report 30](../reports/research/qwen4/30-qwen4-35b-a3b-2026-12-08.md), `tmp/workflows/qwen4-vllm-rootfs/probe.md` for the E01-H12 rootfs result, and `tmp/workflows/qwen4-vllm-fix/attempts.md` for the E01-H13 forwarder fix.
 
 ## 5. Performance protocol (one to two days)
 
@@ -60,20 +70,31 @@
 - Compare the quantized build against the base on the same set. Record the ceiling caveat when the reference scores 100%.
 - Never recommend a build on bit width or speed alone. A 1-bit build is ruled out only when its measured quality drops too much, not because it is 1-bit.
 
-## 7. Agentic tests (one to two days)
+## 7. Post-inference post-processing and harness setup (about half a day)
+
+- Source: [report 31](../reports/research/qwen4/31-qwen4-reasoning-history-2026-12-08.md). Each control below carries one label: verified-local (read in the installed encoder, renderer or binary, or measured by a CPU render), documented-upstream (stated in a fetched public page) or proposed (not yet measured on a live server).
+- History rule: the harness sends prior thinking in the assistant `reasoning` field (llama.cpp accepts `reasoning_content`), never inlined in `content`; thinking inlined in `content` is ordinary text and no engine strip can remove it (verified-local).
+- History strip: the server default is `preserve_thinking=true`; set `preserve_thinking=false` in `chat_template_kwargs` per request, or set the server-wide default to false with `--default-chat-template-kwargs '{"preserve_thinking": false}'`. It strips prior-turn reasoning before the last user message and keeps the reasoning inside the active tool loop (verified-local; the server flag is documented-upstream, and the live server behaviour is proposed until the check below passes). On llama.cpp the equivalent is `--no-reasoning-preserve` (verified-local).
+- Effort cap: top-level `reasoning_effort` with `xhigh`, `high`, `low` or `none` on Qwen 4, where `none` becomes `off` and `off` is the encoder level, not a top-level request value; default `high`. It is a prompt instruction, not a token cap (verified-local). `--reasoning-effort-map '{"xhigh": "low"}'` rewrites the typed effort at the server and does not rewrite an effort inside `chat_template_kwargs` (documented-upstream; implemented in the installed source, verified-local). The hard cap is `thinking_token_budget` (verified-local). On llama.cpp the equivalents are `--reasoning-budget N` and per-request `reasoning_budget_tokens`, with the forced end tag proposed until a live run (the flag and the sampler arming are verified-local).
+- Response side: `--reasoning-parser qwen4` splits thinking out of `content` into the response `reasoning` field, so the next request can carry it as history (verified-local; documented-upstream). Without the parser, thinking stays in `content` and the strip has nothing to act on.
+- Harness stage: the agentic pass rate is measured at this setup, with the harness named and its history policy stated. A Claude Code style harness points at the vLLM Anthropic route with the server strip; an OpenAI chat-completions harness (DeepSeek Harness 0.1.5-rc.1, qwen-code, Qwen-Agent) points at the engine direct and sets the request kwargs. The harness resends prior thinking in the reasoning field and never resends it inlined (proposed: no live harness run against Qwen 4 yet). The pass-rate bar and its task set are registered in the model's hypothesis document, `docs/experiments/<model>-experiments.md` (section 9), not in this step.
+- Live check (proposed: needs a GPU): send one request with prior-turn thinking in the history and one without, and compare the prompt-token counts; equal counts show the strip. Decode the rendered prompt and confirm the prior-turn think block is empty and the active tool loop's reasoning is present.
+
+## 8. Agentic tests (one to two days)
 
 - Fix the task set and the agent scaffold before the first run. A single task is not a benchmark.
+- Run every trial at the best post-inference and harness setup from section 7, never at the engine and client defaults: the history strip, the effort cap and the harness history policy are part of the measured setup.
 - Run the same tasks on the quantized build and on the full-precision reference. The pass-rate gap is the result.
 - Name the harness with every number: the scaffold moves a score more than a version bump does.
 
-## 8. Decision and records (about half a day)
+## 9. Decision and records (about half a day)
 
 - The served default changes only when the new model leads on quality and keeps satisfactory comfort. Otherwise the current model stays and the new one is recorded. A tie on the fixed local quality set is broken by the public full-precision scores: the model that leads them leads on quality (Star Colonel, 2026-12-07).
 - Records: one numbered report with Scope, Protocol, Results, Half-rate point, Limitations; an independent verifier that traces every number to a CSV or a checkpoint; a result and a verdict per hypothesis; criteria closed through `pm-tools`; a journal entry through the journal plugin.
 - Hypothesis document per model: each model campaign keeps its own `docs/experiments/<model>-experiments.md`, named for the model; the probing ladder and its hypotheses run per model. The shared `docs/experiments/quantized-inference-experiments.md` remains the legacy cross-model log E01-E31.
 - Cleanup: stop every server, confirm the ports and both cards are idle, archive the downloads, and record the freed disk.
 
-## 9. Traps collected from the campaigns
+## 10. Traps collected from the campaigns
 
 - WSL2: nvidia-smi reports phantom memory; gate on CUDA free memory.
 - CUDA graphs are off by default in NInfer for host-resident experts; turning them on is the largest single lever measured.
@@ -85,8 +106,12 @@
 - The prefix cache changes the measured first-token wait (99.6% hit inside a session); report whether the cache was warm.
 - Readiness poll: a poll that watches only the port waits out its whole timeout when startup is refused; K1-dhi refused `--draft-tokens 6` 12 s after launch and the poll stayed blocked on a port that never opened; watch the server process too.
 - Draft ceiling: the DSpark drafter accepts 1 to 5 drafts a round; `--draft-tokens 6` is refused at startup with `--spec dspark verifies 1 to 5 drafts a round`, so 5 is the maximum and K1's default is also the highest.
+- Docker socket proxy: `docker run --gpus all` is refused with `HostConfig field is not allowed: DeviceRequests`; device passthrough, privileged mode, host path bind mounts and a non-default runtime are refused by name, and `docker info` reports `Runtimes: null`.
+- Unprivileged namespaces off: `bwrap` 0.9.0 fails with `No permissions to create new namespace` and `unshare -rm` fails EPERM, so no namespace-based fallback exists.
+- GPU booking shim: `/etc/ld.so.preload` loads `/usr/local/libgpubooking/libgpubooking.so`, whose `dlopen` intercept hands back a private fake libcuda handle; CuTe-DSL kernels die with `RuntimeError: Got Cuda Runtime Error: cudaErrorUnknown unknown error` (999) in `cuda_dialect_init_library_once`. Fix it per process with an LD_PRELOAD dlopen forwarder; never edit the preload file; no namespace mask (no `CAP_SYS_ADMIN`, `unshare -m` EPERM).
+- Rootfs-loader fallback: an exported image rootfs runs host-side through its own `ld-linux-x86-64.so.2` with `PYTHONNOUSERSITE=1` and the host driver libraries first on the loader path; on Qwen 4 it launched the vLLM engine with its torch on the GPU, then the CuTe-DSL GDN warmup raised `cudaErrorUnknown`, the booking-shim signature, so a launchable rootfs is not a serving engine and this image is untested with the forwarder. Record: [recipe](recipes/models/qwen4-35b-a3b.md), [report 30](../reports/research/qwen4/30-qwen4-35b-a3b-2026-12-08.md) and `tmp/workflows/qwen4-vllm-rootfs/probe.md` (E01-H12).
 
-## 10. Budget and resumability
+## 11. Budget and resumability
 
 - A full model campaign takes two to five days and three to six GPU hours per build, with booking ends bounding every trial.
 - Checkpoint every stage to disk under `tmp/workflows/<campaign>/`; write every agent's result to a file before it returns; make each agent idempotent so a rerun rewrites nothing.

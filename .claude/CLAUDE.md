@@ -6,6 +6,14 @@ The NAS archive exists so we do not download the same model from the internet tw
 
 Never access the NAS over SSH. Every read and every write goes through the shared volume `/mnt/nas-shared`.
 
+## Model build retention
+
+Keep on disk only the model builds the current work uses. A finished campaign keeps its numbers in the recipes, reports and ledgers, not its weights: delete the local build when the campaign closes, and re-acquire it when a new arm needs it.
+
+A winning SOTA build is archived to the NAS before its local copy is deleted; the NAS copy is the long-term store and the local NVMe copy only the working set. While the NAS is unavailable, a build that must survive stays local until the archive completes.
+
+When disk is tight, clean regenerable caches and old scratch first, and ask the Star Colonel which builds to keep before any model-scale deletion; never let space pressure make that choice.
+
 ## No Claude Code sessions in other folders
 
 Do not start Claude Code sessions outside the current session: no `claude`, `claude -p` or launcher run (`.claude/skills/my-gpu/scripts/claude-*.sh` included) from a subfolder, `tmp/` or a scratch folder. Every such run leaves a session folder under `~/.claude/projects/<encoded folder>/` that the Star Colonel has to remove by hand.
