@@ -1,6 +1,6 @@
 ---
 name: my-gpu
-description: GPU and CUDA quirks plus benchmarked fast-inference recipes for the lab's three-GPU WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries the model chooser with measured numbers, the SOTA performance tables, the GPU quirks and exact recipe copies. Models: DeepSeek V4.1, Qwen3.8-Flash-Next, Qwen 4 35B-A3B, GLM-5.3-Flash, gpt-oss-120b, Qwen2.5/3, Mistral-Large, mmBERT/bge-m3/XLM-R, mDeBERTa NLI; media FLUX 3 Klein, SeedVR2, LivePortrait, MiniMax H3; voice Underdog Bark 3.0 Clean, Nemotron 3.5 Transcribe, Fish Audio S2 Pro, Ming-3.0-TTS. Use when choosing a model or serving stack on this rig, reading a measured benchmark, quantizing or checking quantized quality, serving MoE or > 96 GB models, running Claude Code on a local model, serving media or voice models, or debugging CUDA device ordering, Blackwell torch wheels, CUDA device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS weight storage, hangs and flaky downloads.
+description: GPU and CUDA quirks plus benchmarked fast-inference recipes for the lab's three-GPU WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries the model chooser with measured numbers, the SOTA performance tables, the GPU quirks and exact recipe copies for language, decision, media and voice models: DeepSeek V4.1, Qwen 4 35B-A3B, GLM-5.3-Flash, Jev-Style 2B v4 typed decisions (noul/choice/score) with calibration refits and hallucination fine-tuning, FLUX 3 Klein, SeedVR2, Nemotron 3.5 Transcribe, Fish Audio S2 Pro. Use when choosing a model, decision model or serving stack on this rig, reading a measured benchmark, quantizing or checking quantized quality, serving MoE or > 96 GB models, serving typed decision questions or fine-tuning for hallucination detection, running Claude Code on a local model, serving media or voice models, or debugging CUDA device ordering, Blackwell torch wheels, device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS storage, hangs and flaky downloads.
 ---
 
 # GPU / CUDA / Fast Inference
@@ -150,6 +150,18 @@ Weights live on NAS share `/mnt/nas-shared/models/`; copy leaves share only for 
 - **Qwen3-8B** (8B) - high concurrency: vLLM NVFP4, PRO 6000, 12,528 at b128 and 183.3 bs=1; trained head: EAGLE-3 k=6, 184.0 mean, 2.11x - [recipe](references/recipes/models/qwen3-8b.md)
 - **Qwen3-30B-A3B** (30.5B MoE, 3.3B active) - one user: llama.cpp Q4_K_M, PRO 6000, 282.98 tok/s, 4.60x dense 32B; high concurrency: vLLM FP8, 9,433 at b128 - [recipe](references/recipes/models/qwen3-30b-a3b.md)
 - **Mistral-Large-Instruct-2407** (123B dense) - beyond one card: llama.cpp Q6_K, `-ts 82/18`, PRO 6000 + PRO 4000, 11.2 tok/s bs=1 - [recipe](references/recipes/models/mistral-large-instruct-2407.md)
+
+## Choose a decision model
+
+**Promoted** - Jev-Style 2B v4 is the primary: typed noul/choice/score answered with calibrated probabilities in one forward pass, 12.45 ms p50 and 38.27 decisions/s at batch 64, 8,069 MiB, and the 24 GB card proven at 16.5 ms p50 with 13.74 GiB headroom; accuracy 0.7489 and ECE 0.0799 on the 231 JevBench items, the lowest accuracy of the measured arms. Accuracy-first alternatives: basal-3.0-max-FP8 (0.8268/0.0521, 22.5 GiB on the 72 GB card with the 24 GB fit projected at about 1.37 GiB free, 34.6 ms) and AutoTrust Decider Pro Vision 27B v1.1 (0.8615/0.0405, 93,511 MiB, p50 154.38 ms, the 96 GB card only).
+
+- **General typed decisions, fastest and fine-tunable** - Jev-Style 2B v4, jev-style 0.6.3 with its bundled torch runtime, bf16, one PRO 5000; JevBench 231: accuracy 0.7489, ECE 0.0799, Brier 0.2989, NLL 0.4989, p50 12.45 ms, 38.27 decisions/s at batch 64; the same 231 items serve on the 24 GB card at p50 16.5 ms; one card 8,069 MiB - [recipe](references/recipes/models/jev-style-2b-decision-v4.md)
+- **Accuracy first on one card** - basal-3.0-max-FP8 11B, basal-engine 3.0.3, llamagraph.fp8, `--llama-graph on --orders 1`; accuracy 0.8268, ECE 0.0521, Brier 0.2287, NLL 0.4063, p50 34.6 ms, 10.34 decisions/s at 64, 23,039 MiB measured on the 72 GB card; not served on the 24 GB card (projected about 1.37 GiB free); its published LoRA fine-tune path is untested on CUDA and no published text states RLCD - [experiments](references/experiments/decision-models-experiments.md#model-choice-2026-12-10)
+- **Highest accuracy, 96 GB card only** - AutoTrust Decider Pro Vision 27B v1.1, vLLM 0.35 dev with the jev-decision LoRA and serve_decide.py; accuracy 0.8615, ECE 0.0405, Brier 0.1670, NLL 0.2817, p50 154.38 ms, 13.86 decisions/s at 64, 93,511 MiB - [experiments](references/experiments/decision-models-experiments.md#model-choice-2026-12-10)
+- **Batch throughput, 96 GB card only** - decider-35b-a3b NVFP4, vLLM with FlashInfer SM120; accuracy 0.8182, ECE 0.0661, p50 29.04 ms, 86.62 decisions/s at 64, 87,671 MiB - [experiments](references/experiments/decision-models-experiments.md#model-choice-2026-12-10)
+- **Ultrafast 2B runners-up** - decider-2b (0.7792 accuracy, ECE 0.0841, NLL 2.2576 overconfident errors, p50 12.76 ms, 34.20 decisions/s, 13,399 MiB) and basal-3.0-mini-FP8 (0.8009, ECE 0.0740, p50 16.9 ms, 20.83 decisions/s, 11,923 MiB) - [experiments](references/experiments/decision-models-experiments.md#model-choice-2026-12-10)
+- **Hallucination detection specialist** - jevstyle-sharp fine-tuned on the groundrails corpora; all five arms are 2B and fit the 24 GB card (proof on the Jev-Style 2B v4 build): 0.8561 test accuracy, ECE 0.0443 raw and 0.0060 with one cal temperature, no unseen-source drop, coverage 0.85 at a 10 percent error budget; decider-sharp is better calibrated (ECE 0.0036) but drops 12.27 points on unseen sources; every specialist costs 15.15 to 42.42 JevBench points, so never use one for general choice or score routing - [recipe](references/recipes/models/jev-style-2b-hallucination-finetune.md)
+- **Calibration and thresholds** - fit one temperature per question type on held-out rows disjoint from test and training and keep it only if ECE falls; noul above 0.7 reads yes and below 0.3 no, a choice top probability below 0.67 is wrong at least one time in three, score confidence below 0.5 goes to a person, high-stakes p > 0.93; pick risk-budget thresholds on a cal split with the one-sided 95 percent Clopper-Pearson bound; the base models reach no 1 or 5 percent target, so claim support needs the fine-tuned specialist; RLCD is unpublished and the Brier-primary approximation did not lower ECE - [recipe](references/recipes/models/jev-style-2b-decision-v4.md), [specialist recipe](references/recipes/models/jev-style-2b-hallucination-finetune.md)
 
 ## Choose a media model
 
@@ -303,6 +315,27 @@ DeepSeek V4.1 publisher quality per build, ISTA-DASLab model card read 2026-12-0
 | GSQ-RCO IQ2_XXS | 2.00 | 100.00 | 90.91 | 89.71 | 93.54 | 100.0% | recommended; closest to the base model |
 | GSQ-RCO IQ2_XS | 2.25 | 100.00 | 90.40 | 89.71 | 93.37 | 99.8% | - |
 
+Decision models, 231 JevBench public items (72 original, 48 easy, 111 hard), one decision per item; accuracy, ECE, Brier and NLL from `decision_bench evaluate`, latency and VRAM from the run checkpoints (decision campaign, 2026-12-09 to 2026-12-10).
+
+| model, card | accuracy | ECE | Brier | NLL | p50 ms | dps at 64 | VRAM MiB | source |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| AutoTrust Decider Pro Vision 27B v1.1, PRO 6000 96 GB | 0.8615 | 0.0405 | 0.1670 | 0.2817 | 154.38 | 13.86 | 93,511 | measure/results.md |
+| basal-3.0-max-FP8, PRO 5000 72 GB (24 GB fit projected) | 0.8268 | 0.0521 | 0.2287 | 0.4063 | 34.6 | 10.34 | 23,039 | basal/results.md |
+| decider-35b-a3b NVFP4, PRO 6000 96 GB | 0.8182 | 0.0661 | 0.2578 | 0.4620 | 29.04 | 86.62 | 87,671 | measure/results.md |
+| basal-3.0-mini-FP8, PRO 5000 72 GB | 0.8009 | 0.0740 | 0.2595 | 0.4510 | 16.9 | 20.83 | 11,923 | basal/results.md |
+| decider-2b, PRO 5000 72 GB | 0.7792 | 0.0841 | 0.3589 | 2.2576 | 12.76 | 34.20 | 13,399 | measure/results.md |
+| **Jev-Style 2B v4, PRO 5000 72 GB (24 GB run p50 16.5 ms)** | 0.7489 | 0.0799 | 0.2989 | 0.4989 | 12.45 | 38.27 | 8,069 | measure/results.md |
+
+Hallucination fine-tuned specialists, 2B arms on 120,000 groundrails rows, 17,969 held-out test rows; coverage is the cal-picked threshold applied to test (decision campaign, 2026-12-10).
+
+| arm | test accuracy | ECE raw / fitted | coverage at 1 / 5 / 10 percent | JevBench accuracy / ECE | source |
+|---|---:|---:|---|---:|---|
+| jevstyle-sharp | 0.8561 | 0.0443 / 0.0060 | 0.1687 / 0.6054 / 0.8521 | 0.5281 / 0.1350 | hallu-eval/results.md |
+| jevstyle-smooth | 0.8536 | 0.0365 / 0.0131 | 0.1180 / 0.5912 / 0.8492 | 0.5498 / 0.1832 | hallu-eval/results.md |
+| decider-sharp | 0.8540 | 0.0036 / 0.0052 | 0.1429 / 0.5829 / 0.8506 | 0.6277 / 0.0964 | hallu-eval/results.md |
+| decider-smooth | 0.8433 | 0.0191 / 0.0088 | none / 0.4053 / 0.8236 | 0.3550 / 0.5439 | hallu-eval/results.md |
+| jevstyle-brier-primary | 0.8560 | 0.0449 / 0.0064 | 0.1250 / 0.5956 / 0.8369 | 0.5455 / 0.1335 | hallu-eval/results.md |
+
 ## This workstation (context)
 
 - **Cards** - PCI_BUS_ID 0 = RTX PRO 4000 24 GB (drives the Windows display), 1 = RTX PRO 6000 96 GB, 2 = RTX PRO 5000 72 GB; Threadripper PRO 7975WX, 503 GiB RAM, driver 621.14; no GPU P2P, capacity pooling only
@@ -314,7 +347,8 @@ DeepSeek V4.1 publisher quality per build, ISTA-DASLab model card read 2026-12-0
 - [references/experiments/quantized-inference-experiments.md](references/experiments/quantized-inference-experiments.md) - canonical experiments log E01-E31, every hypothesis with prediction, result and verdict; open to check whether an idea was already tested
 - [references/experiments/qwen4-35b-a3b-experiments.md](references/experiments/qwen4-35b-a3b-experiments.md) - Qwen 4 35B-A3B hypothesis ledger E01, every hypothesis with its lever, prediction, result and verdict; open to check a Qwen 4 claim
 - [references/experiments/glm-53-flash-experiments.md](references/experiments/glm-53-flash-experiments.md) - GLM-5.3-Flash hypothesis ledger E01, every hypothesis with its lever, prediction, result and verdict; open to check a GLM-5.3-Flash claim
+- [references/experiments/decision-models-experiments.md](references/experiments/decision-models-experiments.md) - decision-model hypothesis ledger E01 with the candidate survey, the measured comparison, the model choice and every verdict H1-H8; open to check a decision-model claim or the hallucination fine-tune
 - [references/experiments/vision-video-experiments.md](references/experiments/vision-video-experiments.md) - vision and video track E01, one hypothesis per adopted model and job with licence, size and evidence status; open for the vision or video models
 - [references/experiments/speech-experiments.md](references/experiments/speech-experiments.md) - speech track E01, one hypothesis per adopted model and job with licence, number and evidence status; open for the voice models
-- [references/recipes/README.md](references/recipes/README.md) - index of the 16 model recipes, 4 shared recipes, the template and the old r0-r15 id map; open to resolve an old id
+- [references/recipes/README.md](references/recipes/README.md) - index of the 18 model recipes, 4 shared recipes, the template and the old r0-r15 id map; open to resolve an old id
 - `[recipe] eagle3 head training and wiring.md` and `[paper digest] *.md` - EAGLE-3 head training for a target without a published head; one-page digests of the quantization and speculation literature

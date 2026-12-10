@@ -80,6 +80,12 @@ Built binaries and environments the experiments depend on
   - root-cause: 2026-12-07T17:40:40Z @cc the stub ran `env > "$LC_OUT/env.txt"`, which writes every variable name with its value
   - log: 2026-12-07T17:40:40Z @cc added
   - log: 2026-12-07T17:40:43Z @cc closed: fixed: env.txt redacted; stub writes variable names only
+- [x] `DEF-TOOL-14-RISKCOV` **Risk-coverage picks minimum coverage** - MEDIUM; hallu_score.py select_risk returns the first, highest threshold whose cal Clopper-Pearson bound meets the target, so coverage falls as the target rises: cov at 5 percent 0.0043 sits below cov at 1 percent 0.0212 on jevstyle-sharp. It should return the largest kept set that meets the bound
+  - evidence: hallu_score.py select_risk now returns the largest kept set meeting the Clopper-Pearson bound; rerun gave monotone coverage for all four models (cov@10 >= cov@5 >= cov@1: jevstyle-sharp 0.8521/0.6054/0.1687, decider-sharp 0.8506/0.5829/0.1429), raw accuracy/ECE/Brier/NLL/T unchanged, verify-score.md ok=true
+  - repro: run hallu_score.py on the hallu predictions and compare cov@1 against cov@5; the 5 percent target returns lower coverage
+  - test-tags: UNIT
+  - log: 2026-12-10T00:44:32Z @cc added
+  - log: 2026-12-10T00:50:33Z @cc closed
 
 ## Runtime environment `ENV`
 

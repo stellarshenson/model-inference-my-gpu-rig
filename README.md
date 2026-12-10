@@ -1,4 +1,4 @@
-![Language models and coders, media models and voice models](.images_model_inference_my_gpu_rig/model_inference_my_gpu_rig.svg)
+![Language models and coders, decision models, media models and voice models](.images_model_inference_my_gpu_rig/model_inference_my_gpu_rig.svg)
 
 # model-inference-my-gpu-rig
 
@@ -38,6 +38,15 @@ One row per model, grouped by type. The job, the setup and every measured number
 | Qwen3-8B | Multi-agent, high concurrency | vLLM NVFP4, PRO 6000 | 12,528 tok/s at batch 128 | [recipe](docs/recipes/models/qwen3-8b.md) |
 | Qwen3-30B-A3B | Single user and multi-agent | llama.cpp Q4_K_M, one PRO 6000; vLLM FP8 for batching | 282.98 tok/s; 9,433 tok/s at batch 128 | [recipe](docs/recipes/models/qwen3-30b-a3b.md) |
 | Mistral-Large-Instruct-2407 | Single user, beyond 96 GB | llama.cpp Q6_K, layer split `-ts 82/18`, PRO 6000 + PRO 4000 | 11.2 tok/s bs=1 | [recipe](docs/recipes/models/mistral-large-instruct-2407.md) |
+
+### Decision models
+
+**Promoted** - Jev-Style 2B v4 is the primary decision model: one forward pass returns calibrated probabilities for typed `noul`, `choice` and `score` questions. On the 231 JevBench public items it measures accuracy 0.7489, ECE 0.0799, p50 12.45 ms and 38.27 decisions per second at batch 64 in 8,069 MiB, and the full set also serves on the 24 GB display card at p50 16.5 ms. The fine-tuned jevstyle-sharp is the binary claim-support specialist: held-out test accuracy 0.8561, ECE 0.0443, 15.30 points over its base with no unseen-source drop.
+
+| Model | Job it wins | Winning setup | Measured here | Recipe |
+|---|---|---|---|---|
+| Jev-Style 2B v4 | Typed decisions (noul, choice, score), general | jev-style 0.6.3, bundled torch runtime, bf16, one PRO 5000 72 GB | JevBench 231: accuracy 0.7489, ECE 0.0799, p50 12.45 ms, 38.27 decisions/s at batch 64, 8,069 MiB; 231/231 at p50 16.5 ms on the 24 GB card | [recipe](docs/recipes/models/jev-style-2b-decision-v4.md) |
+| jevstyle-sharp | Binary claim support (hallucination detection) | Jev-Style 2B v4 fine-tune, jev-style 0.6.3, bf16, one PRO 5000 72 GB | Held-out test 17,969 rows: accuracy 0.8561, ECE 0.0443 (0.0060 fitted), +15.30 points over base, no unseen-source drop; JevBench 0.5281 | [recipe](docs/recipes/models/jev-style-2b-hallucination-finetune.md) |
 
 ### Media models
 
@@ -82,7 +91,7 @@ One row per model, grouped by type. The job, the setup and every measured number
 
 ## Layout
 
-- `docs/recipes/models/` - one recipe per model, 14 files, every one in the format of `docs/recipes/TEMPLATE.md`
+- `docs/recipes/models/` - one recipe per model, 18 files, every one in the format of `docs/recipes/TEMPLATE.md`
 - `docs/recipes/shared/` - the parts that serve several models: toolchain env, llama.cpp build, Claude Code launcher, speculative decoding
 - `docs/recipes/README.md` - the recipe index and the old-id map r0-r15
 - [docs/quantized-inference-sota.md](docs/quantized-inference-sota.md) - the cross-model document: the chooser, the rules by regime, the mechanism and the performance tables

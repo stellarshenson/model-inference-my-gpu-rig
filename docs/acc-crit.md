@@ -413,3 +413,140 @@ The generic plan's post-inference post-processing step and the harness setup it 
   - log: 2026-12-08T21:18:36Z @cc added
   - log: 2026-12-08T22:26:58Z @cc closed
 
+## Decision models `DECIDE`
+
+Local calibrated decision models: selection, benchmarks, fine-tuning and serving
+
+- log: 2026-12-09T15:57:53Z @cc category created
+
+- [x] `ACC-DECIDE-49-SURVEY` **Candidate survey** - HIGH; every open local calibrated decision model is surveyed with repository id, licence, weight size, claimed benchmark and source URL in docs/experiments/decision-models-experiments.md
+  - evidence: survey in docs/experiments/decision-models-experiments.md with repo, licence, size, claimed benchmark and source URL per candidate; the discovery verifier corrected 8 wrong claims (discovery/verify.md); basal family added later with its own survey
+  - test: open the document; every candidate row carries a repository id and a source URL
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:57:53Z @cc added
+  - log: 2026-12-10T02:30:04Z @cc closed
+- [x] `ACC-DECIDE-50-BENCH` **Benchmark imported** - HIGH; the decision benchmark is downloaded to a fixed local path with source, revision, licence and checksum recorded
+  - evidence: JevBench v1.4.2.2 imported to data/external/jevbench at commit fcc69279 with MIT licence, protocol v1.2 and the four dataset hashes recorded (tmp/workflows/decision-models/benchmark-import/import.md, verify.md)
+  - test: rerun the recorded fetch command; the checksum matches
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:02Z @cc added
+  - log: 2026-12-10T02:30:04Z @cc closed
+- [x] `ACC-DECIDE-51-SPLITS` **Splits fixed before scoring** - HIGH; hold-out and cross-validation folds are fixed and stored before any model is scored, and no item sits in two folds
+  - evidence: JevBench grouped 5-fold split fixed with seed 42 (measure/splits-jevbench.json) before scoring; the fine-tune source-grouped split fixed with folds.json and verified: no component, parent id or evidence text straddles train/dev/cal/test (hallu-data/verify-fix2.md)
+  - test: rerun the split script; the fold assignment is byte-identical and no item id repeats
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:02Z @cc added
+  - log: 2026-12-10T02:30:04Z @cc closed
+- [x] `ACC-DECIDE-52-HOLDOUT` **Held-out evaluation** - HIGH; every scored model is evaluated once on the untouched hold-out set, with accuracy, ECE, Brier and per-class confusion recorded
+  - evidence: every scored model evaluated once on the untouched 231-item set with accuracy, ECE, Brier, NLL and confusion in measure/eval-*.json, basal/eval-*.json and hallu-eval results; the fine-tuned arms on 17,969 held-out sources
+  - test: run the evaluate command on the stored hold-out; the report carries all four metrics
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:02Z @cc added
+  - log: 2026-12-10T02:30:04Z @cc closed
+- [ ] `ACC-DECIDE-53-CV` **Cross-validation spread** - HIGH; fine-tuning results carry the mean and spread over the fixed folds, not a single run
+  - test: read the results table; every fine-tuned model shows per-fold values and the mean
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:02Z @cc added
+- [x] `ACC-DECIDE-54-CHOICE` **Model chosen across axes** - CRITICAL; the model is chosen on measured performance, accuracy, calibration, capabilities, fine-tuning capacity and 24 GB deployment fit, with rejected candidates and their numbers recorded
+  - evidence: primary decision model = Jev-Style 2B v4 (acc 0.7489, ECE 0.0799, 12.45 ms p50, 38.27 dps, 8,069 MiB; 16.5 ms on 24 GB); rejected AutoTrust 27B 0.8615/93,511 MiB, decider-35b 86.62 dps/87,671 MiB, basal-max 0.8268/34.6 ms, decider-2b NLL 2.2576, basal-mini; evidence tmp/workflows/decision-models/measure/results.md, basal/results.md, hallu-eval/results.md, twentyfour-gb/summary-jev-style-2b-v4-24gb.json; section Model choice in docs/experiments/decision-models-experiments.md
+  - test: the recipe names the winner, every rejected candidate and the number that decided each
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:03Z @cc added
+  - log: 2026-12-09T17:08:59Z @cc amended text "the model is chosen on measured performance, accuracy, calibration, capabilities and fine-tuning potential, with rejected candidates and their numbers recorded" -> "the model is chosen on measured performance, accuracy, calibration, capabilities, fine-tuning capacity and 24 GB deployment fit, with rejected candidates and their numbers recorded"; reason: owner focus 2026-12-09: calibrated probability outputs not LLM judge, ultrafast, 24 GB card, fine-tuning capacity
+  - log: 2026-12-10T01:52:28Z @cc closed
+- [x] `ACC-DECIDE-55-PERF` **Rig performance measured** - HIGH; single-request latency and batched throughput are measured on this workstation for the shortlist and recorded with batch size and card
+  - evidence: p50 and batch-64 throughput measured for six models on this rig with card and batch recorded: Jev-Style 12.45 ms/38.27 dps, decider-2b 12.76/34.20, basal-mini 16.9/20.83, decider-35b 29.04/86.62, basal-max 34.6/10.34, AutoTrust 154.38/13.86; measure/results.md and basal/results.md
+  - test: rerun the timed client on the recorded card; latency is within the recorded spread
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:03Z @cc added
+  - log: 2026-12-10T02:15:30Z @cc closed
+- [x] `ACC-DECIDE-56-FT-SHARP` **Fine-tuning with sharp labels** - HIGH; the chosen model is fine-tuned for hallucination detection on the groundrails public corpora - RAGTruth MIT plus LettuceDetect v2 prose and the RAGBench safe core CC-BY-4.0 - with hard labels, and held-out accuracy and calibration are recorded
+  - evidence: decider-sharp and jevstyle-sharp fine-tuned on the 120k groundrails rows; held-out test acc 0.8540/0.8561, ECE 0.0036/0.0443, JevBench 0.6277/0.5281; results in tmp/workflows/decision-models/hallu-eval/results.md, E01-H4 Confirmed
+  - test: rerun the recorded fine-tune command and evaluate on the hold-out
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:07Z @cc added
+  - log: 2026-12-09T19:04:29Z @cc amended text "the chosen model is fine-tuned on the public dataset with hard labels, and its hold-out accuracy and calibration are recorded" -> "the chosen model is fine-tuned for hallucination detection on the groundrails public corpora - RAGTruth MIT plus LettuceDetect v2 prose and the RAGBench safe core CC-BY-4.0 - with hard labels, and held-out accuracy and calibration are recorded"
+  - log: 2026-12-10T01:49:50Z @cc closed
+- [x] `ACC-DECIDE-57-FT-SMOOTH` **Fine-tuning with label smoothing** - HIGH; the same hallucination-detection fine-tune is repeated with label smoothing 0.05-0.10 on the same rows, and its held-out result is compared with the sharp run
+  - evidence: jevstyle-smooth and decider-smooth on the same rows; test acc 0.8536/0.8433, ECE 0.0365/0.0191; compared with sharp in E01-H5, which is Refuted as a general claim (Jev ECE fell, decider rose) - results.md
+  - test: compare the two result rows; the smoothing value is recorded and the metric difference stated
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:07Z @cc added
+  - log: 2026-12-09T19:04:29Z @cc amended text "the same fine-tuning is repeated with label smoothing on multi-category questions, and its hold-out result is compared with the sharp run" -> "the same hallucination-detection fine-tune is repeated with label smoothing 0.05-0.10 on the same rows, and its held-out result is compared with the sharp run"
+  - log: 2026-12-10T01:49:50Z @cc closed
+- [x] `ACC-DECIDE-58-FT-COMPARE` **Fine-tune comparison across models** - HIGH; at least two candidate models are fine-tuned for hallucination detection on identical data and grouped splits, and the comparison states each model's strength
+  - evidence: two families on identical source-grouped splits; decider leads ECE by 0.0394 (95 percent CI 0.0337-0.0443 excluding zero), accuracy 0.8540 vs 0.8561; strengths recorded in results.md and E01-H6 Confirmed
+  - test: the results table carries both models on the same folds and hold-out
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:07Z @cc added
+  - log: 2026-12-09T19:04:29Z @cc amended text "at least two candidate models are fine-tuned on identical data and splits, and the comparison states each model's strength" -> "at least two candidate models are fine-tuned for hallucination detection on identical data and grouped splits, and the comparison states each model's strength"
+  - log: 2026-12-10T01:49:50Z @cc closed
+- [x] `ACC-DECIDE-59-DEPLOY` **Deployment recipe** - HIGH; a deployment recipe in docs/recipes/models/ starts the service from a clean state with the exact command and a passing health check
+  - evidence: docs/recipes/models/jev-style-2b-decision-v4.md: exact serve command with CUDA_VISIBLE_DEVICES=2, jev-style 0.6.3 flags verified against serve --help, /healthz ok after 70 s (72 GB) and 32.1 s (24 GB)
+  - test: stop the service, follow the recipe, query the health endpoint
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:07Z @cc added
+  - log: 2026-12-10T02:05:24Z @cc closed
+- [x] `ACC-DECIDE-60-FT-RECIPE` **Fine-tuning recipe** - HIGH; a fine-tuning recipe records dataset, splits, hyperparameters, label smoothing, seeds and the reproduce command
+  - evidence: docs/recipes/models/jev-style-2b-hallucination-finetune.md: 120,000-row dataset with manifest hashes, source-grouped splits, hyperparameter table with label smoothing 0.0/0.05, seed 0, and the exact build/train commands
+  - test: follow the recipe from a fresh environment; the same split and seed reproduce
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:07Z @cc added
+  - log: 2026-12-10T02:05:27Z @cc closed
+- [x] `ACC-DECIDE-61-API` **Typed question API** - HIGH; the served API answers typed questions with calibrated probabilities in the documented schema, covers each question type and rejects malformed input
+  - evidence: 49/49 API checks on the served Jev-Style 2B v4: noul/choice/score/multi-question schema, probabilities sum 1, six malformed inputs 422 with the server healthy, p50 12.15 ms; calibration evidence ECE 0.0799 on 231 JevBench items (measure/results.md, recipe); tests/test_systemone_schema.py 4 passed; report tmp/workflows/decision-models/api-test/api-test.md
+  - test: send one valid question per type and one malformed request; schema and error code match
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:07Z @cc added
+  - log: 2026-12-10T02:11:31Z @cc closed
+  - log: 2026-12-10T02:15:14Z @cc reopened; evidence retired: report tmp/workflows/decision-models/api-test/api-test.md: noul, choice, score and multi-question answered in the documented schema with probability vectors summing to 1 (49/49 checks), six malformed inputs rejected 4xx, p50 12.15 ms; reason: closure evidence must cite the measured calibration (ECE 0.0799), per the criterion text
+  - log: 2026-12-10T02:15:20Z @cc closed
+- [x] `ACC-DECIDE-62-USE` **Usage instructions** - MEDIUM; usage instructions cover serving, querying, threshold choice and recalibration on newly labelled data
+  - evidence: docs/usage/decision-models.md: serving commands with health waits, /v1/systemone query shape, cal-picked threshold table and the recalibration procedure
+  - test: follow the instructions on a fresh shell; a decision is returned
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:08Z @cc added
+  - log: 2026-12-10T02:05:28Z @cc closed
+- [x] `ACC-DECIDE-63-SOTA-SKILL` **Decision models in records and skill** - MEDIUM; the SOTA document, the README and the my-gpu skill carry decision models as a new model category with its chooser, and the local and global skill copies are byte-equal
+  - evidence: SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu and /mnt/kolomolo-skills/skills/my-gpu byte for byte; pytest tests/ 24 passed
+  - test: run the export verify stage; the two copies are byte-equal
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:08Z @cc added
+  - log: 2026-12-10T02:29:26Z @cc closed
+- [x] `ACC-DECIDE-64-BENCH-TABLES` **Measured numbers in the tables** - MEDIUM; the SOTA benchmark tables carry the measured decision-model numbers with model, batch and card, each traceable to its recipe
+  - evidence: SOTA Performance carries the decision tables with model, card, p50 and batch-64 dps on every row, plus the specialists table with card and source; every number traced to measure, basal and hallu-eval results and to the recipes
+  - test: trace every number in the skill table to its recipe line
+  - test-tags: MANUAL
+  - log: 2026-12-09T15:58:08Z @cc added
+  - log: 2026-12-10T02:29:27Z @cc closed
+- [x] `ACC-DECIDE-65-FIT-CARD24` **24 GB deployment fit** - HIGH; every candidate's peak VRAM at load and under the 231-item loop is recorded, and the chosen model's serving command fits the 23.87 GiB 24 GB card budget
+  - evidence: every candidate's VRAM recorded (AutoTrust 93,511; decider-35b 87,671; basal-max 23,039; decider-2b 13,399; basal-mini 11,923; Jev-Style 8,069 MiB); the chosen Jev-Style served 231/231 on the 24 GB card at 16.5 ms p50 with 13.74 GiB headroom; twentyfour-gb/fit.md
+  - test: start the chosen model on the 24 GB card from the recipe and read peak VRAM and item latency against the record
+  - test-tags: MANUAL
+  - log: 2026-12-09T17:09:04Z @cc added
+  - log: 2026-12-10T02:15:30Z @cc closed
+- [x] `ACC-DECIDE-66-HALLU-DATA` **Hallucination fine-tune data contract** - HIGH; the fine-tune data comes only from the groundrails repo's fetched public corpora with per-dataset licences recorded; no non-commercial source is included; splits are grouped by evidence source so no source straddles train, calibration or test; counts, licences and hashes are in a manifest
+  - evidence: 120,000 rows from RAGTruth, RAGTruth-translated, LettuceDetect prose and RAGBench safe core; 0 components/parent ids/evidence texts across splits after fix2; manifest hashes and licences recorded; tmp/workflows/decision-models/hallu-data/{data.md,fix2.md,verify-fix2.md}
+  - test: read the manifest and rerun the source-group check; a source in two splits fails
+  - test-tags: UNIT
+  - log: 2026-12-09T19:04:30Z @cc added
+  - log: 2026-12-10T01:49:50Z @cc closed
+- [x] `ACC-DECIDE-67-HALLU-EVAL` **Hallucination calibration evaluation** - HIGH; each fine-tuned model is scored on held-out sources with accuracy, ECE, Brier, NLL and risk-coverage at 1, 5 and 10 percent error targets, and the sharp versus smoothed difference is recorded with its fold spread
+  - evidence: five arms scored on 17,969 held-out rows with ECE/Brier/NLL, cal-fitted temperature, risk-coverage at 1/5/10 percent (corrected, DEF-TOOL-14 closed) and 231-item JevBench retention; results.md and verify.md
+  - test: run the hallu evaluation harness on the held-out predictions and compare with the recorded report
+  - test-tags: MANUAL
+  - log: 2026-12-09T19:04:30Z @cc added
+  - log: 2026-12-10T01:49:50Z @cc closed
+- [x] `ACC-DECIDE-68-HALLU-REF` **RLCD research library** - HIGH; the RLCD research library is complete: TypeSafe's own RLCD statements, the System One decision-model guide, the RLCD contrastive-distillation paper, and the NVIDIA calibration papers are downloaded to references/papers/ with digests, and each digest separates measured results from vendor claims
+  - evidence: 11 PDFs and 11 digests in references/papers/ (TypeSafe primer, System One guide, academic RLCD, NVIDIA FIRST, SaySelf, CLM, calibrated-decisions audit, Jev authorization audit, risk-budgeted calibration, Gneiting-Raftery, Guo), cited from E01-H8 in docs/experiments/decision-models-experiments.md; every digest separates measured results from vendor claims
+  - test: read the library; a cited source without both the PDF and the digest fails
+  - test-tags: MANUAL
+  - log: 2026-12-09T20:23:33Z @cc added
+  - log: 2026-12-09T20:36:08Z @cc closed
+- [x] `ACC-DECIDE-69-HALLU-OBJ` **Calibration objective evidence** - HIGH; the fine-tune objective review names the proper scoring rule and contrastive methods it tests (TypeSafe RLCD, NVIDIA FIRST soft-label distillation, SaySelf confidence RL) with sources and what is verifiable; the Brier-primary arm is judged on ECE, Brier, NLL and risk-coverage against the sharp arm at bounded accuracy cost
+  - evidence: objective review with 11 digests in references/papers/ cited from E01-H8; Brier-primary arm judged against sharp (ECE 0.0449 vs 0.0443, accuracy 0.8560 vs 0.8561) and E01-H8 recorded Refuted
+  - test: read the objective review and the E01-H8 result; a method claim without a source or without its calibration metric fails
+  - test-tags: MANUAL
+  - log: 2026-12-09T20:23:45Z @cc added
+  - log: 2026-12-10T01:49:50Z @cc closed
+

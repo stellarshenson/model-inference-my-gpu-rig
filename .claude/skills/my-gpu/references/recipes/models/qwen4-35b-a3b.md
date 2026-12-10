@@ -13,8 +13,8 @@ Qwen 4 35B-A3B is a mixture-of-experts model with 56.8B total parameters and 3B 
 ## Model
 
 - **Qwen/Qwen4-35B-A3B** - revision `c93e56b88723044caa5fb44d752795e41f7a0cc8`; 56,823,261,843 parameters in BF16 (113.68 GB / 105.87 GiB); the card states 35B language model with 3B activated, plus 20B n-gram embedding and 2B MTP; tokenizer needs `trust_remote_code=True` and `tiktoken`
-- **Qwen/Qwen4-35B-A3B-FP8** - revision `96ea0a8503cae69ab63ba4710bce595e50d2998e`, 60,201,793,218 bytes; local `/home/lab/models/Qwen4-35B-A3B-FP8`; NAS `/mnt/nas-shared/models/Qwen--Qwen4-35B-A3B-FP8` with sidecar
-- **ggml-org/Qwen4-35B-A3B-GGUF Q4_K_M** - revision `a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11`; three splits totalling 32,897,838,496 bytes; the MTP draft `mtp-Qwen4-35B-A3B-Q8_0.gguf` at 2,006,806,176 bytes; the four-file download verifies at 34,904,644,672 bytes; local `/home/lab/models/Qwen4-35B-A3B-GGUF-Q4_K_M`; NAS `/mnt/nas-shared/models/ggml-org--Qwen4-35B-A3B-GGUF` with sidecar
+- **Qwen/Qwen4-35B-A3B-FP8** - revision `96ea0a8503cae69ab63ba4710bce595e50d2998e`, 60,201,793,218 bytes; NAS `/mnt/nas-shared/models/Qwen--Qwen4-35B-A3B-FP8` with sidecar; re-acquire to `/home/lab/models/Qwen4-35B-A3B-FP8` before serving
+- **ggml-org/Qwen4-35B-A3B-GGUF Q4_K_M** - revision `a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11`; three splits totalling 32,897,838,496 bytes; the MTP draft `mtp-Qwen4-35B-A3B-Q8_0.gguf` at 2,006,806,176 bytes; the four-file download verifies at 34,904,644,672 bytes; NAS `/mnt/nas-shared/models/ggml-org--Qwen4-35B-A3B-GGUF` with sidecar; re-acquire to `/home/lab/models/Qwen4-35B-A3B-GGUF-Q4_K_M` before serving
 - **License** - Apache-2.0 (card frontmatter, the repository LICENSE and the API card data)
 - **Published quality** - the card's "Benchmark Results" section is a PNG and carries no numeric text; the API `model-index` is null for both repositories, and the image was not transcribed. No public full-precision figure for this model exists in the saved evidence. Context only, from the comparison model: DeepSeek V4.1 Flash carries AA Intelligence Index v5.0.2 32 and LiveBench Overall 81.11 in the SOTA document.
 
@@ -55,7 +55,7 @@ exec env CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 \
 ```
 
 - installed vllm `0.35.0rc1.dev528+gfce098680`, torch 2.14.0+cu130, transformers 5.25.1, FlashInfer 0.7.6.post1, triton 3.8.0
-- the model is `Qwen/Qwen4-35B-A3B-FP8` at revision `96ea0a8503cae69ab63ba4710bce595e50d2998e` (60,201,793,218 bytes), local `/home/lab/models/Qwen4-35B-A3B-FP8`
+- the model is `Qwen/Qwen4-35B-A3B-FP8` at revision `96ea0a8503cae69ab63ba4710bce595e50d2998e` (60,201,793,218 bytes), NAS `/mnt/nas-shared/models/Qwen--Qwen4-35B-A3B-FP8` with sidecar, re-acquire to `/home/lab/models/Qwen4-35B-A3B-FP8` before serving
 
 ### Measured
 
