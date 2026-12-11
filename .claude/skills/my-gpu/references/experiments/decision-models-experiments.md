@@ -136,6 +136,7 @@ Every number carries the checkpoint it was measured on. `J16` is the JevBench v1
 - **Acceptance bar** - Confirmed when the fine-tuned checkpoint's held-out accuracy is at least 2.0 points above the base checkpoint's on the identical source-grouped split and its top-label ECE is at most 0.10; refuted when either condition fails.
 - **Result** - on the identical 17,969-row test split: jevstyle-sharp 0.8561 vs base-qwen35-2b 0.7031 (+0.1530, ECE 0.0443 vs 0.0792), jevstyle-smooth 0.8536 (+0.1505), jevstyle-brier-primary 0.8560 (+0.1529), decider-sharp 0.8540 vs base-qwen35-2b-base 0.7237 (+0.1302, ECE 0.0036 vs 0.0183), decider-smooth 0.8433 (+0.1196, ECE 0.0191 vs 0.0183); all ECE at or below 0.0449. All five arms are 2B-class (bases Qwen3.5-2B and Qwen3.5-2B-Base, about 4.3 GB bf16) and fit the 24 GB card, with the measured proof on the Jev-Style 2B v4 build (231/231 items, p50 16.5 ms, 13.74 GiB headroom) and decider-2b at 13,399 MiB served VRAM; per-arm 24 GB serving was not individually measured.
 - **Verdict** - Confirmed; every arm lifts accuracy at least 11.96 points over its family base (bar 2.0) with ECE at most 0.0449 (bar 0.10)
+- **Cross-validation** - 5-fold cross-validation of the decider-sharp recipe on the fixed folds (`folds.json`, seed 20261209, k 5) over the 89,941 train+dev rows, fold k trained on the other four folds and scored on fold k: accuracy mean 0.850386 with SD 0.004872 (min 0.842959, max 0.855860), ECE mean 0.009644 with SD 0.004072 (min 0.003980, max 0.014429), Brier mean 0.209922, NLL mean 0.335019, and pooled accuracy 0.850391, ECE 0.009363, Brier 0.209915, NLL 0.335008 (artifact `/home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/decision-models/cv-eval/cv-results.md`)
 - **Log**
   - log: 2026-12-09 @cc - registered
   - log: 2026-12-10 @cc - field Lever updated
@@ -227,10 +228,156 @@ Every number carries the checkpoint it was measured on. `J16` is the JevBench v1
 - **Choice** - Jev-Style 2B v4 is the primary decision model. It is the only measured arm that holds every axis at once: calibrated typed probabilities from one forward pass (JevBench ECE 0.0799 raw, and 0.0443 raw to 0.0060 fitted with one scalar temperature on the hallucination task); the best single-request latency measured (12.45 ms p50) and the highest batch-64 throughput among the 24 GB-capable arms (38.27 decisions per second); a 24 GB fit with headroom (8,069 MiB on the 72 GB card, 16.5 ms p50 and 231/231 items on the 24 GB display card, 13.74 GiB free against its recorded allocation); the proven fine-tuning path (+15.30 accuracy points, the campaign's best lift, with no unseen-source drop); and the open Jev-compatible line for the RLCD axis. Its JevBench accuracy 0.7489 is the lowest of the measured arms, so the choice deliberately trades 7.8 to 11.3 accuracy points against the accuracy-first arms for the fastest serving, the smallest footprint and the strongest fine-tuning evidence.
 - **Rejected: AutoTrust Decider Pro Vision 27B v1.1** - rejected as primary despite the highest accuracy 0.8615 and the best raw ECE 0.0405; 93,511 MiB runs on the 96 GB card only, and p50 154.38 ms is 12.4 times the primary's 12.45 ms, so it fails the 24 GB and ultrafast axes.
 - **Rejected: decider-35b-a3b NVFP4** - rejected as primary; its 86.62 decisions per second at batch 64 is the highest measured, but 87,671 MiB runs on the 96 GB card only and p50 29.04 ms is 2.3 times the primary, so it fails the 24 GB and single-request axes.
-- **Rejected: basal-3.0-max-FP8** - the closest 24 GB accuracy alternative: accuracy 0.8268 and ECE 0.0521 beat the primary's raw 0.7489 and 0.0799, but p50 34.6 ms is 2.8 times and throughput 10.34 decisions per second is 3.7 times lower than the primary, its 23,039 MiB (22.5 GiB of 23.87 GiB usable) leaves 1.4 GiB free, it has no published RLCD statement, and its LoRA fine-tune path is untested on CUDA and trains a one-way causal forward that does not match its two-way serving.
+- **Rejected: basal-3.0-max-FP8** - the closest 24 GB accuracy alternative: accuracy 0.8268 and ECE 0.0521 beat the primary's raw 0.7489 and 0.0799, but p50 34.6 ms is 2.8 times and throughput 10.34 decisions per second is 3.7 times lower than the primary, its 23,039 MiB (22.5 GiB of 23.87 GiB usable) leaves 1.4 GiB free, it has no published RLCD statement, and its fine-tuning is unavailable in the published engine: `basal-finetune` refuses any model the engine serves with other attention masks (`basal/finetune.py` `refused()` via `derive.reading_refused`; `tests/test_finetune.py::test_refuses_models_read_with_other_masks`), which covers the two-way basal-3.0 family, and refuses ModelOpt FP8 checkpoints (`derive.modelopt_refused`), so the published path cannot fine-tune either measured basal build; the trainable causal-read family is tested only on Apple MPS, not CUDA (`docs/FINETUNE.md`).
 - **Rejected: decider-2b** - rejected as the ultrafast runner-up: p50 12.76 ms and 34.20 decisions per second are close to the primary, but NLL 2.2576 is 4.5 times the primary's 0.4989 (overconfident errors), and its fine-tuned smooth arm collapses to 0.3550 JevBench accuracy.
-- **Rejected: basal-3.0-mini-FP8** - rejected as the second 24 GB runner-up: accuracy 0.8009 and ECE 0.0740 are above the primary's raw numbers, but p50 16.9 ms and 20.83 decisions per second are slower than 12.45 ms and 38.27, its 11,923 MiB footprint is 1.5 times, and it adds no fitted-calibration or source-held-out fine-tune evidence; it also sits below basal-3.0-max-FP8 on both accuracy and ECE.
+- **Rejected: basal-3.0-mini-FP8** - rejected as the second 24 GB runner-up: accuracy 0.8009 and ECE 0.0740 are above the primary's raw numbers, but p50 16.9 ms and 20.83 decisions per second are slower than 12.45 ms and 38.27, its 11,923 MiB footprint is 1.5 times, and it adds no fitted-calibration or source-held-out fine-tune evidence; it also sits below basal-3.0-max-FP8 on both accuracy and ECE. The same `basal-finetune` refusal applies to this build: the published path cannot fine-tune the two-way basal-3.0 family or its FP8 checkpoints.
 - **Not compared** - Plumb-4B was not served: its repository publishes no GGUF file and no local copy or llama.cpp server binary exists, recorded in `measure/results.md`.
 - **Fine-tuning outcome (E01-H4 to E01-H8)** - H4 Confirmed: every arm lifts its family base by 11.96 to 15.30 accuracy points with ECE at most 0.0449 (bar 2.0 points and 0.10). H5 Refuted: label smoothing lowered Jev-Style ECE from 0.0443 to 0.0365 but raised decider ECE from 0.0036 to 0.0191 and cost 1.07 accuracy points there. H6 Confirmed: the point ECE difference decider-sharp minus jevstyle-sharp is -0.0408 (0.003553 vs 0.044329), and the bootstrap mean of the difference is -0.0394 with 95 percent percentile interval [-0.0443, -0.0337] excluding zero, while accuracy does not separate the families (0.8540 vs 0.8561). H7 Confirmed: Jev-Style shows no unseen-source drop (0.8482 in-source dev vs 0.8561 test) while decider drops 12.3 points, so Jev-Style sharp is the better-transfer model. H8 Refuted: the Brier-primary RLCD approximation did not lower ECE (0.0449 vs 0.0443 for sharp SFT) at equal accuracy (0.8560 vs 0.8561). The fine-tuned specialists are recorded in [`docs/recipes/models/jev-style-2b-hallucination-finetune.md`](../recipes/models/jev-style-2b-hallucination-finetune.md): decider-sharp is the best-calibrated hallucination detector (test ECE 0.0036 raw, 0.0052 fitted), Jev-Style sharp the better transfer model.
 - **RLCD finding** - TypeSafe states Jev is trained with RLCD (reinforcement learning for calibrated decisions) and publishes no loss or recipe; basal has no published RLCD statement; the campaign's Brier-primary approximation of RLCD (E01-H8) was Refuted. No measured RLCD gain exists to select on, so the axis supports the Jev-compatible line as provenance and is not part of the measured ranking.
 - **Recipes and usage** - the primary's serving recipe is [`docs/recipes/models/jev-style-2b-decision-v4.md`](../recipes/models/jev-style-2b-decision-v4.md), the fine-tuning recipe is [`docs/recipes/models/jev-style-2b-hallucination-finetune.md`](../recipes/models/jev-style-2b-hallucination-finetune.md), and the chooser with the serving, threshold and recalibration procedure is [`docs/usage/decision-models.md`](../usage/decision-models.md).
+
+## E02 - quantization
+
+## Quantization plan (2026-12-10)
+
+- **Owner order** - how far the fine-tuned 2B decision models hold under aggressive quantization, with SmoothQuant-style outlier mitigation, and where the performance drops.
+- **Models** - jevstyle-sharp (bf16 accuracy 0.8561, raw ECE 0.0443) and decider-sharp (bf16 accuracy 0.8540, raw ECE 0.0036), the two family winners; every arm scores on the 17,969-row held-out test split; temperatures are fitted on the cal split; JevBench 231 carries the retention check.
+
+Admitted arms, fixed by the survey in `tmp/workflows/decision-models/quant/survey.json`:
+
+| Arm | Runtime | Library and version |
+|---|---|---|
+| FP8 W8A8, native engine | decider `uvicorn decider.serve:app` (EngineV2) | torch 2.14.0+cu130 (`decider.fp8`), decider-ai 1.10.0 |
+| FP8 W8A8, vLLM online | decider `uvicorn decider.serve_vllm:app` | vllm 0.35.0rc1.dev648+gd27e3d87f |
+| NF4 4-bit | decider `uvicorn decider.serve:app` (EngineV2) | bitsandbytes 0.50.2, transformers 5.27.0 |
+| NF4 4-bit | jevstyle `JevStyleDecision` / MacJev V4Engine | bitsandbytes 0.50.2, transformers 5.27.0 |
+| GGUF Q8_0 / Q4_K_M | decider `decider.engine_gguf.GGUFEngine` | llama.cpp c1d3746 (2026-12-03); llama-cpp-python not installed |
+| GGUF Q8_0 / Q4_K_M | jevstyle `jev_style` GGUF backend | llama.cpp c1d3746 (2026-12-03); no scorer build in the release |
+
+Excluded arms and their reasons:
+
+| Arm | Runtime | Reason |
+|---|---|---|
+| int8 W8A16 weight-only (torchao) | decider | torchao is not installed; no torchao load path in `EngineV2` |
+| int8 W8A16 weight-only (torchao) | jevstyle | torchao is not installed; no post-load `quantize_` hook in MacJev |
+| int8 W8A8 dynamic-activation (torchao) | decider | torchao is not installed |
+| int8 W8A8 dynamic-activation (torchao) | jevstyle | torchao is not installed |
+| FP8 W8A8 (torchao float8 or vLLM) | jevstyle | torchao is not installed and MacJev has no fp8 flag; vLLM returns token log-probabilities where the verdict readout needs hidden states at the verdict slots |
+| NVFP4 (torchao) | decider | torchao is not installed |
+| NVFP4 (torchao) | jevstyle | torchao is not installed |
+| MXFP8 (torchao) | decider | torchao is not installed |
+| MXFP8 (torchao) | jevstyle | torchao is not installed |
+| MXFP4 (torchao) | decider | torchao is not installed |
+| MXFP4 (torchao) | jevstyle | torchao is not installed |
+| GPTQ 4-bit | decider | gptqmodel and auto-gptq are not installed; no checkpoint and no exporter |
+| GPTQ 4-bit | jevstyle | gptqmodel and auto-gptq are not installed; no checkpoint and no exporter |
+| AWQ 4-bit | decider | autoawq is not installed; no checkpoint and no exporter |
+| AWQ 4-bit | jevstyle | autoawq is not installed; no checkpoint and no exporter |
+
+- **Backends to install** - torchao (int8 W8A16, int8 W8A8, NVFP4, MXFP8, MXFP4), gptqmodel (GPTQ 4-bit), autoawq (AWQ 4-bit, likely incompatible with transformers 5.27.0) and llama-cpp-python (GGUF runtime) are absent from the campaign venv at survey time; the build step installs them into `/home/lab/workspace/learning/projects/gpu-benchmark/tmp/decision/venv`, smokes every arm on 10 held-out rows, and admits an arm only after its smoke answers; an install or smoke failure keeps the arm excluded with the exact error. This supersedes the survey's 'not installed' exclusion for those libraries only; its other exclusions stand.
+- **Smoothing arm** - SmoothQuant-style per-channel scale `s_j = max|X_j|^alpha / max|W_j|^(1-alpha)`, alpha in {0.4, 0.5, 0.6, 0.7, 0.8}, folded exactly in bf16 into the normalization weights and adjacent linear rows and columns: `input_layernorm` into `self_attn.q_proj`, `k_proj`, `v_proj` and `linear_attn.in_proj_qkv`, `in_proj_z`, `in_proj_b`, `in_proj_a`; `post_attention_layernorm` into `mlp.gate_proj` and `mlp.up_proj`; `mlp.up_proj` into `mlp.down_proj`; `v_proj` into `self_attn.o_proj`; `linear_attn.norm` into `linear_attn.out_proj`; `model.norm`, `lm_head` and `embed_tokens` stay bf16. Calibrated on 256 rows of the cal split; `tmp/workflows/decision-models/quant/smooth.py` writes one plain checkpoint per alpha to `smooth/<model>/alpha-<a>/`; serving is `DECIDER_MODEL=<dir>` with the arm quantizer on decider, or `JevStyleDecision(model_dir=<dir>)` with the bnb config added at the branch the checkpoint loads - `src/macjev/backbone.py:74` while `macjev_readout.json` has vision true, line 79 otherwise - on jevstyle; gate: on 20 calibration rows the smoothed bf16 readout matches the original within bf16 rounding.
+- **Metrics and gates** - accuracy, raw top-label ECE, Brier and NLL from `decision_bench evaluate`, and fitted top-label ECE from the cal-split temperature fit (`fit_temperature` at `tmp/workflows/decision-models/hallu-eval/hallu_score.py:141`, or the E02 harness's fit step); every result is reported as a drop against bf16; p50 single-request latency and VRAM at load; a 10-row smoke run before any full scoring; every number comes from the harness; the cal split is disjoint from the test split.
+- **Hypotheses** - the bars are registered in the ledger blocks below and are not restated in full: E02-H9, both models keep accuracy within 1.0 point and raw top-label ECE within +0.01 of bf16 at 8-bit; E02-H10, at least one 4-bit weight-only arm keeps accuracy within 2.0 points and raw ECE within +0.02 of bf16 on both models; E02-H11, the smoothed arm's accuracy drop or ECE drop is at most half the unsmoothed arm's at the same bit width on both models; E02-H12, the first arm beyond the H9 or H10 bounds is a weight+activation 4-bit format.
+
+### E02-H9 quant-8bit
+
+- **Hypothesis** - 8-bit quantization of the fine-tuned 2B decision models keeps accuracy and calibration within deployment bounds on the held-out test split.
+- **Lever** - quantization - jevstyle-sharp and decider-sharp quantized to int8 weight-activation and FP8 weight-activation in their runtimes, scored on the same 17,969-row test split against their bf16 measurements (jevstyle-sharp accuracy 0.8561, raw ECE 0.0443; decider-sharp 0.8540, 0.0036).
+- **Mechanism** - 8-bit keeps per-channel weight and activation resolution high enough that a 2B classifier readout changes little; the risk is activation outliers in the wide layers.
+- **Prediction** - accuracy drop at most 1.0 point and raw top-label ECE at most +0.01 against bf16, on both models.
+- **Acceptance bar** - Confirmed when both models keep accuracy within 1.0 point and raw top-label ECE within +0.01 of bf16; refuted when either bound is exceeded.
+- **Correction** - the Result and Verdict drops were computed against the 4-decimal bf16 controls (decider-sharp 0.8540 / raw ECE 0.0036, jevstyle-sharp 0.8561 / 0.0443); against the full-precision controls in tmp/workflows/decision-models/quant/results.json (decider-sharp 0.8539707273637932 / 0.003553130391220182, jevstyle-sharp 0.8560854805498358 / 0.04432897487485978) the drops are: decider fp8-native 0.1169 points (raw ECE +0.000721), fp8-vllm 0.0000 (+0.000130), int8w8a16 0.0167 (+0.000555), mxfp8 0.0445 (+0.000864); jevstyle int8w8a8 0.0946 (-0.000596); worst drop 0.1169 points and worst raw ECE rise +0.000864 (the Verdict states 0.1198 and 0.000817); every accuracy drop moves down, by at most 0.0029 points; the verdict is unchanged: Confirmed
+- **Result** - on the 17,969-row test split against bf16: decider fp8-native 0.852802 (drop 0.1198 points, ECE 0.004274), fp8-vllm 0.853971 (0.0029, 0.003683), int8w8a16 0.853804 (0.0196, 0.004108), mxfp8 0.853526 (0.0474, 0.004417); jevstyle int8w8a8 0.855139 (0.0961, 0.043733); every arm inside 1.0 point and +0.01 raw ECE; fitted ECE at most 0.006267; p50 18.90 to 787.87 ms, the jevstyle int8 arm slow only because it ran with CUDA graphs off
+- **Verdict** - Confirmed; every 8-bit arm stays within 1.0 accuracy point and +0.01 raw ECE (worst drop 0.1198 points, worst raw ECE rise 0.000817)
+- **Log**
+  - log: 2026-12-10 @cc - registered
+  - log: 2026-12-10 @cc - result recorded
+  - log: 2026-12-10 @cc - verdict recorded: Confirmed
+  - log: 2026-12-11 @cc - field Correction added
+  - log: 2026-12-11 @cc - correction: drops recomputed against the full-precision bf16 controls from tmp/workflows/decision-models/quant/results.json (regenerated by quant/aggregate_gen.py, record quant/records-fix.json); every accuracy drop moves down by at most 0.0029 points; the verdict stands
+
+### E02-H10 quant-4bit-weight
+
+- **Hypothesis** - 4-bit weight-only quantization stays usable on the fine-tuned 2B models - at least one technique holds the drop to 2.0 accuracy points and 0.02 ECE against bf16.
+- **Lever** - quantization - 4-bit weight-only arms (NF4, GPTQ and AWQ class) of jevstyle-sharp and decider-sharp on the same 17,969-row test split, against the same bf16 measurements.
+- **Mechanism** - weight-only 4-bit leaves activations exact, so the readout noise comes from the weights only; per-channel scales and group size decide the loss.
+- **Prediction** - at least one 4-bit weight-only arm meets both bounds on both models; every other arm is recorded with its drop.
+- **Acceptance bar** - Confirmed when at least one 4-bit weight-only arm keeps accuracy within 2.0 points and raw ECE within +0.02 of bf16 on both models; refuted when every 4-bit arm exceeds either bound.
+- **Correction** - the Result and Verdict drops were computed against the 4-decimal bf16 controls (decider-sharp 0.8540 / raw ECE 0.0036, jevstyle-sharp 0.8561 / 0.0443); against the full-precision controls in tmp/workflows/decision-models/quant/results.json (decider-sharp 0.8539707273637932 / 0.003553130391220182, jevstyle-sharp 0.8560854805498358 / 0.04432897487485978) the drops are: decider gptq 0.4953 points (raw ECE +0.013657), nvfp4 0.5120 (+0.011949), nf4 2.1537 (+0.028760), awq 3.0052 (+0.037103); jevstyle nf4 0.2560 (+0.000378), nvfp4 0.3450 (+0.001247); the Verdict's GPTQ figure is 0.4953 points and +0.013657 on decider (stated 0.4982 and +0.013610) and its NF4 figure 0.2560 points and +0.000378 on jevstyle (stated 0.2574 and +0.000406); every accuracy drop moves down, by at most 0.0029 points; the same arms hold and fail the bounds; the verdict is unchanged: Confirmed
+- **Result** - on the same split, 4-bit weight-only against bf16: decider gptq 0.849018 (drop 0.4982 points, raw ECE 0.017210) and nvfp4 0.848851 (0.5149, 0.015502) inside the bounds; nf4 0.832434 (2.1566, 0.032313) and awq 0.823919 (3.0081, 0.040656) outside; jevstyle nf4 0.853526 (0.2574, 0.044706) and nvfp4 0.852635 (0.3465, 0.045576) inside
+- **Verdict** - Confirmed; at least one 4-bit weight-only arm holds within 2.0 accuracy points and +0.02 raw ECE on both models (GPTQ 0.4982 points and +0.013610 on decider, NF4 0.2574 points and +0.000406 on jevstyle)
+- **Log**
+  - log: 2026-12-10 @cc - registered
+  - log: 2026-12-10 @cc - result recorded
+  - log: 2026-12-10 @cc - verdict recorded: Confirmed
+  - log: 2026-12-11 @cc - field Correction added
+  - log: 2026-12-11 @cc - correction: drops recomputed against the full-precision bf16 controls from tmp/workflows/decision-models/quant/results.json (regenerated by quant/aggregate_gen.py, record quant/records-fix.json); every accuracy drop moves down by at most 0.0029 points; the verdict stands
+
+### E02-H11 quant-smoothquant
+
+- **Hypothesis** - SmoothQuant-style per-channel smoothing reduces the quantization drop at the aggressive bit width against the unsmoothed arm.
+- **Lever** - quantization - per-channel activation scales migrated into the following weights (alpha over a small grid) applied to the same arms at 4-bit and 8-bit on the same split; the unsmoothed arm is the control.
+- **Mechanism** - activation outliers in a few channels dominate the quantization error; moving their scale into the weights evens the ranges and shrinks the error at equal bit width.
+- **Prediction** - the smoothed arm's accuracy drop or ECE drop is at most half the unsmoothed arm's at the same bit width.
+- **Acceptance bar** - Confirmed when the smoothed arm's accuracy drop or ECE drop is at most half the unsmoothed arm's at the same bit width on both models; refuted when not smaller, and a null result is recorded with its numbers.
+- **Log**
+  - log: 2026-12-10 @cc - registered
+
+### E02-H12 quant-collapse
+
+- **Hypothesis** - the drop curve locates the aggressive-collapse point, the first arm where accuracy or ECE leaves the H9 or H10 bounds.
+- **Lever** - the full arm ladder from 8-bit weight-activation down to 4-bit weight-activation and NVFP4/MXFP4 class on the same split and control.
+- **Mechanism** - at 4-bit weight and activation the readout's probability resolution degrades enough that the argmax and the calibration both move; weight-only formats keep the activations exact.
+- **Prediction** - the first out-of-bounds arm is a weight-activation 4-bit format; a weight-only 4-bit arm does not collapse first.
+- **Acceptance bar** - Confirmed when the first arm beyond the H9 or H10 bounds is a weight-activation 4-bit format; refuted when a weight-only 4-bit arm leaves the bounds before any weight-activation arm.
+- **Correction** - the Result and Verdict drops were computed against the 4-decimal bf16 control (decider-sharp 0.8540 / raw ECE 0.0036); against the full-precision control in tmp/workflows/decision-models/quant/results.json (decider-sharp 0.8539707273637932 / 0.003553130391220182) the drops are: decider nf4 2.1537 points (raw ECE +0.028760) and awq 3.0052 (+0.037103) (stated 2.1566 / +0.028713 and 3.0081 / +0.037056); both stay beyond the E02-H10 bounds of 2.0 points and +0.02 raw ECE; every accuracy drop moves down, by at most 0.0029 points; the verdict is unchanged: Refuted
+- **Result** - the first out-of-bounds arms are weight-only 4-bit: decider nf4 (2.1566 accuracy points, +0.028713 raw ECE) and awq (3.0081, +0.037056); no weight+activation 4-bit arm was measurable (torchao MXFP4 raises NotImplementedError, B200/B300 only); the 4-bit weight-only family splits - gptq and nvfp4 hold, nf4 and awq collapse - so the loss tracks the technique, not the activation precision
+- **Verdict** - Refuted; a weight-only 4-bit arm leaves the bounds first (NF4 2.1566 points, +0.028713 raw ECE) with no weight+activation 4-bit arm measured
+- **Log**
+  - log: 2026-12-10 @cc - registered
+  - log: 2026-12-10 @cc - result recorded
+  - log: 2026-12-10 @cc - verdict recorded: Refuted
+  - log: 2026-12-11 @cc - field Correction added
+  - log: 2026-12-11 @cc - correction: drops recomputed against the full-precision bf16 controls from tmp/workflows/decision-models/quant/results.json (regenerated by quant/aggregate_gen.py, record quant/records-fix.json); every accuracy drop moves down by at most 0.0029 points; the verdict stands
+
+### E02-H13 basal-fp8
+
+- **Hypothesis** - The publisher's FP8 basal-3.0 checkpoints keep JevBench accuracy within 1.0 point and raw ECE within +0.01 of the bf16 builds on this rig.
+- **Lever** - quantization - bf16 basal-3.0-max and basal-3.0-mini served --mode fast --llama-graph on against the FP8 checkpoints served --mode fp8 --llama-graph on, same card, same engine 3.0.3, the 231 JevBench public items; one item is 0.43 points.
+- **Mechanism** - ModelOpt FP8 keeps the embeddings, the head and the first and last two decoder layers in bf16, so the readout sees little rounding; the publisher reports -0.02 and -0.16 points on its own 8,560 decisions on an H100.
+- **Prediction** - accuracy drop at most 1.0 point, raw ECE rise at most 0.01 and top-answer agreement with bf16 at least 97 percent, for both sizes.
+- **Acceptance bar** - Confirmed when both sizes keep accuracy within 1.0 point and raw ECE within +0.01 of bf16; refuted when either bound is exceeded.
+- **Log**
+  - log: 2026-12-11 @cc - registered
+
+### E02-H14 basal-sub8bit
+
+- **Hypothesis** - 4-bit weight-only quantization of basal-3.0 keeps JevBench accuracy within 2.0 points and raw ECE within +0.02 of bf16 for at least one technique.
+- **Lever** - quantization - quantize-dequantize of the decoder linear weights of bf16 basal-3.0-mini and max (RTN int4 group 128, NVFP4 block 16, NF4, GPTQ int4 group 128) served through the same two-way engine in bf16, against the bf16 build on the 231 JevBench items.
+- **Mechanism** - the two-way Triton engine has no low-bit kernels, so dequantized bf16 weights reproduce the numerical effect of weight-only quantization on the answers, without its memory or speed gain.
+- **Prediction** - at least one technique meets both bounds on each size; RTN int4 drops the most.
+- **Acceptance bar** - Confirmed when at least one 4-bit weight-only technique keeps accuracy within 2.0 points and raw ECE within +0.02 of bf16 on each size; refuted when every technique exceeds a bound on either size.
+- **Log**
+  - log: 2026-12-11 @cc - registered
+
+## E03 - basal-finetune
+
+### E03-H15 basal-twoway-gate
+
+- **Hypothesis** - A LoRA trainer that applies basal's two-way attention mask and its option-code readout reproduces the probabilities the basal engine serves for basal-3.0.
+- **Lever** - training forward - an HF Llama forward with the engine's two-way mask and readout, against the engine (basal-serve --mode fast --llama-graph on --no-calibration) on the same 50 hallucination cal rows; a causal-mask forward on the same rows is the negative control.
+- **Mechanism** - the published basal-finetune refuses two-way models because a causal forward trains under masks the engine never serves; matching the served mask removes that mismatch.
+- **Prediction** - max absolute probability difference at most 0.01 and 100 percent argmax agreement for the two-way forward; the causal control differs by more.
+- **Acceptance bar** - Confirmed when the two-way forward matches the engine within 0.01 max absolute probability difference with full argmax agreement on both sizes; refuted when it does not, and the fine-tune is then recorded as infeasible for that size.
+- **Log**
+  - log: 2026-12-11 @cc - registered
+
+### E03-H16 basal-finetune-sharp
+
+- **Hypothesis** - Two-way LoRA fine-tuning of basal-3.0 on the hallucination split lifts held-out accuracy at least 2.0 points over the same basal base with ECE at most 0.10.
+- **Lever** - fine-tuning - LoRA rank 16 on the decoder linears of bf16 basal-3.0-mini and max with the two-way mask, one epoch over the 72,003 train rows, cross-entropy plus 0.1 Brier on the option codes, against the untrained basal base on the identical 17,969-row test split; jevstyle-sharp (0.8561) and decider-sharp (0.8540) are the reference specialists.
+- **Mechanism** - basal's typed-decision readout already scores claim support, and adapting it on in-task data mirrors the 11.96 to 15.30 point lifts of the two 2B families.
+- **Prediction** - each size lifts at least 2.0 points over its base with ECE at most 0.10; max ends above mini.
+- **Acceptance bar** - Confirmed when each trained size lifts held-out accuracy at least 2.0 points over its base with top-label ECE at most 0.10; refuted when either condition fails on a size that passed the gate.
+- **Log**
+  - log: 2026-12-11 @cc - registered

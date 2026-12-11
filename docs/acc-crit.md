@@ -447,6 +447,9 @@ Local calibrated decision models: selection, benchmarks, fine-tuning and serving
   - test: read the results table; every fine-tuned model shows per-fold values and the mean
   - test-tags: MANUAL
   - log: 2026-12-09T15:58:02Z @cc added
+  - log: 2026-12-10T06:07:48Z @cc owner deferred the cross-validation behind the quantization campaign (2026-12-10); the five folds are trained and scoring, closure after the quant records
+  - log: 2026-12-11T08:11:56Z @cc closed
+  - log: 2026-12-11T08:22:52Z @cc reopened; evidence retired: tmp/workflows/decision-models/cv-eval/cv-results.md: five folds over 89,941 train+dev rows, decider-sharp recipe; accuracy mean 0.8504 SD 0.0049, ECE mean 0.0096 SD 0.0041; recorded in the fine-tune recipe (Setup 2, Cross-validation) and E01-H4; reason: test needs every fine-tuned model; only decider-sharp has folds; owner ordered jevstyle-sharp 5-fold CV 2026-12-11
 - [x] `ACC-DECIDE-54-CHOICE` **Model chosen across axes** - CRITICAL; the model is chosen on measured performance, accuracy, calibration, capabilities, fine-tuning capacity and 24 GB deployment fit, with rejected candidates and their numbers recorded
   - evidence: primary decision model = Jev-Style 2B v4 (acc 0.7489, ECE 0.0799, 12.45 ms p50, 38.27 dps, 8,069 MiB; 16.5 ms on 24 GB); rejected AutoTrust 27B 0.8615/93,511 MiB, decider-35b 86.62 dps/87,671 MiB, basal-max 0.8268/34.6 ms, decider-2b NLL 2.2576, basal-mini; evidence tmp/workflows/decision-models/measure/results.md, basal/results.md, hallu-eval/results.md, twentyfour-gb/summary-jev-style-2b-v4-24gb.json; section Model choice in docs/experiments/decision-models-experiments.md
   - test: the recipe names the winner, every rejected candidate and the number that decided each
@@ -549,4 +552,68 @@ Local calibrated decision models: selection, benchmarks, fine-tuning and serving
   - test-tags: MANUAL
   - log: 2026-12-09T20:23:45Z @cc added
   - log: 2026-12-10T01:49:50Z @cc closed
+- [x] `ACC-DECIDE-70-QUANT-SWEEP` **Aggressive quantization measured on the held-out test split** - HIGH; Every quantized arm that loads scores the 17,969-row held-out test split and reports accuracy, ECE raw and fitted, Brier and NLL against its bf16 fine-tune, so the drop by bit width and technique is recorded from 8-bit down to 4-bit.
+  - evidence: quant/results.md: 11 arms scored 17,969/17,969 test and 12,090/12,090 cal with zero failures, drop vs bf16 per arm; sweep-verify recomputed all 11 exactly; records-fix regenerated with full-precision controls, readings unchanged (E02-H9 and H10 Confirmed, H12 Refuted)
+  - test: the results table carries one row per arm with the four metrics and its drop against the bf16 arm
+  - test-tags: MANUAL
+  - log: 2026-12-10T06:07:34Z @cc added
+  - log: 2026-12-11T07:53:22Z @cc closed
+- [ ] `ACC-DECIDE-71-QUANT-SMOOTH` **SmoothQuant-style outlier mitigation at equal bit width** - HIGH; At each bit width measured, a SmoothQuant-style smoothing arm (per-channel activation scaling that migrates activation outliers into the weights) scores the same split as the unsmoothed arm, and the difference in accuracy and ECE drop is recorded; a null result is recorded with its numbers.
+  - test: read the comparison table; both arms share the split, metric and bit width, and the difference is stated
+  - test-tags: MANUAL
+  - log: 2026-12-10T06:07:34Z @cc added
+- [ ] `ACC-DECIDE-72-QUANT-CHOICE` **Deployment quantization chosen per fine-tuned model** - MEDIUM; The recipe and the SOTA name two picks for each fine-tuned model within the accuracy and calibration bars: the fastest setup (deployment row) and the most aggressive setup (footprint row), each with its measured metrics, the bf16 control and the serving command; owner decision 2026-12-11
+  - test: the recipe Pick table and the SOTA carry the chosen quantization with its numbers
+  - test-tags: MANUAL
+  - log: 2026-12-10T06:07:34Z @cc added
+  - log: 2026-12-11T10:33:42Z @cc amended title "Deployment quantization chosen per fine-tuned model" -> "Deployment quantization chosen per fine-tuned model"; text "The recipe and the SOTA name the chosen quantization for each fine-tuned model - the most aggressive setup within the accuracy and calibration bars - with its measured metrics, the bf16 control and the serving command." -> "MEDIUM; The recipe and the SOTA name two picks for each fine-tuned model within the accuracy and calibration bars: the fastest setup (deployment row) and the most aggressive setup (footprint row), each with its measured metrics, the bf16 control and the serving command; owner decision 2026-12-11"
+  - log: 2026-12-11T10:33:43Z @cc owner chose two picks 2026-12-11: decider-sharp FP8 native deploys (p50 18.90 ms), NVFP4 is the footprint row (p50 76.82 ms); jevstyle-sharp NF4 in both rows
+- [x] `ACC-DECIDE-73-QUANT-STACK` **Quantization stacks surveyed for the fine-tuned decision models** - HIGH; The quantization paths for jevstyle-sharp and decider-sharp are surveyed - int8 weight-only, int8 weight-activation, FP8, NVFP4, NF4, GPTQ and AWQ, each with library, version and load path - and the arm list is fixed before any measurement; an arm without a working load path is excluded with its reason.
+  - evidence: survey.json fixes 17 arms with library, version and load path; install.json records torchao 0.18.0, bnb 0.50.2, gptqmodel 7.14.0; the smoke admits 11 and records 6 exclusions with exact causes; the design verifier passed every version and bar
+  - test: the survey names each arm's library, version and load path; every excluded arm carries its reason
+  - test-tags: MANUAL
+  - log: 2026-12-10T06:07:40Z @cc added
+  - log: 2026-12-10T17:02:16Z @cc closed
+- [x] `ACC-DECIDE-74-BASAL-CHECK` **Basal fine-tuning capability verified against the engine source** - MEDIUM; The decision-model record attributes basal's missing fine-tuning to the published engine's refusal - basal-finetune refuses any model served with other attention masks (the two-way basal-3.0 family) and the ModelOpt FP8 checkpoints, per basal/finetune.py refused() via derive.reading_refused and derive.modelopt_refused - instead of a one-way causal training claim.
+  - evidence: basal-check verify.md: finetune.refused, derive.reading_refused, derive.modelopt_refused and the refusal test quoted from engine v3.0.3; the corrected Model choice lines and the chooser line carry the refusal; the two verifier findings concern the concurrent E02 registration and the reference-copy sync, not the basal text
+  - test: quote finetune.refused, derive.reading_refused, derive.modelopt_refused and tests/test_finetune.py::test_refuses_models_read_with_other_masks; read the corrected Model choice lines
+  - test-tags: MANUAL
+  - log: 2026-12-10T06:07:40Z @cc added
+  - log: 2026-12-10T06:10:51Z @cc closed
+- [ ] `ACC-DECIDE-75-BASAL-FP8` **Basal FP8 cost measured locally** - HIGH; bf16 and FP8 basal-3.0-max and basal-3.0-mini score the 231 JevBench items on the same card and engine, with accuracy, ECE, Brier, NLL, top-answer agreement with bf16, p50 and VRAM recorded per build.
+  - test: read the basal quantization table; four builds, same card and engine, every metric present
+  - test-tags: MANUAL
+  - log: 2026-12-11T08:02:50Z @cc added
+- [ ] `ACC-DECIDE-76-BASAL-SUB8` **Basal below 8 bits measured or excluded with cause** - HIGH; Each sub-8-bit basal arm (RTN int4, NVFP4, NF4, GPTQ int4, weight-only through the two-way engine) scores the 231 JevBench items against bf16, or is excluded with its exact error; simulated arms state that they carry no memory or speed gain.
+  - test: read the sub-8-bit rows; each has metrics or an exact exclusion reason
+  - test-tags: MANUAL
+  - log: 2026-12-11T08:02:50Z @cc added
+- [ ] `ACC-DECIDE-77-BASAL-GATE` **Basal two-way training forward matches the engine** - HIGH; Before any basal training, the two-way training forward and the basal engine score the same 50 hallucination cal rows; the max absolute probability difference, argmax agreement and the causal-mask control are recorded per size, and a size that fails is recorded as infeasible.
+  - test: read gate.json per size: diff, agreement, causal control
+  - test-tags: MANUAL
+  - log: 2026-12-11T08:08:34Z @cc added
+- [ ] `ACC-DECIDE-78-BASAL-FT` **Basal fine-tuned and scored on the held-out split** - HIGH; Each gate-passing basal size is LoRA fine-tuned on the 72,003 train rows and scored on the 17,969-row test, cal and JevBench 231 with accuracy, raw and fitted ECE, Brier, NLL and lift over its base, beside jevstyle-sharp and decider-sharp.
+  - test: read the basal fine-tune results table; base, trained and reference rows on one split
+  - test-tags: MANUAL
+  - log: 2026-12-11T08:08:34Z @cc added
+- [ ] `ACC-DECIDE-79-CPU-STACK` **CPU runtimes surveyed** - HIGH; ONNX Runtime and vLLM CPU backend tried for Jev-Style 2B v4, jevstyle-sharp and decider-sharp with GPUs hidden (CUDA_VISIBLE_DEVICES empty); each model and runtime records version, install command, and a served answer or the exact refusal
+  - test: survey table: 3 models x 2 runtimes, each with status and evidence or error text
+  - test-tags: MANUAL
+  - log: 2026-12-11T08:41:49Z @cc added
+- [ ] `ACC-DECIDE-80-CPU-BENCH` **CPU-only latency and quality measured** - HIGH; every working CPU path scores the split its GPU control scored (hallu test split for the specialists, JevBench 231 for the primary) with GPUs hidden; p50 and p90 ms at concurrency 1, accuracy and ECE against the GPU bf16 control; CPU model and thread count recorded
+  - test: CPU results table per model and runtime beside its GPU bf16 control row
+  - test-tags: MANUAL
+  - log: 2026-12-11T08:41:49Z @cc added
+- [ ] `ACC-DECIDE-81-CPU-MINRT` **Minimum local runtime per model** - HIGH; for each model the smallest dependency set that answers a typed question on CPU, measured: packages, install size on disk, RAM at load, cold start seconds, p50 ms; torch-free where the runtime allows
+  - test: one minimum-runtime row per model with the five measured values and its install command
+  - test-tags: MANUAL
+  - log: 2026-12-11T08:41:49Z @cc added
+- [ ] `ACC-DECIDE-82-SIZES` **Model sizes recorded** - MEDIUM; every decision model and quantized arm carries parameter count, on-disk size (measured where a file exists, computed and labelled where not) and memory at load, in its recipe
+  - test: recipe size table: each model and arm has params, disk size and memory at load, computed values labelled
+  - test-tags: MANUAL
+  - log: 2026-12-11T08:41:49Z @cc added
+- [ ] `ACC-DECIDE-83-CPU-RECORD` **CPU results in the records** - MEDIUM; CPU rows in each model recipe with status (winner, recorded, not recommended), a CPU line in the SOTA chooser, skill copies exported
+  - test: recipes, SOTA chooser and the three skill copies carry the CPU rows
+  - test-tags: MANUAL
+  - log: 2026-12-11T08:41:50Z @cc added
 

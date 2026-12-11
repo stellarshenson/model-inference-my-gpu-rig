@@ -1,6 +1,6 @@
 # Jev-Style 2B hallucination detector (fine-tune) on this rig
 
-This recipe fine-tunes a 2B-class decision model for binary claim support over retrieved evidence, the hallucination-detection task. The training data is the groundrails hallucination pool: 120,000 rows from six corpora, 16 languages, MIT and CC-BY-4.0 only, split by leakage component into 72,003 train, 17,938 dev, 12,090 cal and 17,969 test rows. Five arms were trained; jevstyle-sharp is the best transfer model (test accuracy 0.8561, ECE 0.0443, +15.30 points over its base, no unseen-source drop) and decider-sharp the best calibrated (accuracy 0.8540, ECE 0.0036, -12.3-point unseen-source drop). Both trade general decision accuracy for the specialist task. Last changed: 2026-12-10.
+This recipe fine-tunes a 2B-class decision model for binary claim support over retrieved evidence, the hallucination-detection task. The training data is the groundrails hallucination pool: 120,000 rows from six corpora, 16 languages, MIT and CC-BY-4.0 only, split by leakage component into 72,003 train, 17,938 dev, 12,090 cal and 17,969 test rows. Five arms were trained; jevstyle-sharp is the best transfer model (test accuracy 0.8561, ECE 0.0443, +15.30 points over its base, no unseen-source drop) and decider-sharp the best calibrated (accuracy 0.8540, ECE 0.0036, -12.3-point unseen-source drop). Both trade general decision accuracy for the specialist task. Last changed: 2026-12-11.
 
 ## Pick
 
@@ -9,6 +9,8 @@ This recipe fine-tunes a 2B-class decision model for binary claim support over r
 | Binary claim support, best transfer to unseen sources | Setup 1 - jevstyle-sharp, Jev-Style 2B v4 recipe, sharp labels | test accuracy 0.8561, ECE 0.0443, Brier 0.2115, NLL 0.3520, fitted ECE 0.0060; JevBench 0.5281; no unseen-source drop | E01-H4: held-out accuracy at least +2.0 points over the family base and ECE <= 0.10 | [Setup 1](#setup-1---jev-style-family-macjevtraincli-sharp-and-smooth) |
 | Binary claim support, best calibration | Setup 2 - decider-sharp, decider-2b recipe, sharp labels | test accuracy 0.8540, ECE 0.0036, Brier 0.2068, NLL 0.3307, fitted ECE 0.0052; JevBench 0.6277; unseen-source drop 0.1227 | same bar | [Setup 2](#setup-2---decider-family-decidertrain-sharp-and-smooth) |
 | Smoothed variants (0.05) | Setup 1 and 2, smoothed label arms | jevstyle-smooth ECE 0.0365 at -0.25 accuracy points; decider-smooth ECE 0.0191 at -1.07 points | E01-H5: lower ECE with at most 1.0 point accuracy loss | [Tested, no gain](#tested-no-gain) |
+| Binary claim support, fastest 8-bit serving | Setup 3 - decider-sharp FP8 W8A8, native engine (`DECIDER_FP8=1`) | test accuracy 0.852802, raw ECE 0.004274, fitted ECE 0.006087, p50 18.90 ms; drop 0.1169 points and +0.000721 raw ECE against bf16 | E02-H9: accuracy within 1.0 point and raw ECE within +0.01 of bf16 | [Setup 3](#setup-3---quantized-serving-e02-decider-and-jev-style-runtimes-pro-6000-and-pro-5000) |
+| Binary claim support, smallest footprint (4-bit weights) within the E02-H10 bounds | Setup 3 - jevstyle-sharp NF4 (bitsandbytes 0.50.2, `JEV_QUANT=nf4`) | test accuracy 0.853526, raw ECE 0.044706, fitted ECE 0.005651, p50 22.27 ms; drop 0.2560 points and +0.000378 raw ECE, the smallest 4-bit drop and the fastest in-bounds 4-bit p50; VRAM at load not recorded | E02-H10: accuracy within 2.0 points and raw ECE within +0.02 of bf16 | [Setup 3](#setup-3---quantized-serving-e02-decider-and-jev-style-runtimes-pro-6000-and-pro-5000) |
 
 ## Model
 
@@ -228,6 +230,23 @@ Health `http://127.0.0.1:8000/health` answered after 96 s (smooth 109 s). The ru
 - Transfer: 0.9767 on the 300-row in-task dev against 0.8540 on the unseen-source test, a 12.27-point drop (E01-H7); jevstyle-sharp shows no drop. Choose decider-sharp only when the traffic resembles the training sources.
 - JevBench retention: 0.6277 accuracy and 0.0964 ECE against base decider-2b's 0.7792 and 0.0841, a 15.15-point accuracy cost.
 
+### Cross-validation (5 folds)
+
+2026-12-10, the decider-sharp recipe on the fixed folds (`folds.json`, seed 20261209, k 5) over the 89,941 train+dev rows. Fold k's model was trained on the other four folds and scored on fold k.
+
+| Fold | Rows | Accuracy | ECE | Brier | NLL |
+|---|---:|---:|---:|---:|---:|
+| 0 | 17,938 | 0.842959 | 0.010809 | 0.218190 | 0.346374 |
+| 1 | 18,045 | 0.855860 | 0.003980 | 0.203487 | 0.325429 |
+| 2 | 18,138 | 0.849212 | 0.014429 | 0.211231 | 0.337293 |
+| 3 | 17,973 | 0.853280 | 0.011733 | 0.206542 | 0.329133 |
+| 4 | 17,847 | 0.850619 | 0.007272 | 0.210157 | 0.336865 |
+| Mean | - | 0.850386 | 0.009644 | 0.209922 | 0.335019 |
+| SD (n-1) | - | 0.004872 | 0.004072 | 0.005545 | 0.008126 |
+| Pooled | 89,941 | 0.850391 | 0.009363 | 0.209915 | 0.335008 |
+
+The SD row is the sample standard deviation (n-1) across the five folds; the pooled row scores all five folds' items and predictions in one `decision_bench.evaluate` call. Numbers and per-fold artifacts: `/home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/decision-models/cv-eval/cv-results.md`, `metrics-cv-fold-<k>.json` and `predictions-cv-fold-<k>.jsonl`.
+
 ### Traps
 
 - `decider.train` defaults `brier_w` to 0.0; pass `--brier_w 0.1` explicitly or the loss differs from the v4 recipe.
@@ -236,16 +255,104 @@ Health `http://127.0.0.1:8000/health` answered after 96 s (smooth 109 s). The ru
 - The fine-tuned decider dirs carry no `decider_config.json` and no `vision/`; text-only serving needs neither. Do not add a temperature map unless it is fitted for this model: decider's shipped noul default of 0.05 is wrong for decider-2b, whose fitted noul temperature is 3.185.
 - One server at a time per card; the decider holds 12,729 MiB at rest on the 72 GB card.
 
+## Setup 3 - Quantized serving (E02), decider and Jev-Style runtimes, PRO 6000 and PRO 5000
+
+Status: recorded - decider-sharp FP8 native is the fastest 8-bit arm (p50 18.90 ms, 0.1169-point drop); jevstyle-sharp NF4 is the 4-bit arm with the smallest drop (0.2560 points, p50 22.27 ms); decider-sharp NF4 and AWQ are not recommended (outside the E02-H10 bounds, see [Tested, no gain](#tested-no-gain)).
+
+### Serve
+
+`<quant>` is `/home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/decision-models/quant`. Every arm except GPTQ and AWQ quantizes the bf16 checkpoint at load; the GPTQ and AWQ checkpoints (1.73 GB each) are built by `<quant>/build_gptq.py` and `<quant>/build_awq.py` from the bf16 decider-sharp dir with 256 cal-split rows. Commands from `<quant>/smoke-decider-fp8-native.json` and `<quant>/smoke-jevstyle-nf4.json`:
+
+```
+cd /home/lab/workspace/learning/projects/gpu-benchmark/data/external/decision-finetune/decider && \
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 \
+  DECIDER_MODEL=/home/lab/workspace/learning/projects/gpu-benchmark/data/external/decision-finetune-hallu/runs/decider-sharp/model \
+  DECIDER_FP8=1 \
+  /home/lab/workspace/learning/projects/gpu-benchmark/tmp/decision/venv/bin/uvicorn \
+  decider.serve:app --host 127.0.0.1 --port 8031
+```
+
+```
+cd /home/lab/workspace/learning/projects/gpu-benchmark && \
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 JEV_QUANT=nf4 \
+  /home/lab/workspace/learning/projects/gpu-benchmark/tmp/decision/venv/bin/python \
+  /home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/decision-models/quant/jev_quant_serve.py \
+  serve --release 2b-v4 --backend torch \
+  --model-dir /home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/decision-models/hallu-eval/releases/jevstyle-sharp \
+  --device cuda --dtype bfloat16 --host 127.0.0.1 --port 8041
+```
+
+The other arms change only the entry point, the model dir and the arm environment (from `<quant>/admitted.json` and each `<quant>/smoke-<arm>.json` `serve_command`):
+
+| Arm | Entry point | Model dir | Arm environment and flags |
+|---|---|---|---|
+| decider-fp8-native | `uvicorn decider.serve:app` | `runs/decider-sharp/model` | `DECIDER_FP8=1` |
+| decider-fp8-vllm | `uvicorn decider.serve_vllm:app` | `runs/decider-sharp/model` | `DECIDER_VLLM_QUANTIZATION=fp8` |
+| decider-torchao-int8w8a16 | `uvicorn decider.serve:app` | `runs/decider-sharp/model` | `DECIDER_QUANT=torchao-int8w8a16` |
+| decider-torchao-mxfp8 | `uvicorn decider.serve:app` | `runs/decider-sharp/model` | `DECIDER_QUANT=torchao-mxfp8` |
+| decider-torchao-nvfp4 | `uvicorn decider.serve:app` | `runs/decider-sharp/model` | `DECIDER_QUANT=torchao-nvfp4` |
+| decider-gptq | `uvicorn decider.serve:app` | `<quant>/gptq/decider-sharp` | `DECIDER_QUANT=gptq GPTQ_BYPASS_SAFETY_CHECKS=1 DECIDER_WARMUP=0` |
+| decider-nf4 | `uvicorn decider.serve:app` | `runs/decider-sharp/model` | `DECIDER_QUANT=nf4` |
+| decider-awq | `uvicorn decider.serve:app` | `<quant>/awq/decider-sharp` | `DECIDER_QUANT=awq GPTQ_BYPASS_SAFETY_CHECKS=1 CUDA_HOME=/usr/local/cuda CUDA_PATH=<quant>/cuda-shim CUDA_INC_PATH=<quant>/cuda-shim/include` |
+| jevstyle-torchao-int8w8a8 | `<quant>/jev_quant_serve.py serve` | `hallu-eval/releases/jevstyle-sharp` | `JEV_QUANT=torchao-int8w8a8`, `--cuda-graphs off` |
+| jevstyle-nf4 | `<quant>/jev_quant_serve.py serve` | `hallu-eval/releases/jevstyle-sharp` | `JEV_QUANT=nf4` |
+| jevstyle-torchao-nvfp4 | `<quant>/jev_quant_serve.py serve` | `hallu-eval/releases/jevstyle-sharp` | `JEV_QUANT=torchao-nvfp4` |
+
+`runs/` is `data/external/decision-finetune-hallu/runs/` and `hallu-eval/` is `tmp/workflows/decision-models/hallu-eval/`, both under the repository root. Health is `/health` on the decider and `/healthz` on the Jev-Style wrapper.
+
+### Measured
+
+2026-12-10, held-out test split 17,969 rows and cal split 12,090 rows (every arm scored every row, 0 failures), temperature fitted on cal, from `<quant>/results.md` and `results.json` (E02-H9, E02-H10, E02-H12). Drops are against the bf16 controls read at full precision from `hallu-eval/results.json`: decider-sharp accuracy 0.8539707273637932 and raw ECE 0.003553130391220182, jevstyle-sharp 0.8560854805498358 and 0.04432897487485978. The drop column is accuracy points / raw ECE change; positive means the arm is worse. p50 is single-request latency on the test split.
+
+decider runtime, RTX PRO 6000 96 GB (nvidia-smi index 1):
+
+| Arm | Technique and library version | Bits | Test acc | Raw ECE | Fitted ECE (T) | Brier | NLL | p50 ms | Drop vs bf16 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| decider-fp8-native | FP8 W8A8, EngineV2 `convert_to_fp8`, torch 2.14.0+cu130 | 8 | 0.852802 | 0.004274 | 0.006087 (1.037357) | 0.208180 | 0.332626 | 18.90 | 0.1169 / +0.000721 |
+| decider-fp8-vllm | FP8 W8A8, vLLM online quantization, vllm 0.35.0rc1.dev648+gd27e3d87f | 8 | 0.853971 | 0.003683 | 0.006267 (1.049771) | 0.207371 | 0.331619 | 32.28 | 0.0000 / +0.000130 |
+| decider-torchao-int8w8a16 | int8 weight-only (W8A16), torchao 0.18.0 `Int8WeightOnlyConfig` | 8 | 0.853804 | 0.004108 | 0.005943 (1.055104) | 0.206984 | 0.331058 | 23.58 | 0.0167 / +0.000555 |
+| decider-torchao-mxfp8 | MXFP8 weights and activations, block 32, torchao 0.18.0 `MXDynamicActivationMXWeightConfig` | 8 | 0.853526 | 0.004417 | 0.005686 (1.042136) | 0.207845 | 0.332296 | 27.99 | 0.0445 / +0.000864 |
+| decider-torchao-nvfp4 | NVFP4 weight-only, block 16, torchao 0.18.0 `NVFP4WeightOnlyConfig` | 4 | 0.848851 | 0.015502 | 0.014727 (1.041847) | 0.220931 | 0.352554 | 76.82 | 0.5120 / +0.011949 |
+| decider-gptq | GPTQ, group 128, gptqmodel 7.14.0, 256 cal rows; eager, 0 CUDA graphs | 4 | 0.849018 | 0.017210 | 0.007701 (1.176593) | 0.218762 | 0.350839 | 153.69 | 0.4953 / +0.013657 |
+| decider-nf4 | NF4 with double quantization, bitsandbytes 0.50.2 | 4 | 0.832434 | 0.032313 | 0.021959 (1.319663) | 0.243505 | 0.391268 | 19.41 | 2.1537 / +0.028760 |
+| decider-awq | AWQ, group 128, gemm, gptqmodel 7.14.0, 256 cal rows | 4 | 0.823919 | 0.040656 | 0.021271 (1.430667) | 0.256868 | 0.414440 | 36.67 | 3.0052 / +0.037103 |
+
+Jev-Style runtime, RTX PRO 5000 72 GB (nvidia-smi index 2):
+
+| Arm | Technique and library version | Bits | Test acc | Raw ECE | Fitted ECE (T) | Brier | NLL | p50 ms | Drop vs bf16 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| jevstyle-torchao-int8w8a8 | int8 dynamic activations and int8 weights (W8A8), torchao 0.18.0 `Int8DynamicActivationInt8WeightConfig`; `--cuda-graphs off` | 8 | 0.855139 | 0.043733 | 0.005194 (1.506309) | 0.211349 | 0.351228 | 787.87 | 0.0946 / -0.000596 |
+| jevstyle-nf4 | NF4 with double quantization, bitsandbytes 0.50.2 | 4 | 0.853526 | 0.044706 | 0.005651 (1.498296) | 0.212317 | 0.351903 | 22.27 | 0.2560 / +0.000378 |
+| jevstyle-torchao-nvfp4 | NVFP4 weight-only, block 16, torchao 0.18.0 `NVFP4WeightOnlyConfig` | 4 | 0.852635 | 0.045576 | 0.002345 (1.509115) | 0.214264 | 0.356466 | 96.60 | 0.3450 / +0.001247 |
+
+decider-gptq and jevstyle-torchao-int8w8a8 ran with CUDA graphs off (GPTQ eager with `DECIDER_WARMUP=0` and 0 graphs, the int8 arm with `--cuda-graphs off`), so their p50 (153.69 ms and 787.87 ms) is not comparable with the graph-enabled arms; their accuracy and calibration numbers stand.
+
+- 8-bit: every arm stays within 1.0 accuracy point and +0.01 raw ECE; the worst drop is 0.1169 points and the worst raw ECE rise +0.000864 (E02-H9 Confirmed)
+- 4-bit: decider NVFP4 and GPTQ and jevstyle NF4 and NVFP4 stay within 2.0 points and +0.02 raw ECE (E02-H10 Confirmed); decider NF4 (2.1537 points, +0.028760) and AWQ (3.0052, +0.037103) leave the bounds, so the first arms out of bounds are weight-only (E02-H12 Refuted)
+- VRAM at load was not recorded in this sweep
+
+### Traps
+
+- `DECIDER_QUANT` exists only in the campaign patch of `decider/model.py` in the checkout `data/external/decision-finetune/decider` (Patch 1 in `<quant>/install.md`); start uvicorn from that checkout, because the decider-ai 1.10.0 copy in site-packages is unpatched and ignores `DECIDER_QUANT` without an error. `JEV_QUANT` exists only in the wrapper `<quant>/jev_quant_serve.py` (Patch 2); the plain `jev-style serve` command ignores it.
+- torchao 0.18.0 int8 dynamic activation synchronizes the stream during CUDA graph capture (`cudaErrorStreamCaptureUnsupported`, 900): the Jev-Style arm serves only with `--cuda-graphs off`, and the decider arm cannot serve because EngineV2 always captures graphs.
+- Every available gptqmodel kernel fails inside EngineV2 graph capture (`Cannot copy between CPU and CUDA tensors during CUDA graph capture`); `DECIDER_WARMUP=0` seals the engine with 0 graphs and the GPTQ arm runs eager.
+- gptqmodel 7.14.0 refuses torch 2.14.0+cu130 over advisory GHSA-v32g-mr63-3j83; GPTQ and AWQ need `GPTQ_BYPASS_SAFETY_CHECKS=1`, and torch stays at 2.14.0+cu130. The GPTQ load also needs optimum 2.3.1 installed with `--no-deps`.
+- The AWQ CUDA op JIT build needs the `<quant>/cuda-shim` CUDA home, because system nvcc 13.5 ships no `cusparse.h` or `cusolverDn.h` for the CUDA 13.0 headers torch injects. The AWQ checkpoint config must list `linear_attn.in_proj_a` and `linear_attn.in_proj_b` in `modules_to_not_convert`; without it every row returned HTTP 500 with NaN.
+
 ## Tested, no gain
 
 | Lever | Result | Hypothesis | Verdict |
 |---|---|---|---|
 | Label smoothing 0.05 | jevstyle-smooth ECE 0.0365 vs 0.0443 at -0.25 accuracy points (0.8536 vs 0.8561); decider-smooth ECE 0.0191 vs 0.0036 at -1.07 points (0.8433 vs 0.8540) and JevBench 0.3550 | E01-H5 | Refuted - smoothing lowered ECE only in the Jev-Style family and cost 1.07 accuracy points in the decider family |
 | Brier-primary RLCD approximation (`brier_weight` 1.0) | accuracy 0.8560 vs 0.8561, ECE 0.0449 vs 0.0443, fitted ECE 0.0064 vs 0.0060, JevBench 0.5455 vs 0.5281; risk coverage at 1/5/10% 0.125/0.596/0.837 vs 0.169/0.605/0.852 | E01-H8 | Refuted - ECE was 0.0006 above the sharp arm at equal accuracy; it is an approximation of RLCD, not a reproduction |
+| decider-sharp NF4 4-bit (bitsandbytes 0.50.2, `DECIDER_QUANT=nf4`) | accuracy 0.832434, drop 2.1537 points, raw ECE 0.032313 (+0.028760), fitted ECE 0.021959, p50 19.41 ms | E02-H10, E02-H12 | Not recommended - outside the 2.0-point and +0.02 raw ECE bounds; the same technique on jevstyle-sharp holds at 0.2560 points |
+| decider-sharp AWQ 4-bit (gptqmodel 7.14.0, group 128, gemm) | accuracy 0.823919, drop 3.0052 points, raw ECE 0.040656 (+0.037103), fitted ECE 0.021271, p50 36.67 ms | E02-H10, E02-H12 | Not recommended - outside both bounds |
 
 ## Under test
 
-None - every arm registered for this dataset has a verdict.
+| Hypothesis | Lever | Control setup | Bar |
+|---|---|---|---|
+| E02-H11 quant-smoothquant, run wf_4293a515-66f | SmoothQuant-style per-channel smoothing folded in bf16 into the weights, alpha over a small grid, then the same arm quantizer | the unsmoothed arm at the same bit width (Setup 3) | the smoothed arm's accuracy drop or ECE drop at most half the unsmoothed arm's on both models |
 
 ## Not measured or blocked
 
@@ -254,6 +361,12 @@ None - every arm registered for this dataset has a verdict.
 | decider-smooth for general decisions | non-finite training CE; JevBench 0.3550 and 84 of 231 option probabilities round to 0.0000 | none (serving defect, recorded in results.md) |
 | Full-size in-source dev split for the Jev-Style arms | the in-task dev estimate used 6,000 rows for Jev-Style and 300 rows for decider, so the decider's in-source figure is the weaker estimate | E01-H7 |
 | Full fine-tune of the 27B or 35B classes | does not fit the campaign's one-card fine-tuning scope | none |
+| decider-torchao-int8w8a8, int8 W8A8 (failed) | torchao 0.18.0 Int8DynamicActivationInt8WeightConfig calls input.__repr__() in safe_int_mm, which synchronizes the stream during EngineV2 CUDA graph capture: cudaErrorStreamCaptureUnsupported (900); the decider engine always captures graphs and exposes no toggle. | E02-H9 |
+| decider-torchao-mxfp4, MXFP4 weights and activations (failed) | NotImplementedError 'MXFP4 scaling only supported in CUDA for B200/B300' raised at the first scaled matmul during warmup on sm_120. | E02-H12 |
+| decider-gguf-q8_0 (skipped) | No HTTP serving entry point loads GGUFEngine; the three decider FastAPI apps serve EngineV2, engine.Engine and vLLM, and GGUFEngine is reachable only from the infer.py CLI. | E02-H9 |
+| decider-gguf-q4_k_m (skipped) | Same missing GGUF HTTP entry point; additionally convert_hf_to_gguf.py cannot emit Q4_K_M and the llama-quantize binary is not built. | E02-H10 |
+| jevstyle-gguf-q8_0 (skipped) | The jevstyle release ships no jev_style_decision_gguf.py runtime and no scorer build; the gguf backend fails with FileNotFoundError before model load. | E02-H9 |
+| jevstyle-gguf-q4_k_m (skipped) | Same missing GGUF runtime and scorer build; additionally the llama-quantize binary is not built. | E02-H10 |
 
 ## Sources
 
@@ -263,5 +376,6 @@ None - every arm registered for this dataset has a verdict.
 - `tmp/workflows/decision-models/hallu-train/configs/`, `launch-jevstyle.json`, `launch-decider.json`, `checkpoint-fix-decider.json`, `launch-brier.json` - configs and exact commands
 - `tmp/workflows/decision-models/hallu-eval/prepare.md`, `run.md` and `run_model.sh` - release assembly, serving commands and health waits
 - `data/external/decision-finetune-hallu/runs/*/train.log` and `config.resolved.json` - hyperparameters and run completion
-- [docs/experiments/decision-models-experiments.md](../../experiments/decision-models-experiments.md) - E01-H4 to E01-H8
+- `tmp/workflows/decision-models/quant/results.md` and `results.json` - every quantized-arm number and the excluded arms with their reasons (regenerated by `quant/aggregate_gen.py`, record `quant/records-fix.json`); `quant/admitted.json`, `quant/smoke-<arm>.json` and `quant/install.md` - serve commands, environments and patches
+- [docs/experiments/decision-models-experiments.md](../../experiments/decision-models-experiments.md) - E01-H4 to E01-H8, E02-H9 to E02-H12
 - [docs/recipes/models/jev-style-2b-decision-v4.md](jev-style-2b-decision-v4.md) - the base model recipe and the general-decision serving setup
