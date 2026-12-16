@@ -1,3 +1,8 @@
+---
+name: xlm-roberta-base
+description: "Use when the fp8 versus int8 quantization crossover for small encoders is the question, or an XLM-R encoder is named: XLM-R base (xlm-roberta-base, FacebookAI xlm-roberta-base, the same-architecture crossover probe), where torchao fp8-dynamic + sdpa + compile on the PRO 6000 is the winner."
+---
+
 # XLM-R base on this rig
 
 `FacebookAI/xlm-roberta-base` is a 278M-parameter XLM-R encoder, used here as the same-architecture crossover probe for the fp8-versus-int8 quant boundary. On the PRO 6000 at b32 s256 with sdpa + compile, fp8-dynamic wins at 1,234,927 tok/s (1.307x bf16, 1.18x int8-dynamic), which places the fp8 crossover below 280M. Last changed: 2026-12-06.

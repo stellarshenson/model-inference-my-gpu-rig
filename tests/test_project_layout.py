@@ -93,3 +93,15 @@ def test_claude_md_holds_environment_rules():
     text = (PROJECT_ROOT / ".claude" / "CLAUDE.md").read_text()
     assert "Repository layout and environments" in text
     assert "no venv lives outside the project" in text
+
+
+def test_notebooks_grouped_by_category():
+    """Every experiment notebook sits in a category folder named in notebooks/README.md."""
+    notebooks = PROJECT_ROOT / "notebooks"
+    readme = (notebooks / "README.md").read_text()
+    found = sorted(notebooks.rglob("*.ipynb"))
+    assert found
+    for path in found:
+        relative = path.relative_to(notebooks)
+        assert len(relative.parts) == 2, f"{relative} is not in a category folder"
+        assert relative.as_posix() in readme, f"{relative} is not named in notebooks/README.md"

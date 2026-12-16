@@ -1,3 +1,8 @@
+---
+name: bge-m3
+description: "Use when embedding throughput or an embedding serving API is needed with bge-m3 (BAAI bge-m3, XLM-R encoder, dense embeddings, CLS pooling): torchao fp8-dynamic + sdpa + compile on the PRO 6000 is the winner, MXFP8-dynamic the alternative, and vLLM embedding serving on the PRO 4000 loses to the torch path."
+---
+
 # bge-m3 on this rig
 
 BAAI's bge-m3 is a roughly 560M-parameter XLM-R encoder that produces dense embeddings with CLS pooling. On the PRO 6000 the throughput winner is fp8-dynamic + sdpa + compile at 386,240 tok/s (1.33x compiled bf16, cosine 0.9931); MXFP8 with a contiguity shim reaches 423,087 tok/s, 1.46% more and inside run-to-run drift; vLLM embedding serving loses to the fixed-shape torch path. Last changed: 2026-12-06.

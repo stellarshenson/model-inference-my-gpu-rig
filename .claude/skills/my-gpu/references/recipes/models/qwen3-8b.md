@@ -1,3 +1,8 @@
+---
+name: qwen3-8b
+description: "Use when an 8B dense model must serve multi-agent high concurrency or one user, or one user with a trained EAGLE-3 speculator head on prose: Qwen3-8B (Qwen3 8B) on vLLM NVFP4 on the PRO 6000, and vLLM bf16 with the EAGLE-3 draft head."
+---
+
 # Qwen3-8B on this rig
 
 `Qwen/Qwen3-8B` is an 8B-parameter dense decoder with a published NVFP4 checkpoint and a published EAGLE-3 draft head. On the PRO 6000 vLLM NVFP4 reaches 12,528 tok/s aggregate at batch 128 (the study's best serving number) and 183.3 tok/s single-stream, while the EAGLE-3 head lifts bf16 single-stream decode 2.11x to 184.0 tok/s mean. Last changed: 2026-12-06.

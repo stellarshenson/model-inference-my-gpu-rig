@@ -121,6 +121,7 @@ One row per model, grouped by type. The job, the setup and every measured number
 
 ## Layout
 
+- `notebooks/` - experiment notebooks grouped by category: `quantized-inference/`, `agentic-codegen/`, `skill-search/`; indexed in `notebooks/README.md`
 - `docs/recipes/models/` - one recipe per model, 18 files, every one in the format of `docs/recipes/TEMPLATE.md`
 - `docs/recipes/shared/` - the parts that serve several models: toolchain env, llama.cpp build, Claude Code launcher, speculative decoding
 - `docs/recipes/README.md` - the recipe index and the old-id map r0-r15
@@ -138,5 +139,6 @@ One row per model, grouped by type. The job, the setup and every measured number
 - `/export-as-skill` scans the canonical docs and regenerates the `my-gpu` skill from their current content
 - The skill is written to `.claude/skills/my-gpu/` and synced to `~/.claude/skills/my-gpu/`
 - `references/recipes/` in the skill is an exact copy of `docs/recipes/`
+- The benchmark tables are in `references/benchmarks.md`; `bin/my-gpu-skill find <words>` in the skill folder ranks the recipe, ledger and benchmark pages for a task, and the export regenerates its `references/index.json` with `bin/my-gpu-skill index`
 
 Licensed under the MIT licence - see [LICENSE](LICENSE).

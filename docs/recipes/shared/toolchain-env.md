@@ -1,3 +1,8 @@
+---
+name: toolchain-env
+description: "Use when vLLM or Triton must compile sm_120 kernels at engine start on this WSL2 host without a system CUDA toolkit or gcc, before any vLLM launch: the conda-forge nvcc, g++ and environment variables that FlashInfer and Triton JIT need, and why llama.cpp does not need them at run time."
+---
+
 # Toolchain env (shared)
 
 The environment that lets vLLM and Triton compile sm_120 kernels at engine start on this WSL2 host, which has no system CUDA toolkit and no system gcc. Every vLLM recipe uses it: [Qwen3.8-Flash-Next](../models/qwen38-flash-next.md), [Qwen2.5-0.5B-Instruct](../models/qwen25-05b-instruct.md), [Qwen2.5-7B-Instruct](../models/qwen25-7b-instruct.md), [Qwen2.5-72B-Instruct](../models/qwen25-72b-instruct.md), [Qwen3-8B](../models/qwen3-8b.md), [Qwen3-30B-A3B](../models/qwen3-30b-a3b.md), [gpt-oss-120b](../models/gpt-oss-120b.md), [bge-m3](../models/bge-m3.md) and the blocked EXL3 attempt in [DeepSeek V4.1 Flash-1017](../models/deepseek-v41-flash-1017.md). The llama.cpp build carries its own toolchain; see [llama.cpp CUDA build](llamacpp-build.md).

@@ -1,3 +1,8 @@
+---
+name: mistral-large-instruct-2407
+description: "Use when a dense model larger than one card, beyond 96 GB, must serve one user split across two cards: Mistral-Large-Instruct-2407 (Mistral, 123B dense, Q6_K GGUF) on llama.cpp with an uneven layer split over the PRO 6000 and PRO 4000 pair, pooled capacity without GPU P2P."
+---
+
 # Mistral-Large-Instruct-2407 on this rig
 
 Mistral-Large-Instruct-2407 is a 123B-parameter dense decoder; the community Q6_K GGUF is 100.6 GB across three shards, larger than any single card here. On the PRO 6000 plus PRO 4000 pair, an uneven llama.cpp layer split serves it at 11.2 tok/s bs=1, extending the workstation capacity ceiling to a pooled capacity of about 120 GB without GPU P2P. Last changed: 2026-12-06.

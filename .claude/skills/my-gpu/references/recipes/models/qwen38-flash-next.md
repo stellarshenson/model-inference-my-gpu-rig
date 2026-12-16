@@ -1,3 +1,8 @@
+---
+name: qwen38-flash-next
+description: "Use when running Claude Code on a local model with the measured Claude Code launcher, a chat or prompt-read single stream for one user, or a coding harness agent trial with Qwen3.8-Flash-Next (Qwen3.8, qwen38, 180B hybrid MoE): Strata with an IQ3_S GGUF on the RTX PRO 6000 for one user, and FreeToken with the NVFP4 checkpoint for the agent trial."
+---
+
 # Qwen3.8-Flash-Next on this rig
 
 Qwen3.8-Flash-Next is a 180B hybrid MoE: a 125B language model with 6B active parameters, a 51B n-gram per-layer-embedding table and a 4B MTP head (license not recorded in the sources). The best measured setup on this rig is Strata with an IQ3_S GGUF at 187.1 tok/s decode over 100-token outputs for one user; the setup that passed the E30 goal-round agent trial is FreeToken (reward 1, context to 118,727 tokens), the Star Colonel's recommendation. Last changed: 2026-12-07.
@@ -233,7 +238,7 @@ The tested launcher is `tmp/qwen38/serve_vllm.sh`, started with `GPU_UTIL=0.95 S
 - Prefill - a 9,170-token prompt prefills in 7.97 s cold and 2.20 s with the prefix cached (without MTP)
 - Startup - weight load 94-102 s from a warm page cache; engine init 459 s on the first start, including a ~6 min FlashInfer fused-MoE JIT cached under `~/.cache/flashinfer`, and 35 s on later starts
 - Sampling - keep the checkpoint's `generation_config.json` defaults (temperature 1.0, top_p 0.95, top_k 20); two greedy (temperature 0) runs of a long code task never left the reasoning block (8,027 and 16,384 tokens, no answer)
-- Host driver 616.92 or later - on driver 596.72 a prefix-cache hit on a cached recurrent (Mamba) state returned garbage from the first token for some prompt shapes: the 21,445-token, 4-tool agent request gave a bad cache fill 12 of 15 times (MTP acceptance under 0.10), fresh prefills were always clean, and every E30 agent trial on that driver ended in a reasoning loop with no tool call ([`DEF-ENV-11`](../../defects.md), replay in `notebooks/03-kj-e30-degeneration-replay.ipynb`); after the upgrade to 616.92 the same server command gave 0 bad fills in 18 and bs=1 MTP decode 98.2 / 84.2 / 71.0 tok/s (median 84.2, the third run with the card at 86 C), the same class as on 596.72
+- Host driver 616.92 or later - on driver 596.72 a prefix-cache hit on a cached recurrent (Mamba) state returned garbage from the first token for some prompt shapes: the 21,445-token, 4-tool agent request gave a bad cache fill 12 of 15 times (MTP acceptance under 0.10), fresh prefills were always clean, and every E30 agent trial on that driver ended in a reasoning loop with no tool call ([`DEF-ENV-11`](../../defects.md), replay in `notebooks/agentic-codegen/03-kj-e30-degeneration-replay.ipynb`); after the upgrade to 616.92 the same server command gave 0 bad fills in 18 and bs=1 MTP decode 98.2 / 84.2 / 71.0 tok/s (median 84.2, the third run with the card at 86 C), the same class as on 596.72
 - Tool calling - the chat template emits `<tool_call><function=…>`; `qwen3_xml` is the parser the vLLM recipe page for this model uses, and `qwen3_coder` selects the same parser class in this nightly; exercised in the E30 agent benchmark, where an earlier trial received 53 responses carrying 78 tool calls and the recorded trial 60 responses, all parsed into structured `tool_calls`; 4 of the 60 carried arguments the harness could not use (no `commands` key once, `commands` as a string that is not valid JSON twice, a call to a nonexistent `write_file` tool once)
 
 E30 agent benchmark trials on this setup, one trial each:

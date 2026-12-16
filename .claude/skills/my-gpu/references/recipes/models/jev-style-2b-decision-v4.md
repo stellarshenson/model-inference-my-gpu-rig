@@ -1,3 +1,8 @@
+---
+name: jev-style-2b-decision-v4
+description: "Use when choosing a typed decision model, the fastest and fine-tunable one, for calibrated probabilities on choice, noul (yes/no) and score decisions in milliseconds, decisions on the CPU, or calibration thresholds and one temperature per question type: Jev-Style 2B v4 (Jev-Style-2B-Decision-v4, jev-style, JevBench), jev-style 0.6.3 torch bf16 on the RTX PRO 5000 72 GB, also the RTX PRO 4000."
+---
+
 # Jev-Style 2B v4 on this rig
 
 Jev-Style 2B v4 (`chaoliangUNSW/Jev-Style-2B-Decision-v4`, Apache-2.0, 2.21B parameters) is a typed decision model: one forward pass returns calibrated probabilities for `choice` among 1 to 255 options, `noul` (a yes/no statement) and `score` over 2 to 10 ordered levels. On this rig the winner is jev-style 0.6.3 with the bundled torch runtime, bfloat16 on the RTX PRO 5000 72 GB: JevBench accuracy 0.7489, ECE 0.0799, p50 12.45 ms, 38.27 decisions per second at batch 64 and 8,069 MiB. It is the campaign's primary decision model; the full 231-item set also serves on the 24 GB display card at p50 16.5 ms. Without a GPU the same release serves in float32 on the CPU at p50 519.96 ms and p90 8,423.67 ms over the 231 items, accuracy 0.7489 and raw ECE 0.0739, with 32 threads, 8.52 s cold start and 9.49 GiB resident. Last changed: 2026-12-12.

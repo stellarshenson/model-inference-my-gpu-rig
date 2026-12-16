@@ -1,3 +1,8 @@
+---
+name: qwen25-7b-instruct
+description: "Use when a small dense 7B model must serve one user, multi-agent high concurrency, a small-team endpoint on 8 to 32 slots, or verbatim-copy output with a draft model: Qwen2.5-7B-Instruct (Qwen2.5 7B) on vLLM GPTQ-Int4 on the PRO 6000, llama-server slots, and the llama.cpp Q4_K_M target with the 0.5B Q8_0 draft."
+---
+
 # Qwen2.5-7B-Instruct on this rig
 
 `Qwen/Qwen2.5-7B-Instruct` is a 7.6B-parameter dense instruction decoder. On the PRO 6000 vLLM GPTQ-Int4 decodes 224.36 tok/s for one user and 9,355.40 tok/s aggregate at batch 128, llama.cpp Q4_K_M matches single-stream at 212.85 tok/s and reaches 3,316.53 tok/s aggregate at B32, and the 0.5B draft makes verbatim-copy speculation pay 1.72x. Last changed: 2026-12-06.

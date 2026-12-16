@@ -1,3 +1,8 @@
+---
+name: claude-code-launcher
+description: "Use when running Claude Code against a local model server that answers the Anthropic Messages API, writing one launcher script per local model that ends in exec claude, or pointing Claude Code at Strata or vLLM without a proxy; the launcher starts no server."
+---
+
 # Claude Code launcher (shared)
 
 Builds the launcher script that runs Claude Code against a local model server that answers the Anthropic Messages API (`POST /v1/messages`). The filled-in Qwen3.8-Flash-Next launcher lives in [Qwen3.8-Flash-Next](../models/qwen38-flash-next.md); each local model gets one copy of this template.

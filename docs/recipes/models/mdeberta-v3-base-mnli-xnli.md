@@ -1,3 +1,8 @@
+---
+name: mdeberta-v3-base-mnli-xnli
+description: "Use when choosing an NLI cross-encoder for batched pairs or three-label entailment with mDeBERTa-v3-base-mnli-xnli (mDeBERTa, MoritzLaurer mDeBERTa-v3-base-mnli-xnli, NLI): torch bf16 + torch.compile on the PRO 6000, without quantization, since int8-dynamic is parity and fp8-dynamic collapses."
+---
+
 # mDeBERTa-v3-base-mnli-xnli on this rig
 
 `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` is a 280M-parameter three-label NLI cross-encoder. On the PRO 6000 at b32 s256 the winner is bf16 + `torch.compile` at 549,606 tok/s; int8-dynamic is parity at 548,620 and fp8-dynamic collapses to 0.31x, so this architecture ships without quantization. Last changed: 2026-12-06.

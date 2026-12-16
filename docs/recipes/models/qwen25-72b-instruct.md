@@ -1,3 +1,8 @@
+---
+name: qwen25-72b-instruct
+description: "Use when a 72B dense model must serve one user, a small team on 8 slots, or multi-agent high concurrency on one card or two cards: Qwen2.5-72B-Instruct (Qwen2.5 72B, 73B dense) on llama.cpp Q4_K_M on the PRO 6000, vLLM FP8-dynamic, and vLLM PP-2 with an uneven layer partition over the PRO 6000 and PRO 4000."
+---
+
 # Qwen2.5-72B-Instruct on this rig
 
 `Qwen/Qwen2.5-72B-Instruct` is a 73B-parameter dense instruction decoder that does not fit the 96 GB card in fp16. On the PRO 6000 llama.cpp Q4_K_M decodes 28.5 tok/s for one user (1.48x the fp8 checkpoint), vLLM FP8-dynamic serves 275 tok/s at batch 16 on one card, and uneven PP-2 with the PRO 4000 reaches 831.8 tok/s at batch 64. Last changed: 2026-12-06.

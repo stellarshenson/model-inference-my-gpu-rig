@@ -53,6 +53,10 @@ serve = [
     "torchao==0.18.0",
     "autoawq==0.2.9",
     "bitsandbytes==0.50.2",
+    "spacy==3.8.21",
+    "faiss-cpu==1.16.1",
+    "ipykernel==7.4.0",
+    "model2vec[sparse]==0.13.0",
 ]
 
 [tool.setuptools]

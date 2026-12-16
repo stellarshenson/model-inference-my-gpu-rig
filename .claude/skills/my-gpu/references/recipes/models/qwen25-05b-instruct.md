@@ -1,3 +1,8 @@
+---
+name: qwen25-05b-instruct
+description: "Use when a tiny fast model is needed for a raw single stream, multi-agent high concurrency, or as the draft model for verbatim-copy speculative decoding: Qwen2.5-0.5B-Instruct (Qwen2.5 0.5B draft) on llama.cpp Q4_K_M on the PRO 4000, vLLM fp8 at batch 64, and the Q8_0 GGUF draft for the 7B target."
+---
+
 # Qwen2.5-0.5B-Instruct on this rig
 
 `Qwen/Qwen2.5-0.5B-Instruct` is a 630M-parameter dense instruction decoder. On the PRO 4000 llama.cpp Q4_K_M decodes 584.27 tok/s for one user, vLLM fp8 reaches 20,125 tok/s aggregate at batch 64, and the Q8_0 GGUF serves as the draft that makes verbatim-copy speculation pay 1.72x on the 7B target. Last changed: 2026-12-06.

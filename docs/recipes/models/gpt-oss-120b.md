@@ -1,3 +1,8 @@
+---
+name: gpt-oss-120b
+description: "Use when choosing gpt-oss-120b (gpt-oss, OpenAI 120B mixture-of-experts in native MXFP4) for a MoE model that fits one card, one user, multi-agent serving at 8 slots, or a 24 GB card with expert spill: llama.cpp and llama-server MXFP4 GGUF on the PRO 6000, --n-cpu-moe on the PRO 4000; vLLM MARLIN mxfp4 as a class probe."
+---
+
 # gpt-oss-120b on this rig
 
 OpenAI's 120B-parameter mixture-of-experts model with 5.1B active parameters, shipped in native MXFP4 at about 4.25 bpw. On the PRO 6000 it decodes at 242 tok/s for one user and 387 tok/s aggregate at 8 slots through llama.cpp; on the 24 GB PRO 4000 expert spill keeps it interactive at 32.4 tok/s. Last changed: 2026-12-06.

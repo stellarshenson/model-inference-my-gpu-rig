@@ -1,3 +1,8 @@
+---
+name: nemotron-35-transcribe-30b-a4b
+description: "Use when transcribing speech to text, batch transcription of recorded audio, or word-level timestamps with NVIDIA-Nemotron-3.5-Transcribe-30B-A4B (Nemotron, Nemotron-3.5-Transcribe-30B-A4B, NVIDIA speech transcription, 40 languages): Transformers in bf16 on the PRO 5000 (72 GB)."
+---
+
 # NVIDIA-Nemotron-3.5-Transcribe-30B-A4B on this rig
 
 NVIDIA's speech-transcription model, a 30B mixture of experts with 4B active parameters and Mamba layers, covering 40 languages. On the PRO 5000 it transcribes at 4.19x real time in bf16 through Transformers; word-level timestamps come from the same run. Last changed: 2026-12-06.

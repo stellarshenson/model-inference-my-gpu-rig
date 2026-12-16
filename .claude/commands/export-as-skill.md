@@ -1,5 +1,5 @@
 ---
-description: Scan this project's canonical research docs and export the current findings as the my-gpu skill - regenerates the model chooser from whatever the docs contain today, preserves hand-written quirks, copies docs/recipes/ exactly, writes the skill locally (.claude/skills/my-gpu, checkpointable in git) and syncs the copy to ~/.claude/skills/my-gpu. Repeatable - run after each research round.
+description: Scan this project's canonical research docs and export the current findings as the my-gpu skill - regenerates the model chooser from whatever the docs contain today, preserves hand-written quirks and the bin/ finder, copies docs/recipes/ exactly, writes the benchmark tables to references/benchmarks.md, regenerates references/index.json, writes the skill locally (.claude/skills/my-gpu, checkpointable in git) and syncs the copy to ~/.claude/skills/my-gpu. Repeatable - run after each research round.
 argument-hint: (none)
 ---
 
@@ -14,12 +14,14 @@ Scan the project's canonical docs and export their current findings into the `my
 
 ## Targets
 
-- `.claude/skills/my-gpu/SKILL.md` + `.claude/skills/my-gpu/references/` - **local, authoritative copy**, lives in the repo so the skill is checkpointed with the research that produced it
+- `.claude/skills/my-gpu/SKILL.md` + `.claude/skills/my-gpu/references/` + `.claude/skills/my-gpu/bin/` - **local, authoritative copy**, lives in the repo so the skill is checkpointed with the research that produced it
 - `~/.claude/skills/my-gpu/` - global copy, synced verbatim from local after every export
+- `/home/lab/workspace/@volumes/shared/kolomolo-skills/skills/my-gpu` - shared kolomolo-skills copy; **not an export target**: updated only as a separate step the Star Colonel approves each time, by copying the local skill folder over it after a scan for client and account ids
+- **`bin/` (hand-written, preserve)** - `bin/my-gpu-skill` is the finder CLI: `index` writes `references/index.json` from the frontmatter of every `.md` file in the skill folder, `find <words>` ranks those files; copy it as it is on every export, like the banner and the quirks, and never regenerate or delete it
 
 ## SKILL.md structure
 
-Two content classes, one file:
+Two content classes, in SKILL.md and `references/benchmarks.md`:
 
 - **Banner (hand-written, preserve)** - the banner rule and the banner template block directly under the H1 (markdown lines printed outside a fence: block-letter title rows and the ONLINE status words in backquotes so they render colored, lab-user check that turns `Star Colonel` into `Soldier` for other users); copy both verbatim on every export, including a create-from-scratch run
 - **Quirks (hand-written, preserve)** - the operational GPU/CUDA baseline; not findings, so the skill MUST always carry these sections, including on a create-from-scratch run:
@@ -33,21 +35,23 @@ Two content classes, one file:
   - **Model-loading quirks** - pooling per family (mean vs CLS), reranker sigmoid, NLI 3-label `id2label`, `token_type_ids` trap
 
   Diff these against new findings each run and update a quirk only when a recorded verdict contradicts it, citing the round
-- **Choose a model (research-derived, regenerate every run)** - one section derived from the SOTA doc's chooser; derive the list from `docs/recipes/models/`, do not hardcode it. One line and one link per model recipe: the model, the workload it wins, the winning setup and its measured number on this rig, and the recipe file under `references/recipes/models/` to open - a line without its number is a rumor
-- **Benchmark tables (research-derived, regenerate every run)** - carry the SOTA doc's Performance-section tables into a Benchmarks section of the skill (verbatim or condensed to the decision-driving columns, with each table's model/batch/card caption); the recipes distill, the tables let the reader compare configurations the recipes did not pick
+- **Choose a model (research-derived, regenerate every run)** - one section derived from the SOTA doc's chooser; derive the list from `docs/recipes/models/`, do not hardcode it. First one routing line per language and encoder chooser row, keyed by the row's job label exactly as the SOTA doc writes it (never renamed, never merged with another row); the speech and decision chooser rows keep the labels of the existing voice and decision chooser sections: the model, the build, the headline number, and the reason the row gives for picking its model over a faster one, when it gives one. Then one line and one link per model recipe: the model, the workload it wins, the winning setup and its measured number on this rig, and the recipe file under `references/recipes/models/` to open - a line without its number is a rumor
+- **Finder (fixed text)** - a short section that tells the reader to run `python3 bin/my-gpu-skill find <words>` from the skill folder (through `python3`, because a copy on a share that keeps no execute bit cannot run the file directly) and to read only the hit (its path and matching lines), not whole references; state that every relative path in SKILL.md starts at the folder that holds SKILL.md
+- **Benchmark tables (research-derived, regenerate every run)** - carry the SOTA doc's Performance-section tables into `references/benchmarks.md`, not into SKILL.md (verbatim or condensed to the decision-driving columns, with each table's model/batch/card caption); the page opens with `name` and `description` frontmatter, an H1 and a one-line overview, and past 100 lines a table of contents linking one `##` heading per table; the recipes distill, the tables let the reader compare configurations the recipes did not pick
 - **Workstation context** - refresh the hardware inventory from the SOTA doc's Setup section; never leave stale card names
-- **References** - one line per `references/` file: what it is, when to open it
+- **References** - one line per `references/` file and per `bin/` command, `references/benchmarks.md`, `references/index.json` and `bin/my-gpu-skill` included: what it is, when to open or run it
 
 ## Steps
 
 1. Discover and read the canonical docs; read the existing local skill (fall back to the global copy if no local one exists yet); read the `caveman` skill (style authority for SKILL.md)
-2. Regenerate the "Choose a model" section from the SOTA doc's chooser; one line and link per model recipe; carry exact numbers
+2. Regenerate the "Choose a model" section from the SOTA doc's chooser; one routing line per language and encoder chooser row under its job label as written (the speech and decision rows keep the existing voice and decision section labels), then one line and link per model recipe; carry exact numbers
 3. Diff quirks against the experiments log's verdicts; update only on contradiction
-4. Rewrite the frontmatter `description` - third person, "what + Use when", literal triggers for both quirks and recipes, < 1024 chars
-5. Write the skill locally: `.claude/skills/my-gpu/SKILL.md`; make `.claude/skills/my-gpu/references/recipes/` an exact copy of `docs/recipes/` (`README.md`, `TEMPLATE.md`, `models/`, `shared/`), moving files there that `docs/recipes/` lacks to the trash with `trash-put`; copy the canonical docs verbatim into `.claude/skills/my-gpu/references/` (overwrite)
-6. Sync local → global: replace `~/.claude/skills/my-gpu/` with the local copy
-7. Update the project `README.md` skill section if the skill's scope changed
-8. Validate: SKILL.md < 500 lines, every number traceable to a source doc, no fact duplicated between sections (cross-link instead)
+4. Rewrite the frontmatter `description` - third person, "what + Use when", literal triggers for quirks, recipes and finding a recipe, a benchmark or a model for a purpose, < 1024 chars
+5. Write the skill locally: `.claude/skills/my-gpu/SKILL.md` and `.claude/skills/my-gpu/references/benchmarks.md`; make `.claude/skills/my-gpu/references/recipes/` an exact copy of `docs/recipes/` (`README.md`, `TEMPLATE.md`, `models/`, `shared/`), skipping `.ipynb_checkpoints`, moving files there that `docs/recipes/` lacks to the trash with `trash-put` (a `.ipynb_checkpoints` folder included); copy the canonical docs verbatim into `.claude/skills/my-gpu/references/` (overwrite); paper digests from `references/papers/` are not copied into the skill; leave `bin/` as it is
+6. Regenerate the index: from the skill folder run `python3 bin/my-gpu-skill index`, which rewrites `references/index.json` from the files written above; never edit the index by hand
+7. Sync local → global: replace `~/.claude/skills/my-gpu/` with the local copy
+8. Update the project `README.md` skill section if the skill's scope changed
+9. Validate: SKILL.md < 500 lines, every number traceable to a source doc, no fact duplicated between sections (cross-link instead), `python3 bin/my-gpu-skill index --check` exits 0 in the local and the global copy
 
 ## Style
 
@@ -57,13 +61,14 @@ SKILL.md is read by the AI only, never by a human, so it carries instructions, n
 - **Section overview** - at most one line under a heading, only when it states a rule the bullets depend on
 - **Code blocks** - only where the exact incantation matters (env vars, flags, config snippets), unchanged
 - **Banner exempt** - the banner is the one human-facing text in the skill; copy it verbatim, never compress it
-- **References exempt** - the verbatim copies in `references/` keep their own style; compression applies to SKILL.md only
+- **References exempt** - the verbatim copies in `references/` and `references/benchmarks.md` keep their own style; compression applies to SKILL.md only
 
 ## Rules
 
 - Recipes - a recipe is the state of the art for one model on this rig; one file per model in `docs/recipes/models/` in the format of `docs/recipes/TEMPLATE.md`; an experiment names the recipe setup it tries to beat as the control; `docs/quantized-inference-sota.md` is the one cross-model document; edit recipes only in `docs/recipes/`, never in this skill, which carries the exact copy
 - The command stays findings-free - if editing it to mention a specific research result feels necessary, the content belongs in the docs, not here; the quirks manifest above is the exception by design (operational baseline, not findings)
 - Never delete a quirks fact the research did not contradict
+- A second export in a row changes no file - a section or page whose sources did not change since the last export stays byte-identical
 - References are verbatim copies, not summaries - SKILL.md carries the chooser, references carry the recipes and the evidence
 - After export, `/improve-skill` on the local skill dir is the maintenance path (lean + eval loop); this command owns content, that command owns form
 - No git operations - checkpointing the exported skill is the user's call

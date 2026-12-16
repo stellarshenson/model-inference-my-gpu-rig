@@ -7,6 +7,7 @@ The copier data-science layout is kept: `src/gpu_inference/`, `tests/`, `noteboo
 - Local model weights live only in the project's `models/` directory, copied from `/mnt/nas-shared/models/`, never in the home directory
 - Python environments are uv environments created by Make targets at the project root: `.venv` by `make create_environment`, `.venv-train` by `make train_environment` and `.venv-serve` by `make serve_environment`; the ML environments are built from the pyproject extras `train` and `serve` through `uv sync`, and `requirements/train.txt` and `requirements/serve.txt` hold the exact recorded freezes; no venv lives outside the project
 - Campaign scripts and checkpoints live under `tmp/workflows/<name>/` and logs under `logs/`
+- Experiment notebooks are grouped by category under `notebooks/<category>/`, never directly under `notebooks/`; `notebooks/README.md` indexes them; current categories are `quantized-inference`, `agentic-codegen` and `skill-search`
 
 ## Model downloads and NAS access
 

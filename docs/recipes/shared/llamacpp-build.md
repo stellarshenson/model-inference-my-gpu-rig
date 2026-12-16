@@ -1,3 +1,8 @@
+---
+name: llamacpp-build
+description: "Use when building or rebuilding llama.cpp from source with CUDA on this WSL2 host, which has no system CUDA toolkit, gcc or binutils, so one binary runs on Ada and Blackwell sm_120 cards; every llama.cpp and llama-server recipe uses this build and its conda env."
+---
+
 # llama.cpp CUDA build (shared)
 
 The reproducible llama.cpp source build with CUDA for this workstation (RTX 5000 Ada sm_89 plus RTX PRO 4000/6000 Blackwell sm_120) on a WSL2 host that has no system CUDA toolkit, no system gcc and no binutils. Every llama.cpp recipe uses it: [Qwen2.5-0.5B-Instruct](../models/qwen25-05b-instruct.md), [Qwen2.5-7B-Instruct](../models/qwen25-7b-instruct.md), [Qwen2.5-72B-Instruct](../models/qwen25-72b-instruct.md), [Qwen3-30B-A3B](../models/qwen3-30b-a3b.md), [gpt-oss-120b](../models/gpt-oss-120b.md), [Mistral-Large-Instruct-2407](../models/mistral-large-instruct-2407.md) and [DeepSeek V4.1 Flash-1017](../models/deepseek-v41-flash-1017.md), and the copy-work case in [Speculative decoding](speculative-decoding.md).

@@ -1,3 +1,8 @@
+---
+name: glm-53-flash
+description: "Use when choosing GLM-5.3-Flash (GLM, mixture-of-experts with text and vision, long context) for one user, a single stream at 512 completion tokens: ExLlamaV3 + TabbyAPI with the EXL3 3.05 bpw build and MTP drafts on the RTX PRO 6000 + RTX PRO 5000 pair; a bar challenger that did not replace the served model."
+---
+
 # GLM-5.3-Flash on this rig
 
 GLM-5.3-Flash is a 321,323,031,390-parameter mixture-of-experts model (16.7-18B active per token, MIT) with 45 decoder layers plus one MTP layer, 34 KDA linear-attention layers and 11 DSA sparse-attention layers, a 1,048,576-token context, and text and vision; the official FP8 (305.78 GiB) and BF16 (598.51 GiB) checkpoints do not fit the pair, so only quantized builds were in play. The best measured setup is the EXL3 3.05 bpw build on the RTX PRO 6000 + RTX PRO 5000 pair under ExLlamaV3 1.6.2 + TabbyAPI main 63860e6: 81.40 tok/s mean wall at 512 completion tokens (rounds 81.17 / 81.73 / 81.29; same-config tuning-block reading 79.67), 80.12 mean at 128, and 60/60 on the fixed 60-item exact-answer set. That is 1.40x below the served DeepSeek V4.1 Coder's 114.05 and 3.32x below Qwen 4's 269.92; the highest kept configuration measures 81.40, so the model did not replace the served model. Last changed: 2026-12-09.

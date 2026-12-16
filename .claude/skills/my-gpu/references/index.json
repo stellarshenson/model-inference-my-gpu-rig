@@ -1,0 +1,220 @@
+{
+ "entries": [
+  {
+   "kind": "skill",
+   "name": "my-gpu",
+   "description": "GPU and CUDA quirks plus benchmarked fast-inference recipes for the three-GPU WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries the measured model chooser, benchmark tables, recipe copies and a finder for language, decision, media and voice models: DeepSeek V4.1 Flash-1017 and Flash-1214, Qwen 4 35B-A3B, GLM-5.3-Flash, Jev-Style 2B v4 typed decisions (noul/choice/score), calibration refits and hallucination fine-tuning, FLUX 3 Klein, SeedVR2, Nemotron 3.5 Transcribe, Fish Audio S2 Pro. Use when finding a recipe, a benchmark or a model for a purpose, choosing a decision model or serving stack, quantizing or checking quantized quality, serving MoE or models above 96 GB, typed decisions, CPU hallucination checks or hallucination fine-tuning, running Claude Code or an agent harness on a local model, serving media or voice models, or debugging CUDA device ordering, Blackwell torch wheels, device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS storage, hangs and flaky downloads.",
+   "path": "SKILL.md"
+  },
+  {
+   "kind": "page",
+   "name": "[recipe] eagle3 head training and wiring",
+   "description": "Recipe: EAGLE-3 head training and wiring",
+   "path": "references/[recipe] eagle3 head training and wiring.md"
+  },
+  {
+   "kind": "page",
+   "name": "benchmarks",
+   "description": "Use when comparing measured configurations that the recipes did not pick: benchmark tables of tokens per second at single stream and aggregate, saturation ladders, first-token wait, VRAM, accuracy, ECE and latency on this rig, carried from the SOTA doc's Performance section.",
+   "path": "references/benchmarks.md"
+  },
+  {
+   "kind": "page",
+   "name": "decision-models-experiments",
+   "description": "Decision models - accuracy, calibration and fine-tuning on the three-card Blackwell workstation",
+   "path": "references/experiments/decision-models-experiments.md"
+  },
+  {
+   "kind": "page",
+   "name": "deepseek-v41-flash-1214-experiments",
+   "description": "DeepSeek V4.1 Flash-1214 - the 1017 winner setups on this rig",
+   "path": "references/experiments/deepseek-v41-flash-1214-experiments.md"
+  },
+  {
+   "kind": "page",
+   "name": "glm-53-flash-experiments",
+   "description": "GLM-5.3-Flash - the pair gate on the RTX PRO 6000 + PRO 5000",
+   "path": "references/experiments/glm-53-flash-experiments.md"
+  },
+  {
+   "kind": "page",
+   "name": "quantized-inference-experiments",
+   "description": "Quantized Transformer Inference - making it truly faster on Ada + Blackwell",
+   "path": "references/experiments/quantized-inference-experiments.md"
+  },
+  {
+   "kind": "page",
+   "name": "qwen4-35b-a3b-experiments",
+   "description": "Qwen 4 35B-A3B - the deployment gate on one RTX PRO 6000",
+   "path": "references/experiments/qwen4-35b-a3b-experiments.md"
+  },
+  {
+   "kind": "page",
+   "name": "speech-experiments",
+   "description": "Speech models - streaming dictation, batch transcription and text to speech",
+   "path": "references/experiments/speech-experiments.md"
+  },
+  {
+   "kind": "page",
+   "name": "vision-video-experiments",
+   "description": "Vision and video models - the separate track",
+   "path": "references/experiments/vision-video-experiments.md"
+  },
+  {
+   "kind": "page",
+   "name": "quantized-inference-sota",
+   "description": "Making Quantized Inference Faster - Final Design (Ada + Blackwell)",
+   "path": "references/quantized-inference-sota.md"
+  },
+  {
+   "kind": "page",
+   "name": "README",
+   "description": "Recipes",
+   "path": "references/recipes/README.md"
+  },
+  {
+   "kind": "page",
+   "name": "recipe-template",
+   "description": "Use when writing a new model recipe or shared recipe in docs/recipes, or checking the recipe format: the model-recipe and shared-recipe templates with their headings, the Pick table, and the name and description frontmatter that every recipe opens with.",
+   "path": "references/recipes/TEMPLATE.md"
+  },
+  {
+   "kind": "page",
+   "name": "bge-m3",
+   "description": "Use when embedding throughput or an embedding serving API is needed with bge-m3 (BAAI bge-m3, XLM-R encoder, dense embeddings, CLS pooling): torchao fp8-dynamic + sdpa + compile on the PRO 6000 is the winner, MXFP8-dynamic the alternative, and vLLM embedding serving on the PRO 4000 loses to the torch path.",
+   "path": "references/recipes/models/bge-m3.md"
+  },
+  {
+   "kind": "page",
+   "name": "deepseek-v41-flash-1017",
+   "description": "Use when an agent harness needs DeepSeek V4.1 Flash-1017 (DeepSeek V4.1, 1017, 763B MoE): the agent harness model on one lane, one agent task per agent harness run with a long 262,144-token context on a single lane, NInfer with WaveCut IQ1_M 1.75 and DSpark at 3 drafts on the agent harness lane; also one user or multi-agent work with many users: the WaveCut Coder IQ2_XXS build, RTX PRO 6000 alone.",
+   "path": "references/recipes/models/deepseek-v41-flash-1017.md"
+  },
+  {
+   "kind": "page",
+   "name": "deepseek-v41-flash-1214",
+   "description": "Use when choosing DeepSeek V4.1 Flash-1214 (DeepSeek V4.1, 1214, the 1214 release, 763B MoE) for one user at the fastest single stream above 100 tok/s, many users or multi-agent work, or a coding run under DeepSeek Harness: NInfer-all with the WaveCut 1214 IQ2_XXS build cut to the Coder expert list and the 1214 DSpark drafter, RTX PRO 6000 alone.",
+   "path": "references/recipes/models/deepseek-v41-flash-1214.md"
+  },
+  {
+   "kind": "page",
+   "name": "glm-53-flash",
+   "description": "Use when choosing GLM-5.3-Flash (GLM, mixture-of-experts with text and vision, long context) for one user, a single stream at 512 completion tokens: ExLlamaV3 + TabbyAPI with the EXL3 3.05 bpw build and MTP drafts on the RTX PRO 6000 + RTX PRO 5000 pair; a bar challenger that did not replace the served model.",
+   "path": "references/recipes/models/glm-53-flash.md"
+  },
+  {
+   "kind": "page",
+   "name": "gpt-oss-120b",
+   "description": "Use when choosing gpt-oss-120b (gpt-oss, OpenAI 120B mixture-of-experts in native MXFP4) for a MoE model that fits one card, one user, multi-agent serving at 8 slots, or a 24 GB card with expert spill: llama.cpp and llama-server MXFP4 GGUF on the PRO 6000, --n-cpu-moe on the PRO 4000; vLLM MARLIN mxfp4 as a class probe.",
+   "path": "references/recipes/models/gpt-oss-120b.md"
+  },
+  {
+   "kind": "page",
+   "name": "jev-style-2b-decision-v4",
+   "description": "Use when choosing a typed decision model, the fastest and fine-tunable one, for calibrated probabilities on choice, noul (yes/no) and score decisions in milliseconds, decisions on the CPU, or calibration thresholds and one temperature per question type: Jev-Style 2B v4 (Jev-Style-2B-Decision-v4, jev-style, JevBench), jev-style 0.6.3 torch bf16 on the RTX PRO 5000 72 GB, also the RTX PRO 4000.",
+   "path": "references/recipes/models/jev-style-2b-decision-v4.md"
+  },
+  {
+   "kind": "page",
+   "name": "jev-style-2b-hallucination-finetune",
+   "description": "Use when a hallucination detection specialist, binary claim support against retrieved evidence, fine-tuning a 2B decision model, or hallucination checks on the CPU only with the smallest working build are needed: jevstyle-sharp and decider-sharp fine-tunes of Jev-Style 2B on the groundrails pool, FP8, NF4 and NVFP4 serving, and the 0.95 GB GGUF on ik_llama.cpp.",
+   "path": "references/recipes/models/jev-style-2b-hallucination-finetune.md"
+  },
+  {
+   "kind": "page",
+   "name": "mdeberta-v3-base-mnli-xnli",
+   "description": "Use when choosing an NLI cross-encoder for batched pairs or three-label entailment with mDeBERTa-v3-base-mnli-xnli (mDeBERTa, MoritzLaurer mDeBERTa-v3-base-mnli-xnli, NLI): torch bf16 + torch.compile on the PRO 6000, without quantization, since int8-dynamic is parity and fp8-dynamic collapses.",
+   "path": "references/recipes/models/mdeberta-v3-base-mnli-xnli.md"
+  },
+  {
+   "kind": "page",
+   "name": "mistral-large-instruct-2407",
+   "description": "Use when a dense model larger than one card, beyond 96 GB, must serve one user split across two cards: Mistral-Large-Instruct-2407 (Mistral, 123B dense, Q6_K GGUF) on llama.cpp with an uneven layer split over the PRO 6000 and PRO 4000 pair, pooled capacity without GPU P2P.",
+   "path": "references/recipes/models/mistral-large-instruct-2407.md"
+  },
+  {
+   "kind": "page",
+   "name": "mmbert-base",
+   "description": "Use when encoder throughput, the fastest encoder, long sequences, single-batch latency or a package with no compile warmup is needed with mmBERT-base (mmBERT, mmBERT-150M, ModernBERT encoder): torchao int8-dynamic + sdpa + compile on the PRO 6000, the MXFP8-dynamic throughput record, bf16 flex_attention for long sequences, and the AOTInductor .pt2 package.",
+   "path": "references/recipes/models/mmbert-base.md"
+  },
+  {
+   "kind": "page",
+   "name": "nemotron-35-transcribe-30b-a4b",
+   "description": "Use when transcribing speech to text, batch transcription of recorded audio, or word-level timestamps with NVIDIA-Nemotron-3.5-Transcribe-30B-A4B (Nemotron, Nemotron-3.5-Transcribe-30B-A4B, NVIDIA speech transcription, 40 languages): Transformers in bf16 on the PRO 5000 (72 GB).",
+   "path": "references/recipes/models/nemotron-35-transcribe-30b-a4b.md"
+  },
+  {
+   "kind": "page",
+   "name": "qwen25-05b-instruct",
+   "description": "Use when a tiny fast model is needed for a raw single stream, multi-agent high concurrency, or as the draft model for verbatim-copy speculative decoding: Qwen2.5-0.5B-Instruct (Qwen2.5 0.5B draft) on llama.cpp Q4_K_M on the PRO 4000, vLLM fp8 at batch 64, and the Q8_0 GGUF draft for the 7B target.",
+   "path": "references/recipes/models/qwen25-05b-instruct.md"
+  },
+  {
+   "kind": "page",
+   "name": "qwen25-72b-instruct",
+   "description": "Use when a 72B dense model must serve one user, a small team on 8 slots, or multi-agent high concurrency on one card or two cards: Qwen2.5-72B-Instruct (Qwen2.5 72B, 73B dense) on llama.cpp Q4_K_M on the PRO 6000, vLLM FP8-dynamic, and vLLM PP-2 with an uneven layer partition over the PRO 6000 and PRO 4000.",
+   "path": "references/recipes/models/qwen25-72b-instruct.md"
+  },
+  {
+   "kind": "page",
+   "name": "qwen25-7b-instruct",
+   "description": "Use when a small dense 7B model must serve one user, multi-agent high concurrency, a small-team endpoint on 8 to 32 slots, or verbatim-copy output with a draft model: Qwen2.5-7B-Instruct (Qwen2.5 7B) on vLLM GPTQ-Int4 on the PRO 6000, llama-server slots, and the llama.cpp Q4_K_M target with the 0.5B Q8_0 draft.",
+   "path": "references/recipes/models/qwen25-7b-instruct.md"
+  },
+  {
+   "kind": "page",
+   "name": "qwen3-30b-a3b",
+   "description": "Use when a small mixture-of-experts model must serve one user fast or multi-agent high concurrency: Qwen3-30B-A3B (Qwen3 30B-A3B, MoE with 3.3B active parameters) on llama.cpp Q4_K_M on the PRO 6000 for one user and vLLM FP8 at batch 128 for many users.",
+   "path": "references/recipes/models/qwen3-30b-a3b.md"
+  },
+  {
+   "kind": "page",
+   "name": "qwen3-8b",
+   "description": "Use when an 8B dense model must serve multi-agent high concurrency or one user, or one user with a trained EAGLE-3 speculator head on prose: Qwen3-8B (Qwen3 8B) on vLLM NVFP4 on the PRO 6000, and vLLM bf16 with the EAGLE-3 draft head.",
+   "path": "references/recipes/models/qwen3-8b.md"
+  },
+  {
+   "kind": "page",
+   "name": "qwen38-flash-next",
+   "description": "Use when running Claude Code on a local model with the measured Claude Code launcher, a chat or prompt-read single stream for one user, or a coding harness agent trial with Qwen3.8-Flash-Next (Qwen3.8, qwen38, 180B hybrid MoE): Strata with an IQ3_S GGUF on the RTX PRO 6000 for one user, and FreeToken with the NVFP4 checkpoint for the agent trial.",
+   "path": "references/recipes/models/qwen38-flash-next.md"
+  },
+  {
+   "kind": "page",
+   "name": "qwen4-35b-a3b",
+   "description": "Use when the fastest single stream for one user, many users with steady per-request speed up to 32 concurrent requests, or an agentic coding harness fallback is needed with Qwen 4 35B-A3B (Qwen 4, Qwen4, 35B-A3B, MoE with 3B active): vLLM pip nightly FP8 with MTP and the booking-shim forwarder on one RTX PRO 6000; llama.cpp Q4_K_M with the MTP draft for agentic work.",
+   "path": "references/recipes/models/qwen4-35b-a3b.md"
+  },
+  {
+   "kind": "page",
+   "name": "xlm-roberta-base",
+   "description": "Use when the fp8 versus int8 quantization crossover for small encoders is the question, or an XLM-R encoder is named: XLM-R base (xlm-roberta-base, FacebookAI xlm-roberta-base, the same-architecture crossover probe), where torchao fp8-dynamic + sdpa + compile on the PRO 6000 is the winner.",
+   "path": "references/recipes/models/xlm-roberta-base.md"
+  },
+  {
+   "kind": "page",
+   "name": "claude-code-launcher",
+   "description": "Use when running Claude Code against a local model server that answers the Anthropic Messages API, writing one launcher script per local model that ends in exec claude, or pointing Claude Code at Strata or vLLM without a proxy; the launcher starts no server.",
+   "path": "references/recipes/shared/claude-code-launcher.md"
+  },
+  {
+   "kind": "page",
+   "name": "llamacpp-build",
+   "description": "Use when building or rebuilding llama.cpp from source with CUDA on this WSL2 host, which has no system CUDA toolkit, gcc or binutils, so one binary runs on Ada and Blackwell sm_120 cards; every llama.cpp and llama-server recipe uses this build and its conda env.",
+   "path": "references/recipes/shared/llamacpp-build.md"
+  },
+  {
+   "kind": "page",
+   "name": "speculative-decoding",
+   "description": "Use when choosing speculative decoding on this rig: a trained EAGLE-3 speculator head on vLLM for prose, a generic 0.5B draft model for verbatim-copy output, model-free ngram speculation, the refuted DSpark drafter, and the cases where a draft does not pay, prose with a generic draft and batch serving.",
+   "path": "references/recipes/shared/speculative-decoding.md"
+  },
+  {
+   "kind": "page",
+   "name": "toolchain-env",
+   "description": "Use when vLLM or Triton must compile sm_120 kernels at engine start on this WSL2 host without a system CUDA toolkit or gcc, before any vLLM launch: the conda-forge nvcc, g++ and environment variables that FlashInfer and Triton JIT need, and why llama.cpp does not need them at run time.",
+   "path": "references/recipes/shared/toolchain-env.md"
+  }
+ ]
+}

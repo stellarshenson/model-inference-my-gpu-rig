@@ -1,3 +1,8 @@
+---
+name: speculative-decoding
+description: "Use when choosing speculative decoding on this rig: a trained EAGLE-3 speculator head on vLLM for prose, a generic 0.5B draft model for verbatim-copy output, model-free ngram speculation, the refuted DSpark drafter, and the cases where a draft does not pay, prose with a generic draft and batch serving."
+---
+
 # Speculative decoding (shared)
 
 The two speculative-decoding configurations that pay on this rig, and the measurements that close every other configuration. Used by [Qwen3-8B](../models/qwen3-8b.md) for the EAGLE-3 head, [Qwen2.5-7B-Instruct](../models/qwen25-7b-instruct.md) for the copy-work target, [Qwen2.5-0.5B-Instruct](../models/qwen25-05b-instruct.md) for the generic draft and [DeepSeek V4.1 Flash-1017](../models/deepseek-v41-flash-1017.md) for the refuted DSpark drafter.

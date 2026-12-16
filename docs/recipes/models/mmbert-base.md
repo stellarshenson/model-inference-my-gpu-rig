@@ -1,3 +1,8 @@
+---
+name: mmbert-base
+description: "Use when encoder throughput, the fastest encoder, long sequences, single-batch latency or a package with no compile warmup is needed with mmBERT-base (mmBERT, mmBERT-150M, ModernBERT encoder): torchao int8-dynamic + sdpa + compile on the PRO 6000, the MXFP8-dynamic throughput record, bf16 flex_attention for long sequences, and the AOTInductor .pt2 package."
+---
+
 # mmBERT-base on this rig
 
 mmBERT-base (mmBERT-150M) is a ModernBERT encoder with 22 layers, hidden size 768, 12 heads, vocabulary 256,000 and maximum position 8,192. On the PRO 6000 the throughput record is 771,349 tok/s (771k) with MXFP8-dynamic at b32 s256 (cosine 0.970), the best faithful configuration is int8-dynamic at 748,662 tok/s (cosine 0.998), long sequences take bf16 with flex_attention at 701,553 tok/s, and the AOTI `.pt2` package serves at 746,872 tok/s (747k) with no JIT warmup. Last changed: 2026-12-06.

@@ -784,3 +784,116 @@ Speed and quality of the basal-3.0-mini training regimes
   - log: 2026-12-13T15:31:23Z @cc added
   - log: 2026-12-13T23:12:23Z @cc closed: benchmarked on the fixed 200 steps; result and verdict recorded
 
+## my-gpu skill index `INDEX`
+
+the my-gpu skill's recipes, ledgers and benchmark tables are found through a generated index and a finder command instead of being read whole
+
+- log: 2026-12-16T10:05:57Z @cc category created
+
+- [x] `ACC-INDEX-102-FINDER` **Finder command ranks the index** - HIGH; bin/my-gpu-skill find WORDS in the my-gpu skill folder ranks every index entry with SQLite FTS5 (trigram tokenizer, bm25 weights name 10, description 5, text 1) and prints name, kind, path and up to 3 matching lines with line numbers; --json; exit 0 on a match, 1 on none, 2 on a usage error; substring search only when FTS5 or the trigram tokenizer is missing; a word shorter than 3 characters is not searched (ACC-INDEX-112-SHORT-SEARCH); standard library only
+  - related: ACC-INDEX-112-SHORT-SEARCH - the rule for words shorter than 3 characters
+  - evidence: tmp/workflows/skill-index-1216/verify4.md checks 1 to 4 (help exit 0, usage exit 2, no match exit 1, --json parses) and the find exit-code tests pass; CUDA_VISIBLE_DEVICES= make test 108 passed
+  - test: pytest tests/test_my_gpu_skill.py
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-16T10:05:57Z @cc added; reason: one criterion as specified: ranking, output, exit codes and fallback, every number kept
+  - log: 2026-12-16T11:09:38Z @cc closed
+  - log: 2026-12-16T13:04:42Z @cc amended text "bin/my-gpu-skill find WORDS in the my-gpu skill folder ranks every index entry with SQLite FTS5 (trigram tokenizer, bm25 weights name 10, description 5, text 1) and prints name, kind, path and up to 3 matching lines with line numbers; --json; exit 0 on a match, 1 on none, 2 on a usage error; substring search when FTS5 or the trigram tokenizer is missing or a word is shorter than 3 characters; standard library only" -> "bin/my-gpu-skill find WORDS in the my-gpu skill folder ranks every index entry with SQLite FTS5 (trigram tokenizer, bm25 weights name 10, description 5, text 1) and prints name, kind, path and up to 3 matching lines with line numbers; --json; exit 0 on a match, 1 on none, 2 on a usage error; substring search only when FTS5 or the trigram tokenizer is missing; a word shorter than 3 characters is not searched (ACC-INDEX-112-SHORT-SEARCH); standard library only"; reason: decided by @kj 2026-12-16: the search CLI refuses short searches, so a word shorter than 3 characters no longer sends the ask to the substring search (tmp/workflows/skill-review-1216/patches/r1-short.diff)
+- [x] `ACC-INDEX-103-INDEX-FILE` **Generated index file** - HIGH; references/index.json holds one entry per .md file of the skill folder (.ipynb_checkpoints skipped) with kind (skill or page), name, description and the path relative to the skill folder, so every copy of the skill resolves it; written by my-gpu-skill index, never by hand; a test fails when it is stale
+  - evidence: tmp/workflows/skill-index-1216/verify4.md check 6 and 7 (index.json 54 of 54 entries, index rerun byte-identical) and test_index_check_fails_on_a_stale_index pass; CUDA_VISIBLE_DEVICES= make test 108 passed
+  - test: pytest tests/test_my_gpu_skill.py -k 'index_check or index_writes'
+  - test-tags: UNIT
+  - log: 2026-12-16T10:06:10Z @cc added; reason: one criterion as specified: entry fields, relative path, writer and staleness test
+  - log: 2026-12-16T11:09:37Z @cc edited test added "pytest tests/test_my_gpu_skill.py -k 'index_check or index_writes'"
+  - log: 2026-12-16T11:09:39Z @cc closed
+- [x] `ACC-INDEX-104-RECIPE-META` **Recipe frontmatter** - MEDIUM; every recipe in docs/recipes/models and docs/recipes/shared, and docs/recipes/TEMPLATE.md, opens with name and description ("Use when ...") frontmatter written from the recipe's own text; recipe bodies unchanged
+  - evidence: tmp/workflows/skill-index-1216/verify4.md check 8 and 9 (24 of 24 recipes carry name and description frontmatter, 23 of 23 bodies unchanged against HEAD); CUDA_VISIBLE_DEVICES= make test 108 passed
+  - test: python3 check from tmp/workflows/skill-index-1216/verify4.md check 8 and 9: frontmatter name and description in 24 of 24 recipes, bodies equal to git show HEAD
+  - test-tags: UNIT
+  - log: 2026-12-16T10:06:10Z @cc added
+  - log: 2026-12-16T11:09:38Z @cc edited test added "python3 check from tmp/workflows/skill-index-1216/verify4.md check 8 and 9: frontmatter name and description in 24 of 24 recipes, bodies equal to git show HEAD"
+  - log: 2026-12-16T11:09:39Z @cc closed
+- [x] `ACC-INDEX-105-FIND-MODEL` **Model name finds its recipe in the top 3** - HIGH; for each of the 19 model recipes, my-gpu-skill find <model name> returns that recipe in the top 3
+  - evidence: CUDA_VISIBLE_DEVICES= .venv/bin/pytest -q tests/test_my_gpu_skill.py: 19 of 19 model names find their recipe in the top 3; 83 passed
+  - test: pytest tests/test_my_gpu_skill.py -k test_find_model_returns_its_recipe_in_the_top_3
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-16T10:06:11Z @cc added
+  - log: 2026-12-16T11:09:38Z @cc edited test added "pytest tests/test_my_gpu_skill.py -k test_find_model_returns_its_recipe_first"
+  - log: 2026-12-16T11:09:39Z @cc closed
+  - log: 2026-12-16T13:41:56Z @cc amended title "Model name finds its recipe first" -> "Model name finds its recipe in the top 3"; text "for each of the 19 model recipes, my-gpu-skill find <model name> returns that recipe first" -> "for each of the 19 model recipes, my-gpu-skill find <model name> returns that recipe in the top 3"; reason: decided by @kj 2026-12-16: the finder is a quick lookup over a short set; top 3 is enough (tmp/workflows/skill-review-1216/patches/r1-short.diff)
+  - log: 2026-12-16T13:42:01Z @cc edited test "pytest tests/test_my_gpu_skill.py -k test_find_model_returns_its_recipe_first" -> "pytest tests/test_my_gpu_skill.py -k test_find_model_returns_its_recipe_in_the_top_3"; evidence "tmp/workflows/skill-index-1216/verify4.md check 10 (19 of 19 model names rank their recipe first) and test_find_model_returns_its_recipe_first pass; CUDA_VISIBLE_DEVICES= make test 108 passed" -> "CUDA_VISIBLE_DEVICES= .venv/bin/pytest -q tests/test_my_gpu_skill.py: 19 of 19 model names find their recipe in the top 3; 83 passed"; reason: review round 1 r1-short: the model-name test now checks top 3 and the test was renamed
+  - log: 2026-12-16T13:42:02Z @cc decided by @kj 2026-12-16: the finder is a quick lookup over a short set; top 3 is enough
+- [x] `ACC-INDEX-106-FIND-PURPOSE` **Purpose ask finds the chooser recipe** - HIGH; a fixed set of model-selection asks that name a purpose and no model returns, within the first 3 hits, the recipe the skill's model chooser names for that purpose
+  - evidence: tmp/workflows/skill-index-1216/verify4.md check 11 (5 of 6 held-out asks in the first 3, bar 4 of 6) and test_find_purpose tests pass; CUDA_VISIBLE_DEVICES= make test 108 passed
+  - test: pytest tests/test_my_gpu_skill.py -k test_find_purpose
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-16T10:06:11Z @cc added
+  - log: 2026-12-16T11:09:38Z @cc edited test added "pytest tests/test_my_gpu_skill.py -k test_find_purpose"
+  - log: 2026-12-16T11:09:39Z @cc closed
+- [x] `ACC-INDEX-107-BENCH-PAGE` **Benchmarks on their own page** - HIGH; the SKILL.md Benchmarks section moves to references/benchmarks.md, which find returns for benchmark asks; SKILL.md keeps the quirk sections unchanged, the model chooser with its numbers, and one line on running the finder
+  - evidence: tmp/workflows/skill-index-1216/verify4.md checks 12 to 20 and 24 (benchmarks.md found, quirk sections byte-identical, 707 of 707 chooser numbers, 173 of 173 table rows, quick_validate exit 0); CUDA_VISIBLE_DEVICES= make test 108 passed
+  - test: pytest tests/test_my_gpu_skill.py -k test_find_benchmark_ask_returns_the_benchmarks_page
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-16T10:06:11Z @cc added
+  - log: 2026-12-16T11:09:38Z @cc edited test added "pytest tests/test_my_gpu_skill.py -k test_find_benchmark_ask_returns_the_benchmarks_page"
+  - log: 2026-12-16T11:09:39Z @cc closed
+- [x] `ACC-INDEX-108-EXPORT` **Export writes the indexed layout** - HIGH; /export-as-skill writes the skill layout of this category and regenerates references/index.json; a second run in a row changes no file of the skill folder
+  - evidence: tmp/workflows/skill-index-1216/verify4.md check 7 and 21 (export build and index rerun byte-identical, diff -rq exit 0; export-as-skill.md describes layout and index step); CUDA_VISIBLE_DEVICES= make test 108 passed
+  - test: cp -a the skill to a scratch folder, run export_build.py and my-gpu-skill index there, then diff -rq against .claude/skills/my-gpu prints nothing
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-16T10:06:11Z @cc added
+  - log: 2026-12-16T11:09:38Z @cc edited test added "cp -a the skill to a scratch folder, run export_build.py and my-gpu-skill index there, then diff -rq against .claude/skills/my-gpu prints nothing"
+  - log: 2026-12-16T11:09:39Z @cc closed
+- [x] `ACC-INDEX-109-SYNC` **Skill copies match** - MEDIUM; the global copy /home/lab/.claude/skills/my-gpu matches the local copy .claude/skills/my-gpu (diff -rq prints nothing); the shared kolomolo-skills copy is published only on the Star Colonel's approval
+  - evidence: tmp/workflows/skill-index-1216/verify4.md check 5, 22 and 23 (index --check exit 0 in three copies, diff -rq L against G and S print nothing); CUDA_VISIBLE_DEVICES= make test 108 passed
+  - test: diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu prints nothing
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-16T10:06:11Z @cc added
+  - log: 2026-12-16T11:09:38Z @cc edited test added "diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu and diff -rq against the shared kolomolo-skills copy print nothing"
+  - log: 2026-12-16T11:09:39Z @cc closed
+  - log: 2026-12-16T13:49:23Z @cc edited test "diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu and diff -rq against the shared kolomolo-skills copy print nothing" -> "diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu prints nothing"
+  - log: 2026-12-16T13:49:23Z @cc amended text "the global copy /home/lab/.claude/skills/my-gpu and the shared kolomolo-skills copy /home/lab/workspace/@volumes/shared/kolomolo-skills/skills/my-gpu match the local copy .claude/skills/my-gpu (diff -rq prints nothing)" -> "the global copy /home/lab/.claude/skills/my-gpu matches the local copy .claude/skills/my-gpu (diff -rq prints nothing); the shared kolomolo-skills copy is published only on the Star Colonel's approval"; reason: decided by @kj 2026-12-16: kolomolo copy published as a separately approved step
+  - log: 2026-12-16T13:49:23Z @cc decided by @kj 2026-12-16: kolomolo copy published as a separately approved step
+- [x] `ACC-INDEX-110-HAIKU-BENCH` **Haiku 5.5 benchmark** - HIGH; in the skill-creator benchmark on Haiku 5.5 the improved skill passes the model-selection evals at least as often as the skill before this work and the no-skill baseline; the trigger held-out score is recorded; the test runs leave no ~/.claude/projects folder; the improvement certificate line is stamped
+  - evidence: Haiku 5.5 blind grade: improved 25/30 (83.3%), pre-work 24/30 (80.0%), no-skill 5/30 (16.7%); trigger n/a (invalid: 0 of 180 runs triggered, held-out 4/8 only from negatives); certificate stamped; 0 skill-evals project folders; tmp/workflows/skill-bench-1216/verify.md
+  - test-tags: MANUAL
+  - log: 2026-12-16T10:06:12Z @cc added; reason: one criterion as specified: pass rate, trigger score, no session folder and certificate line
+  - log: 2026-12-16T11:29:45Z @cc closed
+  - log: 2026-12-16T12:23:38Z @cc trigger rerun wf_6e7a05f6-823, 1 worker, sandbox outside the repo: held-out 6/8, recall 67%, precision 100%, train 12/12; description unchanged; tmp/workflows/skill-fix-1216/trigger3.md
+  - log: 2026-12-16T14:26:00Z @cc certificate corrected: quality 20/20 assertions (10 answers x 2, 2 runs per cell, 1 grader uncalibrated, answers on deepseek-flash[1m]) and trigger 6/8 held-out on claude-haiku-5-5; evidence certificate-fix.md and grade.md
+- [x] `ACC-INDEX-112-SHORT-SEARCH` **Short searches refused** - HIGH; my-gpu-skill find drops search words under 3 characters (the 's' of 'tok/s', the '4' of 'Qwen 4') and ranks on the rest; a search with no word of 3 or more characters exits 2 with a message naming the 3-character minimum; no substring fallback runs for a short word
+  - evidence: tmp/workflows/skill-review-1216/apply-r1/verify.md checks 6 and 7, finder.md r1-short and adjudication.md: find 'a 4' and '24' exit 2 with the 3-character message; benchmark ask ranks references/benchmarks.md first; 'MoE model 24 GB card' equals 'MoE model card'; pytest tests/test_my_gpu_skill.py 84 passed (test_find_refuses_a_search_with_no_word_of_3_or_more_characters, test_find_benchmark_ask_with_a_unit_returns_the_benchmarks_page_first, test_find_words_under_3_characters_are_not_searched)
+  - test: find 'a 4' exits 2; find 'benchmark tok/s per card' ranks references/benchmarks.md first and no paper digest in the top 3
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-16T12:23:15Z @cc added
+  - log: 2026-12-16T12:23:18Z @cc decided by @kj 2026-12-16: the search CLI refuses short searches
+  - log: 2026-12-16T14:25:59Z @cc closed
+- [x] `ACC-INDEX-113-CODING-ROUTE` **Coding-agent ask reaches DeepSeek** - HIGH; SKILL.md routes 'agentic coding, one user' to DeepSeek V4.1 (NInfer, DSpark; 1017 Coder IQ2_XXS 114.05 tok/s, 1214 cut 117.40), saying why over faster Qwen 4: harness 8 of 8 against 5 of 8; find 'single user coding agent fastest' has a DeepSeek recipe in the top 3 (rank 2 today); fixed in docs/ and export
+  - evidence: tmp/workflows/skill-review-1216/apply-r1/content.md r1-ask1-route, grade.md and verify.md check 9: ask1, v1 and v2 name DeepSeek in 2 of 2 runs each and v3, v4 stay Qwen 4 (answers on deepseek-flash[1m], certificate-fix.md); find 'single user coding agent fastest' top 3 has deepseek-v41-flash-1214 at rank 2
+  - test: Haiku ask 1 names DeepSeek in 2 of 2 runs; finder unit test for the ask
+  - test-tags: UNIT, MANUAL
+  - log: 2026-12-16T12:23:21Z @cc added
+  - log: 2026-12-16T13:49:22Z @cc amended text "SKILL.md routes 'agentic coding, one user' to DeepSeek V4.1 (NInfer, DSpark; 1017 Coder IQ2_XXS 114.05 tok/s, 1214 cut 117.40), saying why over faster Qwen 4: harness 8 of 8 against 5 of 8; find 'single user coding agent fastest' ranks a DeepSeek recipe first; fixed in docs/ and export" -> "SKILL.md routes 'agentic coding, one user' to DeepSeek V4.1 (NInfer, DSpark; 1017 Coder IQ2_XXS 114.05 tok/s, 1214 cut 117.40), saying why over faster Qwen 4: harness 8 of 8 against 5 of 8; find 'single user coding agent fastest' has a DeepSeek recipe in the top 3 (rank 2 today); fixed in docs/ and export"; reason: decided by @kj 2026-12-16: the finder is a quick lookup over a short set; the route lives in the SKILL.md chooser
+  - log: 2026-12-16T13:49:23Z @cc decided by @kj 2026-12-16: the finder is a quick lookup over a short set; the route lives in the SKILL.md chooser
+  - log: 2026-12-16T14:26:00Z @cc closed
+- [x] `ACC-INDEX-114-INDEX-DESCRIPTIONS` **Every index entry has a description** - MEDIUM; every entry in references/index.json has a non-empty description taken from the page's own text; the skill carries no paper digests
+  - evidence: tmp/workflows/skill-review-1216/apply-r1/content.md r1-no-papers and verify.md check 5: pytest tests/test_my_gpu_skill.py 84 passed including test_index_entries_have_a_description_and_no_paper_digest_is_in_the_skill; references/index.json 36 entries, 0 empty descriptions, 0 paper digests in local and global copies
+  - test: unit test: no index entry has an empty description
+  - test-tags: UNIT
+  - log: 2026-12-16T12:23:21Z @cc added
+  - log: 2026-12-16T13:49:23Z @cc amended text "every entry in references/index.json has a non-empty description taken from the page's own text; the FreeToken paper digest has none today" -> "every entry in references/index.json has a non-empty description taken from the page's own text; the skill carries no paper digests"; reason: decided by @kj 2026-12-16: no papers in the skill
+  - log: 2026-12-16T13:49:23Z @cc decided by @kj 2026-12-16: no papers in the skill
+  - log: 2026-12-16T14:25:59Z @cc closed
+
+## Public repository `PUBLIC`
+
+the GitHub repository is public, so no pushed file names a client or employer AWS account
+
+- log: 2026-12-16T10:06:19Z @cc category created
+
+- [x] `ACC-PUBLIC-111-NO-ACCOUNTIDS` **No AWS account ids in pushed files** - HIGH; no DeLaval or kolomolo AWS account, organization or policy id is in a pushed file or in a my-gpu skill copy
+  - evidence: tmp/workflows/redact-1216/verify2.md first line "PASS 10 checks": git grep --untracked for the ids no output, exit 1; local, global and shared skill copies clean; redaction in pushed commit 5c160bf on origin/main
+  - test: git grep --untracked -nE for the ids prints nothing
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-16T10:06:19Z @cc added
+  - log: 2026-12-16T10:06:23Z @cc closed: verified after redaction
+

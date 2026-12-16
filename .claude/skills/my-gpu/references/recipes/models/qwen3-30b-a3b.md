@@ -1,3 +1,8 @@
+---
+name: qwen3-30b-a3b
+description: "Use when a small mixture-of-experts model must serve one user fast or multi-agent high concurrency: Qwen3-30B-A3B (Qwen3 30B-A3B, MoE with 3.3B active parameters) on llama.cpp Q4_K_M on the PRO 6000 for one user and vLLM FP8 at batch 128 for many users."
+---
+
 # Qwen3-30B-A3B on this rig
 
 `Qwen/Qwen3-30B-A3B` is a 30.5B-parameter mixture of experts with 128 experts, 8 active and about 3.3B active parameters. On the PRO 6000 llama.cpp Q4_K_M decodes 282.98 tok/s for one user (4.60x a dense 32B at matched file bytes), vLLM FP8 scales to 9,433 tok/s aggregate at batch 128, and two-card TP-2 or EP-2 lands at about half the single card. Last changed: 2026-12-06.

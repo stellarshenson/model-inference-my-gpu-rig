@@ -1,3 +1,8 @@
+---
+name: deepseek-v41-flash-1017
+description: "Use when an agent harness needs DeepSeek V4.1 Flash-1017 (DeepSeek V4.1, 1017, 763B MoE): the agent harness model on one lane, one agent task per agent harness run with a long 262,144-token context on a single lane, NInfer with WaveCut IQ1_M 1.75 and DSpark at 3 drafts on the agent harness lane; also one user or multi-agent work with many users: the WaveCut Coder IQ2_XXS build, RTX PRO 6000 alone."
+---
+
 # DeepSeek V4.1 Flash-1017 on this rig
 
 DeepSeek V4.1 Flash-1017 is a mixture-of-experts model with 763B total parameters and 16B active parameters in decode, under the MIT license. The best single-user setup measured here is NInfer 2026-12-03.2 on the WaveCut Coder IQ2_XXS artifact, one RTX PRO 6000, at 114.05 tok/s single-stream mean at 512 completion tokens with the DSpark drafter at its 5-draft block and every expert on the card, 114 percent of the 100 tok/s target; the build is expert-pruned (192 of 384 routed experts a layer) and scored 60/60 = 100.0% on the fixed 60-item set against the hosted 60/60 (report 27); the reference scores 100 percent, so the set cannot resolve drops under about 5 points. The best many-user setup is the same artifact without the drafter at 32 lanes, 28.80 tok/s per request at 8 requests with a 0.12 s mean first-token wait and 291.9 tok/s mean aggregate at 32. Last changed: 2026-12-07.

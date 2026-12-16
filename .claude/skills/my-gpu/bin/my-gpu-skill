@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""Index the my-gpu skill folder and search it for the recipe, ledger or benchmark page of a task.
+
+Usage: my-gpu-skill index [-C DIR] [--check]
+       my-gpu-skill find WORDS... [-C DIR] [--json] [--limit N]
+
+DIR is the skill folder; it defaults to the folder that holds bin/my-gpu-skill, so the
+project copy, the global copy and the kolomolo copy each index and search themselves.
+
+index writes DIR/references/index.json: one entry per .md file under DIR (.ipynb_checkpoints
+and @archive skipped), sorted by path, each with kind (skill for SKILL.md, page for every
+other file), name and description from the YAML frontmatter, else the file stem and the
+first '# ' heading, and the path relative to DIR. The JSON is written with indent 1 and a
+trailing newline, so a rerun is byte-identical. index --check writes nothing; it exits 1
+and prints the difference when the file on disk differs from what index would write.
+
+find ranks the entries against WORDS. Each word loses its outer punctuation and is split
+only at hyphens, so 'copy-heavy' searches 'copy' and 'heavy' and finds a page that writes
+'copy heavy', and 'tok/s' and 'Q4_K_M' each stay one word. English function words ('a',
+'for', 'the', 'with' and the rest of STOP) are then dropped, unless WORDS hold nothing
+else. The engine is SQLite FTS5 with the trigram tokenizer and bm25() ranking, built in
+memory per run: one table holds name and description, weighted 10 and 5, a second table
+holds the text, weighted 1, and an entry's score is the sum of its two bm25() scores. The
+text has its own table because bm25() divides a match by the length of its whole row: in
+one table a long text would lower the score of a match in its own description. Only a
+frontmatter description is ranked as a description; a page without one is ranked on its
+name and its text, which holds the heading that index shows in its place. A word loses a
+plural s ('benchmarks' finds 'benchmark') after the function words are dropped, so 'this'
+and 'does' never become 'thi' and 'doe'. When FTS5 or the trigram tokenizer is missing
+it falls back to a case-insensitive substring search with difflib close matches, scored
+10, 5 and 1 per word found in the name, the description and the text. A word shorter than
+three characters is not searched, because the trigram tokenizer cannot hold it, and find
+exits 2 when no word of three or more characters is left. Words
+are OR-ed. The ten best matches (or
+--limit N) print with name, kind (skill or page), path relative to DIR and up to three
+matching lines with line numbers, cut to 100 characters; --json adds the description and
+keeps whole lines. Exit 0 on a match, 1 on none, 2 on a usage error.
+index --check exits 0 when the index is current, 1 when it is stale or missing.
+Standard library only, no network.
+"""
+import argparse
+import difflib
+import json
+import re
+import sqlite3
+import string
+import sys
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parents[1]
+INDEX = Path("references") / "index.json"
+SKIP = {".ipynb_checkpoints", "@archive"}
+WEIGHTS = (10.0, 5.0, 1.0)  # name, description, text: a match in the name counts most
+LIMIT = 10
+MAX_LINES = 3
+WIDTH = 100  # characters of a matching line in the text output; --json carries whole lines
+MIN_WORD = 3  # the trigram tokenizer cannot hold a shorter search word
+FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+WORD = re.compile(r"[A-Za-z0-9_]+")
+# English function words: they hold no topic
+STOP = frozenset(
+    "a about am an and are as at be been being but by can could did do does for from had has "
+    "have how i if in into is it its may me might must my no nor not of on onto or our per "
+    "shall should so than that the their them then there these they this those to us via was "
+    "we were what when where which who whom whose why will with without would you your".split())
+
+
+def _front(text):
+    """The key: value pairs of the YAML frontmatter, one line each, quotes stripped."""
+    match = FRONT.match(text)
+    pairs = (line.partition(":") for line in (match.group(1).splitlines() if match else []))
+    return {key.strip(): value.strip().strip('"') for key, sep, value in pairs if sep}
+
+
+def _entries(folder):
+    """One entry per .md file under the folder, sorted by path."""
+    entries = []
+    for file in folder.rglob("*.md"):
+        path = file.relative_to(folder)
+        if SKIP & set(path.parts):
+            continue
+        text = file.read_text(encoding="utf-8")
+        meta = _front(text)
+        heading = next((line[2:].strip() for line in text.splitlines() if line.startswith("# ")), "")
+        entries.append({
+            "kind": "skill" if path.as_posix() == "SKILL.md" else "page",
+            "name": meta.get("name") or file.stem,
+            "description": meta.get("description") or heading,
+            "path": path.as_posix(),
+        })
+    return sorted(entries, key=lambda entry: entry["path"])
+
+
+def index(folder, check):
+    """Write references/index.json, or with check compare it; returns the exit code."""
+    target = folder / INDEX
+    entries = _entries(folder)
+    text = json.dumps({"entries": entries}, indent=1, ensure_ascii=False) + "\n"
+    if check:
+        if not target.is_file():
+            print(f"missing index: {target}")
+            return 1
+        current = target.read_text(encoding="utf-8")
+        if current == text:
+            return 0
+        print(f"stale index: {target}")
+        sys.stdout.writelines(difflib.unified_diff(
+            current.splitlines(keepends=True), text.splitlines(keepends=True),
+            fromfile=f"{INDEX} on disk", tofile=f"{INDEX} as index would write it", n=0))
+        return 1
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    print(f"{target}: {len(entries)} entries")
+    return 0
+
+
+def _load(folder):
+    """The index entries, each with the file text to search and its ranked description: the
+    frontmatter description, or '' when the index shows the heading in its place. An
+    unreadable file gives ''."""
+    data = json.loads((folder / INDEX).read_text(encoding="utf-8"))
+    entries = []
+    for entry in data.get("entries", []):
+        try:
+            text = (folder / entry["path"]).read_text(encoding="utf-8")
+        except OSError:
+            text = ""
+        ranked = entry["description"] if FRONT.match(text) else ""
+        entries.append({**entry, "text": text, "ranked": ranked})
+    return entries
+
+
+def _terms(words):
+    """The search words lower-cased, each stripped of its outer punctuation and split only
+    at hyphens ('copy-heavy' -> 'copy', 'heavy'; 'tok/s' stays one word). Function words
+    (STOP) are dropped unless no other word is left; then each word loses a plural s:
+    'benchmarks' -> 'benchmark', which also matches 'benchmarked'."""
+    terms = [piece.lower() for arg in words for part in arg.split()
+             for piece in part.strip(string.punctuation).split("-") if piece]
+    terms = [term for term in terms if term not in STOP] or terms
+    return [term[:-1] if len(term) > 3 and term.endswith("s") else term for term in terms]
+
+
+def _haystack(entry):
+    return (entry["name"] + "\n" + entry["description"] + "\n" + entry["text"]).lower()
+
+
+def _candidates(terms, entries):
+    """Each term, plus its close words of MIN_WORD or more characters when no entry holds it,
+    so a typo still finds the word it meant."""
+    haystacks = [_haystack(entry) for entry in entries]
+    vocabulary = None
+    candidates = {}
+    for term in terms:
+        if any(term in haystack for haystack in haystacks):
+            candidates[term] = [term]
+            continue
+        if vocabulary is None:
+            vocabulary = {word for haystack in haystacks for word in WORD.findall(haystack)
+                          if len(word) >= MIN_WORD}
+        candidates[term] = [term] + difflib.get_close_matches(term, vocabulary, n=3, cutoff=0.6)
+    return candidates
+
+
+def _fts(entries, words, limit):
+    """The entries matching any word, best first by the sum of bm25() over name and
+    description and bm25() over the text. Raises sqlite3.Error when FTS5 or the trigram
+    tokenizer is unavailable."""
+    database = sqlite3.connect(":memory:")
+    try:
+        database.execute("CREATE VIRTUAL TABLE heads USING fts5(name, description, tokenize='trigram')")
+        database.execute("CREATE VIRTUAL TABLE texts USING fts5(text, tokenize='trigram')")
+        database.executemany("INSERT INTO heads (rowid, name, description) VALUES (?, ?, ?)",
+                             [(row, entry["name"], entry["ranked"]) for row, entry in enumerate(entries, 1)])
+        database.executemany("INSERT INTO texts (rowid, text) VALUES (?, ?)",
+                             [(row, entry["text"]) for row, entry in enumerate(entries, 1)])
+        query = " OR ".join('"%s"' % word.replace('"', '""') for word in words)
+        rows = database.execute(
+            "SELECT rowid FROM (SELECT rowid, bm25(heads, ?, ?) AS score FROM heads WHERE heads MATCH ? "
+            "UNION ALL SELECT rowid, bm25(texts, ?) AS score FROM texts WHERE texts MATCH ?) "
+            "GROUP BY rowid ORDER BY sum(score), rowid LIMIT ?",
+            (*WEIGHTS[:2], query, WEIGHTS[2], query, limit)).fetchall()
+    finally:
+        database.close()
+    return [entries[row[0] - 1] for row in rows]
+
+
+def _fallback(entries, words, limit):
+    """Every entry holding a word, scored 10, 5 and 1 per word in name, description and text.
+    Used only when SQLite has no FTS5 or no trigram tokenizer."""
+    scored = []
+    for entry in entries:
+        fields = [entry["name"].lower(), entry["ranked"].lower(), entry["text"].lower()]
+        score = sum(weight for word in words for weight, field in zip(WEIGHTS, fields) if word in field)
+        if score:
+            scored.append((score, entry))
+    scored.sort(key=lambda pair: (-pair[0], pair[1]["name"].lower(), pair[1]["path"]))
+    return [entry for _, entry in scored[:limit]]
+
+
+def _lines(entry, words):
+    """Up to MAX_LINES lines of the entry holding one of `words`, with 1-based numbers."""
+    found = []
+    for number, line in enumerate(entry["text"].splitlines(), 1):
+        low = line.lower()
+        if any(word in low for word in words):
+            found.append((number, line.strip()))
+            if len(found) == MAX_LINES:
+                break
+    return found
+
+
+def find(folder, words, limit, as_json, parser):
+    if not (folder / INDEX).is_file():
+        parser.error(f"no skill index at {folder / INDEX}; run my-gpu-skill index")
+    terms = [term for term in _terms(words) if len(term) >= MIN_WORD]
+    if not terms:
+        parser.error(f"no searchable word of {MIN_WORD} or more characters")
+    entries = _load(folder)
+    candidates = _candidates(terms, entries)
+    search = list(dict.fromkeys(word for term in terms for word in candidates[term]))
+    try:
+        ranked = _fts(entries, search, limit)
+    except sqlite3.Error:
+        ranked = _fallback(entries, search, limit)
+    matches = [{
+        "name": entry["name"],
+        "description": entry["description"],
+        "kind": entry["kind"],
+        "path": entry["path"],
+        "lines": [{"line": number, "text": text} for number, text in _lines(entry, search)],
+    } for entry in ranked]
+    if as_json:
+        print(json.dumps({"query": words, "matches": matches}, indent=2, ensure_ascii=False))
+    else:
+        for match in matches:
+            print(f"{match['name']} [{match['kind']}] {match['path']}")
+            for line in match["lines"]:
+                print(f"  {line['line']}: {line['text'][:WIDTH]}")
+    return 0 if matches else 1
+
+
+def _positive(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return number
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="my-gpu-skill",
+                                     description="Index and search the my-gpu skill folder.")
+    commands = parser.add_subparsers(dest="subcommand", required=True)
+    build = commands.add_parser("index", help="write references/index.json of the skill folder")
+    build.add_argument("-C", dest="folder", metavar="DIR", type=Path, default=SKILL,
+                       help="skill folder (default: %s)" % SKILL)
+    build.add_argument("--check", action="store_true",
+                       help="write nothing; exit 1 and print the difference when the index is stale")
+    search = commands.add_parser("find", help="rank the skill pages matching WORDS")
+    search.add_argument("words", nargs="+", metavar="WORDS")
+    search.add_argument("-C", dest="folder", metavar="DIR", type=Path, default=SKILL,
+                        help="skill folder (default: %s)" % SKILL)
+    search.add_argument("--json", action="store_true", help="print JSON")
+    search.add_argument("--limit", type=_positive, default=LIMIT, metavar="N",
+                        help="number of matches (default: %d)" % LIMIT)
+    args = parser.parse_args(argv)
+
+    if not args.folder.is_dir():
+        parser.error(f"no skill folder at {args.folder}")
+    if args.subcommand == "index":
+        return index(args.folder, args.check)
+    return find(args.folder, args.words, args.limit, args.json, search)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
