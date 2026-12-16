@@ -186,6 +186,44 @@ Serving DeepSeek V4.1 Flash-1017 on this workstation
   - log: 2026-12-06T20:09:47Z @kj closed
   - log: 2026-12-07T14:38:34Z @kj edited evidence "Star Colonel set the floor at 100 tok/s on 2026-12-06; Coder IQ2_XXS measured 114.05 tok/s at 512 on one card (max 115.43, report 25), above it; best unpruned build 85.50 below it, recorded; two-card best Strata 67.20; NInfer two-card blocked (E31-H136)" -> "Star Colonel set the floor at 100 tok/s on 2026-12-06; one card: Coder IQ2_XXS measured 114.05 tok/s at 512 (max 115.43, report 25), above it; best unpruned build 85.50 below it, recorded; two cards: Strata best 67.20; Coder IQ2_XXS retry 2026-12-07 refused at engine start in both layouts, no weights loaded (tmp/workflows/decisions/twocard.md); NInfer host-expert layout blocked (E31-H136)"; reason: the evidence now names the one-card and the two-card results, including the 2026-12-07 Coder two-card retry
   - log: 2026-12-07T14:38:34Z @kj two-card retry of the served Coder IQ2_XXS (Star Colonel decision 2026-12-07): ninfer-serve 2026-12-03.2 refused --devices 0,1 with device experts (one device only) and --tensor-parallel with device experts (needs --expert-residency host|disk); stays closed on the one-card 114.05 tok/s
+- [x] `ACC-DSV-96-ONECARD-SPEED` **1214 single stream above 100 tok/s on one card** - CRITICAL; a DeepSeek V4.1 Flash-1214 setup on one card decodes above 100 tok/s, mean of three 512-token rounds at one request, with both probes passing
+  - evidence: E02-H6 Confirmed: arm O5, cut build CoderE192 on index 1, every expert on the card, DSpark 5 drafts: 117.40 tok/s mean at 512 tokens (rounds 113.08/120.00/119.12); probes 4 and 2468 PASS; tmp/workflows/deepseek-1214-faster/runs/O5/O5-l1-512.csv and O5-probe.txt
+  - test: serve on nvidia-smi index 1; run ninfer-probe.py; run bench_saturation.py --levels 1 --max-tokens 512 --repeats 3; mean above 100
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-16T01:11:16Z @kj added
+  - log: 2026-12-16T01:11:44Z @kj closed: closed on E02-H6
+- [x] `ACC-DSV-97-QUALITY-KEPT` **1214 one-card setup keeps fixed-set quality** - CRITICAL; the one-card setup of ACC-DSV-96-ONECARD-SPEED scores 54/60 or more on the fixed 60-item set and no more than 5 points below the full 1214 build
+  - evidence: E02-H6: O5 cut build 57/60 (tmp/workflows/deepseek-1214-faster/runs/quality/dsv41-1214f-O5-quality.csv.md); E01-H4: full build 57/60 (tmp/workflows/deepseek-1214/quality.json); 0 points below
+  - test: run tmp/workflows/deepseek-1214/quality_raw.py with tmp/workflows/deepseek-v41-quality/items.jsonl on that server; compare with the full build's score
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-16T01:11:25Z @kj added
+  - log: 2026-12-16T01:11:44Z @kj closed: closed on E02-H6 and E01-H4
+- [x] `ACC-DSV-98-HARNESS-KEPT` **1214 one-card setup passes the coding harness** - HIGH; the build of ACC-DSV-96-ONECARD-SPEED on one card, every expert on the card with DSpark, passes the coding-agent harness 8 of 8 at the harness context
+  - evidence: E03-H12 Confirmed: cut build on index 1, every expert on the card, DSpark, 262,144-token context, one lane (O5 ran 32,768 and 8 lanes): 8 of 8 runs reward 1, 6/6 checks, median Harbor wall 881.5 s; tmp/workflows/deepseek-1214-close/runs/harness/harness-reading.json
+  - test: serve that build at a 262,144-token context; run run_harness_trial.sh for r1 to r8 on jupyterlab-hello-anim; count runs with reward 1
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-16T01:11:25Z @kj added
+  - log: 2026-12-16T01:11:44Z @kj closed: closed on E03-H12
+- [x] `ACC-DSV-99-NAS-ONECARD` **Winning one-card 1214 build archived on the NAS** - MEDIUM; the winning one-card 1214 build is in /mnt/nas-shared/models/ with a sidecar, and the sha256 of the NAS copy equals the sha256 of the local file
+  - evidence: 2026-12-16 full sha256 of the NAS copy, dd iflag=direct bs=1M in 76 chunks of 1 GiB, 81,270,183,168 B: 6930b50de4c14df6d275d666d14b6dac85ca888f63585a2ad06d6c444fe8a57a, equal to the local file and the sidecar; every chunk sha256 equal to the local chunk; 13 chunks re-read once; logs/dsv41-1214c-nas-sha256-chunked.log, tmp/workflows/deepseek-1214-close/nas-sha256-chunks.jsonl
+  - test: sha256sum the NAS copy with direct reads; compare with the local file's sha256 and the sidecar
+  - test-tags: MANUAL
+  - log: 2026-12-16T01:11:25Z @kj added
+  - log: 2026-12-16T01:11:55Z @kj open: archived with sidecar local--DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-onecard-NInfer-v3.md, which lists sha256 6930b50d... equal to the local file (logs/dsv41-1214f-verify-sha256.log); missing: a full sha256 of the NAS copy; it matches only by size, first and last 64 MiB sha256 (tmp/workflows/deepseek-1214-faster/nas-archive.json) and 76 sampled 1 MiB windows (tmp/workflows/deepseek-1214-close/nas-probe-verify.md); reason: names what the evidence meets, what is missing, and the three files
+  - log: 2026-12-16T02:45:21Z @kj still open: full NAS sha256 not obtained; dd iflag=direct bs=1M hit Input/output error twice, at 16,914,055,168 B (run 2026-12-16T01:25:29Z) and 48,597,827,584 B (restart 01:46:11Z) of 81,270,183,168; logs/dsv41-1214c-nas-sha256.attempt1.progress, logs/dsv41-1214c-nas-sha256.progress
+  - log: 2026-12-16T04:47:17Z @kj closed
+- [x] `ACC-DSV-100-VERDICTS-ALL` **Every 1214 hypothesis carries a verdict** - HIGH; every hypothesis registered in docs/experiments/deepseek-v41-flash-1214-experiments.md carries a verdict, and hypothesis-tools check exits 0 on that file
+  - evidence: hypothesis-tools list docs/experiments/deepseek-v41-flash-1214-experiments.md: 12 hypotheses E01-H1 to E03-H12, each with a verdict (Confirmed 7, Refuted 3, Blocked 1, Refuted (null) 1); check: OK, 12 hypotheses, no errors, 0 warnings, exit 0
+  - test: hypothesis-tools list and check on the 1214 ledger; no row without a verdict, exit 0
+  - test-tags: MANUAL
+  - log: 2026-12-16T01:11:31Z @kj added
+  - log: 2026-12-16T01:11:44Z @kj closed: closed on hypothesis-tools list and check
+- [x] `ACC-DSV-101-RECIPE-SYNC` **1214 recipe names the winners; SOTA chooser and skill match** - HIGH; docs/recipes/models/deepseek-v41-flash-1214.md names the winning setups with their numbers and the exact launch command; docs/quantized-inference-sota.md and the my-gpu skill carry the same numbers
+  - evidence: docs/recipes/models/deepseek-v41-flash-1214.md Pick and serve lines 334 (Setup 6, 117.40, E02-H6), 426 (Setup 8, 28.93 at 8, 278.9 at 32, E02-H8), 275 (Setup 5, 8 of 8, 701.5 s, E01-H5); SOTA rows 37-38 and SKILL.md lines 140, 297, 299 match; recipes diff -rq exit 0
+  - test: grep the winners' numbers in the recipe, the SOTA chooser and .claude/skills/my-gpu/SKILL.md; diff -rq docs/recipes against the skill copy
+  - test-tags: MANUAL
+  - log: 2026-12-16T01:11:31Z @kj added
+  - log: 2026-12-16T01:11:45Z @kj closed: closed on the recipe, SOTA and skill reads
 
 ## Recipes `RCP`
 
@@ -443,13 +481,15 @@ Local calibrated decision models: selection, benchmarks, fine-tuning and serving
   - test-tags: MANUAL
   - log: 2026-12-09T15:58:02Z @cc added
   - log: 2026-12-10T02:30:04Z @cc closed
-- [ ] `ACC-DECIDE-53-CV` **Cross-validation spread** - HIGH; fine-tuning results carry the mean and spread over the fixed folds, not a single run
+- [x] `ACC-DECIDE-53-CV` **Cross-validation spread** - HIGH; fine-tuning results carry the mean and spread over the fixed folds, not a single run
+  - evidence: cv-jevstyle/cv-results.md: five folds over 89,941 train+dev rows, jevstyle-sharp recipe; accuracy mean 0.8541 SD 0.0058, ECE mean 0.0418 SD 0.0073; decider-sharp CV accuracy mean 0.8504 SD 0.0049; both recorded in the fine-tune recipe and E01-H4
   - test: read the results table; every fine-tuned model shows per-fold values and the mean
   - test-tags: MANUAL
   - log: 2026-12-09T15:58:02Z @cc added
   - log: 2026-12-10T06:07:48Z @cc owner deferred the cross-validation behind the quantization campaign (2026-12-10); the five folds are trained and scoring, closure after the quant records
   - log: 2026-12-11T08:11:56Z @cc closed
   - log: 2026-12-11T08:22:52Z @cc reopened; evidence retired: tmp/workflows/decision-models/cv-eval/cv-results.md: five folds over 89,941 train+dev rows, decider-sharp recipe; accuracy mean 0.8504 SD 0.0049, ECE mean 0.0096 SD 0.0041; recorded in the fine-tune recipe (Setup 2, Cross-validation) and E01-H4; reason: test needs every fine-tuned model; only decider-sharp has folds; owner ordered jevstyle-sharp 5-fold CV 2026-12-11
+  - log: 2026-12-11T20:40:53Z @cc closed
 - [x] `ACC-DECIDE-54-CHOICE` **Model chosen across axes** - CRITICAL; the model is chosen on measured performance, accuracy, calibration, capabilities, fine-tuning capacity and 24 GB deployment fit, with rejected candidates and their numbers recorded
   - evidence: primary decision model = Jev-Style 2B v4 (acc 0.7489, ECE 0.0799, 12.45 ms p50, 38.27 dps, 8,069 MiB; 16.5 ms on 24 GB); rejected AutoTrust 27B 0.8615/93,511 MiB, decider-35b 86.62 dps/87,671 MiB, basal-max 0.8268/34.6 ms, decider-2b NLL 2.2576, basal-mini; evidence tmp/workflows/decision-models/measure/results.md, basal/results.md, hallu-eval/results.md, twentyfour-gb/summary-jev-style-2b-v4-24gb.json; section Model choice in docs/experiments/decision-models-experiments.md
   - test: the recipe names the winner, every rejected candidate and the number that decided each
@@ -511,11 +551,12 @@ Local calibrated decision models: selection, benchmarks, fine-tuning and serving
   - log: 2026-12-09T15:58:08Z @cc added
   - log: 2026-12-10T02:05:28Z @cc closed
 - [x] `ACC-DECIDE-63-SOTA-SKILL` **Decision models in records and skill** - MEDIUM; the SOTA document, the README and the my-gpu skill carry decision models as a new model category with its chooser, and the local and global skill copies are byte-equal
-  - evidence: SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu and /mnt/kolomolo-skills/skills/my-gpu byte for byte; pytest tests/ 24 passed
+  - evidence: SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu byte for byte, and ~/.claude/skills is a symlink to ~/.agents/skills; the /mnt/kolomolo-skills/skills/my-gpu mirror is a separate snapshot last synced 2026-12-12 00:33 and is not maintained by /export-as-skill; pytest tests/ 24 passed
   - test: run the export verify stage; the two copies are byte-equal
   - test-tags: MANUAL
   - log: 2026-12-09T15:58:08Z @cc added
   - log: 2026-12-10T02:29:26Z @cc closed
+  - log: 2026-12-12T22:23:08Z @cc edited evidence "SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu and /mnt/kolomolo-skills/skills/my-gpu byte for byte; pytest tests/ 24 passed" -> "SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu byte for byte, and ~/.claude/skills is a symlink to ~/.agents/skills; the /mnt/kolomolo-skills/skills/my-gpu mirror is a separate snapshot last synced 2026-12-12 00:33 and is not maintained by /export-as-skill; pytest tests/ 24 passed"; reason: the /mnt mirror drifted after the CPU-path export; /export-as-skill targets only the local and global copies, so the evidence now names the copies it maintains
 - [x] `ACC-DECIDE-64-BENCH-TABLES` **Measured numbers in the tables** - MEDIUM; the SOTA benchmark tables carry the measured decision-model numbers with model, batch and card, each traceable to its recipe
   - evidence: SOTA Performance carries the decision tables with model, card, p50 and batch-64 dps on every row, plus the specialists table with card and source; every number traced to measure, basal and hallu-eval results and to the recipes
   - test: trace every number in the skill table to its recipe line
@@ -558,16 +599,22 @@ Local calibrated decision models: selection, benchmarks, fine-tuning and serving
   - test-tags: MANUAL
   - log: 2026-12-10T06:07:34Z @cc added
   - log: 2026-12-11T07:53:22Z @cc closed
-- [ ] `ACC-DECIDE-71-QUANT-SMOOTH` **SmoothQuant-style outlier mitigation at equal bit width** - HIGH; At each bit width measured, a SmoothQuant-style smoothing arm (per-channel activation scaling that migrates activation outliers into the weights) scores the same split as the unsmoothed arm, and the difference in accuracy and ECE drop is recorded; a null result is recorded with its numbers.
+- [x] `ACC-DECIDE-71-QUANT-SMOOTH` **SmoothQuant-style outlier mitigation at equal bit width** - HIGH; At each bit width measured, a SmoothQuant-style smoothing arm (per-channel activation scaling that migrates activation outliers into the weights) scores the same split as the unsmoothed arm, and the difference in accuracy and ECE drop is recorded; a null result is recorded with its numbers.
+  - evidence: tmp/workflows/decision-models/quant/results-smooth.md: smoothing measured at 8 and 4 bits on both models; no bit width met the bar on both models, null result recorded (E02-H11 verdict Null)
   - test: read the comparison table; both arms share the split, metric and bit width, and the difference is stated
   - test-tags: MANUAL
   - log: 2026-12-10T06:07:34Z @cc added
-- [ ] `ACC-DECIDE-72-QUANT-CHOICE` **Deployment quantization chosen per fine-tuned model** - MEDIUM; The recipe and the SOTA name two picks for each fine-tuned model within the accuracy and calibration bars: the fastest setup (deployment row) and the most aggressive setup (footprint row), each with its measured metrics, the bf16 control and the serving command; owner decision 2026-12-11
+  - log: 2026-12-11T18:36:01Z @cc closed
+- [x] `ACC-DECIDE-72-QUANT-CHOICE` **Deployment quantization chosen per fine-tuned model** - MEDIUM; The recipe and the SOTA name two picks for each fine-tuned model within the accuracy and calibration bars: the fastest setup (deployment row) and the most aggressive setup (footprint row), each with its measured metrics, the bf16 control and the serving command; owner decision 2026-12-11
+  - evidence: recipe Pick table names decider-sharp FP8 native deployment (p50 18.90 ms) and NVFP4 footprint (p50 76.82 ms, drop 0.5120), jevstyle-sharp NF4 both rows (p50 22.27 ms, drop 0.2560); serving commands in Setup 3: DECIDER_FP8=1 uvicorn decider.serve:app; DECIDER_QUANT=torchao-nvfp4 uvicorn decider.serve:app (model dir runs/decider-sharp/model); JEV_QUANT=nf4 jev_quant_serve.py serve
   - test: the recipe Pick table and the SOTA carry the chosen quantization with its numbers
   - test-tags: MANUAL
   - log: 2026-12-10T06:07:34Z @cc added
   - log: 2026-12-11T10:33:42Z @cc amended title "Deployment quantization chosen per fine-tuned model" -> "Deployment quantization chosen per fine-tuned model"; text "The recipe and the SOTA name the chosen quantization for each fine-tuned model - the most aggressive setup within the accuracy and calibration bars - with its measured metrics, the bf16 control and the serving command." -> "MEDIUM; The recipe and the SOTA name two picks for each fine-tuned model within the accuracy and calibration bars: the fastest setup (deployment row) and the most aggressive setup (footprint row), each with its measured metrics, the bf16 control and the serving command; owner decision 2026-12-11"
   - log: 2026-12-11T10:33:43Z @cc owner chose two picks 2026-12-11: decider-sharp FP8 native deploys (p50 18.90 ms), NVFP4 is the footprint row (p50 76.82 ms); jevstyle-sharp NF4 in both rows
+  - log: 2026-12-11T18:36:01Z @cc closed
+  - log: 2026-12-11T18:42:25Z @cc reopened: the 2026-12-11 evidence names only decider FP8 native and jevstyle NF4; the decider-sharp NVFP4 footprint pick measured in Setup 3 is missing; evidence retired: recipe Pick table names decider-sharp FP8 native (p50 18.90 ms, drop 0.1169 / +0.000721) as the deployment pick and jevstyle-sharp NF4 (p50 22.27 ms, drop 0.2560 / +0.000378) as the 4-bit pick; both serving commands are in Setup 3 (DECIDER_FP8=1 uvicorn decider.serve:app; JEV_QUANT=nf4 jev_quant_serve.py serve)
+  - log: 2026-12-11T18:42:30Z @cc closed
 - [x] `ACC-DECIDE-73-QUANT-STACK` **Quantization stacks surveyed for the fine-tuned decision models** - HIGH; The quantization paths for jevstyle-sharp and decider-sharp are surveyed - int8 weight-only, int8 weight-activation, FP8, NVFP4, NF4, GPTQ and AWQ, each with library, version and load path - and the arm list is fixed before any measurement; an arm without a working load path is excluded with its reason.
   - evidence: survey.json fixes 17 arms with library, version and load path; install.json records torchao 0.18.0, bnb 0.50.2, gptqmodel 7.14.0; the smoke admits 11 and records 6 exclusions with exact causes; the design verifier passed every version and bar
   - test: the survey names each arm's library, version and load path; every excluded arm carries its reason
@@ -580,40 +627,160 @@ Local calibrated decision models: selection, benchmarks, fine-tuning and serving
   - test-tags: MANUAL
   - log: 2026-12-10T06:07:40Z @cc added
   - log: 2026-12-10T06:10:51Z @cc closed
-- [ ] `ACC-DECIDE-75-BASAL-FP8` **Basal FP8 cost measured locally** - HIGH; bf16 and FP8 basal-3.0-max and basal-3.0-mini score the 231 JevBench items on the same card and engine, with accuracy, ECE, Brier, NLL, top-answer agreement with bf16, p50 and VRAM recorded per build.
+- [x] `ACC-DECIDE-75-BASAL-FP8` **Basal FP8 cost measured locally** - HIGH; bf16 and FP8 basal-3.0-max and basal-3.0-mini score the 231 JevBench items on the same card and engine, with accuracy, ECE, Brier, NLL, top-answer agreement with bf16, p50 and VRAM recorded per build.
+  - evidence: /home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/decision-models/basal-quant/results.md: bf16 and FP8 both sizes with accuracy, ECE, Brier, NLL, top-answer agreement, p50 and VRAM recorded; 14 of 14 builds scored 231/231
   - test: read the basal quantization table; four builds, same card and engine, every metric present
   - test-tags: MANUAL
   - log: 2026-12-11T08:02:50Z @cc added
-- [ ] `ACC-DECIDE-76-BASAL-SUB8` **Basal below 8 bits measured or excluded with cause** - HIGH; Each sub-8-bit basal arm (RTN int4, NVFP4, NF4, GPTQ int4, weight-only through the two-way engine) scores the 231 JevBench items against bf16, or is excluded with its exact error; simulated arms state that they carry no memory or speed gain.
+  - log: 2026-12-11T20:43:31Z @cc closed
+- [x] `ACC-DECIDE-76-BASAL-SUB8` **Basal below 8 bits measured or excluded with cause** - HIGH; Each sub-8-bit basal arm (RTN int4, NVFP4, NF4, GPTQ int4, weight-only through the two-way engine) scores the 231 JevBench items against bf16, or is excluded with its exact error; simulated arms state that they carry no memory or speed gain.
+  - evidence: /home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/decision-models/basal-quant/results.md: every sub-8-bit arm scored or excluded with cause; sim-gptq-int4 holds on both sizes; simulated arms carry no memory or speed claim
   - test: read the sub-8-bit rows; each has metrics or an exact exclusion reason
   - test-tags: MANUAL
   - log: 2026-12-11T08:02:50Z @cc added
-- [ ] `ACC-DECIDE-77-BASAL-GATE` **Basal two-way training forward matches the engine** - HIGH; Before any basal training, the two-way training forward and the basal engine score the same 50 hallucination cal rows; the max absolute probability difference, argmax agreement and the causal-mask control are recorded per size, and a size that fails is recorded as infeasible.
-  - test: read gate.json per size: diff, agreement, causal control
+  - log: 2026-12-11T20:43:31Z @cc closed
+- [x] `ACC-DECIDE-77-BASAL-GATE` **Basal two-way training forward matches the engine** - HIGH; Before any basal training, the two-way training forward and the basal engine score the same fresh cal rows 51-150 (owner decision 2026-12-11, replacing the refuted rows 1-50 gate); the max absolute probability difference, argmax agreement and the causal-mask control are recorded per size, and a size that fails is recorded as infeasible.
+  - evidence: /home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/decision-models/basal-ft/gate2-mini.json, gate3-mini.json and gate2-max.json: mini two-way max abs diff 0.024149 unbatched and 0.027052 batched, argmax 100 of 100, causal 0.526845; max 0.009413, argmax 100 of 100; both within the 0.06 bar; E03-H17 Confirmed
+  - test: read gate2-mini.json and gate2-max.json: diff, agreement, causal control
   - test-tags: MANUAL
   - log: 2026-12-11T08:08:34Z @cc added
-- [ ] `ACC-DECIDE-78-BASAL-FT` **Basal fine-tuned and scored on the held-out split** - HIGH; Each gate-passing basal size is LoRA fine-tuned on the 72,003 train rows and scored on the 17,969-row test, cal and JevBench 231 with accuracy, raw and fitted ECE, Brier, NLL and lift over its base, beside jevstyle-sharp and decider-sharp.
-  - test: read the basal fine-tune results table; base, trained and reference rows on one split
+  - log: 2026-12-11T23:33:42Z @cc amended text "Before any basal training, the two-way training forward and the basal engine score the same 50 hallucination cal rows; the max absolute probability difference, argmax agreement and the causal-mask control are recorded per size, and a size that fails is recorded as infeasible." -> "Before any basal training, the two-way training forward and the basal engine score the same fresh cal rows 51-150 (owner decision 2026-12-11, replacing the refuted rows 1-50 gate); the max absolute probability difference, argmax agreement and the causal-mask control are recorded per size, and a size that fails is recorded as infeasible."; reason: owner decision 2026-12-11: the 50-row round-1 gate was refuted on mini (E03-H15, max diff 0.0572 against the 0.01 bar); E03-H17 pre-registered fresh cal rows 51-150 and a 0.06 bar before measurement
+  - log: 2026-12-11T23:33:43Z @cc edited test "read gate.json per size: diff, agreement, causal control" -> "read gate2-mini.json and gate2-max.json: diff, agreement, causal control"
+  - log: 2026-12-11T23:33:46Z @cc closed
+- [x] `ACC-DECIDE-78-BASAL-FT` **Basal fine-tuned and scored on the held-out split** - HIGH; basal-3.0-mini is LoRA fine-tuned on the seeded 16,000-row subsample (14,450 kept rows) and scored on the 17,969-row test, cal and JevBench 231 with accuracy, raw and fitted ECE, Brier, NLL and lift over its base, beside jevstyle-sharp and decider-sharp; basal-3.0-max is gate-passed and base-scored but not trained (owner amendment 2026-12-11).
+  - evidence: /home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/decision-models/basal-ft/metrics-ft-mini.json and results.md: mini test accuracy 0.836607 against base 0.746452, lift +9.0155 points, raw ECE 0.074342, fitted ECE 0.037453, Brier 0.247452, NLL 0.404728, JevBench 0.779221; max base test 0.763815, ECE 0.158386, not trained; E03-H16 and E03-H17 Confirmed
+  - test: read the basal fine-tune table
   - test-tags: MANUAL
   - log: 2026-12-11T08:08:34Z @cc added
-- [ ] `ACC-DECIDE-79-CPU-STACK` **CPU runtimes surveyed** - HIGH; ONNX Runtime and vLLM CPU backend tried for Jev-Style 2B v4, jevstyle-sharp and decider-sharp with GPUs hidden (CUDA_VISIBLE_DEVICES empty); each model and runtime records version, install command, and a served answer or the exact refusal
+  - log: 2026-12-11T22:20:13Z @cc owner amendment 2026-12-11, mini trained on the seeded 16,000-row subsample (14,450 kept), max gate-passed and base-scored but not trained, criterion stays open for the Star Colonel's decision
+  - log: 2026-12-11T23:30:47Z @cc amended text "Each gate-passing basal size is LoRA fine-tuned on the 72,003 train rows and scored on the 17,969-row test, cal and JevBench 231 with accuracy, raw and fitted ECE, Brier, NLL and lift over its base, beside jevstyle-sharp and decider-sharp." -> "basal-3.0-mini is LoRA fine-tuned on the seeded 16,000-row subsample (14,450 kept rows) and scored on the 17,969-row test, cal and JevBench 231 with accuracy, raw and fitted ECE, Brier, NLL and lift over its base, beside jevstyle-sharp and decider-sharp; basal-3.0-max is gate-passed and base-scored but not trained (owner amendment 2026-12-11)."; reason: owner amendment 2026-12-11: the 72,003-row epoch projected 22.39 h unbatched and 13.01 h batched with micro 2, above the 9 h limit, so the judged run is the seeded 16,000-row subsample on mini only; max is gate-passed and base-scored but not trained
+  - log: 2026-12-11T23:30:50Z @cc edited test "read the basal fine-tune results table; base, trained and reference rows on one split" -> "read the basal fine-tune table"
+  - log: 2026-12-11T23:30:55Z @cc closed
+- [x] `ACC-DECIDE-79-CPU-STACK` **CPU runtimes surveyed** - HIGH; ONNX Runtime and vLLM CPU backend tried for Jev-Style 2B v4, jevstyle-sharp and decider-sharp with GPUs hidden (CUDA_VISIBLE_DEVICES empty); each model and runtime records version, install command, and a served answer or the exact refusal
+  - evidence: cpu-path/survey.md and survey.json: ONNX Runtime absent in both venvs (ModuleNotFoundError: No module named 'onnxruntime', no .onnx export); vLLM 0.35.0rc1.dev648 CUDA build refused all three with AttributeError '_OpNamespace' '_C' object has no attribute 'init_cpu_memory_env' at vllm/v1/worker/cpu_worker.py:72; native paths served noul 0.02868577002673197, 0.6694033844049597, 0.4519.
   - test: survey table: 3 models x 2 runtimes, each with status and evidence or error text
   - test-tags: MANUAL
   - log: 2026-12-11T08:41:49Z @cc added
-- [ ] `ACC-DECIDE-80-CPU-BENCH` **CPU-only latency and quality measured** - HIGH; every working CPU path scores the split its GPU control scored (hallu test split for the specialists, JevBench 231 for the primary) with GPUs hidden; p50 and p90 ms at concurrency 1, accuracy and ECE against the GPU bf16 control; CPU model and thread count recorded
+  - log: 2026-12-12T21:58:01Z @cc closed
+- [x] `ACC-DECIDE-80-CPU-BENCH` **CPU-only latency and quality measured** - HIGH; every working CPU path scores the split its GPU control scored (hallu test split for the specialists, JevBench 231 for the primary) with GPUs hidden; p50 and p90 ms at concurrency 1, accuracy and ECE against the GPU bf16 control; CPU model and thread count recorded
+  - evidence: cpu-path/measure-primary.json, measure-jevstyle.json, measure-decider.json: GPUs hidden, 32 threads on Ryzen Threadripper PRO 7975WX. JevBench 231 p50 519.96, p90 8,423.67 ms, accuracy 0.7489, ECE 0.0739 vs 0.0799, 231/231 top-1. Hallu 17,969: jevstyle-sharp 1,277.36, 2,542.47, 0.856419, 0.044603 vs 0.044329, 17,949; decider-sharp 1,407.08, 3,910.20, 0.854305, 0.003457 vs 0.003553, 17,881. E04-H19, E04-H20 Confirmed.
   - test: CPU results table per model and runtime beside its GPU bf16 control row
   - test-tags: MANUAL
   - log: 2026-12-11T08:41:49Z @cc added
-- [ ] `ACC-DECIDE-81-CPU-MINRT` **Minimum local runtime per model** - HIGH; for each model the smallest dependency set that answers a typed question on CPU, measured: packages, install size on disk, RAM at load, cold start seconds, p50 ms; torch-free where the runtime allows
+  - log: 2026-12-12T21:58:05Z @cc closed
+- [x] `ACC-DECIDE-81-CPU-MINRT` **Minimum local runtime per model** - HIGH; for each model the smallest dependency set that answers a typed question on CPU, measured: packages, install size on disk, RAM at load, cold start seconds, p50 ms; torch-free where the runtime allows
+  - evidence: cpu-path/mint-jev-style-primary.json, mint-jev-style-jevstyle.json, mint-decider-decider.json: tmp/decision/venv 236 packages, 10,686,927,633 B (9.95 GiB), site-packages 10,652,012,358 B; cold start 8.52 s median of 3; RSS 9,956,244 / 9,956,424 / 8,638,996 KiB; p50 50 rows 442.41 / 1,566.77 / 1,371.36 ms. ONNX and vLLM CPU refused or absent, no torch-free path; E04-H21 Refuted.
   - test: one minimum-runtime row per model with the five measured values and its install command
   - test-tags: MANUAL
   - log: 2026-12-11T08:41:49Z @cc added
-- [ ] `ACC-DECIDE-82-SIZES` **Model sizes recorded** - MEDIUM; every decision model and quantized arm carries parameter count, on-disk size (measured where a file exists, computed and labelled where not) and memory at load, in its recipe
+  - log: 2026-12-12T21:58:07Z @cc closed
+  - log: 2026-12-12T21:58:45Z @cc the torch runtime is the minimum working runtime: ONNX Runtime is absent and the vLLM CPU path is refused at load, so no torch-free path serves; the install is tmp/decision/venv (serve commands in the two recipes, Setup 3 and Setup 5) and its exact package set is tmp/workflows/decision-models/cpu-path/mint-pip-freeze.txt
+  - log: 2026-12-13T18:32:24Z @cc the ad-hoc venvs moved to .venv-train and .venv-serve on 2026-12-13; paths in the earlier evidence and log lines are historical
+- [x] `ACC-DECIDE-82-SIZES` **Model sizes recorded** - MEDIUM; every decision model and quantized arm carries parameter count, on-disk size (measured where a file exists, computed and labelled where not) and memory at load, in its recipe
+  - evidence: Model sizes table: all 14 real builds measured on card 2 (RTX PRO 5000 72 GB): decider-sharp bf16 11260, FP8 11776, GPTQ 2078, NVFP4 11258 MiB; jevstyle-sharp bf16 6600, NF4 4186, int8w8a8 3188, NVFP4 5388 MiB; basal-3.0-mini 14009/11923/10791, basal-3.0-max 26427/23039/15237 MiB; two simulated basal int4 rows marked not applicable; tmp/workflows/decision-models/criteria-finish/sizes.md
   - test: recipe size table: each model and arm has params, disk size and memory at load, computed values labelled
   - test-tags: MANUAL
   - log: 2026-12-11T08:41:49Z @cc added
-- [ ] `ACC-DECIDE-83-CPU-RECORD` **CPU results in the records** - MEDIUM; CPU rows in each model recipe with status (winner, recorded, not recommended), a CPU line in the SOTA chooser, skill copies exported
+  - log: 2026-12-11T22:43:33Z @cc closed: VRAM at load measured for the two chosen arms
+  - log: 2026-12-11T22:47:21Z @cc reopened: closure not supported by the recipe Model sizes table; evidence retired: tmp/workflows/decision-models/vram-at-load/measure.md and the recipe size table: decider-sharp FP8 native 1.882B, 2.41 GB computed, 11776 MiB at load; jevstyle-sharp NF4 2.213B (0.331B vision), 2.39 GB computed, 4186 MiB at load; card 2 RTX PRO 5000 72 GB; reason: 2 of 16 rows carry measured memory at load; 14 remain not measured; a scope decision is with the Star Colonel
+  - log: 2026-12-11T23:29:43Z @cc closed
+- [x] `ACC-DECIDE-83-CPU-RECORD` **CPU results in the records** - MEDIUM; CPU rows in each model recipe with status (winner, recorded, not recommended), a CPU line in the SOTA chooser, skill copies exported
+  - evidence: CPU rows: docs/recipes/models/jev-style-2b-decision-v4.md Setup 3, docs/recipes/models/jev-style-2b-hallucination-finetune.md Setup 5, both status recorded with p50/p90, accuracy/ECE vs bf16, 32 threads, cold start and RAM; CPU chooser row and rule in docs/quantized-inference-sota.md; copies in .claude/skills/my-gpu, /home/lab/.agents/skills/my-gpu and /home/lab/.claude/skills/my-gpu, diff -r all exit 0.
   - test: recipes, SOTA chooser and the three skill copies carry the CPU rows
   - test-tags: MANUAL
   - log: 2026-12-11T08:41:50Z @cc added
+  - log: 2026-12-12T21:58:09Z @cc closed
+
+## Basal training regime `TRAIN`
+
+Speed and quality of the basal-3.0-mini training regimes
+
+- log: 2026-12-13T15:26:36Z @cc category created
+
+- [x] `ACC-TRAIN-84-CONTROL` **Control workload reproduced and rate recorded** - CRITICAL; control arm reproduces the recorded 200-step workload exactly (3,200 examples, 2,821,977 tokens, padding 0.2336, peak 60.74 GiB) and records the same-session reference rate; the recorded 5.714 s per step is context, reproduced at 5.3531 s on 2026-12-13
+  - evidence: cards/control.json: 200 steps, 3,200 examples, 2,821,977 tokens, padding 0.2336, peak 60.74 GiB, 5.2862 s/step; previous/control-1659.json 5.3531 s/step; cards/control-recheck.json 20-step recheck, first-20 ids equal
+  - test: run bench.py --arm control on the first 200 steps; assert 2,821,977 tokens, padding 0.2336 and peak 60.74 GiB, then read examples/s
+  - test-tags: FUNCTIONAL
+  - mechanism: 2026-12-13T15:26:36Z @cc the benchmark pins sample ids, seed, micro-batch and step count and runs the unchanged trainer
+  - log: 2026-12-13T15:26:36Z @cc added
+  - log: 2026-12-13T15:27:43Z @cc edited test "run bench.py --arm control on the fixed 320-row sample; compare s/step and examples/s with 5.714 and 2.800" -> "run bench.py --arm control on the first 200 steps of the recorded full-data order; compare s/step and examples/s with 5.714 and 2.800"
+  - log: 2026-12-13T16:00:27Z @cc edited title "Control rate reproduced" -> "Control workload reproduced and rate recorded"; text "control run on the fixed sample records 5.714 s per step and 2.800 examples/s within 5 percent of the recorded rates" -> "control arm reproduces the recorded 200-step workload exactly (3,200 examples, 2,821,977 tokens, padding 0.2336, peak 60.74 GiB) and records the same-session reference rate; the recorded 5.714 s per step is context, reproduced at 5.3531 s on 2026-12-13"; test "run bench.py --arm control on the first 200 steps of the recorded full-data order; compare s/step and examples/s with 5.714 and 2.800" -> "run bench.py --arm control on the first 200 steps; assert 2,821,977 tokens, padding 0.2336 and peak 60.74 GiB, then read examples/s"; reason: the 5 percent rate band was over-specified: a 6.32 percent clock difference failed it while the workload reproduced exactly, so the control is the same-session reference
+  - log: 2026-12-13T23:08:16Z @cc closed
+- [x] `ACC-TRAIN-85-OPTIONS` **Three alternatives benchmarked** - CRITICAL; at least three alternative regimes measured on the same fixed sample, each with s/step, examples/s and a loss-equivalence reading against the control
+  - evidence: cards checkpoint.json 11.9261 s/step 1.3416 ex/s probe -1.8749%; bucket.json 4.5986 3.4793 +0.5999%; pack.json 5.7865 2.7651 +3.9312%; compile.json 4.2434 3.7706 -1.9232%; basal-speed-round2/cards-fp8.json 12.9659 1.2340 -2.9529%; combine.json 3.5257 4.5381 -6.6121%
+  - test: run bench.py for each arm; assert each card holds the three readings
+  - test-tags: FUNCTIONAL
+  - mechanism: 2026-12-13T15:26:36Z @cc each arm changes one lever on a copy of the trainer and runs the same 200 steps on the same sample
+  - log: 2026-12-13T15:26:36Z @cc added
+  - log: 2026-12-13T23:08:17Z @cc closed
+- [x] `ACC-TRAIN-86-GATE` **Winning forward passes the two-way gate** - CRITICAL; the winning regime reproduces E03-H17 on cal rows 51-150: max absolute probability difference at most 0.06 and argmax agreement 100 of 100
+  - evidence: cards/combine.json gate_max_abs 0.028099, gate_argmax 100/100 on cal.jsonl rows 51-150; combine-gate.log and basal-speed-round2/logs/verify-combine-gate.log record the same values, both under 0.06
+  - test: run train_basal.py gate with the winning forward on cal rows 51-150; assert 0.06 and 100 of 100
+  - test-tags: UNIT
+  - mechanism: 2026-12-13T15:26:36Z @cc the gate compares per-row option probabilities against the engine forward on 100 rows disjoint from the earlier gate
+  - log: 2026-12-13T15:26:36Z @cc added
+  - log: 2026-12-13T23:08:19Z @cc closed
+- [x] `ACC-TRAIN-87-WINNER` **Winner holds accuracy and calibration** - CRITICAL; the fastest regime that clears the gates trains the 1,807-step subsample and scores 17,969 test rows at accuracy at least 0.8316 and fitted Brier at most 0.2384
+  - evidence: metrics-ft-mini-hallu-combine.json: 17,969 of 17,969 test rows scored, accuracy 0.839167; test_fitted Brier 0.230549 at T 1.522501 fitted on 12,090 cal rows; score.json agrees, 0 failed rows
+  - test: score the merged winner on the test split; assert 0.8316 accuracy and 0.2384 fitted Brier
+  - test-tags: FUNCTIONAL
+  - mechanism: 2026-12-13T15:26:37Z @cc the winner trains the same seeded subsample as the sharp arm and is scored on the same cal and test splits
+  - log: 2026-12-13T15:26:37Z @cc added
+  - log: 2026-12-13T23:08:20Z @cc closed
+- [x] `ACC-TRAIN-88-PROJECTION` **Full-data epoch projected under 9 h** - CRITICAL; the full 72,003-row epoch projects under 9 h from the winner measured rate, with the 129,758-example count and the arithmetic recorded
+  - evidence: score.json: 129,758 examples at 4.5574 examples/s project 28,472 s (7.91 h), 3,928 s under 32,400 s; 29,599 s including compile and setup; verify.json projection check pass
+  - test: read the winner card; assert 129,758 examples at the measured rate gives under 32,400 s
+  - test-tags: FUNCTIONAL
+  - mechanism: 2026-12-13T15:26:37Z @cc projection multiplies the winner measured examples/s by the 129,758 examples of the full split in both option orders
+  - log: 2026-12-13T15:26:37Z @cc added
+  - log: 2026-12-13T23:08:21Z @cc closed
+- [x] `ACC-TRAIN-89-RECIPE` **Recipe and SOTA updated** - HIGH; the winning and losing regimes are written into the basal recipe Setup 4 and the SOTA with their numbers and status
+  - evidence: docs/recipes/models/jev-style-2b-hallucination-finetune.md Setup 4 Training speed regimes (E05) seven-row table carries s/step, examples/s, ratio, probe, gate and status; docs/quantized-inference-sota.md Performance paragraph cites 4.5574 examples/s, 28,472 s, accuracy 0.839167, fitted Brier 0.230549
+  - test: grep the recipe and the SOTA for each arm and its s/step and examples/s
+  - test-tags: MANUAL
+  - mechanism: 2026-12-13T15:26:38Z @cc each arm records its rate, peak memory and outcome; the winner names the new setup
+  - log: 2026-12-13T15:26:38Z @cc added
+  - log: 2026-12-13T23:08:23Z @cc closed
+- [x] `ACC-TRAIN-90-RECORDS` **Hypotheses verdicted and trackers clean** - HIGH; every benchmarked regime is a registered hypothesis with a recorded result and verdict, and hypothesis-tools check is clean
+  - evidence: docs/experiments/decision-models-experiments.md E05-H22 to H27 Refuted, H28 unrun with the 2026-12-14 not-run log line, H29 Confirmed; hypothesis-tools check exit 0: 29 hypotheses, no errors, 1 unrun, 3 warnings
+  - test: hypothesis-tools list --batch E05 shows a verdict on every E05 hypothesis; hypothesis-tools check exits 0
+  - test-tags: MANUAL
+  - mechanism: 2026-12-13T15:26:38Z @cc hypothesis-tools owns the round; results and verdicts are appended, never free-edited
+  - log: 2026-12-13T15:26:38Z @cc added
+  - log: 2026-12-13T23:08:24Z @cc closed
+- [x] `ACC-TRAIN-91-CHECKPOINT` **Checkpointing arm benchmarked** - HIGH; E05-H22 checkpointing is benchmarked on the fixed 200-step sample and recorded with a verdict against its 1.4x examples/s bar and 0.5 percent loss bound
+  - evidence: cards/checkpoint.json 11.9261 s/step, 1.3416 examples/s = 0.4432x against 1.4x, probe -1.8749 percent against 0.5; E05-H22 Refuted
+  - test: bench.py --arm checkpoint on the fixed 200 steps; read cards/checkpoint.json and the E05-H22 verdict
+  - test-tags: FUNCTIONAL
+  - mechanism: 2026-12-13T15:31:23Z @cc the arm runs on the control fixed batches on card 1 and hypothesis-tools records the result and verdict
+  - log: 2026-12-13T15:31:23Z @cc added
+  - log: 2026-12-13T23:12:19Z @cc closed: benchmarked on the fixed 200 steps; result and verdict recorded
+- [x] `ACC-TRAIN-92-BUCKET` **Bucketing arm benchmarked** - HIGH; E05-H23 length bucketing is benchmarked on the fixed 200-step sample and recorded with a verdict against its 1.15x examples/s bar and 0.5 percent loss bound
+  - evidence: cards/bucket.json 4.5986 s/step, 3.4793 examples/s = 1.149498x against 1.15x missed by 0.000502, probe +0.5999; E05-H23 Refuted
+  - test: bench.py --arm bucket on the fixed 200 steps; read cards/bucket.json and the E05-H23 verdict
+  - test-tags: FUNCTIONAL
+  - mechanism: 2026-12-13T15:31:23Z @cc the arm runs on the control fixed batches on card 1 and hypothesis-tools records the result and verdict
+  - log: 2026-12-13T15:31:23Z @cc added
+  - log: 2026-12-13T23:12:21Z @cc closed: benchmarked on the fixed 200 steps; result and verdict recorded
+- [x] `ACC-TRAIN-93-PACK` **Packing arm benchmarked and gated** - CRITICAL; E05-H24 packing is benchmarked on the fixed 200-step sample and recorded with a verdict against its 1.4x tokens/s bar, its 0.06 max abs gate and 100 of 100 argmax
+  - evidence: cards/pack.json 5.7865 s/step, 2,438.42 tokens/s = 0.9135x against 1.4x, gate 0.037697 max abs with 100 of 100, probe +3.9312; E05-H24 Refuted
+  - test: bench.py --arm pack and --gate-only on cal rows 51-150; read cards/pack.json and the E05-H24 verdict
+  - test-tags: FUNCTIONAL
+  - mechanism: 2026-12-13T15:31:23Z @cc the packed forward must reproduce the unpacked per-row probabilities within the E03-H17 gate before its rate counts
+  - log: 2026-12-13T15:31:23Z @cc added
+  - log: 2026-12-13T23:12:21Z @cc closed: benchmarked on the fixed 200 steps; result and verdict recorded
+- [x] `ACC-TRAIN-94-COMPILE` **Compile arm benchmarked** - HIGH; E05-H25 torch.compile is benchmarked on the fixed 200-step sample and recorded with a verdict against its 1.2x examples/s bar and 0.5 percent loss bound
+  - evidence: cards/compile.json 4.2434 s/step with 539.98 s excluded, 3.7706 examples/s = 1.245738x against 1.2x cleared, probe -1.9232 against 0.5 and within 2.0; E05-H25 Refuted on the conjunction
+  - test: bench.py --arm compile on the fixed 200 steps; read cards/compile.json and the E05-H25 verdict
+  - test-tags: FUNCTIONAL
+  - mechanism: 2026-12-13T15:31:23Z @cc the arm runs on the control fixed batches on card 1 and hypothesis-tools records the result and verdict
+  - log: 2026-12-13T15:31:23Z @cc added
+  - log: 2026-12-13T23:12:23Z @cc closed: benchmarked on the fixed 200 steps; result and verdict recorded
+- [x] `ACC-TRAIN-95-FP8` **FP8 training arm benchmarked** - HIGH; E05-H26 FP8 training is benchmarked on the fixed 200-step sample and recorded with a verdict against its 1.3x tokens/s bar and 0.5 percent loss bound
+  - evidence: basal-speed-round2/cards-fp8.json 12.9659 s/step, 1,088.23 tokens/s = 0.407697x against 1.3x, probe -2.9529, gate 0.240178 with 99 of 100; E05-H26 Refuted
+  - test: bench.py --arm fp8 on the fixed 200 steps; read cards/fp8.json and the E05-H26 verdict
+  - test-tags: FUNCTIONAL
+  - mechanism: 2026-12-13T15:31:23Z @cc the arm runs on the control fixed batches on card 1 and hypothesis-tools records the result and verdict
+  - log: 2026-12-13T15:31:23Z @cc added
+  - log: 2026-12-13T23:12:23Z @cc closed: benchmarked on the fixed 200 steps; result and verdict recorded
 

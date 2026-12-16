@@ -1,8 +1,16 @@
 # gpu-benchmark - project instructions
 
+## Repository layout and environments
+
+The copier data-science layout is kept: `src/gpu_inference/`, `tests/`, `notebooks/`, `data/raw/`, `data/interim/`, `data/processed/`, `data/external/`, `models/`, `docs/`, `reports/`, `references/`, `tmp/`, `logs/`, `configs/`, `build/`, `vendor/`.
+
+- Local model weights live only in the project's `models/` directory, copied from `/mnt/nas-shared/models/`, never in the home directory
+- Python environments are uv environments created by Make targets at the project root: `.venv` by `make create_environment`, `.venv-train` by `make train_environment` and `.venv-serve` by `make serve_environment`; the ML environments are built from the pyproject extras `train` and `serve` through `uv sync`, and `requirements/train.txt` and `requirements/serve.txt` hold the exact recorded freezes; no venv lives outside the project
+- Campaign scripts and checkpoints live under `tmp/workflows/<name>/` and logs under `logs/`
+
 ## Model downloads and NAS access
 
-The NAS archive exists so we do not download the same model from the internet twice. Check `/mnt/nas-shared/models/<org>--<name>/` and its sidecar first. If the revision is there, copy it to the local NVMe cache and serve from the local copy; do not download it. Download only a checkpoint the archive lacks, and archive it to the NAS afterwards.
+The NAS archive exists so we do not download the same model from the internet twice. Check `/mnt/nas-shared/models/<org>--<name>/` and its sidecar first. If the revision is there, copy it to the project's models/ directory and serve from the local copy; do not download it. Download only a checkpoint the archive lacks, and archive it to the NAS afterwards.
 
 Never access the NAS over SSH. Every read and every write goes through the shared volume `/mnt/nas-shared`.
 

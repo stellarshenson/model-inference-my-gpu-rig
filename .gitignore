@@ -163,6 +163,10 @@ celerybeat.pid
 .env.stg
 .env.test
 .venv
+.venv-train/
+.venv-serve/
+.venv-cpu/
+.venv-vllm-cpu/
 .nodeenv
 env/
 venv/
@@ -219,3 +223,9 @@ cython_debug/
 
 # run logs - local only
 /logs/
+
+# Terraform state and provider cache stay local
+/configs/terraform/**/*.tfstate
+/configs/terraform/**/*.tfstate.*
+/configs/terraform/**/.terraform/
+/configs/terraform/**/.terraform.lock.hcl

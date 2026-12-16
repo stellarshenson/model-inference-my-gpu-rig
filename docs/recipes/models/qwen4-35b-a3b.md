@@ -13,8 +13,8 @@ Qwen 4 35B-A3B is a mixture-of-experts model with 56.8B total parameters and 3B 
 ## Model
 
 - **Qwen/Qwen4-35B-A3B** - revision `c93e56b88723044caa5fb44d752795e41f7a0cc8`; 56,823,261,843 parameters in BF16 (113.68 GB / 105.87 GiB); the card states 35B language model with 3B activated, plus 20B n-gram embedding and 2B MTP; tokenizer needs `trust_remote_code=True` and `tiktoken`
-- **Qwen/Qwen4-35B-A3B-FP8** - revision `96ea0a8503cae69ab63ba4710bce595e50d2998e`, 60,201,793,218 bytes; NAS `/mnt/nas-shared/models/Qwen--Qwen4-35B-A3B-FP8` with sidecar; re-acquire to `/home/lab/models/Qwen4-35B-A3B-FP8` before serving
-- **ggml-org/Qwen4-35B-A3B-GGUF Q4_K_M** - revision `a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11`; three splits totalling 32,897,838,496 bytes; the MTP draft `mtp-Qwen4-35B-A3B-Q8_0.gguf` at 2,006,806,176 bytes; the four-file download verifies at 34,904,644,672 bytes; NAS `/mnt/nas-shared/models/ggml-org--Qwen4-35B-A3B-GGUF` with sidecar; re-acquire to `/home/lab/models/Qwen4-35B-A3B-GGUF-Q4_K_M` before serving
+- **Qwen/Qwen4-35B-A3B-FP8** - revision `96ea0a8503cae69ab63ba4710bce595e50d2998e`, 60,201,793,218 bytes; NAS `/mnt/nas-shared/models/Qwen--Qwen4-35B-A3B-FP8` with sidecar; re-acquire to `models/Qwen4-35B-A3B-FP8` before serving
+- **ggml-org/Qwen4-35B-A3B-GGUF Q4_K_M** - revision `a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11`; three splits totalling 32,897,838,496 bytes; the MTP draft `mtp-Qwen4-35B-A3B-Q8_0.gguf` at 2,006,806,176 bytes; the four-file download verifies at 34,904,644,672 bytes; NAS `/mnt/nas-shared/models/ggml-org--Qwen4-35B-A3B-GGUF` with sidecar; re-acquire to `models/Qwen4-35B-A3B-GGUF-Q4_K_M` before serving
 - **License** - Apache-2.0 (card frontmatter, the repository LICENSE and the API card data)
 - **Published quality** - the card's "Benchmark Results" section is a PNG and carries no numeric text; the API `model-index` is null for both repositories, and the image was not transcribed. No public full-precision figure for this model exists in the saved evidence. Context only, from the comparison model: DeepSeek V4.1 Flash carries AA Intelligence Index v5.0.2 32 and LiveBench Overall 81.11 in the SOTA document.
 
@@ -38,7 +38,7 @@ export PATH=$CUDA_HOME/bin:$PATH
 export VLLM_WSL2_ENABLE_PIN_MEMORY=1
 exec env CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 \
   VLLM_USE_RUST_FRONTEND=1 VLLM_ENGINE_READY_TIMEOUT_S=3600 \
-  ./venv/bin/vllm serve /home/lab/models/Qwen4-35B-A3B-FP8 \
+  ./venv/bin/vllm serve models/Qwen4-35B-A3B-FP8 \
     --served-model-name Qwen4-35B-A3B-FP8 \
     --port 8080 \
     --trust-remote-code \
@@ -55,7 +55,7 @@ exec env CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 \
 ```
 
 - installed vllm `0.35.0rc1.dev528+gfce098680`, torch 2.14.0+cu130, transformers 5.25.1, FlashInfer 0.7.6.post1, triton 3.8.0
-- the model is `Qwen/Qwen4-35B-A3B-FP8` at revision `96ea0a8503cae69ab63ba4710bce595e50d2998e` (60,201,793,218 bytes), NAS `/mnt/nas-shared/models/Qwen--Qwen4-35B-A3B-FP8` with sidecar, re-acquire to `/home/lab/models/Qwen4-35B-A3B-FP8` before serving
+- the model is `Qwen/Qwen4-35B-A3B-FP8` at revision `96ea0a8503cae69ab63ba4710bce595e50d2998e` (60,201,793,218 bytes), NAS `/mnt/nas-shared/models/Qwen--Qwen4-35B-A3B-FP8` with sidecar, re-acquire to `models/Qwen4-35B-A3B-FP8` before serving
 
 ### Measured
 
@@ -126,7 +126,7 @@ Status: the agentic carrier and the fallback - the only carrier with a measured 
 ### Serve
 
 ```sh
-CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/src/llama.cpp-b12977/llama-b12977/llama-server -m /home/lab/models/Qwen4-35B-A3B-GGUF-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --host 127.0.0.1 --port 8080 -c 32768 -np 1 -md /home/lab/models/Qwen4-35B-A3B-GGUF-Q4_K_M/mtp-Qwen4-35B-A3B-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 3
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/src/llama.cpp-b12977/llama-b12977/llama-server -m models/Qwen4-35B-A3B-GGUF-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --host 127.0.0.1 --port 8080 -c 32768 -np 1 -md models/Qwen4-35B-A3B-GGUF-Q4_K_M/mtp-Qwen4-35B-A3B-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 3
 ```
 
 - build: llama.cpp 1.1.1-dev, build 12977, commit `1579b02545274244eb159d204218d8dfab37baf0`, the first release after the qwen4 PR; the `/home/lab/src/llama.cpp/build/bin` tree predates the PR and cannot load `Qwen4MoeForConditionalGeneration`
@@ -219,9 +219,9 @@ Status: recorded, not recommended - 65.26 tok/s at 512 against the mainline Q4_K
 ```sh
 cd /home/lab/workspace/learning/projects/gpu-benchmark
 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/src/ik_llama.cpp/build/bin/llama-server \
-  -m /home/lab/models/Qwen4-35B-A3B-GGUF-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
+  -m models/Qwen4-35B-A3B-GGUF-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
   --host 127.0.0.1 --port 8080 -c 32768 -np 1 -ngl 999 -ngld 999 \
-  -md /home/lab/models/Qwen4-35B-A3B-GGUF-Q4_K_M/mtp-Qwen4-35B-A3B-Q8_0.gguf \
+  -md models/Qwen4-35B-A3B-GGUF-Q4_K_M/mtp-Qwen4-35B-A3B-Q8_0.gguf \
   --spec-type mtp:n_max=3
 ```
 
@@ -265,7 +265,7 @@ tar --no-same-owner -xf /home/lab/images/qwen4-vllm-rootfs.tar -C /home/lab/imag
 - launch line (`tmp/workflows/qwen4-vllm-rootfs/serve2.sh`), run through the rootfs loader with no container, namespace or chroot:
 
 ```sh
-$LDSO --library-path "$LIBPATH" $PY $R/usr/local/bin/vllm serve /home/lab/models/Qwen4-35B-A3B-FP8 \
+$LDSO --library-path "$LIBPATH" $PY $R/usr/local/bin/vllm serve models/Qwen4-35B-A3B-FP8 \
   --served-model-name Qwen4-35B-A3B-FP8 \
   --host 127.0.0.1 --port 8080 \
   --trust-remote-code \

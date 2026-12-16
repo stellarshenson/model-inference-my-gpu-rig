@@ -2,6 +2,8 @@
 
 DeepSeek V4.1 Flash-1017 is a mixture-of-experts model with 763B total parameters and 16B active parameters in decode, under the MIT license. The best single-user setup measured here is NInfer 2026-12-03.2 on the WaveCut Coder IQ2_XXS artifact, one RTX PRO 6000, at 114.05 tok/s single-stream mean at 512 completion tokens with the DSpark drafter at its 5-draft block and every expert on the card, 114 percent of the 100 tok/s target; the build is expert-pruned (192 of 384 routed experts a layer) and scored 60/60 = 100.0% on the fixed 60-item set against the hosted 60/60 (report 27); the reference scores 100 percent, so the set cannot resolve drops under about 5 points. The best many-user setup is the same artifact without the drafter at 32 lanes, 28.80 tok/s per request at 8 requests with a 0.12 s mean first-token wait and 291.9 tok/s mean aggregate at 32. Last changed: 2026-12-07.
 
+The newer release has its own recipe, [DeepSeek V4.1 Flash-1214](deepseek-v41-flash-1214.md): measured on 2026-12-15 with this recipe's winner setups on NInfer-all 2026-12-15.1, the full 1214 build replaces no winner here; the one-card cut of the 1214 build to Setup 20's expert list reads 117.40 tok/s mean at 512 tokens on that engine against Setup 20's 114.05, and it is the SOTA chooser's single-user DeepSeek V4.1 pick (1214 Setup 6, E02-H6).
+
 ## Pick
 
 | Workload | Setup | Measured here | Target or bar | Section |
@@ -17,16 +19,16 @@ Report 25 named the winners: NInfer with the WaveCut Coder IQ2_XXS artifact lead
 ## Model
 
 - **ISTA-DASLab GSQ-RCO GGUF** - `ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF` at revision `65d53bc8be65123e255ff02f3ded958b6dbf54fd` (commit dated 2026-10-28), fetched 2026-12-03. Two sets share one Engram table:
-  - IQ2_XXS 2.00 bpw: shards 1-5 are 5,780,704 + 39,535,781,184 + 39,736,712,000 + 39,036,908,384 + 19,923,784,832 bytes; backbone total 138,238,967,104 bytes (138.24 GB / 128.75 GiB); NAS `/mnt/nas-shared/models/ISTA-DASLab--DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/` with sidecar, re-acquire to `/home/lab/models/dsv41/ista200/` and recreate the Engram shard-6 link; with the Engram, 248,834,257,920 bytes (248.83 GB / 231.7 GiB)
-  - IQ2_XS 2.25 bpw: shards 1-5 are 5,780,704 + 39,581,533,600 + 39,417,972,640 + 39,079,187,648 + 37,141,423,776 bytes; five-shard total 155,225,898,368 bytes (155.23 GB / 144.57 GiB); NAS `/mnt/nas-shared/models/ISTA-DASLab--DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/` with sidecar, re-acquire to `/home/lab/models/dsv41/ista225/` and recreate the Engram shard-6 link; six files total 265,821,189,184 bytes (265.82 GB / 247.57 GiB)
+  - IQ2_XXS 2.00 bpw: shards 1-5 are 5,780,704 + 39,535,781,184 + 39,736,712,000 + 39,036,908,384 + 19,923,784,832 bytes; backbone total 138,238,967,104 bytes (138.24 GB / 128.75 GiB); NAS `/mnt/nas-shared/models/ISTA-DASLab--DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/` with sidecar, re-acquire to `models/dsv41/ista200/` and recreate the Engram shard-6 link; with the Engram, 248,834,257,920 bytes (248.83 GB / 231.7 GiB)
+  - IQ2_XS 2.25 bpw: shards 1-5 are 5,780,704 + 39,581,533,600 + 39,417,972,640 + 39,079,187,648 + 37,141,423,776 bytes; five-shard total 155,225,898,368 bytes (155.23 GB / 144.57 GiB); NAS `/mnt/nas-shared/models/ISTA-DASLab--DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/` with sidecar, re-acquire to `models/dsv41/ista225/` and recreate the Engram shard-6 link; six files total 265,821,189,184 bytes (265.82 GB / 247.57 GiB)
   - Engram: `DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf`, 110,595,290,816 bytes (110.60 GB / 103.00 GiB), IQ4_NL, linked as shard 6 in both local sets; shard 1 carries `split.count = 6` and `split.no = 0`
   - NAS archive: `/mnt/nas-shared/models/ISTA-DASLab--DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/` with sidecar `ISTA-DASLab--DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF.md`; read 2026-12-06 it holds the IQ2_XS shards 1-5, the IQ2_XXS shards 1-5 and the shared Engram file
   - Routed-expert types (header scan, 2026-12-03): the 2.25 set's shard 2 holds 26 IQ2_XXS, 2 IQ2_S and 3 IQ2_XS tensors, lowest 2.0625 bpw; the 2.00 set's shard 2 holds 29 IQ1_M and 7 IQ2_XXS tensors, lowest 1.75 bpw
   - Files, 2.25 set: `DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00006.gguf` 5,780,704 B; `...-00002-of-00006.gguf` 39,581,533,600 B; `...-00003-of-00006.gguf` 39,417,972,640 B; `...-00004-of-00006.gguf` 39,079,187,648 B; `...-00005-of-00006.gguf` 37,141,423,776 B; `DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf` 110,595,290,816 B, linked as `...-00006-of-00006.gguf`
 - **WaveCut NInfer artifact** - `WaveCut/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-NInfer-v3` at revision `1554e6ca`, 125,824,667,392 bytes, with the Engram table `WaveCut/DeepSeek-V4.1-Flash-Engram-IQ4_NL-NInfer-v3` at revision `ba212d1c`, 110,940,717,396 bytes; NAS `/mnt/nas-shared/models/WaveCut--DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-NInfer-v3/`
-- **WaveCut Coder NInfer artifact** - `WaveCut/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-NInfer-v3` at revision `613071bf`, 77,148,393,216 bytes, sha256 OK; ISTA-DASLab's coding build with 192 of 384 routed experts a layer (7,680 experts), 61.50 GiB of routed experts; NAS `/mnt/nas-shared/models/WaveCut--DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-NInfer-v3/` with sidecar, re-acquire to `/home/lab/models/dsv41/ninfer-coder/`
-- **Converted ISTA 2.00 NInfer artifact** - the ISTA 2.00 GGUF set converted to NInfer format (C0) with the Unsloth DSpark Q8_0 drafter, 146,493,101,056 bytes; the STQ drafter variant (C1) is 142,371,315,200 bytes; derived locally; NAS `/mnt/nas-shared/models/local--DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-UnslothDSpark-NInfer-v3/` with sidecar, re-acquire to `/home/lab/models/dsv41/ninfer200/`
-- **Report 25 launch variables** - each is a re-acquire target copied from its NAS archive to the local path named before serving: `$M175` `/home/lab/models/dsv41/ninfer/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-ninfer-v3.ninfer` from `/mnt/nas-shared/models/WaveCut--DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-NInfer-v3/`; `$TBL` `/home/lab/models/dsv41/ninfer/DeepSeek-V4.1-Flash-Engram-IQ4_NL-ninfer-v3.ninfer` from `/mnt/nas-shared/models/WaveCut--DeepSeek-V4.1-Flash-Engram-IQ4_NL-NInfer-v3/`; `$M200` `/home/lab/models/dsv41/ninfer200/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-UnslothDSpark-ninfer-v3.ninfer` from `/mnt/nas-shared/models/local--DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-UnslothDSpark-NInfer-v3/`; `$MC` `/home/lab/models/dsv41/ninfer-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-ninfer-v3.ninfer` from `/mnt/nas-shared/models/WaveCut--DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-NInfer-v3/`; `$G200` `/home/lab/models/dsv41/ista200/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf` from `/mnt/nas-shared/models/ISTA-DASLab--DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/`; `$DRAFT` `/home/lab/models/dsv41/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf` from `/mnt/nas-shared/models/unsloth--DeepSeek-V4.1-Flash-1017-GGUF/`
+- **WaveCut Coder NInfer artifact** - `WaveCut/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-NInfer-v3` at revision `613071bf`, 77,148,393,216 bytes, sha256 OK; ISTA-DASLab's coding build with 192 of 384 routed experts a layer (7,680 experts), 61.50 GiB of routed experts; NAS `/mnt/nas-shared/models/WaveCut--DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-NInfer-v3/` with sidecar, re-acquire to `models/dsv41/ninfer-coder/`
+- **Converted ISTA 2.00 NInfer artifact** - the ISTA 2.00 GGUF set converted to NInfer format (C0) with the Unsloth DSpark Q8_0 drafter, 146,493,101,056 bytes; the STQ drafter variant (C1) is 142,371,315,200 bytes; derived locally; NAS `/mnt/nas-shared/models/local--DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-UnslothDSpark-NInfer-v3/` with sidecar, re-acquire to `models/dsv41/ninfer200/`
+- **Report 25 launch variables** - each is a re-acquire target copied from its NAS archive to the local path named before serving: `$M175` `models/dsv41/ninfer/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-ninfer-v3.ninfer` from `/mnt/nas-shared/models/WaveCut--DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-NInfer-v3/`; `$TBL` `models/dsv41/ninfer/DeepSeek-V4.1-Flash-Engram-IQ4_NL-ninfer-v3.ninfer` from `/mnt/nas-shared/models/WaveCut--DeepSeek-V4.1-Flash-Engram-IQ4_NL-NInfer-v3/`; `$M200` `models/dsv41/ninfer200/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-UnslothDSpark-ninfer-v3.ninfer` from `/mnt/nas-shared/models/local--DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-UnslothDSpark-NInfer-v3/`; `$MC` `models/dsv41/ninfer-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-ninfer-v3.ninfer` from `/mnt/nas-shared/models/WaveCut--DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-NInfer-v3/`; `$G200` `models/dsv41/ista200/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf` from `/mnt/nas-shared/models/ISTA-DASLab--DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/`; `$DRAFT` `models/dsv41/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf` from `/mnt/nas-shared/models/unsloth--DeepSeek-V4.1-Flash-1017-GGUF/`
 - **Unsloth baseline** - `unsloth/DeepSeek-V4.1-Flash-1017-GGUF` at revision `dfcee0ec8d6b874c6663eca0fc55d90ab32534c8`, UD-Q4_K_XL with MXFP4 experts and the Q6_K Engram (161.28 GB / 150.21 GiB), 661.99 GB / 616.53 GiB on disk (661,992,375,265 bytes); the local files were deleted 2026-12-03; NAS `/mnt/nas-shared/models/unsloth--DeepSeek-V4.1-Flash-1017-GGUF/` holds the DSpark drafter only, so re-acquire the UD-Q4_K_XL shards and the Q6_K Engram from the Hub at the revision above
 - **diffbot EXL3 3 bpw kit** - `diffbot/DeepSeek-V4.1-Flash-EXL3-3bpw-2x-RTX-PRO-6000` at revision `df0e545faadd14f8becaee09334b40870a8de141`, 345,571,821,637 bytes; NAS `/mnt/nas-shared/models/diffbot--DeepSeek-V4.1-Flash-EXL3-3bpw-2x-RTX-PRO-6000/`; used only by the blocked TP2 trial
 - **Builds** - llama.cpp 1.1.0-dev (build 1, commit `c1d3746`), CUDA 13.2, built per [llama.cpp CUDA build (shared)](../shared/llamacpp-build.md); llama.cpp v1.1.1 (build b12977, commit `1579b02`); ik_llama.cpp commit `4c44dea7` (build 5380); Strata 0.2.13 Terminal with the `strata-dsv41` 0.1.59 engine (`712fec6b4297+dsv41+cuda13.0`); NInfer `ninfer-serve` 2026-12-03.2 (ninfer-all master `5e19e3d5`; binary `/home/lab/src/ninfer-all/build-sm120a/apps/ninfer-serve`, not on PATH)
@@ -157,7 +159,7 @@ Status: recorded - the many-user winner of reports 18-23 at 11.32 tok/s per requ
 ```bash
 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1,2 \
 /home/lab/src/llama.cpp/build/bin/llama-server \
-  -m /home/lab/models/dsv41/ista225/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00006.gguf \
+  -m models/dsv41/ista225/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00006.gguf \
   -ngl 99 -fit off -fa on -ts 96,72 --n-cpu-moe 6 --no-op-offload -lm none \
   -c 131072 -b 2048 -ub 512 -np 32 -t 16 \
   --jinja --alias deepseek-v41-flash --host 127.0.0.1 --port 8080
@@ -223,7 +225,7 @@ Status: recorded.
 ### Serve
 
 ```bash
-CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/src/llama.cpp/build/bin/llama-server -m /home/lab/models/dsv41/ista200/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf -ngl 99 -fit off -fa on --n-cpu-moe 15 --no-op-offload -lm none -c 131072 -b 2048 -ub 512 -np 32 --jinja --alias deepseek-v41-flash --host 127.0.0.1 --port 8080
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/src/llama.cpp/build/bin/llama-server -m models/dsv41/ista200/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf -ngl 99 -fit off -fa on --n-cpu-moe 15 --no-op-offload -lm none -c 131072 -b 2048 -ub 512 -np 32 --jinja --alias deepseek-v41-flash --host 127.0.0.1 --port 8080
 ```
 
 The `-t 16` runs appended `-t 16` to this command.
@@ -290,14 +292,14 @@ Status: recorded.
 Link the Engram table as the sixth split once:
 
 ```bash
-ln -sfn /home/lab/models/dsv41/ista225/DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf \
-  /home/lab/models/dsv41/ista225/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00006-of-00006.gguf
+ln -sfn models/dsv41/ista225/DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf \
+  models/dsv41/ista225/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00006-of-00006.gguf
 ```
 
 Then serve:
 
 ```
-CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/src/llama.cpp/build/bin/llama-server -m /home/lab/models/dsv41/ista225/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00006.gguf -ngl 99 -fit off -fa on --n-cpu-moe 20 --no-op-offload -lm none -c 131072 -b 2048 -ub 512 -np 32 -t 16 --jinja --alias deepseek-v41-flash --host 127.0.0.1 --port 8080
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/src/llama.cpp/build/bin/llama-server -m models/dsv41/ista225/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00006.gguf -ngl 99 -fit off -fa on --n-cpu-moe 20 --no-op-offload -lm none -c 131072 -b 2048 -ub 512 -np 32 -t 16 --jinja --alias deepseek-v41-flash --host 127.0.0.1 --port 8080
 ```
 
 - `-t 16` is the measured best thread count; the default of 32 is below it
@@ -427,15 +429,15 @@ Status: recorded - the drafter pays 5-6 percent on 128-token single stream and c
 
 ```
 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 llama-server \
-  -m /home/lab/models/dsv41/ista225/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00006.gguf \
+  -m models/dsv41/ista225/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XS-00001-of-00006.gguf \
   -ngl 99 -fit off -fa on --n-cpu-moe 20 --no-op-offload -lm none \
   -c 131072 -b 2048 -ub 512 -np 32 --jinja --alias deepseek-v41-flash \
   --host 127.0.0.1 --port 8080 \
-  -md /home/lab/models/dsv41/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf \
+  -md models/dsv41/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf \
   -ngld 99 --spec-draft-n-max 3
 ```
 
-The drafter is `/home/lab/models/dsv41/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf`, 7,976,914,240 bytes (7,607 MiB), Q8_0; re-acquire it from the NAS archive `/mnt/nas-shared/models/unsloth--DeepSeek-V4.1-Flash-1017-GGUF/` with sidecar. The engine auto-detects `draft-dflash` with implementation `draft-dspark`; `n_max=3, n_min=0, p_min=0.00, block_size=5, mask_token_id=128799, n_extract=3, sample_from_anchor=true, has_markov_context=false`. The cross-model speculation law lives in [Speculative decoding (shared)](../shared/speculative-decoding.md).
+The drafter is `models/dsv41/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf`, 7,976,914,240 bytes (7,607 MiB), Q8_0; re-acquire it from the NAS archive `/mnt/nas-shared/models/unsloth--DeepSeek-V4.1-Flash-1017-GGUF/` with sidecar. The engine auto-detects `draft-dflash` with implementation `draft-dspark`; `n_max=3, n_min=0, p_min=0.00, block_size=5, mask_token_id=128799, n_extract=3, sample_from_anchor=true, has_markov_context=false`. The cross-model speculation law lives in [Speculative decoding (shared)](../shared/speculative-decoding.md).
 
 ### Measured
 
@@ -488,11 +490,11 @@ Status: not recommended - the drafter lost at every length and on aggregate thro
 ```
 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1,2 \
 /home/lab/src/llama.cpp/build/bin/llama-server \
- -m /home/lab/models/dsv41/ista200/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf \
+ -m models/dsv41/ista200/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf \
  -ngl 99 -fit off -fa on -sm none -mg 0 --n-cpu-moe 15 --no-op-offload -lm none \
  -c 131072 -b 2048 -ub 512 -np 32 --jinja --alias deepseek-v41-flash \
  --host 127.0.0.1 --port 8080 \
- -md /home/lab/models/dsv41/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf \
+ -md models/dsv41/dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf \
  -devd CUDA1 -ngld 99 --spec-draft-n-max 3
 ```
 
@@ -545,10 +547,10 @@ Status: not recommended - 1.7-2.0x slower than the 2.25 set on single stream and
 ### Serve
 
 ```
-CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/src/llama.cpp/build/bin/llama-server -m /home/lab/models/dsv41/UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00001-of-00009.gguf --ple /home/lab/models/dsv41/engram/DeepSeek-V4.1-Flash-1017-engram-Q6_K.gguf_file -ngl 99 -fit off -fa on --n-cpu-moe 30 --no-op-offload -lm none -c 131072 -b 2048 -ub 512 -np 32 --jinja --alias deepseek-v41-flash --host 127.0.0.1 --port 8080
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/src/llama.cpp/build/bin/llama-server -m models/dsv41/UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00001-of-00009.gguf --ple models/dsv41/engram/DeepSeek-V4.1-Flash-1017-engram-Q6_K.gguf_file -ngl 99 -fit off -fa on --n-cpu-moe 30 --no-op-offload -lm none -c 131072 -b 2048 -ub 512 -np 32 --jinja --alias deepseek-v41-flash --host 127.0.0.1 --port 8080
 ```
 
-The UD-Q4_K_XL shards and the Q6_K Engram are not on the NAS; re-acquire them from `unsloth/DeepSeek-V4.1-Flash-1017-GGUF` at revision `dfcee0ec8d6b874c6663eca0fc55d90ab32534c8` to `/home/lab/models/dsv41/UD-Q4_K_XL/` and `/home/lab/models/dsv41/engram/` before serving.
+The UD-Q4_K_XL shards and the Q6_K Engram are not on the NAS; re-acquire them from `unsloth/DeepSeek-V4.1-Flash-1017-GGUF` at revision `dfcee0ec8d6b874c6663eca0fc55d90ab32534c8` to `models/dsv41/UD-Q4_K_XL/` and `models/dsv41/engram/` before serving.
 
 ### Measured
 

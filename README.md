@@ -14,9 +14,35 @@ The measured best setup for serving transformer models on one WSL2 workstation w
 - One GPU experiment runs at a time, gated on CUDA free memory read from `cudaMemGetInfo` in a fresh process; nvidia-smi free memory is untrusted under WSL2 and never gates a run
 - Model weights are archived on the NAS share `/mnt/nas-shared/models/` and served from host RAM or local NVMe, never from the share
 
+## Project structure and approach
+
+The project follows the copier data-science layout. Every Python environment is a uv environment created by a Make target at the project root: `.venv` by `make create_environment`, `.venv-train` by `make train_environment`, `.venv-serve` by `make serve_environment`, `.venv-cpu` by `make cpu_environment` and `.venv-vllm-cpu` by `make vllm_cpu_environment`. The two GPU ML environments are built from the pyproject extras `train` and `serve` by `uv sync`, both resolved from the single `uv.lock`; `requirements/train.txt` and `requirements/serve.txt` hold the exact recorded freezes and are no longer the build input. Model weights are copied from the NAS share into `models/` and never into the home directory. Campaign scripts and checkpoints live under `tmp/workflows/<name>/` and logs under `logs/`.
+
+The `serve` extra pins vllm 0.35.0rc1.dev648+gd27e3d87f from its commit wheel URL, the build the recorded campaign used. The nightly index no longer lists that commit, but the wheel URL still serves it; `requirements/serve.txt` and the recipe keep the recorded dev648 stack.
+
+- `models/` - model weights for serving and training, copied from the NAS share `/mnt/nas-shared/models/`; weights are never kept in the home directory
+- `data/external/` - downloaded and prepared datasets, gitignored apart from `.gitkeep`, fetched by the dataset scripts
+- `.venv` - project environment for the `gpu_inference` package and the dev tools, created by `make create_environment` and installed by `make requirements`
+- `.venv-train` - training stack from the pyproject extra `train` (torch 2.11.0+cu128, basal-engine 3.0.3), created and synced by `make train_environment`; `requirements/train.txt` holds the recorded freeze
+- `.venv-serve` - serving stack from the pyproject extra `serve` (vLLM 0.35.0rc1.dev648, jev-style 0.6.3, decider-ai 1.10.0), created and synced by `make serve_environment`; `requirements/serve.txt` holds the recorded freeze
+- `.venv-cpu` - ONNX Runtime CPU stack (onnxruntime, the ONNX export toolchain, torch CPU, jev-style 0.6.3), created by `make cpu_environment` from `requirements/cpu.in`; `requirements/cpu.txt` holds the recorded freeze
+- `.venv-vllm-cpu` - vLLM built from source with `VLLM_TARGET_DEVICE=cpu`, created by `make vllm_cpu_environment` through `src/scripts/build_vllm_cpu.sh`; `requirements/vllm-cpu.txt` holds the recorded freeze
+- `tmp/workflows/` - workflow scripts, checkpoints and run artifacts, gitignored; no Make target
+- `logs/` - run logs, gitignored, written by the benchmark and workflow runs
+- `docs/` - recipes, experiments and usage documents
+- `reports/` - campaign reports and measured JSON results
+- `src/` - the `gpu_inference` package and the benchmark scripts under `src/scripts/`
+- `tests/` - the pytest suite, run by `make test` in `.venv`
+
 ## Headline results
 
 One row per model, grouped by type. The job, the setup and every measured number are copied from the model's recipe Pick table or the track document, which the Recipe or Source column names.
+
+### Benchmarks and model choice
+
+- [reports/research/model-choices/01-benchmarks-by-model-type-2026-12-11.md](reports/research/model-choices/01-benchmarks-by-model-type-2026-12-11.md) - the dated benchmark table by model type, with the job, winning setup and measured numbers of every model on this rig.
+- [reports/research/model-choices/02-best-model-now-2026-12-11.md](reports/research/model-choices/02-best-model-now-2026-12-11.md) - the dated answer to which model is best now, one row per job with the winning model and its headline number.
+- [docs/quantized-inference-sota.md](docs/quantized-inference-sota.md) - the living cross-model document: the chooser, the rules by regime and the performance tables.
 
 ### Language models and coders
 
@@ -41,12 +67,16 @@ One row per model, grouped by type. The job, the setup and every measured number
 
 ### Decision models
 
-**Promoted** - Jev-Style 2B v4 is the primary decision model: one forward pass returns calibrated probabilities for typed `noul`, `choice` and `score` questions. On the 231 JevBench public items it measures accuracy 0.7489, ECE 0.0799, p50 12.45 ms and 38.27 decisions per second at batch 64 in 8,069 MiB, and the full set also serves on the 24 GB display card at p50 16.5 ms. The fine-tuned jevstyle-sharp is the binary claim-support specialist: held-out test accuracy 0.8561, ECE 0.0443, 15.30 points over its base with no unseen-source drop.
+**Promoted** - Jev-Style 2B v4 is the primary decision model on the 24 GB card: one forward pass returns calibrated probabilities for typed `noul`, `choice` and `score` questions. On the 231 JevBench public items it measures accuracy 0.7489, ECE 0.0799, p50 12.45 ms and 38.27 decisions per second at batch 64 in 8,069 MiB, and the full set also serves on the 24 GB display card at p50 16.5 ms. The fine-tuned jevstyle-sharp is the binary claim-support specialist: held-out test accuracy 0.8561, ECE 0.0443, 15.30 points over its base with no unseen-source drop. decider-sharp is the calibration specialist: held-out test accuracy 0.8540, ECE 0.0036, and a 12.27-point unseen-source drop. basal-3.0-max-FP8 is the accuracy-first general alternative on the 72 or 96 GB card: JevBench accuracy 0.8268 and ECE 0.0521, with the 24 GB fit projected and not measured. The new fine-tuned arm is basal-3.0-mini sharp: held-out test accuracy 0.8366, raw ECE 0.0743, Brier 0.2475, +9.02 points over its base and JevBench 0.7792, and E03-H16 is Confirmed. Label smoothing 0.05 on the basal mini arm is recorded as no measurable difference (E03-H18), and the jevstyle-sharp five-fold CV mean is 0.8541 with SD 0.0058. On the basal quantization, FP8 costs +0.43 points on both sizes (E02-H13 Confirmed), the weight-only GPTQ int4 holds on both (E02-H14 Confirmed), and the real NVFP4 max build loads at 15,237 MiB and fits the 24 GB card by allocation, measured on the 72 GB card.
 
 | Model | Job it wins | Winning setup | Measured here | Recipe |
 |---|---|---|---|---|
 | Jev-Style 2B v4 | Typed decisions (noul, choice, score), general | jev-style 0.6.3, bundled torch runtime, bf16, one PRO 5000 72 GB | JevBench 231: accuracy 0.7489, ECE 0.0799, p50 12.45 ms, 38.27 decisions/s at batch 64, 8,069 MiB; 231/231 at p50 16.5 ms on the 24 GB card | [recipe](docs/recipes/models/jev-style-2b-decision-v4.md) |
 | jevstyle-sharp | Binary claim support (hallucination detection) | Jev-Style 2B v4 fine-tune, jev-style 0.6.3, bf16, one PRO 5000 72 GB | Held-out test 17,969 rows: accuracy 0.8561, ECE 0.0443 (0.0060 fitted), +15.30 points over base, no unseen-source drop; JevBench 0.5281 | [recipe](docs/recipes/models/jev-style-2b-hallucination-finetune.md) |
+| decider-sharp | Binary claim support, best calibration | decider-2b recipe fine-tune, sharp labels, bf16, one PRO 5000 72 GB | Held-out test 17,969 rows: accuracy 0.8540, ECE 0.0036 (0.0052 fitted), JevBench 0.6277; unseen-source drop 12.27 points | [recipe](docs/recipes/models/jev-style-2b-hallucination-finetune.md) |
+| basal-3.0-max-FP8 | Typed decisions (noul, choice, score), accuracy first | basal-engine 3.0.3, llamagraph.fp8, `--llama-graph on --orders 1`, one PRO 5000 72 GB | JevBench 231: accuracy 0.8268, ECE 0.0521, Brier 0.2287, NLL 0.4063, p50 34.6 ms, 10.34 decisions/s at batch 64, 23,039 MiB; 24 GB fit projected, not measured | [experiment](docs/experiments/decision-models-experiments.md#model-choice-2026-12-10) |
+| basal-3.0-mini-FP8 | Typed decisions (noul, choice, score), second 24 GB runner-up | basal-engine 3.0.3, llamagraph.fp8, `--llama-graph on --orders 1 --template-prefix off`, one PRO 5000 72 GB | JevBench 231: accuracy 0.8009, ECE 0.0740, Brier 0.2595, NLL 0.4510, p50 16.9 ms, 20.83 decisions/s at batch 64, 11,923 MiB | [experiment](docs/experiments/decision-models-experiments.md#model-choice-2026-12-10) |
+| basal-3.0-mini sharp | Binary claim support, fine-tuned basal arm | basal-3.0-mini two-way LoRA fine-tune, rank 16, seeded 16,000-row subsample, bf16, one PRO 6000 96 GB | Held-out test 17,969 rows: accuracy 0.8366, raw ECE 0.0743, Brier 0.2475, +9.02 points over its base, JevBench 0.7792; E03-H16 Confirmed | [experiment](docs/experiments/decision-models-experiments.md#e03-h16-basal-finetune-sharp) |
 
 ### Media models
 
@@ -96,7 +126,7 @@ One row per model, grouped by type. The job, the setup and every measured number
 - `docs/recipes/README.md` - the recipe index and the old-id map r0-r15
 - [docs/quantized-inference-sota.md](docs/quantized-inference-sota.md) - the cross-model document: the chooser, the rules by regime, the mechanism and the performance tables
 - `docs/experiments/` - per-model hypothesis documents and the legacy cross-model log
-- `reports/research/` - numbered campaign reports
+- `reports/research/` - numbered campaign reports; `reports/research/model-choices/` - the dated benchmark and best-model-now reports
 - `reports/results/` - measured JSON, one file per config
 - `src/scripts/` - the benchmark harness: `bench_saturation.py`, the `qbench_*.py` workers, `run_matrix.py`, `qbench_openai_stream.py`, `qbench_codegen.py`
 - `logs/` - run logs

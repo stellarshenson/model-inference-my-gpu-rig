@@ -29,7 +29,7 @@
 | Job | PID / PGID | Log | State at brace | Produces |
 |---|---|---|---|---|
 | smoothed mini training, card 1 | 1788199 | tmp/workflows/decision-models/basal-smooth/logs/train-mini-smooth.log | step 350/1807 at 17:33Z, 2.72 examples/s, ETA about 19:56Z | basal-smooth/train-mini-smooth.json, adapters-mini-smooth/ |
-| smoothed mini scoring chain, card 1 | 1952549 | basal-smooth/logs/score-smooth-mini.log | waits for the training EXIT line, then runs run_score_smooth_mini.sh; ETA about 20:50Z | /home/lab/models/basal-3.0-mini-hallu-smooth, predictions, basal-smooth/metrics-smooth-mini.json |
+| smoothed mini scoring chain, card 1 | 1952549 | basal-smooth/logs/score-smooth-mini.log | waits for the training EXIT line, then runs run_score_smooth_mini.sh; ETA about 20:50Z | models/basal-3.0-mini-hallu-smooth, predictions, basal-smooth/metrics-smooth-mini.json |
 | jevstyle CV supervisor, card 2 | 980670 | tmp/workflows/decision-models/cv-jevstyle/logs/train-fold-<k>.log | fold 3 step 360/397 at 17:29Z; fold 4 ETA about 19:10Z | runs/cv/jevstyle-fold-<k> |
 
 Cold-restart commands (only if a job is found dead without its EXIT line):

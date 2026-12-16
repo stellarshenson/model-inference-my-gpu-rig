@@ -86,6 +86,16 @@ Built binaries and environments the experiments depend on
   - test-tags: UNIT
   - log: 2026-12-10T00:44:32Z @cc added
   - log: 2026-12-10T00:50:33Z @cc closed
+- [x] `DEF-TOOL-15-QUIET-GATE` **Quiet check passes beside other CPU-heavy processes** - MEDIUM; stage.sh quiet printed QUIET OK while sha256sum -c ran at 99.9 percent CPU beside O32 levels 16 and 32 and A4_base.py at 102 to 112 percent CPU beside every F1d phase; O32's -4.5 percent against 1017 Setup 23 at 32 requests was measured under that load; tmp/workflows/deepseek-1214-faster/stage.sh
+  - evidence: tmp/workflows/deepseek-1214-close/test_quiet_gate.sh exit 0, TEST PASS (test_quiet_gate.log): with yes at 100.0 percent no QUIET OK, QUIET WARN pid 1065888 cpu 100.0 percent: yes; without it QUIET OK; bash -n exit 0; changed stage.sh, added test_quiet_gate.sh
+  - related: ACC-DSV-96-ONECARD-SPEED - the single-stream arm O5 ran before the sha256sum started; its 117.40 is not affected
+  - repro: start sha256sum -c on a large file, then run stage.sh quiet: it prints QUIET OK
+  - test-tags: MANUAL
+  - root-cause: 2026-12-16T01:12:01Z @kj the quiet branch waits only on pgrep -f jev_block_scorer and reads no host CPU load or other process; the main workflow's verifier ran while the faster workflow's arms ran; tmp/workflows/deepseek-1214-close/stage.sh keeps the same check
+  - log: 2026-12-16T01:12:01Z @kj added
+  - log: 2026-12-16T01:12:06Z @kj verdicts unchanged per tmp/workflows/deepseek-1214-faster/verify.json check 3; no fix: the close stage's stage.sh keeps the same quiet check
+  - log: 2026-12-16T01:28:12Z @kj closed: closed: fix tested
+  - log: 2026-12-16T01:28:18Z @kj fixed: tmp/workflows/deepseek-1214-close/stage.sh quiet also waits while a process outside the arm's server, driver and client uses over 50 percent of a core in a 1 s top sample; at its limit prints QUIET WARN with pid, CPU percent and command; faster and main stage.sh unchanged, records of finished runs
 
 ## Runtime environment `ENV`
 

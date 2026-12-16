@@ -11,10 +11,10 @@ GLM-5.3-Flash is a 321,323,031,390-parameter mixture-of-experts model (16.7-18B 
 ## Model
 
 - **Base model** - `zai-org/GLM-5.3-Flash` (MIT; weights unchanged since 2026-08-26); 321,323,031,390 parameters, 16.7-18B active per token, 45 decoder layers plus one MTP layer, 288 routed experts with 8 per token, 154,880-token vocabulary, 1,048,576-token context; text and vision. The official FP8 checkpoint is 305.78 GiB of tensor payload and the BF16 checkpoint 598.51 GiB, so neither fits the 164.37 GiB free pair.
-- **EXL3 3.05 bpw** - `turboderp/GLM-5.3-Flash-exl3`, branch `3.05bpw`, revision `332ab457b709b7ba30dd9a448be5de03b80a7ac9` (2026-08-28); 29 files, 125,263,712,791 B (116.66 GiB), with the MTP block in `mtp.safetensors` (2,862,645,889 B) and the vision tower included; archived at `/mnt/nas-shared/models/turboderp--GLM-5.3-Flash-exl3` with sidecar `turboderp--GLM-5.3-Flash-exl3.md`, all 29 files verified by size and head-and-tail sha256 against the source; the local `/home/lab/models/GLM-5.3-Flash-exl3` copy was deleted on 2026-12-09
-- **EXL3 2.05 bpw** - same repository, branch `2.05bpw`, revision `51058cd551c7e570d87bd32a4adee720edce2349` (2026-08-28); 24 files, 85,233,484,348 B (79.38 GiB); the MTP head is embedded in the shards (3,508 tensors at layer 45, `mtp_bits` 2), not a separate file; the local `/home/lab/models/GLM-5.3-Flash-exl3-2.05` copy was deleted on 2026-12-09 and is not archived; re-download branch `2.05bpw` at that revision when needed
-- **Maya-L IQ3_S GGUF** - `peasantsmith/GLM-5.3-Flash-Maya-GGUF`, revision `6f6c6a8394c32f556c09bea0a06dce0b76a3dc37` (2026-11-19); four GGUF shards, 156,319,213,408 B (145.58 GiB); archived at `/mnt/nas-shared/models/peasantsmith--GLM-5.3-Flash-Maya-GGUF` with sidecar `peasantsmith--GLM-5.3-Flash-Maya-GGUF.md`; the local `/home/lab/models/GLM-5.3-Flash-Maya-L/Maya-L` copy was deleted on 2026-12-09
-- **DFlash2 drafter** - `peasantsmith/GLM-5.3-Flash-Maya-GGUF`, `DFlash2/GLM-5.3-Flash-DFlash2-Q4_K_M.gguf`, 687,590,912 B, sha256 `49df9b924458bf5c337aaceeead887f74b46c51c64acb74b11a54a2f0dbeb487`; archived in `/mnt/nas-shared/models/peasantsmith--GLM-5.3-Flash-Maya-GGUF/DFlash2/` with its entry in the same sidecar; the local `/home/lab/models/GLM-5.3-Flash-Maya-L/DFlash2` copy was deleted on 2026-12-09
+- **EXL3 3.05 bpw** - `turboderp/GLM-5.3-Flash-exl3`, branch `3.05bpw`, revision `332ab457b709b7ba30dd9a448be5de03b80a7ac9` (2026-08-28); 29 files, 125,263,712,791 B (116.66 GiB), with the MTP block in `mtp.safetensors` (2,862,645,889 B) and the vision tower included; archived at `/mnt/nas-shared/models/turboderp--GLM-5.3-Flash-exl3` with sidecar `turboderp--GLM-5.3-Flash-exl3.md`, all 29 files verified by size and head-and-tail sha256 against the source; the local `models/GLM-5.3-Flash-exl3` copy was deleted on 2026-12-09
+- **EXL3 2.05 bpw** - same repository, branch `2.05bpw`, revision `51058cd551c7e570d87bd32a4adee720edce2349` (2026-08-28); 24 files, 85,233,484,348 B (79.38 GiB); the MTP head is embedded in the shards (3,508 tensors at layer 45, `mtp_bits` 2), not a separate file; the local `models/GLM-5.3-Flash-exl3-2.05` copy was deleted on 2026-12-09 and is not archived; re-download branch `2.05bpw` at that revision when needed
+- **Maya-L IQ3_S GGUF** - `peasantsmith/GLM-5.3-Flash-Maya-GGUF`, revision `6f6c6a8394c32f556c09bea0a06dce0b76a3dc37` (2026-11-19); four GGUF shards, 156,319,213,408 B (145.58 GiB); archived at `/mnt/nas-shared/models/peasantsmith--GLM-5.3-Flash-Maya-GGUF` with sidecar `peasantsmith--GLM-5.3-Flash-Maya-GGUF.md`; the local `models/GLM-5.3-Flash-Maya-L/Maya-L` copy was deleted on 2026-12-09
+- **DFlash2 drafter** - `peasantsmith/GLM-5.3-Flash-Maya-GGUF`, `DFlash2/GLM-5.3-Flash-DFlash2-Q4_K_M.gguf`, 687,590,912 B, sha256 `49df9b924458bf5c337aaceeead887f74b46c51c64acb74b11a54a2f0dbeb487`; archived in `/mnt/nas-shared/models/peasantsmith--GLM-5.3-Flash-Maya-GGUF/DFlash2/` with its entry in the same sidecar; the local `models/GLM-5.3-Flash-Maya-L/DFlash2` copy was deleted on 2026-12-09
 - **License** - MIT for the base model and for all three repositories
 - **Published quality** - external context, not measured here. Z.ai's vendor table (own harnesses, read 2026-10-16): Terminal-Bench 2.1 84.3, DeepSWE v1.1 63.4, NL2Repo 56.3, Toolathlon Verified 78.4, AutomationBench v1.0.6 48.8, Agents' Last Exam 26.3, HLE with tools 55.3; base-model MMLU 88.1. Against DeepSeek V4.1 Flash on the same external harness: Artificial Analysis Intelligence Index v4.3.2 gives GLM 42 against DeepSeek 39, and the Vals Index gives 44.58% against 51.32%; the two families are split across harnesses and the numbers are context, never this rig's state of the art
 
@@ -43,7 +43,7 @@ logging:
   log_live_status: false
 
 model:
-  model_dir: /home/lab/models
+  model_dir: models/
   model_name: GLM-5.3-Flash-exl3
   backend: exllamav3
   max_seq_len: 32768
@@ -218,7 +218,7 @@ Project Maya v1.1.14 at source commit `e05fe731a988162aca8cd2198b6db7f492079b9f`
 
 ```sh
 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1,2 build/strata --serve \
-  --glm-pack /home/lab/models/GLM-5.3-Flash-Maya-L/Maya-L/pack \
+  --glm-pack models/GLM-5.3-Flash-Maya-L/Maya-L/pack \
   --max-context 262144 --expert-cache auto --prefill auto --kv-streaming on \
   --vram-reserve-mib 9800 --vram-reserve-later-mib 7400 \
   --expert-profile data/expert-profile-glm.bin --layer-split auto
@@ -256,11 +256,11 @@ Setup 4 plus the acquired drafter, which turns MTP off:
 
 ```sh
 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1,2 build/strata --serve \
-  --glm-pack /home/lab/models/GLM-5.3-Flash-Maya-L/Maya-L/pack \
+  --glm-pack models/GLM-5.3-Flash-Maya-L/Maya-L/pack \
   --max-context 262144 --expert-cache auto --prefill auto --kv-streaming on \
   --vram-reserve-mib 9800 --vram-reserve-later-mib 7400 \
   --expert-profile data/expert-profile-glm.bin \
-  --dflash /home/lab/models/GLM-5.3-Flash-Maya-L/DFlash2/GLM-5.3-Flash-DFlash2-Q4_K_M.gguf \
+  --dflash models/GLM-5.3-Flash-Maya-L/DFlash2/GLM-5.3-Flash-DFlash2-Q4_K_M.gguf \
   --layer-split auto
 ```
 

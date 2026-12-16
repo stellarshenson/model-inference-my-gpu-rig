@@ -23,6 +23,7 @@ dependencies = [
     "python-dotenv",
 ]
 
+# ML extras: train is the basal engine stack, serve is the vLLM serving stack
 [project.optional-dependencies]
 dev = [
     "build",
@@ -33,6 +34,25 @@ dev = [
     "pytest",
     "pytest-cov",
     "ruff",
+]
+# built by make train_environment
+train = [
+    "torch==2.11.0+cu128",
+    "basal-engine==3.0.3",
+    "peft==0.22.0",
+    "torchao==0.18.0",
+    "accelerate==1.16.0",
+    "transformers==5.17.0",
+    "safetensors==0.8.0",
+]
+# built by make serve_environment
+serve = [
+    "vllm==0.35.0rc1.dev648+gd27e3d87f",
+    "jev-style==0.6.3",
+    "decider-ai==1.10.0",
+    "torchao==0.18.0",
+    "autoawq==0.2.9",
+    "bitsandbytes==0.50.2",
 ]
 
 [tool.setuptools]
@@ -54,3 +74,19 @@ extend-select = ["I"]
 [tool.ruff.lint.isort]
 known-first-party = ["gpu_inference"]
 force-sort-within-sections = true
+
+# CUDA 12.8 torch wheels, used only by the train extra through [tool.uv.sources]
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+# basal: v3.0.3 tag tarball; vllm: dev648 commit wheel, as the nightly index lists only the newest commit
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128", extra = "train" }]
+basal-engine = { url = "https://github.com/rkinas/basal/archive/refs/tags/v3.0.3.tar.gz", extra = "train" }
+vllm = { url = "https://wheels.vllm.ai/d27e3d87f9d1331c42ad5a35cd764d1564b1f0b3/vllm-0.35.0rc1.dev648%2Bgd27e3d87f-cp38-abi3-manylinux_2_28_x86_64.whl", extra = "serve" }
+
+# the two extras pin different torch builds, so a uv conflict splits them into separate resolution forks
+[tool.uv]
+conflicts = [[{ extra = "train" }, { extra = "serve" }]]

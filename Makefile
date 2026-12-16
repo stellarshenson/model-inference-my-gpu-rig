@@ -34,6 +34,10 @@ NO_STYLE = \033[0m
 ENV_NAME = gpu-inference
 # uv configuration
 VENV_PATH = $(PROJECT_DIR)/.venv
+TRAIN_VENV_PATH = $(PROJECT_DIR)/.venv-train
+SERVE_VENV_PATH = $(PROJECT_DIR)/.venv-serve
+CPU_VENV_PATH = $(PROJECT_DIR)/.venv-cpu
+VLLM_CPU_VENV_PATH = $(PROJECT_DIR)/.venv-vllm-cpu
 UV_OPTS =
 
 #################################################################################
@@ -137,6 +141,33 @@ create_environment: preflight
 		fi; \
 	fi
 
+## Create the training environment
+train_environment: preflight
+	@echo "$(MSG_PREFIX) creating training environment at $(HIGHLIGHT_STYLE).venv-train$(NO_STYLE)"
+	@echo "$(MSG_PREFIX) syncing training requirements"
+	UV_PROJECT_ENVIRONMENT=$(TRAIN_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra train
+
+## Create the serving environment
+serve_environment: preflight
+	@echo "$(MSG_PREFIX) creating serving environment at $(HIGHLIGHT_STYLE).venv-serve$(NO_STYLE)"
+	@echo "$(MSG_PREFIX) syncing serving requirements"
+	UV_PROJECT_ENVIRONMENT=$(SERVE_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra serve --inexact
+	uv $(UV_OPTS) pip install --python $(SERVE_VENV_PATH)/bin/python --no-deps gptqmodel==7.14.0
+	uv $(UV_OPTS) pip install --python $(SERVE_VENV_PATH)/bin/python --no-deps defuser==0.0.35 device-smi==0.5.7 logbar==0.4.16 pypcre==0.6.6 tokenicer==0.0.30 cython==3.3.2 threadpoolctl==3.8.0 diskcache==5.6.3
+	uv $(UV_OPTS) pip install --python $(SERVE_VENV_PATH)/bin/python --no-deps cmake==4.5.1 scikit-build-core==1.1.2 pathspec==1.1.1 pyproject-metadata==0.12.1
+	PATH=$(SERVE_VENV_PATH)/bin:$$PATH uv $(UV_OPTS) pip install --python $(SERVE_VENV_PATH)/bin/python --no-deps --no-build-isolation llama-cpp-python==0.3.38
+
+## Create the ONNX Runtime CPU environment (input: requirements/cpu.in)
+cpu_environment: preflight
+	@echo "$(MSG_PREFIX) creating CPU runtime environment at $(HIGHLIGHT_STYLE).venv-cpu$(NO_STYLE)"
+	uv $(UV_OPTS) venv -q --allow-existing --python $(PYTHON_VERSION) $(CPU_VENV_PATH)
+	UV_INDEX_STRATEGY=unsafe-best-match uv $(UV_OPTS) pip install --python $(CPU_VENV_PATH)/bin/python -r requirements/cpu.in
+
+## Create the vLLM CPU environment, vLLM built from source with VLLM_TARGET_DEVICE=cpu (input: src/scripts/build_vllm_cpu.sh)
+vllm_cpu_environment: preflight
+	@echo "$(MSG_PREFIX) creating vLLM CPU environment at $(HIGHLIGHT_STYLE).venv-vllm-cpu$(NO_STYLE)"
+	VENV=$(VLLM_CPU_VENV_PATH) PYTHON_VERSION=$(PYTHON_VERSION) bash src/scripts/build_vllm_cpu.sh
+
 ## Remove previously created environment
 remove_environment:
 	@echo "$(MSG_PREFIX) removing uv virtual environment at $(HIGHLIGHT_STYLE).venv$(NO_STYLE)"
@@ -211,6 +242,51 @@ bench_agent:
 	@mkdir -p reports/results/codegen
 	tmp/agent-bench/.venv-mh/bin/python src/scripts/qbench_agent.py --url $(BENCH_URL) --model $(BENCH_MODEL) \
 		--label $(BENCH_LABEL) --out reports/results/codegen/agent-$(BENCH_LABEL).json
+
+GRAVITON_TF_DIR = $(PROJECT_DIR)/configs/terraform/graviton-bench
+INSTANCE_TYPE ?= t4g.medium
+INGRESS_CIDR ?= $(shell curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')/32
+# self-termination deadline: kept from the state while the instance exists, else apply start + 70 min
+GRAVITON_EXPIRY = $$(terraform -chdir=$(GRAVITON_TF_DIR) output -raw expiry 2>/dev/null | grep -xE '[0-9-]{10}T[0-9:]{8}Z' || date -u -d '+70 min' +%Y-%m-%dT%H:%M:%SZ)
+
+## Apply the graviton-bench AWS Graviton instance in DeLaval dev (INSTANCE_TYPE, INGRESS_CIDR)
+graviton_bench_up:
+	@echo "$(MSG_PREFIX) graviton-bench apply: $(HIGHLIGHT_STYLE)$(INSTANCE_TYPE)$(NO_STYLE)"
+	@test -d $(GRAVITON_TF_DIR)/.terraform || terraform -chdir=$(GRAVITON_TF_DIR) init -input=false
+	terraform -chdir=$(GRAVITON_TF_DIR) apply -auto-approve -input=false \
+		-var "instance_type=$(INSTANCE_TYPE)" -var "ingress_cidr=$(INGRESS_CIDR)" -var "expiry=$(GRAVITON_EXPIRY)"
+
+# destroy does not use the ingress value; a fixed one keeps teardown independent of checkip
+## Destroy every graviton-bench AWS resource
+graviton_bench_down:
+	@echo "$(MSG_PREFIX) graviton-bench destroy"
+	@test -d $(GRAVITON_TF_DIR)/.terraform || terraform -chdir=$(GRAVITON_TF_DIR) init -input=false
+	terraform -chdir=$(GRAVITON_TF_DIR) destroy -auto-approve -input=false \
+		-var "ingress_cidr=127.0.0.1/32" -var "expiry=$(GRAVITON_EXPIRY)"
+
+GRAVITON_LAMBDA_TF_DIR = $(PROJECT_DIR)/configs/terraform/graviton-lambda
+GRAVITON_LAMBDA_REGION ?= eu-west-1
+GRAVITON_LAMBDA_PROFILE ?= delaval-dev-saml
+IMAGE_URI ?=
+MEMORY_SIZE ?= 3538
+CREATE_FUNCTION ?= $(if $(IMAGE_URI),true,false)
+# expiry tag: kept from the state while resources exist, else apply start + 180 min
+GRAVITON_LAMBDA_EXPIRY = $$(terraform -chdir=$(GRAVITON_LAMBDA_TF_DIR) output -raw expiry 2>/dev/null | grep -xE '[0-9-]{10}T[0-9:]{8}Z' || date -u -d '+180 min' +%Y-%m-%dT%H:%M:%SZ)
+
+## Apply the graviton-bench AWS Lambda arm64 function in the account of GRAVITON_LAMBDA_PROFILE (IMAGE_URI, MEMORY_SIZE; no IMAGE_URI: ECR repository only)
+graviton_lambda_up:
+	@echo "$(MSG_PREFIX) graviton-lambda apply: create_function=$(HIGHLIGHT_STYLE)$(CREATE_FUNCTION)$(NO_STYLE) memory=$(MEMORY_SIZE) region=$(GRAVITON_LAMBDA_REGION) profile=$(GRAVITON_LAMBDA_PROFILE)"
+	@test -d $(GRAVITON_LAMBDA_TF_DIR)/.terraform || terraform -chdir=$(GRAVITON_LAMBDA_TF_DIR) init -input=false
+	terraform -chdir=$(GRAVITON_LAMBDA_TF_DIR) apply -auto-approve -input=false -var "create_function=$(CREATE_FUNCTION)" \
+		-var "image_uri=$(IMAGE_URI)" -var "memory_size=$(MEMORY_SIZE)" -var "expiry=$(GRAVITON_LAMBDA_EXPIRY)" \
+		-var "region=$(GRAVITON_LAMBDA_REGION)" -var "profile=$(GRAVITON_LAMBDA_PROFILE)"
+
+## Destroy every graviton-bench AWS Lambda resource (function, role, log group, ECR repository with its images)
+graviton_lambda_down:
+	@echo "$(MSG_PREFIX) graviton-lambda destroy: region=$(GRAVITON_LAMBDA_REGION) profile=$(GRAVITON_LAMBDA_PROFILE)"
+	@test -d $(GRAVITON_LAMBDA_TF_DIR)/.terraform || terraform -chdir=$(GRAVITON_LAMBDA_TF_DIR) init -input=false
+	terraform -chdir=$(GRAVITON_LAMBDA_TF_DIR) destroy -auto-approve -input=false -var "expiry=$(GRAVITON_LAMBDA_EXPIRY)" \
+		-var "region=$(GRAVITON_LAMBDA_REGION)" -var "profile=$(GRAVITON_LAMBDA_PROFILE)"
 
 #################################################################################
 # Self Documenting Commands                                                     #
