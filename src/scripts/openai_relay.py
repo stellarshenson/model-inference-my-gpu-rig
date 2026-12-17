@@ -8,7 +8,7 @@ the reply back unchanged. It adds two things on the host side:
 Clients must send 'Authorization: Bearer <value of --token-env>'; the relay listens on the shared workstation
 network, so without this check any host on it could spend the upstream key.
 One log line per request carries the sampling fields and the status only, never message content or a key.
-Usage: DEEPSEEK_AUTH_TOKEN=... RELAY_TOKEN=... python3 openai_relay.py --listen 172.24.0.7:8091 \
+Usage: DEEPSEEK_AUTH_TOKEN=... RELAY_TOKEN=... python3 openai_relay.py --listen <host-address>:8091 \
   --upstream https://api.deepseek.com --key-env DEEPSEEK_AUTH_TOKEN --token-env RELAY_TOKEN --temperature 0
 """
 import argparse, http.client, json, os, sys, time, urllib.parse

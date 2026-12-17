@@ -11,7 +11,7 @@ Every recipe opens with the frontmatter block shown in its template: `name` is t
 
 ## Model recipe - use for every file in `models/`
 
-One file per model, named after the model slug. It holds the model's best measured setup per workload and every other setup measured here, each with its numbers and a status.
+One file per model, named after the model slug. The recipe is the state of the art for that model on this rig, per model and not a global ranking: it holds that model's best measured setup per workload and every other setup measured here, each with its numbers and a status.
 
 ```markdown
 ---
@@ -27,6 +27,8 @@ description: "Use when <the workloads and asks this recipe answers, the model's 
 
 | Workload | Setup | Measured here | Target or bar | Section |
 |---|---|---|---|---|
+| One user | <setup> | <tok/s mean at 512 tokens> | <bar> | <n> |
+| Many users / peak | <setup> | peak aggregate <tok/s> at level <n>, half-rate point level <n> | <bar> | <n> |
 
 ## Model
 
@@ -44,7 +46,7 @@ Status: winner for <workload> | recorded | not recommended - <reason>
 
 ### Measured
 
-<date, table, source report or CSV, hypothesis id>
+<date, table, source report or CSV, hypothesis id>. Every speed row carries the 512-token saturation ladder (levels 1, 2, 4, 8, 16, 32, three rounds, temperature 0, 0 failed) with the peak aggregate mean, the level where it occurs and the half-rate point. A setup without the ladder has an incomplete speed measurement. Every speed measurement runs at the model's maximum supported context that loads (for Qwen 4 35B-A3B and DeepSeek V4.1 Flash, 1,048,576 tokens, the trained model maximum), never a smaller setup default such as 32,768: the load ladder tries 1,048,576 first, then the engine's memory tunings at the same context (for vLLM: --max-num-seqs, KV dtype, CUDA-graph bounds, --enforce-eager, --cpu-offload-gb), then the fallback contexts 786,432 (768k), 655,360 (640k), 524,288, 262,144 and 131,072 in order, with 768k and 640k accepted fallback targets, recording every attempt (context, tuning flags, outcome, exact error) so what works and what fails is visible, runs the full 512-token saturation ladder and the rest of the suite at the largest working context, and records the context with every reading; a lower context than 1,048,576 is a fallback result, not the maximum-context result.
 
 ### Traps
 

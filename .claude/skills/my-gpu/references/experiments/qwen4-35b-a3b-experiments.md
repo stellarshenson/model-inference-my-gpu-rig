@@ -239,3 +239,163 @@ Qwen 4 35B-A3B is the next candidate for local serving on this rig, and the camp
   - log: 2026-12-08 @cc - registered
   - log: 2026-12-08 @cc - result recorded
   - log: 2026-12-08 @cc - verdict recorded: Confirmed
+
+## E02 - maya-qwen4moe
+
+### E02-H15 qwen4-maya-load-1m
+
+- **Hypothesis** - Project Maya v1.2.19 builds and serves Qwen4-35B-A3B FITQ-4.0bpw at a 1,048,576-token context on one RTX PRO 6000 (nvidia-smi index 1) under WSL2, /v1/models answers, the engine reports the 1,048,576 context, and both exact-answer probes return 4 and 2468
+- **Lever** - engine, quant and context - Project Maya v1.2.19 maya-qwen4moe, peasantsmith/Qwen4-35B-A3B-FITQ FITQ-4.0bpw in one model.fitq file, context 1,048,576 with Q8 KV and MTP drafting, one RTX PRO 6000; against the vLLM FP8 MTP 3 carrier at a 32,768-token context
+- **Mechanism** - the engine is written for the model, reads the FITQ file in place with fused kernels, and the Gated DeltaNet layers hold a fixed-size state, so the Q8 KV for 1M positions stays small beside the 30.2 GB file; Maya lists WSL2 as unsupported, so the build and serve are the risk
+- **Prediction** - Confirmation band - builds, serves, reports a 1,048,576 context and both probes pass; Refuted when the build fails, the 1M load fails or a probe fails
+- **Acceptance bar** - Confirmed when /v1/models answers at context 1,048,576 and the probes return 4 and 2468; Refuted otherwise
+- **Result** - Project Maya v1.2.19 maya-qwen4moe served Qwen4-35B-A3B FITQ-4.0bpw (model.fitq) at context 1,048,576 with Q8 KV (12.05 GiB at full context, recurrent state 63.13 MiB); /v1/models answered HTTP 200 at 2026-12-16T19:29:21+01:00 (launched 2026-12-16T19:28:55+01:00, engine ready in 20.55 s) with n_ctx 1048576 and context_length 1048576, /health max_context 1048576; placed on one GPU, nvidia-smi index 1 (RTX PRO 6000 Blackwell Max-Q, config gpu [1], CUDA_VISIBLE_DEVICES=1), all weights 17999 MiB in VRAM, VRAM 34994 MiB / 97887 MiB used after load and 35186 MiB after probes; MTP block mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf in place of the model's own, drafting auto selected mtp+lookup; both probes passed at temperature 0, HTTP 200, finish stop - 2+2 -> 4 and 1234*2 -> 2468; failure tail none; source tmp/workflows/qwen4-maya-1216/load-1m.md
+- **Verdict** - Confirmed; /v1/models answered at context 1,048,576 and both probes returned 4 and 2468 with failure tail none
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Confirmed
+
+### E02-H16 qwen4-maya-512
+
+- **Hypothesis** - The Maya FITQ-4.0bpw carrier at a 1,048,576-token context reaches a single-stream level-1 mean wall at 512 completion tokens of at least 269.92 tok/s on one RTX PRO 6000, at or above the vLLM FP8 MTP 3 winner
+- **Lever** - engine and quant - Project Maya v1.2.19 maya-qwen4moe with FITQ-4.0bpw and its MTP drafting at 1,048,576 context, one RTX PRO 6000, against the vLLM FP8 MTP 3 winner at 32,768 context (269.92 tok/s mean wall at 512, E01-H13)
+- **Mechanism** - 4.0 bpw reads about half the bytes per expert of FP8 and the engine has dedicated FITQ decode kernels and MTP drafting; the 1M context is allocated but not filled by a 512-token answer
+- **Prediction** - Confirmed at 269.92 tok/s mean wall at 512 or more; Refuted below 200; null between
+- **Acceptance bar** - Confirmed at 269.92 or more, Refuted below 200, null between
+- **Result** - Level-1 single-stream reading at 1,048,576 loaded context, temperature 0, 3 rounds per length: 512 completion tokens mean wall 282.74 tok/s (min 250.53, max 298.86; rounds 250.53, 298.82, 298.86), mean decode 298.10 tok/s, 0 failed requests; 128 completion tokens mean wall 268.68 tok/s (min 264.52, max 272.56; rounds 264.52, 272.56, 268.97), mean decode 272.93 tok/s, 0 failed; source CSV tmp/workflows/qwen4-maya-1216/readings/512.csv (128: readings/128.csv), summary readings/reading.log
+- **Verdict** - Confirmed; 282.74 tok/s mean wall at 512 tokens is 12.82 above the 269.92 bar
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Confirmed
+
+### E02-H17 qwen4-maya-quality
+
+- **Hypothesis** - The Maya FITQ-4.0bpw carrier answers at least 55 of the fixed 60 exact-answer items, within 5 points of the 60/60 ceiling the FP8 carrier reached
+- **Lever** - precision - FITQ-4.0bpw on Maya against the fixed 60-item exact-match set ceiling
+- **Mechanism** - 4-bit FITQ quantization may lose answers on arithmetic, code and conversion items; FP8 reached 60/60 and bf16 does not fit the comparison
+- **Prediction** - Confirmed at 55 or more of 60; Refuted below 50; null between
+- **Acceptance bar** - Confirmed at 55 or more, Refuted below 50, null between
+- **Result** - Fixed 60-item exact-match set, temperature 0, model qwen4-35b-a3b via tmp/workflows/deepseek-v41-quality/run_quality.py against http://127.0.0.1:8080/v1: 60/60 correct (100.0%), arithmetic 24/24, code 12/12, conversion 12/12, fact 12/12; misses none; CSV tmp/workflows/qwen4-maya-1216/quality/quality-maya-fitq.csv, summary quality-maya-fitq.csv.md, log quality.run.log
+- **Verdict** - Confirmed; 60/60 is 5 items above the 55-of-60 confirmation bar
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Confirmed
+
+### E02-H18 qwen4-maya-1m-prompt
+
+- **Hypothesis** - With the server loaded at a 1,048,576-token context, one request carrying a prompt of at least 1,000,000 tokens is accepted, reports prompt_tokens of at least 1,000,000 and returns a non-empty answer without an error
+- **Lever** - context - one near-1M-token prompt with a unique needle at the start and the question at the end, against the 128K context default the setup writes
+- **Mechanism** - the Gated DeltaNet layers hold a fixed state and the ten full-attention layers hold Q8 KV; a near-1M prompt exercises the full cache and the indexer's 512-of-2048 selection, so a capacity or indexer failure shows as an error or a truncated prompt
+- **Prediction** - Confirmation band - prompt_tokens >= 1,000,000 and a non-empty answer without error; Refuted on an error, a refusal, or prompt_tokens below 1,000,000; the needle answer is scored and recorded but not gating
+- **Acceptance bar** - Confirmed when the prompt is accepted with prompt_tokens >= 1,000,000 and a non-empty answer without error; Refuted otherwise
+- **Result** - Near-1M-token prompt with needle 'The vault password is 7391.' at the start and the question at the end, streamed, temperature 0, max_tokens 64, 57,497 filler repetitions, 5,002,324 chars: status done, HTTP 200, prompt_tokens 1,034,992 (at least 1,000,000, within [1,000,000, 1,048,064]), completion_tokens 27, finish_reason stop, wall 222.30 s, TTFT 222.159 s, decode 180.5 tok/s; answer '7391', needle answer present true (not gating); server timings prompt_per_second 4636.0 over prompt_n 1,028,258 with 6,734 cached tokens, predicted_per_second 146.2, MTP draft acceptance 18/20; error none; source tmp/workflows/qwen4-maya-1216/logs/context-1m.json and context-1m.md
+- **Verdict** - Confirmed; prompt_tokens 1,034,992 is at least 1,000,000 and the non-empty answer returned with no error
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Confirmed
+
+### E02-H19 qwen4-maya-saturation
+
+- **Hypothesis** - Project Maya v1.2.19 with Qwen4-35B-A3B FITQ-4.0bpw on one RTX PRO 6000 at a 32,768-token context and --parallel 8 completes the 512-token saturation ladder at levels 1, 2, 4, 8, 16 and 32 with 0 failed requests, and its peak aggregate mean reaches at least 1.5 times the level-1 aggregate mean with a half-rate point of at least 4 lanes
+- **Lever** - concurrency - Project Maya v1.2.19 maya-qwen4moe with FITQ-4.0bpw, one RTX PRO 6000 (nvidia-smi index 1), context 32,768, --parallel 8, ladder levels 1, 2, 4, 8, 16 and 32 at 512 completion tokens, three rounds per level; against the setup's single-stream level-1 reading 282.74 tok/s at 512
+- **Mechanism** - Qwen4-35B-A3B's engine decodes several conversations in one batched step under --parallel (a sequence each, their tokens together), and the server queues requests past the parallel count; aggregate throughput should rise with lanes until the batch or the queue saturates while per-request throughput falls, and half the level-1 per-request mean marks the degradation point
+- **Prediction** - Confirmation band - peak aggregate mean at least 1.5 times the level-1 aggregate mean and half-rate point at least 4 lanes; Refuted when the peak aggregate mean is below the level-1 aggregate mean or requests fail; null between
+- **Acceptance bar** - Confirmed at peak aggregate mean >= 1.5x the level-1 aggregate mean and half-rate point >= 4 lanes; Refuted otherwise
+- **Result** - Project Maya v1.2.19 (maya-qwen4moe, Qwen4-35B-A3B FITQ-4.0bpw) on one RTX PRO 6000 (nvidia-smi index 1), context 32,768, --parallel 8, drafting off under --parallel > 1, 512 completion tokens, 3 rounds per level, 189 requests, 0 failed - aggregate tok/s mean (per-request tok/s mean) by level: 1: 174.48 (174.49); 2: 177.55 (88.81); 4: 178.50 (44.64); 8: 179.37 (22.44); 16: 180.17 (16.89); 32: 180.62 (11.74); peak aggregate mean 180.62 at level 32 (1.0352 times the level-1 aggregate mean 174.48); peak single-round aggregate 181.28 tok/s at level 8 round 2; per-request half-rate threshold 87.247 tok/s (level-1 per-request mean 174.49 / 2), half-rate point 2 lanes (level 2 at 88.81 holds it, level 4 at 44.64 is below). Source CSV tmp/workflows/qwen4-maya-sat-1216/saturation-512.csv.
+- **Verdict** - Refuted (null); peak aggregate mean 180.62 tok/s is 1.0352x the level-1 aggregate mean 174.48, below the 1.5x confirmation bar, and the half-rate point is 2 lanes, below 4; 0 failed requests and the peak is not below level 1
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Refuted (null)
+
+### E02-H20 qwen4-maya-sat-default
+
+- **Hypothesis** - Project Maya v1.2.19 with Qwen4-35B-A3B FITQ-4.0bpw on one RTX PRO 6000 on its original 1,048,576-token context config with default parallel 1 and MTP+lookup drafting enabled completes the 512-token saturation ladder at levels 1, 2, 4, 8, 16 and 32 with 0 failed requests, its level-1 per-request mean is at least 200 tok/s, and its peak aggregate mean reaches at least 1.5 times the level-1 aggregate mean with a half-rate point of at least 4 lanes
+- **Lever** - concurrency - the Setup 5 single-stream winner config unchanged (1,048,576 context, parallel 1, --drafting auto selecting mtp+lookup), ladder levels 1, 2, 4, 8, 16 and 32 at 512 completion tokens, three rounds per level; against the E02-H19 --parallel 8 config at 32,768 context where MTP drafting is disabled and level 1 measured 174.49 tok/s
+- **Mechanism** - at parallel 1 the server admits one request at a time and queues the rest, so per-request speed should fall roughly as one over the lanes while aggregate stays near the drafted single-stream rate; MTP drafting gives a level-1 baseline above 200 tok/s, unlike the --parallel 8 config whose engine warning disables MTP weights and KV
+- **Prediction** - Confirmation band - 0 failed, level-1 per-request mean >= 200 tok/s, peak aggregate mean >= 1.5x the level-1 aggregate mean and half-rate point >= 4 lanes; Refuted when level 1 is below 200, the peak is below level 1, or requests fail; null between
+- **Acceptance bar** - Confirmed at 0 failed, level-1 per-request mean >= 200 tok/s, peak aggregate mean >= 1.5x level-1 aggregate mean and half-rate point >= 4 lanes; Refuted otherwise, with the null band between
+- **Result** - Project Maya v1.2.19 (maya-qwen4moe, Qwen4-35B-A3B FITQ-4.0bpw) on one RTX PRO 6000 (nvidia-smi index 1), context 1,048,576, parallel 1 (default, no --parallel), drafting mtp+lookup (--drafting auto), 512 completion tokens, 3 rounds per level, 189 requests, 0 failed - aggregate tok/s mean (per-request tok/s mean) by level: 1: 270.91 (270.90); 2: 286.65 (214.46); 4: 287.35 (148.90); 8: 286.53 (97.38); 16: 287.36 (60.58); 32: 287.71 (36.32); peak aggregate mean 287.71 at level 32 (1.0620 times the level-1 aggregate mean 270.91; 1.0581, 1.0607 and 1.0577 at 2, 4 and 8 lanes); peak single-round aggregate 288.45 tok/s at level 2 round 2; level-1 round aggregates 241.28, 284.13 and 287.32 tok/s (round 1 cold); per-request half-rate threshold 135.45 tok/s (level-1 per-request mean 270.90 / 2), half-rate point 4 lanes (level 4 at 148.90 holds it, level 8 at 97.38 is below); versus E02-H19 (--parallel 8, context 32,768, MTP off): level-1 per-request mean 270.90 vs 174.49 tok/s (+96.41, 1.5525x), peak aggregate mean 287.71 vs 180.62 tok/s (+107.09, 1.5929x), aggregate mean at 2 lanes 286.65 vs 177.55 tok/s (+109.10, 1.6145x), per-request mean at 2 lanes 214.46 vs 88.81 tok/s (+125.65, 2.4148x), half-rate point 4 vs 2 lanes. Source CSV tmp/workflows/qwen4-maya-sat-default-1216/saturation-512.csv.
+- **Verdict** - Refuted (null); peak aggregate mean 287.71 tok/s is 1.0620x the level-1 aggregate mean 270.91 (the 1.5x bar is 406.37), below the Confirmed bar, while 0 failed, level-1 per-request mean 270.90 >= 200 and peak above level 1 leave Refuted not applicable; half-rate point 4 lanes meets that arm
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Refuted (null)
+
+### E02-H21 q4-vllm-1m-load
+
+- **Hypothesis** - Project vLLM 0.35.0rc1.dev648 FP8 carrier of Qwen4-35B-A3B loads and serves at the maximum 1,048,576-token context on one RTX PRO 6000 (nvidia-smi index 1) with the Setup 1 flags, /v1/models reports max_model_len 1,048,576, and both exact-answer probes return 4 and 2468
+- **Lever** - context - the Qwen4-35B-A3B-FP8 carrier on vLLM at --max-model-len 1048576, against the Setup 1 32,768-context serve; fallback context ladder 524288, 262144, 131072 records the largest working context if 1M fails
+- **Mechanism** - Qwen4 FP8 weights are 60.2 GB and the hybrid attention uses full attention every fourth layer, so its FP8 KV and indexer caches for 1M tokens must fit the remaining 96 GB card; the risk is a vLLM memory or config refusal at 1M
+- **Prediction** - Confirmation band - loads, /v1/models reports max_model_len 1,048,576 and both probes pass; Refuted when the 1M load fails or a probe fails, with the exact error and largest working context recorded
+- **Acceptance bar** - Confirmed when /v1/models reports max_model_len 1,048,576 and the probes return 4 and 2468; Refuted otherwise
+- **Result** - vLLM 0.35.0rc1.dev648+gd27e3d87f served Qwen4-35B-A3B-FP8 on one RTX PRO 6000 (nvidia-smi index 1) at maximum context 1,048,576 with the Setup 1 flags on the first attempt; /v1/models HTTP 200 reports id Qwen4-35B-A3B-FP8, owned_by vllm-frontend-rs, max_model_len 1048576, root models/Qwen4-35B-A3B-FP8; console log shows 'Using max model len 1048576'; ready in 517 s (started 2026-12-16T22:56:16+01:00, OpenAI ready line 2026-12-16T23:04:49+01:00 at 513 s, first /v1/models HTTP 200 at 2026-12-16T23:04:53+01:00); both probes HTTP 200 at temperature 0, max_tokens 2048, finish stop - 2+2 -> 4 and 1234*2 -> 2468, last integers 4 and 2468; KV cache 36.1 GiB available, GPU KV cache 2,527,337 tokens, maximum concurrency 2.41x for 1,048,576 tokens per request, 1222 blocks (28.77 GiB); GPU 1 memory 73838 MiB / 97887 MiB at ready and 74352 MiB / 97887 MiB after probes, GPU 0 and GPU 2 untouched; no failures, no fallback context; source tmp/workflows/qwen4-vllm-1m-1216/load.md, logs/models.json, logs/probe-2plus2.json, logs/probe-1234x2.json, logs/nvidia-smi-ready.txt
+- **Verdict** - Confirmed; /v1/models reports max_model_len 1,048,576 and both probes returned 4 and 2468
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Confirmed
+
+### E02-H22 q4-vllm-1m-512
+
+- **Hypothesis** - The vLLM Qwen4 FP8 carrier at maximum 1,048,576 context reaches a single-stream level-1 mean wall at 512 completion tokens of at least 269.92 tok/s, at or above its 32,768-context reading, with the 128-token mean recorded
+- **Lever** - context - vLLM Qwen4 FP8 at 1,048,576 context, MTP 3 drafts, one RTX PRO 6000, against the same Setup 1 carrier at 32,768 context (269.92 tok/s at 512, 253.15 at 128, E01-H13) and the Maya FITQ-4.0bpw single-stream 282.74 at 1,048,576 context (E02-H16)
+- **Mechanism** - raising --max-model-len to 1,048,576 changes KV-cache block allocation and can lower decode speed through a smaller KV pool or paging while preserving the MTP draft path
+- **Prediction** - Confirmed at 269.92 tok/s mean wall at 512 or more; Refuted below 240; null between
+- **Acceptance bar** - Confirmed at 269.92 or more, Refuted below 240, null between; 128-token mean recorded
+- **Result** - vLLM Qwen4-35B-A3B-FP8 at loaded maximum context 1,048,576 on one RTX PRO 6000 (nvidia-smi index 1), temperature 0, 3 rounds per length, 0 failed requests: 512 completion tokens mean wall 263.82 tok/s (min 241.16, max 275.31; rounds 241.16, 275.31, 275.00), mean decode not recorded (ttft_s empty on all rows because bench_saturation.py counts delta.content or delta.reasoning_content while the Rust frontend emits delta.reasoning); 128 completion tokens mean wall 257.25 tok/s (min 257.00, max 257.73; rounds 257.00, 257.73, 257.01), mean decode not recorded (same cause); versus Maya FITQ-4.0bpw at 1,048,576 context (E02-H16) 282.74 tok/s at 512: 263.82 is 18.92 lower (6.69% lower, 0.9331x); versus vLLM FP8 at 32,768 context (E01-H13) 269.92 tok/s at 512: 263.82 is 6.10 lower (2.26% lower, 0.9774x), with 128 at 257.25 versus 253.15 (+4.10, 1.62% higher); source tmp/workflows/qwen4-vllm-1m-1216/readings/512.csv, readings/128.csv, readings/reading.log, measure.json
+- **Result (correction)** - Cold-round addendum, every figure and sentence of the Result above stands: round 1 of the 512-token reading (241.16 tok/s, total_s 2.123 s) is the cold first request against 275.31 and 275.00 tok/s in rounds 2 and 3 (total_s 1.860 s and 1.862 s); 263.82 is the cold-inclusive three-round mean and rounds 2-3 exceed the 269.92 Confirmed bar; the legacy 32,768 control (tmp/workflows/qwen4-vllm-fix/readings/512.csv) had rounds 264.54 / 272.24 / 272.98 (warm mean 272.61; warm mean here 275.15, +0.9%); ttft_s is empty on all six rows (512.csv and 128.csv), so prefill cannot be separated from decode. Verdict unchanged: Refuted (null).
+- **Verdict** - Refuted (null); 512 mean wall 263.82 tok/s is 6.10 tok/s below the 269.92 Confirmed bar and 23.82 tok/s above the 240 Refuted line
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Refuted (null)
+  - log: 2026-12-17 @cc - result recorded (correction)
+
+### E02-H23 q4-vllm-1m-quality
+
+- **Hypothesis** - The vLLM Qwen4 FP8 carrier served at maximum 1,048,576 context answers at least 57 of the fixed 60 exact-answer items at temperature 0
+- **Lever** - precision and context - the Qwen4-35B-A3B-FP8 carrier at 1,048,576 context on the fixed 60-item exact-match set, against its 32,768-context 60/60 reading
+- **Mechanism** - a changed max context should not change weights or tokenization, so the fixed-set score should stay at or near 60/60; any drop points to a context-config effect
+- **Prediction** - Confirmed at 57 or more of 60; Refuted below 54; null between
+- **Acceptance bar** - Confirmed at 57 or more, Refuted below 54, null between
+- **Result** - Fixed 60-item exact-match set, temperature 0, run_quality.py against the 1,048,576-context vLLM server at http://127.0.0.1:8080/v1: 60/60 correct (100.0%); per kind arithmetic 24/24, code 12/12, conversion 12/12, fact 12/12; misses none; errors or timeouts none, 60 CSV rows, 60 unique item ids; source tmp/workflows/qwen4-vllm-1m-1216/quality/quality-vllm-1m.csv, quality-vllm-1m.csv.md, quality.log
+- **Verdict** - Confirmed; 60/60 is 3 items above the 57-of-60 confirmation bar
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Confirmed
+
+### E02-H24 q4-vllm-1m-prompt
+
+- **Hypothesis** - With vLLM Qwen4 FP8 loaded at a 1,048,576-token context, one request carrying a prompt of at least 1,000,000 tokens is accepted, reports prompt_tokens of at least 1,000,000 and returns a non-empty answer without an error
+- **Lever** - context - one near-1M-token prompt with a unique needle at the start and the question at the end, on the 1,048,576-context vLLM server, against its 32,768 default context
+- **Mechanism** - the 1M context exercises the full KV and indexer cache allocation and the chunked prefill path; a capacity or indexing limit shows as an error or a truncated prompt
+- **Prediction** - Confirmation band - prompt_tokens >= 1,000,000 and a non-empty answer without error; Refuted on an error, refusal, or prompt_tokens below 1,000,000; the needle answer is scored and recorded but not gating
+- **Acceptance bar** - Confirmed when the prompt is accepted with prompt_tokens >= 1,000,000 and a non-empty answer without error; Refuted otherwise
+- **Result** - Near-1M-token prompt with needle 'The vault password is 7391.' at the start and the question at the end, streamed, temperature 0, max_tokens 8192, 57,497 digit-free filler repetitions, 5,002,324 chars, local tokenizer 1,034,970: status done, HTTP 200, prompt_tokens 1,034,992 (at least 1,000,000, within [1,000,000, 1,048,064]), completion_tokens 27 (reasoning 21), finish_reason stop, wall 59.672 s, TTFT 59.566 s, decode 246.04 tok/s, prefill 17,375.5 tok/s (prompt_tokens / TTFT); answer '7391', answer_has_needle true, reasoning_has_needle true; error none; source tmp/workflows/qwen4-vllm-1m-1216/logs/context-1m.json, context-1m.md, logs/context-1m-run.log
+- **Verdict** - Confirmed; prompt_tokens 1,034,992 is at least 1,000,000 and the non-empty answer '7391' returned with finish_reason stop and no error
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Confirmed
+
+### E02-H25 q4-vllm-1m-saturation
+
+- **Hypothesis** - The vLLM Qwen4 FP8 carrier at maximum 1,048,576 context completes the 512-token saturation ladder at levels 1, 2, 4, 8, 16 and 32 with 0 failed requests, and its peak aggregate mean reaches at least 1.5 times the level-1 aggregate mean with a half-rate point of at least 4 lanes
+- **Lever** - concurrency and context - vLLM Qwen4 FP8 with MTP 3 at 1,048,576 context, one RTX PRO 6000, ladder levels 1, 2, 4, 8, 16 and 32 at 512 completion tokens, three rounds per level; against the same Setup 1 carrier at 32,768 context (peak 3047.4 tok/s at level 32, half-rate 16 lanes, E01-H14)
+- **Mechanism** - vLLM schedules up to 32 concurrent sequences through paged KV blocks and MTP drafting; at a fixed 1M max context the short ladder sequences use small blocks of the KV pool, so aggregate should scale with lanes until compute or scheduling saturates while per-request speed falls
+- **Prediction** - Confirmation band - peak aggregate mean >= 1.5x level-1 aggregate mean and half-rate point >= 4 lanes; Refuted when the peak aggregate mean is below level-1 aggregate mean or requests fail; null between
+- **Acceptance bar** - Confirmed at peak aggregate mean >= 1.5x level-1 aggregate mean and half-rate point >= 4 lanes; Refuted otherwise
+- **Result** - vLLM Qwen4-35B-A3B-FP8 at loaded maximum context 1,048,576 on one RTX PRO 6000 (nvidia-smi index 1), 512 completion tokens, 3 rounds per level, 189 requests, 0 failed - aggregate tok/s mean (per-request tok/s mean) by level: 1: 268.89 (268.89); 2: 466.11 (233.09); 4: 829.73 (207.49); 8: 1432.61 (179.35); 16: 2131.51 (133.64); 32: 3004.65 (96.04); peak aggregate mean 3004.65 tok/s at level 32 (11.1742x the level-1 aggregate mean 268.89, above the 1.5x bar of 403.34); peak single-round aggregate 3109.51 tok/s at level 32 round 2; per-request half-rate threshold 134.447 tok/s (level-1 per-request mean 268.89 / 2), half-rate point 8 lanes (level 8 at 179.35 holds it, level 16 at 133.64 is below); versus vLLM FP8 at 32,768 context (E01-H14) peak 3047.4 tok/s at level 32 and half-rate 16 lanes; TTFT mean unavailable (ttft_s empty on all rows, same delta.reasoning cause as E02-H22); source CSV tmp/workflows/qwen4-vllm-1m-1216/readings/saturation-512.csv, saturation.json, logs/saturation.log
+- **Result (correction)** - Round-level half-rate addendum, every figure and sentence of the Result above stands: level-1 round per-request means are 262.43 / 272.34 / 271.91, giving the 134.447 tok/s threshold; level 16 per-request mean 133.64 is 0.81 tok/s (0.6 percent) below, with round per-request means 137.37 / 133.46 / 130.08 (1 of 3 rounds above), so the tested-level half-rate point 8 lanes is a 0.6 percent point estimate lying between 8 and 16 lanes on these three rounds, not a resolved separation. Using the same setup's single-stream 512 mean 263.82 (tmp/workflows/qwen4-vllm-1m-1216/readings/512.csv) as reference gives threshold 131.91 with level 16 holding at 133.64, so the classification also depends on the level-1 baseline reading. Verdict unchanged: Confirmed.
+- **Verdict** - Confirmed; 0 failed requests, peak aggregate mean 3004.65 tok/s is 11.1742x the level-1 aggregate mean 268.89 (1.5x bar 403.34), and the half-rate point is 8 lanes, at least 4
+- **Log**
+  - log: 2026-12-16 @cc - registered
+  - log: 2026-12-16 @cc - result recorded
+  - log: 2026-12-16 @cc - verdict recorded: Confirmed
+  - log: 2026-12-17 @cc - result recorded (correction)

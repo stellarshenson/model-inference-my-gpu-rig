@@ -1,5 +1,6 @@
 """Tests for the concurrency saturation benchmark driver."""
 import csv
+import importlib.util
 import os
 import subprocess
 import sys
@@ -18,6 +19,7 @@ class MockHandler(BaseHTTPRequestHandler):
     completion_tokens = 5
     fail_first = 0
     reasoning_only = False
+    reasoning_field = "reasoning_content"
     json_body = False
     hits = 0
     auth = []
@@ -49,7 +51,8 @@ class MockHandler(BaseHTTPRequestHandler):
         time.sleep(MockHandler.delay)
         for _ in range(MockHandler.completion_tokens):
             if MockHandler.reasoning_only:
-                self.wfile.write(b'data: {"choices":[{"delta":{"reasoning_content":"tok"}}]}\n\n')
+                self.wfile.write(('data: {"choices":[{"delta":{"%s":"tok"}}]}\n\n'
+                                  % MockHandler.reasoning_field).encode())
             else:
                 self.wfile.write(b'data: {"choices":[{"delta":{"content":"tok"}}]}\n\n')
             self.wfile.flush()
@@ -70,6 +73,7 @@ def server():
     MockHandler.hits = 0
     MockHandler.fail_first = 0
     MockHandler.reasoning_only = False
+    MockHandler.reasoning_field = "reasoning_content"
     MockHandler.json_body = False
     MockHandler.auth = []
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), MockHandler)
@@ -99,7 +103,10 @@ def test_single_request_records_tokens(server, tmp_path):
     assert float(rows[0]["completion_tokens"]) > 0
     assert float(rows[0]["tok_per_s"]) > 0
     assert rows[0]["error"] == ""
-    assert "Maximum aggregate tok/s" in md_out.read_text(encoding="utf-8")
+    markdown = md_out.read_text(encoding="utf-8")
+    assert "Maximum aggregate tok/s" in markdown
+    assert "Peak aggregate mean" in markdown
+    assert "Half-rate point" in markdown
 
 
 def test_error_row_does_not_abort_other_levels(server, tmp_path):
@@ -132,6 +139,17 @@ def test_reasoning_deltas_count_as_tokens(server, tmp_path):
     assert rows[0]["ttft_s"] != ""
 
 
+def test_reasoning_key_deltas_record_ttft(server, tmp_path):
+    MockHandler.reasoning_only = True
+    MockHandler.reasoning_field = "reasoning"
+    result, csv_out, md_out = run_driver(server, tmp_path)
+    assert result.returncode == 0, result.stderr
+    rows = list(csv.DictReader(csv_out.open(encoding="utf-8")))
+    assert rows[0]["ttft_s"] != ""
+    assert float(rows[0]["ttft_s"]) > 0
+    assert int(rows[0]["completion_tokens"]) > 0
+
+
 def test_api_key_env_sends_bearer_header(server, tmp_path):
     env = {**os.environ, "BENCH_TEST_KEY": "sk-test-secret"}
     result, csv_out, md_out = run_driver(server, tmp_path, extra=("--api-key-env", "BENCH_TEST_KEY"),
@@ -144,3 +162,43 @@ def test_api_key_env_sends_bearer_header(server, tmp_path):
     result, csv_out, md_out = run_driver(server, tmp_path, env=env)
     assert result.returncode == 0, result.stderr
     assert MockHandler.auth == [None]
+
+
+def load_driver():
+    spec = importlib.util.spec_from_file_location("bench_saturation", DRIVER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def summary(level, aggregate_mean, per_request_mean, aggregate_max=None):
+    return {
+        "level": level,
+        "requests": level,
+        "failed": 0,
+        "aggregate_max": aggregate_mean if aggregate_max is None else aggregate_max,
+        "aggregate_mean": aggregate_mean,
+        "per_request_mean": per_request_mean,
+        "per_request_median": per_request_mean,
+        "ttft_mean": 0.1,
+    }
+
+
+def test_markdown_peak_and_half_rate_point(tmp_path):
+    driver = load_driver()
+    path = tmp_path / "out.md"
+
+    driver.write_markdown(str(path), [summary(1, 100.0, 100.0), summary(2, 160.0, 40.0)])
+    text = path.read_text(encoding="utf-8")
+    assert "Half-rate point: level 1 (" in text
+
+    driver.write_markdown(str(path), [summary(1, 100.0, 100.0), summary(2, 160.0, 60.0),
+                                      summary(4, 150.0, 30.0, aggregate_max=200.0)])
+    text = path.read_text(encoding="utf-8")
+    assert "Peak aggregate mean: 160.0 tok/s at level 2." in text
+    assert "Half-rate point: level 2 (" in text
+
+    driver.write_markdown(str(path), [summary(1, 120.0, 120.0)])
+    text = path.read_text(encoding="utf-8")
+    assert "Peak aggregate mean: 120.0 tok/s at level 1." in text
+    assert "Half-rate point: level 1 (" in text

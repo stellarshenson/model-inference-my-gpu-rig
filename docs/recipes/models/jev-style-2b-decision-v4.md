@@ -183,7 +183,7 @@ Response examples. The probabilities are this run's measured values for the requ
 - Read `noul` as P(true), `choice` as the named distribution and `score` as the level distribution. Compare JevBench numbers only within one run: the published figures mix releases and serving stacks.
 - Thresholds, the documented starting bands (experiment doc, Setup): `noul` above 0.7 reads yes and below 0.3 reads no; a choice top probability below 0.67 means the selected option is wrong at least one time in three; high-stakes transfer uses p > 0.93; a score confidence below 0.5 goes to a person.
 - Recalibrate on new labelled data: fit one temperature per question type for `choice` and `score` (Platt scaling for binary `noul`) on held-out rows disjoint from the test set, apply `p^(1/T)` and renormalise, then measure top-label ECE before and after and keep the refit only if it falls. The shipped temperatures are choice 0.7698, noul 0.8247 and score 0.5836, fitted by the publisher on 3,325 held-out rows. In the fine-tuning run the same method cut jevstyle-sharp's ECE from 0.0443 to 0.0060 at T 1.5169, while on decider-sharp it raised ECE from 0.0036 to 0.0052 at T 1.0506, so validate before adopting. Never fit on the JevBench public items or the test split.
-- The chooser and the operation procedure for the primary, the basal accuracy-first alternative and the fine-tuned specialists are in [docs/usage/decision-models.md](../../usage/decision-models.md).
+- The chooser across the primary, the basal accuracy-first alternatives, the 96 GB arms and the fine-tuned specialists is in [docs/usage/decision-models.md](../../usage/decision-models.md); this recipe holds the serve commands, API contract, thresholds, recalibration and traps for the primary.
 
 ### Traps
 

@@ -224,6 +224,61 @@ Serving DeepSeek V4.1 Flash-1017 on this workstation
   - test-tags: MANUAL
   - log: 2026-12-16T01:11:31Z @kj added
   - log: 2026-12-16T01:11:45Z @kj closed: closed on the recipe, SOTA and skill reads
+- [x] `ACC-DSV-119-MAYA-LOAD` **Maya DeepSeek 1214 load gate** - HIGH; Project Maya v1.2.19 serves DeepSeek V4.1 Flash-1214 on maya-ds4 at the chosen context with both exact-answer probes returning 4 and 2468, or the exact load or non-applicability reason is recorded
+  - evidence: wf_157dff9a-5ad load.md PASS: Maya-XS loaded in 40 s at 1,048,576 context on GPUs 1,2; probes 4 and 2468 passed; E04-H13 and H16 Confirmed; verify PASS
+  - test: read the DeepSeek Maya workflow load checkpoint and hypothesis-tools show on the DeepSeek 1214 experiments document
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:16:37Z @cc added
+  - log: 2026-12-16T20:42:48Z @cc closed: closed
+- [x] `ACC-DSV-120-MAYA-PERF` **Maya DeepSeek 1214 speed and quality measured** - HIGH; The Maya DeepSeek 1214 server is read in three level-1 rounds at 512 and 128 completion tokens and on the fixed 60-item exact-answer set, with verdicts recorded against the NInfer control
+  - evidence: wf_157dff9a-5ad measure.md PASS: 512 mean 70.67 (62.25/73.11/76.66), 128 mean 76.42, 0 errors; quality 59/60 (98.3%), q10 unit suffix; E04-H14 Refuted below 100, H15 Confirmed; verify PASS
+  - test: read the DeepSeek Maya measure CSV and hypothesis-tools list docs/experiments/deepseek-v41-flash-1214-experiments.md
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:16:37Z @cc added
+  - log: 2026-12-16T20:42:48Z @cc closed: closed
+- [x] `ACC-DSV-121-MAYA-RECORD` **Maya DeepSeek 1214 record in recipe and skill** - HIGH; docs/recipes/models/deepseek-v41-flash-1214.md and docs/quantized-inference-sota.md carry the Maya DeepSeek outcome and numbers, the my-gpu skill export has index --check exit 0, and hypothesis-tools check exits 0 on the DeepSeek 1214 experiments document
+  - evidence: wf_bceaf319-934 recipe/SOTA/skill PASS + wf_a59747a6-9a5 verify fix PASS: Setup 12 in recipe and per-model SOTA, SKILL/benchmarks updated, index --check exit 0 both trees, 84 tests passed, hypothesis-tools check 18 hypotheses 0 warnings
+  - test: run python3 bin/my-gpu-skill index --check and hypothesis-tools check docs/experiments/deepseek-v41-flash-1214-experiments.md; diff the recipe copies
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:16:38Z @cc added
+  - log: 2026-12-16T21:01:17Z @cc closed: closed
+- [x] `ACC-DSV-124-MAYAPROMPT` **Maya DeepSeek 1214 maximum context gate** - HIGH; Project Maya v1.2.19 loads DeepSeek V4.1 Flash-1214 Maya-XS at a 1,048,576-token context with both probes passing, accepts one prompt of at least 1,000,000 tokens with prompt_tokens at least 1,000,000 and a non-empty answer without error, and H16 and H17 carry verdicts; the largest working context is recorded when 1M fails
+  - evidence: wf_157dff9a-5ad load.md and prompt.md PASS: 1,048,576 context, probes 4 and 2468; prompt 1,034,996 tokens answered 7391, finish stop, TTFT 392.5 s, no error; E04-H16 and H17 Confirmed; verify PASS
+  - test: read tmp/workflows/deepseek-maya-1216/load.md, prompt.md and logs/context-1m.json; hypothesis-tools show docs/experiments/deepseek-v41-flash-1214-experiments.md H16 H17
+  - test-tags: MANUAL
+  - log: 2026-12-16T19:13:45Z @cc added
+  - log: 2026-12-16T20:42:48Z @cc edited test "read tmp/workflows/deepseek-maya-1216/max-context.md and logs/context-1m.json; hypothesis-tools show docs/experiments/deepseek-v41-flash-1214-experiments.md H16 H17" -> "read tmp/workflows/deepseek-maya-1216/load.md, prompt.md and logs/context-1m.json; hypothesis-tools show docs/experiments/deepseek-v41-flash-1214-experiments.md H16 H17"
+  - log: 2026-12-16T20:42:49Z @cc closed: closed
+- [x] `ACC-DSV-125-MAYASAT` **Maya DeepSeek 1214 saturation ladder measured** - HIGH; The Maya DeepSeek 1214 server runs the 512-token ladder at levels 1, 2, 4, 8, 16 and 32 with its parallel setting, 0 failed requests, and records the peak aggregate, per-request means and half-rate point in the recipe, SOTA and skill; H18 carries its verdict
+  - evidence: wf_157dff9a-5ad saturation.md PASS and verify PASS: --parallel 8 at 1,048,576 context, 189 requests 0 failed, aggregate means 61.68/98.95/135.10/143.34/144.78/143.51, per-request 61.68/50.57/34.00/18.13/13.63/9.40, peak 144.78 at level 16, half-rate point 4; E04-H18 Confirmed; recorded in recipe, SOTA, SKILL and benchmarks
+  - test: read tmp/workflows/deepseek-maya-1216/readings/saturation-512.csv and hypothesis-tools show docs/experiments/deepseek-v41-flash-1214-experiments.md H18
+  - test-tags: MANUAL
+  - log: 2026-12-16T19:13:45Z @cc added
+  - log: 2026-12-16T21:01:17Z @cc closed: closed
+- [x] `ACC-DSV-130-NINFER-CTX` **NInfer DeepSeek V4.1 Flash-1214 at largest context** - HIGH; NInfer-all 2026-12-15.1 cut DeepSeek V4.1 Flash-1214 load attempts recorded for 1,048,576 and fallback 786,432 (768k), 655,360 (640k), 524,288, 262,144, 131,072 plus memory tunings; largest working context serves with probes 4 and 2468, 512/128 readings, 60-item quality, near-max prompt; hypotheses registered and verdicts recorded
+  - evidence: wf_72ff46de-d39 verify PASS: NInfer-all cut build loaded attempt 1 at 1,048,576 in 12 s, probes 4/2468, 512 mean 110.33, 128 120.00, 57/60, prompt 1,034,996 tokens answer 7391; H19-H22 Confirmed
+  - test: read tmp/workflows/deepseek-1214-highctx checkpoints and hypothesis-tools show the DeepSeek 1214 ledger
+  - test-tags: MANUAL
+  - log: 2026-12-16T22:43:46Z @cc added; reason: Star Colonel ordered a reasonable context window, the largest achievable, for DeepSeek single lane and aggregates
+  - log: 2026-12-17T00:23:23Z @cc closed
+- [x] `ACC-DSV-131-NINFER-SAT` **NInfer DeepSeek V4.1 Flash-1214 saturation at largest context** - HIGH; NInfer-all DeepSeek V4.1 Flash-1214 512-token saturation ladder at the loaded largest context, levels 1,2,4,8,16,32, 3 rounds, 0 failed, peak aggregate mean, its level, half-rate point, per-request and TTFT means; compared like-for-like at the same context with Maya-XS Setup 12
+  - evidence: wf_72ff46de-d39 verify PASS: 189/189 rows 0 failed at 1,048,576, peak 269.61 tok/s at level 32 (3.44x), half-rate point 2, threshold 39.24; H23 Refuted (null) recorded
+  - test: read tmp/workflows/deepseek-1214-highctx saturation.md and saturation.json
+  - test-tags: MANUAL
+  - log: 2026-12-16T22:43:47Z @cc added; reason: Star Colonel ordered aggregates and saturation point at the largest working context
+  - log: 2026-12-17T00:23:23Z @cc closed
+- [x] `ACC-DSV-132-ENGINE-SURVEY` **DeepSeek V4.1 Flash-1214 large-context engine survey** - HIGH; DeepSeek V4.1 Flash-1214 large-context engine survey: vLLM, Strata and llama.cpp tested or recorded blocked with exact evidence (model support, checkpoint format and size, disk); every working engine measured at its largest context single lane and ladder; results recorded in recipe, SOTA and skill
+  - evidence: wf_72ff46de-d39 verify PASS engine-survey: Maya-XS and NInfer work at 1,048,576; vLLM, Strata and llama.cpp blocked with exact evidence; H25 Refuted; recipe/SOTA/skill updated, 108 tests passed
+  - test: read tmp/workflows/deepseek-1214-highctx engine-survey.md and the edited recipe/SOTA
+  - test-tags: MANUAL
+  - log: 2026-12-16T22:43:47Z @cc added; reason: Star Colonel ordered vLLM or Strata and other engines tested at a reasonable context, not 32,768
+  - log: 2026-12-17T00:23:23Z @cc closed
+- [x] `ACC-DSV-133-MAYA-DEFSAT` **Maya-XS default-config saturation ladder at 1,048,576** - HIGH; Maya-XS Setup 12 default config (parallel 1) 512-token saturation ladder at 1,048,576 context, levels 1..32, 3 rounds, 0 failed, peak aggregate mean, level, half-rate point and per-request means recorded and compared with the --parallel 8 ladder and single-lane 70.67
+  - evidence: wf_72ff46de-d39 verify PASS: Maya-XS default parallel 1 ladder at 1,048,576, 189/189 rows 0 failed, peak 74.13 at level 16 (1.076x), half-rate point 4 lanes; H24 Refuted (null)
+  - test: read tmp/workflows/deepseek-1214-highctx maya-default-ladder.md
+  - test-tags: MANUAL
+  - log: 2026-12-16T22:43:47Z @cc added; reason: Star Colonel requires single-lane, aggregate and saturation point at reasonable context for every engine
+  - log: 2026-12-17T00:23:23Z @cc closed
 
 ## Recipes `RCP`
 
@@ -396,6 +451,51 @@ The Qwen 4 35B-A3B screening and campaign on this rig
   - log: 2026-12-08T14:20:49Z @cc closed
   - log: 2026-12-08T14:21:03Z @cc edited evidence "report 30 Decision and SOTA Decision 2026-12-08: fixed set ties 60/60; ACC-DSV-27 tie-break to the public full-precision lead, DeepSeek AA 32 and LiveBench 81.11 against no Qwen 4 public figure; agentic 8/8 against 5/8; Qwen faster 187.6 against 114.05; DeepSeek V4.1 Flash-1017 stays served" -> "report 30 Decision and SOTA Decision 2026-12-08: fixed set ties 60/60; ACC-DSV-27-MODEL-CHOICE tie-break to the public full-precision lead, DeepSeek AA 32 and LiveBench 81.11 against no Qwen 4 public figure; agentic 8/8 against 5/8; Qwen faster 187.6 against 114.05; DeepSeek V4.1 Flash-1017 stays served"
   - log: 2026-12-08T15:11:29Z @cc edited evidence "report 30 Decision and SOTA Decision 2026-12-08: fixed set ties 60/60; ACC-DSV-27-MODEL-CHOICE tie-break to the public full-precision lead, DeepSeek AA 32 and LiveBench 81.11 against no Qwen 4 public figure; agentic 8/8 against 5/8; Qwen faster 187.6 against 114.05; DeepSeek V4.1 Flash-1017 stays served" -> "report 30 Decision and SOTA Decision 2026-12-08: fixed set ties 60/60; ACC-DSV-27-MODEL-CHOICE tie-break to the public full-precision lead, DeepSeek AA 32 and LiveBench 81.11 against no Qwen 4 public figure; agentic 8/8 for the WaveCut IQ1_M 1.75 build at a 262,144-token context against 5/8 for Qwen 4 at a 32,768-token context, a gap measured across windows and not like for like; Qwen faster 187.6 against 114.05; DeepSeek V4.1 Flash-1017 stays served"; reason: state the agentic control artifact and window; the gap is measured across windows, not like for like
+- [x] `ACC-QWEN-115-MAYA-LOAD` **Maya Qwen4 1M load gate** - HIGH; Project Maya v1.2.19 serves Qwen4-35B-A3B FITQ-4.0bpw at a 1,048,576-token context on one RTX PRO 6000 and both exact-answer probes return 4 and 2468; when the 1M load fails, the failure and the largest working context are recorded
+  - evidence: load-1m.md PASS: /v1/models n_ctx 1048576 on RTX PRO 6000 index 1, ready in 20.55 s; probes 4 and 2468; H15 Confirmed; verifier PASS
+  - test: hypothesis-tools show docs/experiments/qwen4-35b-a3b-experiments.md H15; read tmp/workflows/qwen4-maya-1216/load-1m.md
+  - test-tags: MANUAL
+  - mechanism: 2026-12-16T18:16:29Z @cc the model-specific engine reads the FITQ file in place and the Gated DeltaNet layers keep the 1M-context KV small
+  - log: 2026-12-16T18:16:29Z @cc added
+  - log: 2026-12-16T18:39:09Z @cc closed: verified in workflow wf_23bc7256-086
+- [x] `ACC-QWEN-116-MAYA-SPEED` **Maya Qwen4 speed measured** - HIGH; The Maya Qwen4 server is read at 512 and 128 completion tokens in three level-1 rounds each at temperature 0 against the 269.92 tok/s vLLM FP8 winner, and H16 carries its verdict
+  - evidence: measure.md and readings/512.csv, 128.csv: mean wall 282.74 tok/s at 512 (rounds 250.53/298.82/298.86) and 268.68 at 128, 0 failed; H16 Confirmed against 269.92 winner; verifier PASS
+  - test: read tmp/workflows/qwen4-maya-1216/measure.md and hypothesis-tools show docs/experiments/qwen4-35b-a3b-experiments.md H16
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:16:37Z @cc added
+  - log: 2026-12-16T18:39:09Z @cc closed: verified in workflow wf_23bc7256-086
+- [x] `ACC-QWEN-117-MAYA-QUALITY` **Maya Qwen4 quality scored** - HIGH; The Maya Qwen4 server answers the fixed 60-item exact-answer set and the score is recorded against the 55/60 bar in H17
+  - evidence: quality/quality-maya-fitq.csv: 60/60 (arithmetic 24/24, code 12/12, conversion 12/12, fact 12/12), 0 misses; H17 Confirmed against 55/60 bar; verifier PASS
+  - test: read tmp/workflows/qwen4-maya-1216/quality/quality-maya-fitq.csv and hypothesis-tools show docs/experiments/qwen4-35b-a3b-experiments.md H17
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:16:37Z @cc added
+  - log: 2026-12-16T18:39:09Z @cc closed: verified in workflow wf_23bc7256-086
+- [x] `ACC-QWEN-118-MAYA-RECORD` **Maya Qwen4 record in recipe and skill** - HIGH; docs/recipes/models/qwen4-35b-a3b.md and docs/quantized-inference-sota.md carry the Maya Qwen4 setup and numbers, the my-gpu skill export has index --check exit 0, and hypothesis-tools check exits 0 on the Qwen4 experiments document
+  - evidence: qwen4-records verify PASS A-E: Setup 5 Maya 282.74/268.68 and 60/60 in recipe, SOTA and SKILL; skill index --check exit 0 both trees; hypothesis-tools check exit 0
+  - test: run python3 bin/my-gpu-skill index --check and hypothesis-tools check docs/experiments/qwen4-35b-a3b-experiments.md; diff the recipe copies
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:16:37Z @cc added
+  - log: 2026-12-16T18:51:53Z @cc closed: verified in workflow wf_8a5723e8-cf9
+- [x] `ACC-QWEN-122-MAYA-PROMPT` **Maya Qwen4 near-1M prompt accepted** - HIGH; With the server loaded at a 1,048,576-token context, one prompt of at least 1,000,000 tokens is accepted with prompt_tokens at least 1,000,000 and a non-empty answer without error, and H18 carries its verdict
+  - evidence: context-1m.md and logs/context-1m.json: prompt_tokens 1,034,992, answer 7391 needle true, 27 completion tokens, finish stop, wall 222.30 s, no error; H18 Confirmed; verifier PASS
+  - test: read tmp/workflows/qwen4-maya-1216/context-1m.md and hypothesis-tools show docs/experiments/qwen4-35b-a3b-experiments.md H18
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:16:40Z @cc added
+  - log: 2026-12-16T18:39:09Z @cc closed: verified in workflow wf_23bc7256-086
+- [x] `ACC-QWEN-123-MAYASAT` **Maya Qwen4 saturation ladder measured** - HIGH; Maya Qwen4 512-token ladder at maximum 1,048,576 context, default config parallel 1 with mtp+lookup, 0 failed, peak aggregate, per-request means and half-rate point recorded in recipe, SOTA and skill; E02-H20 verdict, H19 32k non-protocol diagnostic
+  - evidence: E02-H20 verified PASS wf_227823fb-074: peak aggregate mean 287.71 tok/s at level 32, half-rate 4 lanes, 0/189 failed, context 1,048,576; recipe, SOTA, SKILL and benchmarks record it; verify.md PASS
+  - test: read tmp/workflows/qwen4-maya-sat-default-1216/saturation-512.csv and hypothesis-tools show docs/experiments/qwen4-35b-a3b-experiments.md H20
+  - test-tags: MANUAL
+  - log: 2026-12-16T19:13:45Z @cc added
+  - log: 2026-12-16T20:06:45Z @cc edited text "The Maya Qwen4 server runs the 512-token ladder at levels 1, 2, 4, 8, 16 and 32 with its parallel setting, 0 failed requests, and records the peak aggregate, per-request means and half-rate point in the recipe, SOTA and skill; H19 carries its verdict" -> "HIGH; Maya Qwen4 512-token ladder at maximum 1,048,576 context, default config parallel 1 with mtp+lookup, 0 failed, peak aggregate, per-request means and half-rate point recorded in recipe, SOTA and skill; E02-H20 verdict, H19 32k non-protocol diagnostic"; test "read tmp/workflows/qwen4-maya-sat-1216/saturation-512.csv and hypothesis-tools show docs/experiments/qwen4-35b-a3b-experiments.md H19" -> "read tmp/workflows/qwen4-maya-sat-default-1216/saturation-512.csv and hypothesis-tools show docs/experiments/qwen4-35b-a3b-experiments.md H20"
+  - log: 2026-12-16T20:06:45Z @cc closed: closed; reason: E02-H20 replaces H19 as the protocol ladder at 1,048,576 context; H19 demoted to non-protocol diagnostic
+- [x] `ACC-QWEN-129-VLLM1M` **vLLM Qwen4 measured at maximum 1,048,576 context** - HIGH; Qwen4 FP8 vLLM Setup 1 load attempts recorded for every tuning variant at 1,048,576 and fallback contexts 786,432 (768k), 655,360 (640k), 524,288, 262,144, 131,072: what works and what fails with exact error; full suite at the largest working context: 512/128 readings, 60-item quality, near-max prompt, 512-token saturation ladder, 0 failed; recipe, SOTA and skill updated; H21-H25 verdicts
+  - evidence: wf_fb6ab2c8-19d verify PASS 10/10 at 1,048,576 context, H21-H25 recorded; records wf_6643fa98-156 and wording wf_49e2e543-836 verify PASS; pytest 108 passed
+  - test: read tmp/workflows/qwen4-vllm-1m-1216 checkpoints and hypothesis-tools show docs/experiments/qwen4-35b-a3b-experiments.md H21 H22 H23 H24 H25
+  - test-tags: MANUAL
+  - log: 2026-12-16T20:37:59Z @cc added
+  - log: 2026-12-16T21:47:08Z @cc amended text "Qwen4 FP8 vLLM Setup 1 serves at maximum 1,048,576 context (else largest working context recorded), runs 512/128 readings, 60-item quality, >=1,000,000-token prompt and 512-token saturation ladder at max context, 0 failed; recipe, SOTA, skill updated; H21-H25 verdicts" -> "Qwen4 FP8 vLLM Setup 1 load attempts recorded for every tuning variant at 1,048,576 and fallback contexts 786,432 (768k), 655,360 (640k), 524,288, 262,144, 131,072: what works and what fails with exact error; full suite at the largest working context: 512/128 readings, 60-item quality, near-max prompt, 512-token saturation ladder, 0 failed; recipe, SOTA and skill updated; H21-H25 verdicts"; reason: Star Colonel ordered recording what works and what fails across the load ladder and fallback contexts 768k and 640k
+  - log: 2026-12-16T22:44:41Z @cc closed
 
 ## Probe ladder post-inference and harness `LADR`
 
@@ -545,11 +645,12 @@ Local calibrated decision models: selection, benchmarks, fine-tuning and serving
   - log: 2026-12-10T02:15:14Z @cc reopened; evidence retired: report tmp/workflows/decision-models/api-test/api-test.md: noul, choice, score and multi-question answered in the documented schema with probability vectors summing to 1 (49/49 checks), six malformed inputs rejected 4xx, p50 12.15 ms; reason: closure evidence must cite the measured calibration (ECE 0.0799), per the criterion text
   - log: 2026-12-10T02:15:20Z @cc closed
 - [x] `ACC-DECIDE-62-USE` **Usage instructions** - MEDIUM; usage instructions cover serving, querying, threshold choice and recalibration on newly labelled data
-  - evidence: docs/usage/decision-models.md: serving commands with health waits, /v1/systemone query shape, cal-picked threshold table and the recalibration procedure
+  - evidence: docs/usage/decision-models.md carries the current decision-model chooser and routes serving, querying, threshold choice and recalibration to the recipe sections
   - test: follow the instructions on a fresh shell; a decision is returned
   - test-tags: MANUAL
   - log: 2026-12-09T15:58:08Z @cc added
   - log: 2026-12-10T02:05:28Z @cc closed
+  - log: 2026-12-17T10:42:51Z @cc edited evidence "docs/usage/decision-models.md: serving commands with health waits, /v1/systemone query shape, cal-picked threshold table and the recalibration procedure" -> "docs/usage/decision-models.md carries the current decision-model chooser and routes serving, querying, threshold choice and recalibration to the recipe sections"; reason: usage page rewritten to current chooser and recipe routes; commands and tables are no longer duplicated
 - [x] `ACC-DECIDE-63-SOTA-SKILL` **Decision models in records and skill** - MEDIUM; the SOTA document, the README and the my-gpu skill carry decision models as a new model category with its chooser, and the local and global skill copies are byte-equal
   - evidence: SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu byte for byte, and ~/.claude/skills is a symlink to ~/.agents/skills; the /mnt/kolomolo-skills/skills/my-gpu mirror is a separate snapshot last synced 2026-12-12 00:33 and is not maintained by /export-as-skill; pytest tests/ 24 passed
   - test: run the export verify stage; the two copies are byte-equal
@@ -896,4 +997,67 @@ the GitHub repository is public, so no pushed file names a client or employer AW
   - test-tags: FUNCTIONAL
   - log: 2026-12-16T10:06:19Z @cc added
   - log: 2026-12-16T10:06:23Z @cc closed: verified after redaction
+
+## Measurement methodology `METH`
+
+Measurement methodology: the mandatory saturation ladder and peak, and per-model SOTA records
+
+- log: 2026-12-16T19:13:49Z @cc category created
+
+- [x] `ACC-METH-126-SATPEAK` **Saturation ladder and peak mandatory for every measurement** - HIGH; docs/model-benchmarking-plan.md section 5, docs/recipes/TEMPLATE.md, docs/recipes/README.md and the project CLAUDE.md make the 512-token saturation ladder mandatory for every speed measurement, require the peak aggregate and half-rate point, and bench_saturation.py reports both in its markdown; make test green
+  - evidence: wf_7dd6fe92-5a4 verify PASS; bench_saturation.py reports peak aggregate mean and half-rate point with delta.reasoning fix; make test 136 passed; ladder recorded for Qwen4, DeepSeek Maya-XS and NInfer
+  - test: read section 5 of docs/model-benchmarking-plan.md and the recipe template; run pytest tests/test_bench_saturation.py
+  - test-tags: UNIT, MANUAL
+  - log: 2026-12-16T19:13:49Z @cc added
+  - log: 2026-12-17T00:23:51Z @cc closed
+- [x] `ACC-METH-127-SOTAPERMODEL` **SOTA recorded per model, not one global** - HIGH; docs/quantized-inference-sota.md is rewritten so each model carries its own SOTA best setup and numbers instead of one global ranking; the chooser routes by workload, export-as-skill, SKILL.md and benchmarks.md are regenerated, and index --check exits 0
+  - evidence: docs/quantized-inference-sota.md per-model rewrite wf_1ab81623-aeb verify PASS; correction wf_227823fb-074 verify PASS; SKILL 236 lines per-model routes, 33 job labels, 17 benchmark tables; index --check exit 0; pytest 108 passed
+  - test: read the per-model SOTA sections and SKILL.md routing; run python3 bin/my-gpu-skill index --check
+  - test-tags: MANUAL
+  - log: 2026-12-16T19:13:49Z @cc added
+  - log: 2026-12-16T20:06:45Z @cc closed: closed
+- [x] `ACC-METH-128-MAXCTX` **Every measurement at maximum or effective context** - HIGH; docs/model-benchmarking-plan.md, the recipe template, recipes README and project CLAUDE.md require every speed measurement at the model's maximum supported context with a load ladder: try 1,048,576 default, then tuning variants at that context, then fallback 786,432 (768k), 655,360 (640k), 524,288, 262,144, 131,072, recording every attempt outcome and exact error; full suite at the largest working context; lower-context run is a fallback, not a protocol result
+  - evidence: wf_7dd6fe92-5a4 verify PASS: load ladder in plan, SOTA methods, recipes README/TEMPLATE and CLAUDE.md; pytest 108 passed; Qwen4 and DeepSeek measured at 1,048,576
+  - test: read plan section 5 and the recipe template; check the Qwen4 Setup 5 and DeepSeek Maya checkpoints for context 1048576
+  - test-tags: MANUAL
+  - log: 2026-12-16T19:45:42Z @cc added
+  - log: 2026-12-16T21:47:08Z @cc amended text "docs/model-benchmarking-plan.md, the recipe template, recipes README and project CLAUDE.md require every speed measurement at the model's maximum supported context; the Qwen4 and DeepSeek Maya campaigns measure at 1,048,576 context or record the largest working context and failure, and a lower-context run is not a protocol result" -> "docs/model-benchmarking-plan.md, the recipe template, recipes README and project CLAUDE.md require every speed measurement at the model's maximum supported context with a load ladder: try 1,048,576 default, then tuning variants at that context, then fallback 786,432 (768k), 655,360 (640k), 524,288, 262,144, 131,072, recording every attempt outcome and exact error; full suite at the largest working context; lower-context run is a fallback, not a protocol result"; reason: Star Colonel ruled 768k and 640k acceptable fallbacks and required recording what works and what fails
+  - log: 2026-12-16T22:44:41Z @cc closed
+
+## Benchmarks and usage docs `DOCS`
+
+README benchmark tables, decision usage page and media model benchmarks
+
+- log: 2026-12-17T10:32:21Z @cc category created
+
+- [x] `ACC-DOCS-134-MINIMAX-H3BENCH` **MiniMax H3 benchmarks recorded** - HIGH; README media table and vision-video E01-H4 carry the measured MiniMax H3 numbers from the private media production runs: 10 s 1024x768 clip 1,248.8-1,391.0 s at 64.43-69.53 GB on the RTX PRO 5000 72 GB, 6 s and 5 s runs, LTX-2.5 alternative; no 'no local measurement' claim for H3 remains
+  - evidence: workflow wf_07020269-0bf verify PASS: README media row and vision-video E01-H4/H1/H3 carry the measured H3 (1248.8-1391.0 s, 64.43-69.53 GB, 6 s 664.9-739.2 s, 5 s 450.4 s), FLUX 3 Klein, LivePortrait and LTX-2.5 numbers; checkpoints tmp/workflows/readme-bench-1217/media-evidence.md and verify-docs.md
+  - test: read the README media row and vision-video E01-H4; compare every number with the private media sidecars
+  - test-tags: MANUAL
+  - log: 2026-12-17T10:32:21Z @cc added
+  - log: 2026-12-17T10:56:56Z @cc closed
+- [x] `ACC-DOCS-135-USAGE-PAGE` **Decision usage page current and lean** - HIGH; docs/usage/decision-models.md lists current decision routes with measured numbers (Jev-Style primary, basal max and mini, basal full-data combine, AutoTrust, specialists, quantized and CPU arms) and routes serve, query, thresholds and recalibration to recipe Setups without copying them
+  - evidence: workflow wf_07020269-0bf verify PASS: docs/usage/decision-models.md rewritten to the current decision chooser with recipe routes (no copied commands or tables); ACC-DECIDE-62-USE evidence updated; pm-tools check docs 0 errors; checkpoints usage.md and verify-docs.md
+  - test: read docs/usage/decision-models.md; compare every row with SOTA and the recipes
+  - test-tags: MANUAL
+  - log: 2026-12-17T10:32:23Z @cc added
+  - log: 2026-12-17T10:56:56Z @cc closed
+- [x] `ACC-DOCS-136-README-BENCHMARKS` **README shows benchmarks for model selection** - HIGH; README tables carry current per-model benchmark numbers for every model type, including DeepSeek V4.1 Flash-1214, GLM-5.3-Flash, Qwen 4 at 1,048,576 context, MiniMax H3 and the current decision arms, and a selection section routes each job to a recipe
+  - evidence: workflow wf_07020269-0bf verify PASS: README benchmark tables refreshed from recipes and SOTA (DeepSeek 1214, GLM-5.3-Flash, Qwen 4 1M, MiniMax H3, decision arms, voice) with selection section; tests/test_project_layout.py green; checkpoints readme.md and verify-docs.md
+  - test: read the README tables and selection section; compare each row with its recipe or SOTA
+  - test-tags: MANUAL
+  - log: 2026-12-17T10:32:25Z @cc added
+  - log: 2026-12-17T10:56:56Z @cc closed
+- [x] `ACC-DOCS-137-SKILL-EXPORT` **Skill export carries the corrected benchmarks** - HIGH; The my-gpu skill carries the corrected vision-video ledger and chooser, the rebuilt references/index.json and the verbatim recipe, SOTA and ledger copies; index --check exits 0 in the local and global copies and make test passes
+  - evidence: export checkpoint tmp/workflows/readme-bench-1217/export.md: SKILL.md media chooser updated, references byte-identical, index rebuilt with sha change, index --check exit 0 local and global, make test and skill tests passed
+  - test: run python3 bin/my-gpu-skill index --check in both skill copies; run make test
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-17T10:32:27Z @cc added
+  - log: 2026-12-17T10:56:56Z @cc closed
+- [x] `ACC-DOCS-138-PII-EXPORT` **PII redaction is part of the skill export** - HIGH; the export-as-skill command scans and redacts client and employer names, AWS account, organization and policy ids, literal ARN strings, private IPv4 host addresses and e-mail addresses before writing the skill; the local, global and shared my-gpu skill copies carry none
+  - evidence: workflows wf_285341ce-1a3 and the sync workflow PASS: export-as-skill step 5 redacts PII and the rule is added; local and global skill PII scan clean; references sync from redacted docs; shared copy synced diff identical, index --check exit 0; checkpoints tmp/workflows/pii-redact-1217/redact.md, export-pii.md, verify-pii.md, sync.md
+  - test: scan the skill for the patterns; read the export-as-skill command
+  - test-tags: MANUAL
+  - log: 2026-12-17T11:07:51Z @cc added
+  - log: 2026-12-17T11:23:18Z @cc closed
 

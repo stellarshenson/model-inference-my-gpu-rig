@@ -6,7 +6,8 @@
 
 - One question: at the precision that fits this rig, does the new model beat the current served model on quality and on working comfort enough to replace it? `ACC-DSV-27-MODEL-CHOICE` is that criterion.
 - Every measured build keeps its recipe. A losing build is recorded, not deleted.
-- One user is judged by the 512-token single-stream mean against a 100 tok/s target. Multi-agent work is judged by per-request speed that stays steady as requests are added, with the half-rate point and the aggregate at 32 requests.
+- One user is judged by the 512-token single-stream mean against a 100 tok/s target. Multi-agent work is judged by per-request speed that stays steady as requests are added, with the half-rate point, the peak aggregate mean and the aggregate at 32 requests, all read from the same 512-token saturation ladder.
+- Every speed measurement runs at the model's maximum supported context that loads (for Qwen 4 35B-A3B and DeepSeek V4.1 Flash, 1,048,576 tokens, the trained model maximum), never a smaller setup default such as 32,768. Load ladder: try 1,048,576 first; if it fails, try the engine's memory tunings at the same context (for vLLM: --max-num-seqs, KV dtype, CUDA-graph bounds, --enforce-eager, --cpu-offload-gb) before a smaller context; fallback contexts in order are 786,432 (768k), 655,360 (640k), 524,288, 262,144 and 131,072; 768k and 640k are accepted fallback targets. Record every attempt (context, tuning flags, outcome, exact error) so what works and what fails is visible, run the full 512-token saturation ladder and the rest of the suite at the largest working context, and record the context with every reading; a lower context than 1,048,576 is recorded as a fallback result, not the maximum-context result.
 
 ## 1. Rig and constraints (about one hour)
 
@@ -54,14 +55,16 @@
 
 ## 5. Performance protocol (one to two days)
 
-- Runner `src/scripts/bench_saturation.py`, fixed prompt, temperature 0, 512 output tokens, three rounds per level; always pass `--csv-out` and `--md-out`.
-- Single stream: level 1 at 128 and at 512 tokens. Report the mean and the maximum.
-- Saturation: levels 1, 2, 4, 8, 16 and 32. Report the per-request mean, the aggregate, and the half-rate point - the largest level whose per-request mean stays at or above half the level-1 mean.
+- The 512-token saturation ladder is mandatory for EVERY speed measurement, not only a final sweep. Runner `src/scripts/bench_saturation.py`, fixed prompt, temperature 0, max tokens 512, levels 1, 2, 4, 8, 16 and 32, three rounds per level, 0 failed; always pass `--csv-out` and `--md-out`.
+- Maximum context: every speed measurement runs at the model's maximum supported context that loads (for Qwen 4 35B-A3B and DeepSeek V4.1 Flash, 1,048,576 tokens, the trained model maximum), never a smaller setup default such as 32,768. Load ladder: try 1,048,576 first; if it fails, try the engine's memory tunings at the same context (for vLLM: --max-num-seqs, KV dtype, CUDA-graph bounds, --enforce-eager, --cpu-offload-gb) before a smaller context; fallback contexts in order are 786,432 (768k), 655,360 (640k), 524,288, 262,144 and 131,072; 768k and 640k are accepted fallback targets. Record every attempt (context, tuning flags, outcome, exact error) so what works and what fails is visible, run the full 512-token saturation ladder and the rest of the suite at the largest working context, and record the context with every reading; a lower context than 1,048,576 is recorded as a fallback result, not the maximum-context result.
+- Report for every setup: single-stream level 1 at 128 and at 512 tokens; the ladder aggregate mean, min and max and the per-request mean at every level; the peak aggregate mean and the level where it occurs; the peak single-round aggregate; and the half-rate point - the largest tested level whose per-request mean stays at or above half the level-1 per-request mean - plus the first level below 90 percent and below 50 percent of level-1 per-request speed.
+- A setup measured only at level 1 has an incomplete performance measurement and cannot be named a winner for speed or many users.
+- Engine cap: when an engine caps parallel conversations below 32 (for example Maya `--parallel` up to 8), run the server at that maximum and record the exact parallel setting and context with the ladder. Levels above the engine cap measure queueing and still count in the tested-level rule.
 - Per-trial record: exact launch command, ready time, VRAM per card, the engine's placement lines, drafter acceptance, host load, every error, and the CSV names.
 - Gates: no server on the port, CUDA free memory above the plan's bar, and the host-overlap rule - wait up to 15 minutes, then run and record the overlap.
 - Kill rules: a load error, a failed probe, an out-of-memory, or an erroring screen ends the trial. One retry maximum, then record the error text.
 - Optimise in this order: CUDA graphs, draft depth, draft experts, cache size, lane count, then card placement. Stop when a lever loses; do not retry deeper settings after the first loss.
-- Sweep only the winner. A screen that beats the control by more than noise earns the full sweep; the rest get three rounds at level 1.
+- Every screen runs the same ladder as a final sweep. A setup that beats the control by more than noise earns further optimisation sweeps; the others keep their ladder numbers as recorded.
 
 ## 6. Quality (about one day)
 
@@ -92,6 +95,7 @@
 - The served default changes only when the new model leads on quality and keeps satisfactory comfort. Otherwise the current model stays and the new one is recorded. A tie on the fixed local quality set is broken by the public full-precision scores: the model that leads them leads on quality (Star Colonel, 2026-12-07).
 - Records: one numbered report with Scope, Protocol, Results, Half-rate point, Limitations; an independent verifier that traces every number to a CSV or a checkpoint; a result and a verdict per hypothesis; criteria closed through `pm-tools`; a journal entry through the journal plugin.
 - Hypothesis document per model: each model campaign keeps its own `docs/experiments/<model>-experiments.md`, named for the model; the probing ladder and its hypotheses run per model. The shared `docs/experiments/quantized-inference-experiments.md` remains the legacy cross-model log E01-E31.
+- SOTA is recorded per model: each model's recipe holds that model's best setup per workload and that model's SOTA. The cross-model document gathers each model's SOTA side by side to help choose a model for a job, without a single global champion.
 - Cleanup: stop every server, confirm the ports and both cards are idle, archive the downloads, and record the freed disk.
 
 ## 10. Traps collected from the campaigns

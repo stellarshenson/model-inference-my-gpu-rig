@@ -92,7 +92,8 @@ def one_request(base_url, model, prompt, max_tokens, timeout, api_key=None):
                 for choice in chunk.get("choices") or []:
                     delta = choice.get("delta") or {}
                     message = choice.get("message") or {}
-                    if delta.get("content") or delta.get("reasoning_content") or message.get("content"):
+                    if (delta.get("content") or delta.get("reasoning_content") or delta.get("reasoning")
+                            or message.get("content") or message.get("reasoning")):
                         deltas += 1
                         if ttft is None:
                             ttft = time.perf_counter() - start
@@ -160,6 +161,21 @@ def summarize(level, records, aggregates):
     }
 
 
+def peak_and_half_rate(summaries):
+    peak = max(summaries, key=lambda summary: summary["aggregate_mean"])
+    base = next((summary for summary in summaries if summary["level"] == 1), None)
+    base_mean = base["per_request_mean"] if base else None
+    half = None
+    if base_mean is not None:
+        threshold = base_mean / 2
+        held = [summary for summary in summaries
+                if summary["per_request_mean"] is not None
+                and summary["per_request_mean"] >= threshold]
+        if held:
+            half = max(held, key=lambda summary: summary["level"])
+    return peak, base_mean, half
+
+
 def write_markdown(path, summaries):
     def fmt(value):
         return "n/a" if value is None else f"{value:.1f}"
@@ -177,7 +193,16 @@ def write_markdown(path, summaries):
             f"{fmt(summary['aggregate_mean'])} | {fmt(summary['per_request_mean'])} | "
             f"{fmt(summary['per_request_median'])} | {fmt(summary['ttft_mean'])} |")
     best = max(summaries, key=lambda summary: summary["aggregate_max"])
-    lines += ["", f"Maximum aggregate tok/s: {best['aggregate_max']:.1f} at level {best['level']}."]
+    peak, base_mean, half = peak_and_half_rate(summaries)
+    lines += ["", f"Maximum aggregate tok/s: {best['aggregate_max']:.1f} at level {best['level']}.",
+              f"Peak aggregate mean: {peak['aggregate_mean']:.1f} tok/s at level {peak['level']}."]
+    if base_mean is None:
+        lines.append("Half-rate point: none (level 1 per-request mean n/a).")
+    else:
+        threshold = base_mean / 2
+        where = f"level {half['level']}" if half else "none"
+        lines.append(f"Half-rate point: {where} (level-1 per-request mean {base_mean:.1f} tok/s, "
+                     f"threshold {threshold:.1f} tok/s).")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
 
@@ -246,6 +271,9 @@ def main(argv=None):
             summaries.append(summarize(level, records, aggregates))
 
     write_markdown(args.md_out, summaries)
+    peak, _, half = peak_and_half_rate(summaries)
+    print(f"peak aggregate mean {peak['aggregate_mean']:.1f} tok/s at level {peak['level']}; "
+          f"half-rate point level {half['level'] if half else 'none'}", flush=True)
     print(f"wrote {args.csv_out} and {args.md_out}; {failed}/{total} requests failed", flush=True)
     return 1 if failed else 0
 

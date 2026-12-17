@@ -1,36 +1,40 @@
 ---
 name: benchmarks
-description: "Use when comparing measured configurations that the recipes did not pick: benchmark tables of tokens per second at single stream and aggregate, saturation ladders, first-token wait, VRAM, accuracy, ECE and latency on this rig, carried from the SOTA doc's Performance section."
+description: "Use when comparing measured configurations that the recipes did not pick: per-model benchmark tables of tokens per second at single stream and aggregate, saturation ladders, first-token wait, VRAM, accuracy, ECE and latency on this rig, carried from the SOTA doc's Performance section."
 ---
 
 # Benchmarks
 
-Tables carried from the SOTA doc's Performance section; the recipes distill, these compare configurations the recipes did not pick.
+Tables carried from the SOTA doc's Performance section, one per model or family; the recipes distill, these compare configurations the recipes did not pick.
 
 ## Contents
 
-- [mmBERT-150M encoder](#mmbert-150m-encoder)
-- [Decoder cross-stack, Qwen2.5 0.5B, 7B and 72B](#decoder-cross-stack-qwen25-05b-7b-and-72b)
+- [mmBERT-base encoder, b32 s256](#mmbert-base-encoder-b32-s256)
+- [Decoder cross-stack, Qwen2.5-0.5B, 7B and 72B](#decoder-cross-stack-qwen25-05b-7b-and-72b)
 - [Qwen 4 35B-A3B FP8 on vLLM, saturation](#qwen-4-35b-a3b-fp8-on-vllm-saturation)
 - [Qwen 4 35B-A3B Q4_K_M on llama.cpp, saturation](#qwen-4-35b-a3b-q4_k_m-on-llamacpp-saturation)
+- [Qwen 4 35B-A3B FITQ-4.0bpw on Project Maya, saturation](#qwen-4-35b-a3b-fitq-40bpw-on-project-maya-saturation)
+- [Qwen 4 35B-A3B single stream and near-1M prompt](#qwen-4-35b-a3b-single-stream-and-near-1m-prompt)
 - [GLM-5.3-Flash](#glm-53-flash)
 - [DeepSeek V4.1 Flash-1017, single stream and aggregate](#deepseek-v41-flash-1017-single-stream-and-aggregate)
 - [DeepSeek V4.1 Flash-1017, maximum performance](#deepseek-v41-flash-1017-maximum-performance)
-- [DeepSeek V4.1 Flash-1214](#deepseek-v41-flash-1214)
-- [DeepSeek V4.1 context window](#deepseek-v41-context-window)
-- [DeepSeek V4.1 working comfort](#deepseek-v41-working-comfort)
-- [DeepSeek V4.1 publisher quality per build](#deepseek-v41-publisher-quality-per-build)
+- [DeepSeek V4.1 Flash-1214 at 1,048,576, single stream and near-1M prompt](#deepseek-v41-flash-1214-at-1048576-single-stream-and-near-1m-prompt)
+- [DeepSeek V4.1 Flash-1214 on NInfer-all, saturation at 1,048,576](#deepseek-v41-flash-1214-on-ninfer-all-saturation-at-1048576)
+- [DeepSeek V4.1 Flash-1214 legacy setup ladder at 32,768](#deepseek-v41-flash-1214-legacy-setup-ladder-at-32768)
+- [DeepSeek V4.1 Flash-1214 on Project Maya, saturation](#deepseek-v41-flash-1214-on-project-maya-saturation)
+- [DeepSeek V4.1 Flash-1017 context window](#deepseek-v41-flash-1017-context-window)
+- [DeepSeek V4.1 Flash-1017 working comfort](#deepseek-v41-flash-1017-working-comfort)
+- [DeepSeek V4.1 Flash-1017 publisher quality per build](#deepseek-v41-flash-1017-publisher-quality-per-build)
 - [Decision models on JevBench](#decision-models-on-jevbench)
 - [Hallucination fine-tuned specialists](#hallucination-fine-tuned-specialists)
 - [Basal-3.0 fine-tune](#basal-30-fine-tune)
-- [Basal quantization round](#basal-quantization-round)
 - [Quantized specialists](#quantized-specialists)
 - [Smallest working CPU build of jevstyle-sharp](#smallest-working-cpu-build-of-jevstyle-sharp)
-- [Basal-3.0-mini training speed](#basal-30-mini-training-speed)
+- [Basal quantization round](#basal-quantization-round)
 
-## mmBERT-150M encoder
+## mmBERT-base encoder, b32 s256
 
-mmBERT-150M, b32 s256, one RTX PRO 6000, tokens/s; the shipped recipe against baselines (recipes mmBERT-base Setups 1-3 and 8; hypotheses E01-H1, E01-H5, E02-H7, E05-H16, E02-H8, E06-H21, E19-H72, E02-H9).
+mmBERT-base (150M ModernBERT encoder), b32 s256, one RTX PRO 6000, tokens/s; the shipped recipe against baselines (recipes mmBERT-base Setups 1-3 and 8; hypotheses E01-H1, E01-H5, E02-H7, E05-H16, E02-H8, E06-H21, E19-H72, E02-H9).
 
 | configuration | tokens/s | vs eager bf16 | vs compiled bf16 | fidelity |
 |---|---|---|---|---|
@@ -45,9 +49,9 @@ mmBERT-150M, b32 s256, one RTX PRO 6000, tokens/s; the shipped recipe against ba
 | NVFP4-dynamic + sdpa + compile | 453,302 | 1.73x | 0.81x | 0.8907 |
 | fp8-dynamic + compile | 335,806 | 1.28x | 0.60x | 0.9994 |
 
-## Decoder cross-stack, Qwen2.5 0.5B, 7B and 72B
+## Decoder cross-stack, Qwen2.5-0.5B, 7B and 72B
 
-Decoder cross-stack, bs=1 decode / batched aggregate, tokens/s; Qwen2.5-0.5B on the RTX PRO 4000, Qwen2.5-7B on the RTX PRO 4000 and PRO 6000, Qwen2.5-72B on the PRO 6000 (recipes Qwen2.5-0.5B, Qwen2.5-7B, Qwen2.5-72B).
+Qwen2.5 dense decoder cross-stack, bs=1 decode / batched aggregate, tokens/s; Qwen2.5-0.5B on the RTX PRO 4000, Qwen2.5-7B on the RTX PRO 4000 and PRO 6000, Qwen2.5-72B on the PRO 6000 (recipes Qwen2.5-0.5B-Instruct, Qwen2.5-7B-Instruct, Qwen2.5-72B-Instruct).
 
 | stack + method | 0.5B (PRO 4000) | 7B (PRO 4000) | 7B (PRO 6000) | 72B (PRO 6000) |
 |---|---|---|---|---|
@@ -61,7 +65,18 @@ Decoder cross-stack, bs=1 decode / batched aggregate, tokens/s; Qwen2.5-0.5B on 
 
 ## Qwen 4 35B-A3B FP8 on vLLM, saturation
 
-Qwen 4 35B-A3B FP8 vLLM carrier, saturation at 512 completion tokens, one RTX PRO 6000, three rounds per level, 189 requests, 0 failed (report 30, E01-H14).
+Qwen 4 35B-A3B FP8 vLLM carrier (Setup 1 on vLLM `0.35.0rc1.dev648+gd27e3d87f`, booking-shim forwarder), saturation at 512 completion tokens, context 1,048,576 (the trained model maximum), one RTX PRO 6000, default serve.sh flags and empty active_extra_args, loaded on attempt 1, three rounds per level, 189 requests, 0 failed (E02-H21, E02-H25). Peak aggregate mean 3004.65 tok/s at level 32 (11.1742x the level-1 aggregate mean 268.89; peak single-round 3109.51 tok/s at level 32 round 2); half-rate threshold 134.447 tok/s, half-rate point 8 lanes (level 8 at 179.35 holds it, level 16 at 133.64 is below); first level below 90 percent of level 1 (242.004 tok/s) is level 2 (233.09), first below 50 percent is level 16 (133.64); 0 failed of 189 requests, E02-H25 Confirmed. TTFT mean is n/a on all 189 rows: `ttft_s` is empty because at measurement time `src/scripts/bench_saturation.py` counted a first token only on `delta.content` or `delta.reasoning_content` while the Rust frontend streams reasoning deltas under `delta.reasoning`; fixed after the run in wf_d1ecf796-cc4 (`delta.reasoning` and `message.reasoning` accepted, regression test added), and the recorded CSVs were not rerun; wall throughput is the recorded measure.
+
+| level | aggregate tok/s mean | aggregate tok/s max | per-request tok/s mean | per-request tok/s median | per-request / level 1 | aggregate / level 1 | TTFT mean s | source |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 268.89 | 272.34 | 268.89 | 271.94 | 1.0000 | 1.0000 | n/a | E02-H25 |
+| 2 | 466.11 | 474.07 | 233.09 | 232.95 | 0.8668 | 1.7334 | n/a | E02-H25 |
+| 4 | 829.73 | 833.88 | 207.49 | 207.81 | 0.7716 | 3.0857 | n/a | E02-H25 |
+| 8 | 1432.61 | 1513.11 | 179.35 | 188.07 | 0.6670 | 5.3278 | n/a | E02-H25 |
+| 16 | 2131.51 | 2190.96 | 133.64 | 133.43 | 0.4970 | 7.9270 | n/a | E02-H25 |
+| 32 | 3004.65 | 3109.51 | 96.04 | 95.75 | 0.3572 | 11.1742 | n/a | E02-H25 |
+
+Legacy lower-context ladder at 32,768 context (E01-H14, 2026-12-08, vLLM `0.35.0rc1.dev528+gfce098680`), saturation at 512 completion tokens, one RTX PRO 6000, three rounds per level, 189 requests, 0 failed (report 30, E01-H14); measured before the maximum-context rule, a legacy lower-context diagnostic, not the current protocol result and not comparable like for like with the 1,048,576-context ladder above.
 
 | level | aggregate tok/s mean | aggregate tok/s max | per-request tok/s mean | per-request / level 1 | source |
 |---:|---:|---:|---:|---:|---|
@@ -74,7 +89,7 @@ Qwen 4 35B-A3B FP8 vLLM carrier, saturation at 512 completion tokens, one RTX PR
 
 ## Qwen 4 35B-A3B Q4_K_M on llama.cpp, saturation
 
-Qwen 4 35B-A3B Q4_K_M GGUF on llama.cpp b12977 with the Q8_0 MTP draft at 3 drafts, one-slot launch, saturation at 512 tokens, one RTX PRO 6000, three rounds per level, 189 requests, 0 failed (report 30, E01-H3).
+Qwen 4 35B-A3B Q4_K_M GGUF on llama.cpp b12977 with the Q8_0 MTP draft at 3 drafts, one-slot launch, saturation at 512 tokens at 32,768 context (legacy lower-context diagnostic at 32,768 context, measured before the maximum-context rule; not a current protocol result and not comparable like for like with the 1,048,576-context readings), one RTX PRO 6000, three rounds per level, 189 requests, 0 failed (report 30, E01-H3).
 
 | level | aggregate tok/s mean | aggregate tok/s max | per-request tok/s mean | TTFT mean s | source |
 |---:|---:|---:|---:|---:|---|
@@ -85,9 +100,33 @@ Qwen 4 35B-A3B Q4_K_M GGUF on llama.cpp b12977 with the Q8_0 MTP draft at 3 draf
 | 16 | 199.3 | 204.6 | 41.7 | 19.459 | report 30, E01-H3 |
 | 32 | 193.3 | 195.5 | 24.1 | 41.463 | report 30, E01-H3 |
 
+## Qwen 4 35B-A3B FITQ-4.0bpw on Project Maya, saturation
+
+Qwen 4 35B-A3B FITQ-4.0bpw on Project Maya v1.2.19, saturation at 512 completion tokens, context 1,048,576 (the trained model maximum), parallel 1 (default, no `--parallel`), drafting mtp+lookup, one RTX PRO 6000, three rounds per level, 189 requests, 0 failed (E02-H20); the 32,768-context `--parallel 8` run (E02-H19, level-1 174.49 tok/s, peak aggregate mean 180.62 tok/s at level 32, half-rate 2 lanes) is a non-protocol diagnostic because `--parallel > 1` disables MTP drafting.
+
+| level | aggregate tok/s mean | aggregate tok/s max | per-request tok/s mean | per-request / level 1 | TTFT mean s | source |
+|---:|---:|---:|---:|---:|---:|---|
+| 1 | 270.91 | 287.32 | 270.90 | 1.0000 | 0.106 | E02-H20 |
+| 2 | 286.65 | 288.45 | 214.46 | 0.7917 | 0.905 | E02-H20 |
+| 4 | 287.35 | 287.84 | 148.90 | 0.5496 | 2.690 | E02-H20 |
+| 8 | 286.53 | 286.87 | 97.38 | 0.3595 | 6.264 | E02-H20 |
+| 16 | 287.36 | 287.63 | 60.58 | 0.2236 | 13.367 | E02-H20 |
+| 32 | 287.71 | 288.19 | 36.32 | 0.1341 | 27.643 | E02-H20 |
+
+## Qwen 4 35B-A3B single stream and near-1M prompt
+
+Qwen 4 35B-A3B single stream and near-1M prompt at the same 1,048,576 context (the trained model maximum) on one RTX PRO 6000: Setup 5 Project Maya v1.2.19 FITQ-4.0bpw against Setup 1 vLLM pip nightly FP8 with MTP 3 and the booking-shim forwarder (E02-H15 to E02-H18, E02-H21 to E02-H24).
+
+| setup | context | 512 tok/s mean (rounds) | 128 tok/s mean (rounds) | mean decode | quality | near-1M prompt | source |
+|---|---:|---|---|---:|---|---|---|
+| Setup 5 Project Maya v1.2.19, FITQ-4.0bpw | 1,048,576 | 282.74 (250.53 / 298.82 / 298.86) | 268.68 (264.52 / 272.56 / 268.97) | 298.10 at 512, 272.93 at 128 | 60/60 | 1,034,992 tokens answered 7391, wall 222.30 s, 4,636 tok/s prefill, 146.2 tok/s decode | E02-H16, E02-H17, E02-H18 |
+| Setup 1 vLLM pip nightly FP8, MTP 3, booking-shim forwarder | 1,048,576 | 263.82 (241.16 / 275.31 / 275.00) | 257.25 (257.00 / 257.73 / 257.01) | n/a | 60/60 | 1,034,992 tokens answered 7391, wall 59.672 s, TTFT 59.566 s, 17,375.5 tok/s prefill, 246.04 tok/s decode | E02-H21 to E02-H24 |
+
+Setup 1 at 512 is 6.69% lower (0.9331x) than Setup 5's 282.74 at the same 1,048,576 context (E02-H22 Refuted (null) against its 269.92 Confirmed bar from the legacy 32,768-context reading and 240 refutation line). Setup 1 mean decode and TTFT mean are not measured on the 512 and 128 rows: `ttft_s` is empty on all 6 rows because at measurement time `src/scripts/bench_saturation.py` counted a first token only on `delta.content` or `delta.reasoning_content` while the Rust frontend streams reasoning deltas under `delta.reasoning`; fixed after the run in wf_d1ecf796-cc4 (`delta.reasoning` and `message.reasoning` accepted, regression test added), and the recorded CSVs were not rerun; wall throughput is the recorded measure; the near-1M prompt TTFT 59.566 s came from the prompt harness and is valid.
+
 ## GLM-5.3-Flash
 
-GLM-5.3-Flash campaign, 512 and 128 completion-token means, RTX PRO 6000 + PRO 5000 pair unless marked; quality is the fixed 60-item set (matrix C0, E01-H6).
+GLM-5.3-Flash campaign, 512 and 128 completion-token means, measured at a 32,768-token window (legacy lower-context diagnostic at 32,768 context, measured before the maximum-context rule; not a current protocol result and not comparable like for like with the 1,048,576-context readings), RTX PRO 6000 + PRO 5000 pair unless marked; quality is the fixed 60-item set (matrix C0, E01-H6).
 
 | setup, cards | 512 tok/s mean | 128 tok/s mean | quality | source |
 |---|---:|---:|---|---|
@@ -105,7 +144,7 @@ GLM-5.3-Flash campaign, 512 and 128 completion-token means, RTX PRO 6000 + PRO 5
 
 ## DeepSeek V4.1 Flash-1017, single stream and aggregate
 
-DeepSeek V4.1 Flash-1017, single stream and aggregate, 128 / 256 / 512 completion tokens, one RTX PRO 6000 unless marked; max / mean tok/s (E31, 2026-12-03 to 2026-12-05).
+DeepSeek V4.1 Flash-1017, single stream and aggregate, 128 / 256 / 512 completion tokens, one RTX PRO 6000 unless marked; max / mean tok/s (E31, 2026-12-03 to 2026-12-05). Every row here used `--max-context 32768` on 2026-12-03 to 2026-12-06, before the maximum-context rule: these readings are legacy lower-context diagnostics at 32,768 context, not current protocol results and not comparable like for like with the 1,048,576-context readings.
 
 | stack, cards, split | build | single stream 128 | single stream 256 | single stream 512 | aggregate at 32, 256 tokens | aggregate at 32, 512 tokens | half-rate (c, tokens) | VRAM MiB | source |
 |---|---|---|---|---|---|---|---|---|---|
@@ -126,7 +165,7 @@ DeepSeek V4.1 Flash-1017, single stream and aggregate, 128 / 256 / 512 completio
 
 ## DeepSeek V4.1 Flash-1017, maximum performance
 
-DeepSeek V4.1 Flash-1017 maximum-performance results, 512 completion tokens, one RTX PRO 6000 unless marked, 2026-12-06; every value is from report 25 and is recorded with its recipe setup (workflow deepseek-v41-maxperf).
+DeepSeek V4.1 Flash-1017 maximum-performance results, 512 completion tokens, one RTX PRO 6000 unless marked, 2026-12-06; every value is from report 25 and is recorded with its recipe setup (workflow deepseek-v41-maxperf). These results were measured at 32,768 context on 2026-12-06, before the maximum-context rule: legacy lower-context diagnostics at 32,768 context, not current protocol results and not comparable like for like with the 1,048,576-context readings.
 
 | stack, cards | build | single stream 512 | per-request at 4 / 8 | mean first-token wait at 8, s | aggregate at 32 max / mean | half-rate (level, tok/s) | setup | source |
 |---|---|---|---:|---|---:|---|---|---|
@@ -141,9 +180,35 @@ DeepSeek V4.1 Flash-1017 maximum-performance results, 512 completion tokens, one
 | llama.cpp c1d3746, PRO 6000 + PRO 5000 | 2.00 ISTA IQ2_XXS | 62.07 | 36.3 / 27.63 | 0.28 | 164.6 / 160.5 | (4, 40.3) | Setup 24 | T15, report 25 |
 | llama.cpp c1d3746 + DSpark, PRO 6000 + PRO 5000 | 2.00 ISTA IQ2_XXS | 68.05 | 13.6 / 9.02 | 0.32 | 111.0 / 110.5 | (2, 39.1) | Setup 25 | T19, report 25 |
 
-## DeepSeek V4.1 Flash-1214
+## DeepSeek V4.1 Flash-1214 at 1,048,576, single stream and near-1M prompt
 
-DeepSeek V4.1 Flash-1214, full WaveCut 1214 IQ2_XXS build and its local cut to the 1017 Coder expert list (192 of 384 a layer, every expert on the card), NInfer-all 2026-12-15.1, 1017 winner flags, 512 tokens, 2026-12-15 (E01-H1 to E01-H3, E02-H6 to E02-H11); 1017 rows above measured on NInfer 2026-12-03.2.
+DeepSeek V4.1 Flash-1214 single stream and near-1M prompt at the maximum 1,048,576-token context: Setup 13 NInfer-all 2026-12-15.1 cut build (192 of 384 routed experts a layer, 1214 DSpark 5 drafts, 8 lanes, one RTX PRO 6000) against Setup 12 Project Maya v1.2.19 Maya-XS (IQ1_S experts, DSpark on, default config parallel 1, RTX PRO 6000 + PRO 5000 pair, 0 routed experts on the CPU lane) (E05-H19 to E05-H22, E04-H13 to E04-H17). Setup 13 is a level-1 single-stream reading with an incomplete protocol measurement: no 512-token saturation ladder was measured on Setup 13's serve line (level 1 only), so no peak or half-rate point is named for it; the saturation ladder in Setup 14 is the separate many-user configuration (no drafter, host experts, 32 lanes) and does not cover Setup 13's config. Setup 13 loaded on attempt a1 ready in 12 s, weights 74.8 GiB, KV 8,388,608 tokens bf16 explicit (8 lanes x 1,048,576), VRAM 86,200 MiB of 97,887 MiB after load and probes, probes `4` and `2468` passed (E05-H19 Confirmed).
+
+| setup | context | 512 tok/s mean (rounds) | 128 tok/s mean (rounds) | mean decode | quality | near-1M prompt | source |
+|---|---:|---|---|---:|---|---|---|
+| Setup 13 NInfer-all 2026-12-15.1, cut build, 1214 DSpark 5 drafts, 8 lanes, one RTX PRO 6000 | 1,048,576 | 110.33 (88.20 / 121.61 / 121.18) | 120.00 (119.77 / 119.87 / 120.36) | 117.08 at 512, 123.06 at 128 | 57/60 | 1,034,996 tokens answered 7391, completion 44, stop, wall 892.788 s, TTFT 892.395 s, 1,153.21 tok/s prefill, 109.41 tok/s decode | E05-H20, E05-H21, E05-H22 |
+| Setup 12 Project Maya v1.2.19, Maya-XS, default config parallel 1, DSpark on, RTX PRO 6000 + PRO 5000 pair | 1,048,576 | 70.67 (62.25 / 73.11 / 76.66) | 76.42 (75.93 / 79.68 / 73.65) | 73.13 at 512, 77.91 at 128 | 59/60 | 1,034,996 tokens answered 7391, completion 27, stop, wall 392.906 s, TTFT 392.533 s, 2,624.8 tok/s prefill, 69.7 tok/s decode | E04-H14, E04-H15, E04-H17 |
+
+Setup 13's level-1 reading 110.33 is 1.56x Setup 12's 70.67 at 512 at the same 1,048,576 context (Setup 13 measured at level 1 only, an incomplete protocol measurement with no 512-token saturation ladder on its serve line); NInfer has the faster prompt decode (109.41 against 69.7 tok/s) and Maya-XS the faster prefill (2,624.8 against 1,153.21 tok/s). Setup 13 scored 57/60 on the fixed 60-item set (misses q10 `750 grams`, q21 `420 km/h`, q59 no answer after 8,192 completion tokens), E05-H21 Confirmed; Setup 12 scored 59/60 (miss q10 `750 grams` against `750`), E04-H15 Confirmed. The legacy 32,768-context Setup 6 reading of 117.40 at 512 (100.58 at 128) and Maya-XS's 70.67 are cross-context and do not measure relative speed at the same context.
+
+## DeepSeek V4.1 Flash-1214 on NInfer-all, saturation at 1,048,576
+
+DeepSeek V4.1 Flash-1214 NInfer-all one-card cut build (192 of 384 routed experts a layer, 81,270,183,168 B; no drafter, 32 lanes, host experts with `--kv-capacity 1048576 --expert-residency host --expert-host-mib 131072 --cuda-graph`), saturation at 512 completion tokens, context 1,048,576 (the maximum trained context), one RTX PRO 6000, attempt m2 ready in 64 s, KV 33,554,432 tokens bf16 explicit (32 x 1,048,576), 75,922 MiB after probes and 76,498 MiB after the ladder, probes `4` and `2468` passed, three rounds per level, 189 requests, 0 failed (E05-H23). Peak aggregate mean 269.61 tok/s at level 32 (3.44x the level-1 aggregate mean 78.49; peak single round 275.89 tok/s at level 32 round 3); half-rate threshold 39.24 tok/s and half-rate point level 2 (level 4 at 38.90 tok/s is 0.34 below); first level below 90 percent of level 1 (70.64 tok/s) is level 2 (60.54), first below 50 percent is level 4 (38.90); E05-H23 Refuted (null) on the 4-lane half-rate bar while peak 3.44x clears 1.5x and 0 failed. Attempt m1 (device experts, 32 lanes) failed after 9 s: `DeepSeek-V4.1: the caches and checkpoints of 32 sequence(s) of 1048577 tokens need 28975 MiB beside 768 MiB for the workspace and CUDA graphs, and 27154 MiB are free after the weights; lower --max-concurrency or --max-context`; m3 and m4 were not attempted.
+
+| level | requests | failed | aggregate tok/s mean | aggregate tok/s min | aggregate tok/s max | aggregate / level 1 | per-request tok/s mean | per-request tok/s median | per-request / level 1 | TTFT mean s | source |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 3 | 0 | 78.49 | 72.38 | 81.80 | 1.00x | 78.49 | 81.28 | 1.00x | 0.235 | E05-H23 |
+| 2 | 6 | 0 | 121.06 | 108.46 | 127.38 | 1.54x | 60.54 | 63.66 | 0.77x | 0.167 | E05-H23 |
+| 4 | 12 | 0 | 155.55 | 141.14 | 165.04 | 1.98x | 38.90 | 40.11 | 0.50x | 0.582 | E05-H23 |
+| 8 | 24 | 0 | 215.81 | 204.92 | 222.67 | 2.75x | 26.99 | 27.48 | 0.34x | 0.440 | E05-H23 |
+| 16 | 48 | 0 | 205.85 | 198.33 | 211.40 | 2.62x | 12.87 | 12.99 | 0.16x | 0.658 | E05-H23 |
+| 32 | 96 | 0 | 269.61 | 257.98 | 275.89 | 3.44x | 8.43 | 8.59 | 0.11x | 1.013 | E05-H23 |
+
+The aggregate curve is non-monotonic: level 16 (205.85) sits below level 8 (215.81) before level 32 reaches the peak (269.61). The legacy lower-context diagnostic Setup 8 ladder at 32,768 context is in the legacy table below.
+
+## DeepSeek V4.1 Flash-1214 legacy setup ladder at 32,768
+
+Legacy lower-context diagnostic, measured 2026-12-15 at 32,768 context before the maximum-context rule; not the current protocol result, and comparing these rows with the 1,048,576-context readings above is cross-context. DeepSeek V4.1 Flash-1214, full WaveCut 1214 IQ2_XXS build and its local cut to the 1017 Coder expert list (192 of 384 routed experts a layer, every expert on the card), NInfer-all 2026-12-15.1, 1017 winner flags, 512 tokens (E01-H1 to E01-H3, E02-H6 to E02-H11); the 1017 rows above were measured on NInfer 2026-12-03.2. Setup 6 single stream is 117.40 tok/s mean at 512 (rounds 113.08 / 120.00 / 119.12; 120.00 max; 100.58 at 128) and Setup 8 many users 278.9 mean / 290.9 max aggregate at 32 with half-rate point level 4 (half of the level-1 per-request mean 85.64 is 42.82; level 4 at 45.95 holds it, level 8 at 28.93 below); 57/60 cut (59/60 by value); Setup 6 79,268 MiB, Setup 8 72,678 MiB.
 
 | stack, cards | single stream 512 | per-request at 4 / 8 | mean first-token wait at 8, s | aggregate at 32 max / mean | setup | hypothesis |
 |---|---|---|---|---|---|---|
@@ -156,9 +221,35 @@ DeepSeek V4.1 Flash-1214, full WaveCut 1214 IQ2_XXS build and its local cut to t
 | NInfer-all + 1214 DSpark 3 drafts, 8 lanes, PRO 6000, host experts, CUDA graphs | 74.77 on a fresh server; 98.60 after a warm-up of 36 requests at 4 and 8 | not measured | not measured | not measured | Setup 9 | E02-H9 and E02-H10 Confirmed |
 | The Setup 9 line with `--expert-dma-share 1` | 66.22 on a fresh server; 100.05 after the warm-up | not measured | not measured | not measured | Setup 10 | E02-H11 Refuted (null) |
 
-## DeepSeek V4.1 context window
+## DeepSeek V4.1 Flash-1214 on Project Maya, saturation
 
-DeepSeek V4.1 context-window trials, 2026-12-06; passkey at 50 percent depth, one request per configuration (report 26).
+DeepSeek V4.1 Flash-1214 Maya-XS on Project Maya v1.2.19 (IQ1_S experts, Q6_K dense and n-gram tables, DSpark drafter on), RTX PRO 6000 + PRO 5000 pair, at the maximum 1,048,576-token context. Default config (parallel 1, no `--parallel`, DSpark on, 0 routed experts on the CPU lane in the E04 load): single stream 70.67 tok/s mean wall at 512 tokens (rounds 62.25 / 73.11 / 76.66; mean decode 73.13) and 76.42 at 128 (rounds 75.93 / 79.68 / 73.65; mean decode 77.91), 0 failed, 59/60 fixed set, a 1,034,996-token prompt answered 7391 in wall 392.906 s at TTFT 392.533 s (2,624.8 tok/s prefill, 69.7 tok/s decode) (E04-H13, E04-H14 Refuted, E04-H15 to E04-H17). Two saturation ladders at 512 completion tokens, three rounds per level, 189 requests, 0 failed each: the `--parallel 8` many-user variant (8 conversations at once, 556 routed experts on the CPU lane, 4.0 GB) first, then the default config (parallel 1, server queues conversations serially, 42 routed experts 0.3 GB on the CPU lane in the ladder load), which peaked at 74.13 tok/s and read 51.2 percent of the `--parallel 8` peak 144.78. Against Setup 6's legacy 117.40 at 32,768 context, 70.67 is cross-context; at the same 1,048,576 context the Setup 13 level-1 reading is 110.33 at 512 (1.56x; incomplete protocol measurement, no 512-token saturation ladder on Setup 13's serve line, so no peak or half-rate point is named for it).
+
+`--parallel 8` ladder (E04-H18 Confirmed): peak aggregate mean 144.78 tok/s at level 16 (2.3473x the level-1 aggregate mean 61.68; peak single round 146.27 at level 16 round 2); half-rate threshold 30.84 tok/s and half-rate point level 4 (level 4 at 34.00 holds it, level 8 at 18.13 below); first level below 90 percent of level 1 (55.512 tok/s) is level 2 (50.57), first below 50 percent is level 8 (18.13); TTFT mean 0.305 / 0.172 / 0.315 / 0.679 / 14.444 / 42.968 s. The ladder ran on the `--parallel 8` variant and its level-1 aggregate mean 61.68 tok/s is not the default-config single-stream speed.
+
+| level | aggregate tok/s mean | aggregate tok/s max | per-request tok/s mean | per-request / level 1 | TTFT mean s | source |
+|---:|---:|---:|---:|---:|---:|---|
+| 1 | 61.68 | 64.39 | 61.68 | 1.0000 | 0.305 | E04-H18 |
+| 2 | 98.95 | 99.34 | 50.57 | 0.8199 | 0.172 | E04-H18 |
+| 4 | 135.10 | 139.29 | 34.00 | 0.5512 | 0.315 | E04-H18 |
+| 8 | 143.34 | 146.17 | 18.13 | 0.2939 | 0.679 | E04-H18 |
+| 16 | 144.78 | 146.27 | 13.63 | 0.2210 | 14.444 | E04-H18 |
+| 32 | 143.51 | 145.18 | 9.40 | 0.1523 | 42.968 | E04-H18 |
+
+Default config (parallel 1) ladder (E05-H24 Refuted (null) on the 1.5x peak bar while half-rate point level 4 holds and 0/189 failed): level 1 rounds 61.41 / 71.86 / 73.42, mean 68.89, 2.5 percent below the prior single-stream default reading 70.67; peak aggregate mean 74.13 tok/s at level 16 (1.076x the level-1 aggregate mean 68.89; peak single round 75.79 at level 4 round 1); half-rate threshold 34.45 tok/s and half-rate point level 4 (level 4 at 37.91 holds it, level 8 at 24.86 below); first level below 90 percent of level 1 (62.00 tok/s) is level 2 (54.82), first below 50 percent is level 8 (24.86); TTFT mean 0.308 / 3.563 / 10.563 / 24.581 / 51.860 / 109.542 s (min 0.037 s, max 220.654 s at level 32). All 18 rounds completed and the CSV held 189 rows with 0 failed; `bench_saturation.py` then hit `OSError: [Errno 28] No space left on device` in `write_markdown` once because another workflow's `/tmp/.Trash-1000` held 89 GB; the markdown was regenerated from the complete CSV (E05-H24).
+
+| level | requests | failed | aggregate tok/s mean | aggregate tok/s min | aggregate tok/s max | aggregate / level 1 | per-request tok/s mean | per-request tok/s median | per-request / level 1 | TTFT mean s | source |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 3 | 0 | 68.89 | 61.41 | 73.42 | 1.00x | 68.89 | 71.86 | 1.00x | 0.308 | E05-H24 |
+| 2 | 6 | 0 | 73.76 | 70.99 | 75.37 | 1.07x | 54.82 | 52.55 | 0.80x | 3.563 | E05-H24 |
+| 4 | 12 | 0 | 72.60 | 70.81 | 75.79 | 1.05x | 37.91 | 30.33 | 0.55x | 10.563 | E05-H24 |
+| 8 | 24 | 0 | 72.66 | 71.77 | 73.46 | 1.05x | 24.86 | 16.48 | 0.36x | 24.581 | E05-H24 |
+| 16 | 48 | 0 | 74.13 | 73.37 | 74.88 | 1.08x | 15.44 | 8.79 | 0.22x | 51.860 | E05-H24 |
+| 32 | 96 | 0 | 72.67 | 71.95 | 73.34 | 1.05x | 9.06 | 4.41 | 0.13x | 109.542 | E05-H24 |
+
+## DeepSeek V4.1 Flash-1017 context window
+
+DeepSeek V4.1 Flash-1017 context-window trials, 2026-12-06; passkey at 50 percent depth, one request per configuration (report 26).
 
 | configuration | context | request tokens | passkey | first-token wait | decode tok/s |
 |---|---:|---:|---|---:|---:|
@@ -167,9 +258,9 @@ DeepSeek V4.1 context-window trials, 2026-12-06; passkey at 50 percent depth, on
 | Strata 0.2.13.1 (engine 0.1.59), ISTA 2.00, two cards, dspark on | 524,288 | 320,052 | correct | 190.3 s | 72.8 |
 | NInfer 2026-12-03.2, WaveCut IQ1_M 1.75, one card, bf16 KV | 524,288 | 320,052 | correct | 166.1 s | 98.7 |
 
-## DeepSeek V4.1 working comfort
+## DeepSeek V4.1 Flash-1017 working comfort
 
-DeepSeek V4.1 working comfort, 512 completion tokens; the ranking criterion the Star Colonel set on 2026-12-05: for one user the single-stream mean as close to 100 tok/s as possible, for many users per-request speed that holds as requests are added (mean tok/s unless marked).
+DeepSeek V4.1 working comfort, 512 completion tokens; the ranking criterion the Star Colonel set on 2026-12-05: for one user the single-stream mean as close to 100 tok/s as possible, for many users per-request speed that holds as requests are added (mean tok/s unless marked). The local rows are legacy lower-context diagnostics at 32,768 context, measured before the maximum-context rule; not current protocol results and not comparable like for like with the 1,048,576-context readings; the hosted API row is a reference only.
 
 | stack, cards | build | single stream 512 (share of 100 tok/s) | per-request at 4 / 8 | mean first-token wait at 8, s | aggregate max at 32 | source |
 |---|---|---|---|---|---|---|
@@ -182,7 +273,7 @@ DeepSeek V4.1 working comfort, 512 completion tokens; the ranking criterion the 
 | NInfer, no drafter, PRO 6000, 32 lanes | WaveCut IQ1_M | 31.4 (31%) | 26.8 / 21.9 | 0.8 | 297.1 | report 23, `tmp/workflows/deepseek-v41-others/ninfer.md`, 2026-12-05 |
 | llama.cpp c1d3746, PRO 6000 | 2.25 | 25.3 (25%) | 12.51 / 6.97 | 2.34 | 83.1 | report 19, 2026-12-04 |
 
-## DeepSeek V4.1 publisher quality per build
+## DeepSeek V4.1 Flash-1017 publisher quality per build
 
 DeepSeek V4.1 publisher quality per build, ISTA-DASLab model card read 2026-12-05, reasoning effort 50; publisher figures, not measured here (Unsloth disputes the 2.00 figures).
 
@@ -195,97 +286,93 @@ DeepSeek V4.1 publisher quality per build, ISTA-DASLab model card read 2026-12-0
 
 ## Decision models on JevBench
 
-Decision models, 231 JevBench public items (72 original, 48 easy, 111 hard), one decision per item; accuracy, ECE, Brier and NLL from `decision_bench evaluate`, latency and VRAM from the run checkpoints (decision campaign, 2026-12-09 to 2026-12-10).
+Decision models scored on the 231 JevBench public items (72 original, 48 easy, 111 hard), one decision per item; accuracy, ECE, Brier and NLL from `decision_bench evaluate`, p50 latency, batch-64 throughput and VRAM from the run checkpoints; card per row as listed (decision campaign, 2026-12-09 to 2026-12-10).
 
-| model, card | accuracy | ECE | Brier | NLL | p50 ms | dps at 64 | VRAM MiB | source |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| AutoTrust Decider Pro Vision 27B v1.1, PRO 6000 96 GB | 0.8615 | 0.0405 | 0.1670 | 0.2817 | 154.38 | 13.86 | 93,511 | measure/results.md |
-| basal-3.0-max-FP8, PRO 5000 72 GB (24 GB fit projected) | 0.8268 | 0.0521 | 0.2287 | 0.4063 | 34.6 | 10.34 | 23,039 | basal/results.md |
-| decider-35b-a3b NVFP4, PRO 6000 96 GB | 0.8182 | 0.0661 | 0.2578 | 0.4620 | 29.04 | 86.62 | 87,671 | measure/results.md |
-| basal-3.0-mini-FP8, PRO 5000 72 GB | 0.8009 | 0.0740 | 0.2595 | 0.4510 | 16.9 | 20.83 | 11,923 | basal/results.md |
-| decider-2b, PRO 5000 72 GB | 0.7792 | 0.0841 | 0.3589 | 2.2576 | 12.76 | 34.20 | 13,399 | measure/results.md |
-| **Jev-Style 2B v4, PRO 5000 72 GB (24 GB run p50 16.5 ms)** | 0.7489 | 0.0799 | 0.2989 | 0.4989 | 12.45 | 38.27 | 8,069 | measure/results.md |
+| Model | Accuracy | ECE | Brier | NLL | p50 ms | dps at 64 | VRAM MiB | Card | Source |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| AutoTrust Decider Pro Vision 27B v1.1 | 0.8615 | 0.0405 | 0.1670 | 0.2817 | 154.38 | 13.86 | 93,511 | RTX PRO 6000 96 GB (index 1) | `measure/results.md` |
+| basal-3.0-max-FP8 | 0.8268 | 0.0521 | 0.2287 | 0.4063 | 34.6 | 10.34 | 23,039 | RTX PRO 5000 72 GB (index 2); 24 GB fit projected, not measured | `basal/results.md` |
+| decider-35b-a3b NVFP4 | 0.8182 | 0.0661 | 0.2578 | 0.4620 | 29.04 | 86.62 | 87,671 | RTX PRO 6000 96 GB (index 1) | `measure/results.md` |
+| basal-3.0-mini-FP8 | 0.8009 | 0.0740 | 0.2595 | 0.4510 | 16.9 | 20.83 | 11,923 | RTX PRO 5000 72 GB (index 2) | `basal/results.md` |
+| decider-2b | 0.7792 | 0.0841 | 0.3589 | 2.2576 | 12.76 | 34.20 | 13,399 | RTX PRO 5000 72 GB (index 2) | `measure/results.md` |
+| **Jev-Style 2B v4** | 0.7489 | 0.0799 | 0.2989 | 0.4989 | 12.45 | 38.27 | 8,069 | RTX PRO 5000 72 GB (index 2); 24 GB run p50 16.5 ms | `measure/results.md`, `twentyfour-gb/summary-jev-style-2b-v4-24gb.json` |
 
 ## Hallucination fine-tuned specialists
 
-Hallucination fine-tuned specialists, 2B arms on 120,000 groundrails rows, 17,969 held-out test rows; coverage is the cal-picked threshold applied to test (decision campaign, 2026-12-10).
+Hallucination fine-tuned specialists, 2B arms on the 120,000-row groundrails pool (72,003 train, 17,938 dev, 12,090 cal, 17,969 test), one RTX PRO 5000 72 GB; coverage is the cal-picked threshold applied to test (decision campaign, 2026-12-10).
 
-| arm | test accuracy | ECE raw / fitted | coverage at 1 / 5 / 10 percent | JevBench accuracy / ECE | source |
-|---|---:|---:|---|---:|---|
-| jevstyle-sharp | 0.8561 | 0.0443 / 0.0060 | 0.1687 / 0.6054 / 0.8521 | 0.5281 / 0.1350 | hallu-eval/results.md |
-| jevstyle-smooth | 0.8536 | 0.0365 / 0.0131 | 0.1180 / 0.5912 / 0.8492 | 0.5498 / 0.1832 | hallu-eval/results.md |
-| decider-sharp | 0.8540 | 0.0036 / 0.0052 | 0.1429 / 0.5829 / 0.8506 | 0.6277 / 0.0964 | hallu-eval/results.md |
-| decider-smooth | 0.8433 | 0.0191 / 0.0088 | none / 0.4053 / 0.8236 | 0.3550 / 0.5439 | hallu-eval/results.md |
-| jevstyle-brier-primary | 0.8560 | 0.0449 / 0.0064 | 0.1250 / 0.5956 / 0.8369 | 0.5455 / 0.1335 | hallu-eval/results.md |
+| Arm | Card | Test accuracy | ECE raw / fitted | Coverage at 1% / 5% / 10% | JevBench accuracy | JevBench ECE | Source |
+|---|---|---:|---:|---|---:|---:|---|
+| jevstyle-sharp | RTX PRO 5000 72 GB (index 2) | 0.8561 | 0.0443 / 0.0060 | 0.1687 / 0.6054 / 0.8521 | 0.5281 | 0.1350 | `hallu-eval/results.md`, `results.json` |
+| jevstyle-smooth | RTX PRO 5000 72 GB (index 2) | 0.8536 | 0.0365 / 0.0131 | 0.1180 / 0.5912 / 0.8492 | 0.5498 | 0.1832 | `hallu-eval/results.md`, `results.json` |
+| decider-sharp | RTX PRO 5000 72 GB (index 2) | 0.8540 | 0.0036 / 0.0052 | 0.1429 / 0.5829 / 0.8506 | 0.6277 | 0.0964 | `hallu-eval/results.md`, `results.json` |
+| decider-smooth | RTX PRO 5000 72 GB (index 2) | 0.8433 | 0.0191 / 0.0088 | none / 0.4053 / 0.8236 | 0.3550 | 0.5439 | `hallu-eval/results.md`, `results.json` |
+| jevstyle-brier-primary | RTX PRO 5000 72 GB (index 2) | 0.8560 | 0.0449 / 0.0064 | 0.1250 / 0.5956 / 0.8369 | 0.5455 | 0.1335 | `hallu-eval/results.md`, `results.json` |
 
 ## Basal-3.0 fine-tune
 
-Basal-3.0 fine-tune, same 17,969 test rows, fitted ECE from one temperature on the 12,090 cal rows; sharp arm on seeded 16,000-row subsample (E03-H16, 2026-12-11), full-data combine on full 72,003-row pool, 64,879 rows kept, 8,110 steps, `--sort-within-step --compile` (E03-H30, 2026-12-14); max gated and base-scored, not trained.
+Basal-3.0 fine-tune, same 17,969 test rows on the RTX PRO 5000 72 GB, fitted ECE from one temperature on the 12,090 cal rows; sharp arm on seeded 16,000-row subsample (E03-H16, 2026-12-11), full-data combine on full 72,003-row pool, 64,879 rows kept, 8,110 steps, `--sort-within-step --compile` (E03-H30, 2026-12-14); max gated and base-scored, not trained.
 
-| arm | test accuracy | ECE raw / fitted | Brier | NLL | JevBench accuracy / ECE | source |
-|---|---:|---:|---:|---:|---:|---|
-| basal-3.0-mini base | 0.7465 | 0.1601 / 0.0187 | 0.4046 | 0.7152 | 0.8052 / 0.0848 | basal-ft/results.md |
-| basal-3.0-mini sharp | 0.8366 | 0.0743 / 0.0375 | 0.2475 | 0.4047 | 0.7792 / 0.0875 | basal-ft/results.md |
-| basal-3.0-max base | 0.7638 | 0.1584 / 0.0255 | 0.3838 | 0.6807 | 0.8312 / 0.0533 | basal-ft/results.md |
-| basal-3.0-mini full-data combine | 0.851244 | 0.077301 / 0.028703 | 0.229727 | 0.389162 | 0.757576 / 0.095167 | basal-full-data/score.json, compare-full.json |
-
-## Basal quantization round
-
-Basal quantization round, both basal-3.0 sizes, same 231 JevBench public items, all 14 builds scored 231 of 231; RTX PRO 5000 72 GB (index 2), basal-serve 3.0.3 (source `basal-quant/results.md`, 2026-12-11). Drop is bf16 accuracy minus arm's, points (items), positive means arm worse; ECE rise is arm raw ECE minus bf16's. `sim-` arms hold 4-bit-valued weights in bf16 on bf16 kernels: quality only, no memory or speed claim. Real `nvfp4` is `--mode nvfp4` (torchao W4A4), not weight-only, not counted toward E02-H14.
-
-| build | kind | accuracy | drop points (items) | raw ECE (rise) | Brier | NLL | p50 ms | dps at 64 | VRAM MiB |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| max-bf16 | real | 0.8312 | reference | 0.0533 (reference) | 0.2324 | 0.4198 | 61.72 | 6.62 | 26,427 |
-| max-fp8 | real | 0.8268 | +0.43 (+1) | 0.0521 (-0.0011) | 0.2287 | 0.4063 | 34.74 | 10.19 | 23,039 |
-| max-nvfp4 | real W4A4 | 0.8182 | +1.30 (+3) | 0.0646 (+0.0114) | 0.2389 | 0.4205 | 29.06 | 11.21 | 15,237 |
-| max-sim-rtn-int4 | simulated | 0.8355 | -0.43 (-1) | 0.0462 (-0.0071) | 0.2171 | 0.3935 | not claimed | not claimed | not claimed |
-| max-sim-nvfp4 | simulated | 0.8052 | +2.60 (+6) | 0.0681 (+0.0148) | 0.2444 | 0.4260 | not claimed | not claimed | not claimed |
-| max-sim-nf4 | simulated | 0.8312 | +0.00 (+0) | 0.0572 (+0.0040) | 0.2271 | 0.3993 | not claimed | not claimed | not claimed |
-| max-sim-gptq-int4 | simulated | 0.8139 | +1.73 (+4) | 0.0613 (+0.0081) | 0.2388 | 0.4178 | not claimed | not claimed | not claimed |
-| mini-bf16 | real | 0.8052 | reference | 0.0848 (reference) | 0.2599 | 0.4556 | 26.11 | 13.85 | 14,009 |
-| mini-fp8 | real | 0.8009 | +0.43 (+1) | 0.0740 (-0.0108) | 0.2595 | 0.4510 | 18.22 | 20.64 | 11,923 |
-| mini-nvfp4 | real W4A4 | 0.7922 | +1.30 (+3) | 0.0847 (-0.0001) | 0.2709 | 0.4685 | 20.53 | 20.76 | 10,791 |
-| mini-sim-rtn-int4 | simulated | 0.4675 | +33.77 (+78) | 0.1298 (+0.0450) | 0.6651 | 1.2572 | not claimed | not claimed | not claimed |
-| mini-sim-nvfp4 | simulated | 0.7965 | +0.87 (+2) | 0.0754 (-0.0094) | 0.2776 | 0.4801 | not claimed | not claimed | not claimed |
-| mini-sim-nf4 | simulated | 0.7835 | +2.16 (+5) | 0.0766 (-0.0082) | 0.2673 | 0.4602 | not claimed | not claimed | not claimed |
-| mini-sim-gptq-int4 | simulated | 0.7965 | +0.87 (+2) | 0.0587 (-0.0261) | 0.2622 | 0.4533 | not claimed | not claimed | not claimed |
+| Arm | Test accuracy | ECE raw / fitted | Brier | NLL | JevBench accuracy | JevBench ECE | Source |
+|---|---:|---:|---:|---:|---:|---:|---|
+| basal-3.0-mini base | 0.7465 | 0.1601 / 0.0187 | 0.4046 | 0.7152 | 0.8052 | 0.0848 | `basal-ft/results.md`, `results.json` |
+| basal-3.0-mini sharp | 0.8366 | 0.0743 / 0.0375 | 0.2475 | 0.4047 | 0.7792 | 0.0875 | `basal-ft/results.md`, `results.json` |
+| basal-3.0-max base | 0.7638 | 0.1584 / 0.0255 | 0.3838 | 0.6807 | 0.8312 | 0.0533 | `basal-ft/results.md`, `results.json` |
+| basal-3.0-mini full-data combine (E03-H30, 2026-12-14) | 0.851244 | 0.077301 / 0.028703 | 0.229727 | 0.389162 | 0.757576 | 0.095167 | `basal-full-data/score.json`, `compare-full.json` |
 
 ## Quantized specialists
 
-Quantized specialists, 17,969 held-out test rows, drop in accuracy points against bf16; decider arms on the PRO 6000, jevstyle arms on the PRO 5000; decider-gptq and jevstyle-torchao-int8w8a8 ran with CUDA graphs off, so their p50 is not comparable (source `quant/results.md`, E02-H9 to E02-H12, 2026-12-10).
+Quantized specialists, 17,969 held-out test rows, drop in accuracy points against bf16; decider arms on RTX PRO 6000 96 GB, jevstyle arms on RTX PRO 5000 72 GB; decider-gptq and jevstyle-torchao-int8w8a8 ran with CUDA graphs off, so their p50 is not comparable (source `quant/results.md`, E02-H9 to E02-H12, 2026-12-10).
 
-| arm | bits | accuracy | ECE raw / fitted | p50 ms | drop vs bf16 |
-|---|---:|---:|---:|---:|---:|
-| decider-fp8-native | 8 | 0.8528 | 0.0043 / 0.0061 | 18.90 | 0.1169 |
-| decider-fp8-vllm | 8 | 0.8540 | 0.0037 / 0.0063 | 32.28 | 0.0000 |
-| decider-torchao-int8w8a16 | 8 | 0.8538 | 0.0041 / 0.0059 | 23.58 | 0.0167 |
-| decider-torchao-mxfp8 | 8 | 0.8535 | 0.0044 / 0.0057 | 27.99 | 0.0445 |
-| jevstyle-torchao-int8w8a8 | 8 | 0.8551 | 0.0437 / 0.0052 | 787.87 | 0.0946 |
-| decider-torchao-nvfp4 | 4 | 0.8489 | 0.0155 / 0.0147 | 76.82 | 0.5120 |
-| decider-gptq | 4 | 0.8490 | 0.0172 / 0.0077 | 153.69 | 0.4953 |
-| decider-nf4 | 4 | 0.8324 | 0.0323 / 0.0220 | 19.41 | 2.1537 |
-| decider-awq | 4 | 0.8239 | 0.0407 / 0.0213 | 36.67 | 3.0052 |
-| jevstyle-nf4 | 4 | 0.8535 | 0.0447 / 0.0057 | 22.27 | 0.2560 |
-| jevstyle-torchao-nvfp4 | 4 | 0.8526 | 0.0456 / 0.0023 | 96.60 | 0.3450 |
+| Arm | Card | Accuracy | ECE raw / fitted | p50 ms | Drop vs bf16 | Source |
+|---|---|---:|---:|---:|---:|---|
+| decider-fp8-native | RTX PRO 6000 96 GB (index 1) | 0.852802 | 0.004274 / 0.006087 | 18.90 | 0.1169 / +0.000721 | `quant/results.md` |
+| decider-fp8-vllm | RTX PRO 6000 96 GB (index 1) | 0.853971 | 0.003683 / 0.006267 | 32.28 | 0.0000 / +0.000130 | `quant/results.md` |
+| decider-torchao-int8w8a16 | RTX PRO 6000 96 GB (index 1) | 0.853804 | 0.004108 / 0.005943 | 23.58 | 0.0167 / +0.000555 | `quant/results.md` |
+| decider-torchao-mxfp8 | RTX PRO 6000 96 GB (index 1) | 0.853526 | 0.004417 / 0.005686 | 27.99 | 0.0445 / +0.000864 | `quant/results.md` |
+| jevstyle-torchao-int8w8a8 | RTX PRO 5000 72 GB (index 2) | 0.855139 | 0.043733 / 0.005194 | 787.87 | 0.0946 / -0.000596 | `quant/results.md` |
+| decider-torchao-nvfp4 | RTX PRO 6000 96 GB (index 1) | 0.848851 | 0.015502 / 0.014727 | 76.82 | 0.5120 / +0.011949 | `quant/results.md` |
+| decider-gptq | RTX PRO 6000 96 GB (index 1) | 0.849018 | 0.017210 / 0.007701 | 153.69 | 0.4953 / +0.013657 | `quant/results.md` |
+| decider-nf4 | RTX PRO 6000 96 GB (index 1) | 0.832434 | 0.032313 / 0.021959 | 19.41 | 2.1537 / +0.028760 | `quant/results.md` |
+| decider-awq | RTX PRO 6000 96 GB (index 1) | 0.823919 | 0.040656 / 0.021271 | 36.67 | 3.0052 / +0.037103 | `quant/results.md` |
+| jevstyle-nf4 | RTX PRO 5000 72 GB (index 2) | 0.853526 | 0.044706 / 0.005651 | 22.27 | 0.2560 / +0.000378 | `quant/results.md` |
+| jevstyle-torchao-nvfp4 | RTX PRO 5000 72 GB (index 2) | 0.852635 | 0.045576 / 0.002345 | 96.60 | 0.3450 / +0.001247 | `quant/results.md` |
 
 ## Smallest working CPU build of jevstyle-sharp
 
-Smallest working CPU build of jevstyle-sharp, E06, 2026-12-14 to 2026-12-15: weight arms are GPU simulations (torchao 0.18.0 fake quantization of the 186 decoder linears, int8 dynamic per-token activations, float32), 17,969 test rows, 0 failures; CPU rows are served builds on the Threadripper PRO 7975WX at 32 threads, single stream, p50/p90 over the 2,000-row latency sample, busy host; floors accuracy >= 0.836085 and raw ECE <= 0.064329, p50 bar 638.68 ms (sources `qat-cpu/score.json`, `qat-cpu/int1p25/score.json`, `smallest-cpu/ladder.json`, `accuracy.json`, `timing.json`).
+Smallest working CPU build of jevstyle-sharp, E06, 2026-12-14 to 2026-12-15: weight arms are GPU simulations (torchao 0.18.0 fake quantization of the 186 decoder linears, int8 dynamic per-token activations, float32), 17,969 test rows, 0 failures; CPU rows are served builds on the Threadripper PRO 7975WX at 32 threads, single stream, p50/p90 over the 2,000-row latency sample, busy host; floors accuracy >= 0.836085 and raw ECE <= 0.064329, p50 bar 638.68 ms (sources `qat-cpu/score.json`, `qat-cpu/int1p25/score.json`, `smallest-cpu/ladder.json`, `smallest-cpu/accuracy.json`, `smallest-cpu/timing.json`, `qat-cpu/vllm.json`).
 
-| arm | runtime | accuracy | raw ECE | p50 ms | p90 ms | verdict |
-|---|---|---:|---:|---:|---:|---|
-| PTQ int4 linears | GPU simulation | 0.853025 | 0.045215 | - | - | passes (E06-H31 control) |
-| PTQ int4 linears, Q2_K embedding | GPU simulation | 0.851522 | 0.046087 | - | - | passes, smallest rung (E06-H36 Confirmed) |
-| QAT int4 | GPU simulation | 0.848684 | 0.043504 | - | - | below PTQ int4 (E06-H31 Refuted) |
-| QAT int2 / PTQ int2 | GPU simulation | 0.770215 / 0.580834 | 0.051967 / 0.045177 | - | - | below floor (E06-H32 Refuted) |
-| QAT 1.25-bit / PTQ 1.25-bit | GPU simulation | 0.733764 / 0.596583 | 0.034604 / 0.020398 | - | - | below floor (E06-H35 Refuted) |
-| GGUF Q4_0 linears, Q2_K embedding, 952,180,992 B | ik_llama.cpp 84f7631a, `--rtr` | 0.851188 | 0.046452 | 453.56 | 902.63 | CPU winner (E06-H37 Confirmed) |
-| same GGUF, AWS Lambda arm64 3,538 MB (~2 vCPU, Neoverse V1), 3 threads, rows 1-105 | ik_llama.cpp 84f7631a, `--rtr`, container image | 105/105 top-1 vs x86 | - | 6,075.7 | 26,636.6 | recorded: 22.81x x86 time per row (median), 0 failures, 0.504 USD per 1,000 checks (derived); 10,240 MB (6 vCPU, Neoverse N1) p50 6,636.3 ms rows 1-20 (E06-H38 Confirmed) |
-| QAT int4 MatMulNBits, accuracy_level 4 | ONNX Runtime 1.32.0 | not run | - | 1,375.79 | 2,726.10 | above p50 bar (E06-H33 Refuted) |
-| QAT int4 MatMulNBits, accuracy_level 0 | ONNX Runtime 1.32.0 | not run | - | 1,658.59 | 3,250.94 | above p50 bar (E06-H33 Refuted) |
-| PTQ int4 W4A8 | vLLM CPU | not run | - | not timed | - | int4 kernel single-threaded, 1.64 s at M=64 against bf16 0.127 s (E06-H34 Refuted) |
-| bf16, recipe Setup 5 | torch CPU float32 | 0.856419 | 0.044603 | 1,277.36 | 2,542.47 | CPU control, 17,969 rows |
+| Arm | Runtime | Accuracy | Raw ECE | p50 ms | p90 ms | Size | Verdict |
+|---|---|---:|---:|---:|---:|---|---|
+| PTQ int4 linears | GPU simulation | 0.853025 | 0.045215 | - | - | - | passes the floors (E06-H31 control) |
+| PTQ int4 linears, Q2_K embedding | GPU simulation | 0.851522 | 0.046087 | - | - | embedding 166,871,040 B | passes, smallest rung (E06-H36 Confirmed) |
+| QAT int4 | GPU simulation | 0.848684 | 0.043504 | - | - | - | below PTQ int4 (E06-H31 Refuted) |
+| QAT int2 / PTQ int2 | GPU simulation | 0.770215 / 0.580834 | 0.051967 / 0.045177 | - | - | - | below the accuracy floor (E06-H32 Refuted) |
+| QAT 1.25-bit / PTQ 1.25-bit | GPU simulation | 0.733764 / 0.596583 | 0.034604 / 0.020398 | - | - | - | below the accuracy floor (E06-H35 Refuted) |
+| PTQ int4 Q4_0 linears, Q2_K embedding, GGUF | ik_llama.cpp 84f7631a, `--rtr` | 0.851188 | 0.046452 | 453.56 | 902.63 | 952,180,992 B | CPU winner (E06-H37 Confirmed) |
+| The same GGUF on AWS Lambda arm64, 3,538 MB (about 2 vCPU, Neoverse V1), 3 threads, rows 1-105 of the sample | ik_llama.cpp 84f7631a, `--rtr`, container image | not run on the full test; 105 of 105 top-1 with x86 | - | 6,075.7 | 26,636.6 | 952,180,992 B | recorded: 22.81 times the x86 time of the same row (median), 0 failures, 0.504 USD per 1,000 checks (derived); at 10,240 MB (6 vCPU, Neoverse N1) p50 6,636.3 ms over rows 1-20 (E06-H38 Confirmed) |
+| QAT int4, MatMulNBits accuracy_level 4 | ONNX Runtime 1.32.0 | not run on the full test | - | 1,375.79 | 2,726.10 | graph data 2,894,376,960 B | above the p50 bar (E06-H33 Refuted) |
+| QAT int4, MatMulNBits accuracy_level 0 | ONNX Runtime 1.32.0 | not run on the full test | - | 1,658.59 | 3,250.94 | graph data 2,894,376,960 B | above the p50 bar (E06-H33 Refuted) |
+| PTQ int4 W4A8 | vLLM CPU (source d27e3d87f) | not run | - | not timed | - | - | x86 int4 kernel single-threaded for M > 1, 1.64 s at M=64 against 0.127 s bf16 (E06-H34 Refuted) |
+| bf16 (recipe Setup 5) | jev-style 0.6.3 torch CPU float32 | 0.856419 | 0.044603 | 1,277.36 | 2,542.47 | 4.43 GB | the CPU control; p50 and p90 over the 17,969 test rows |
 
-## Basal-3.0-mini training speed
+## Basal quantization round
 
-Basal-3.0-mini training speed, E05: torch.compile plus within-step descending length sort at micro-batches of 2 measures 1.499306x examples/s on a fixed 200-step sample and 4.5574 examples/s end to end over 1,807 steps, projecting 28,472 s (7.91 h) for the 129,758-example full epoch; end-to-end accuracy 0.839167 and fitted Brier 0.230549 (recipe Setup 4).
+Basal quantization round, both basal-3.0 sizes, same 231 JevBench public items, all 14 builds scored 231 of 231; RTX PRO 5000 72 GB (index 2), basal-serve 3.0.3 (source `basal-quant/results.md`, 2026-12-11). Drop is bf16 accuracy minus the arm's, in points (items), positive means arm is worse; ECE rise is arm raw ECE minus bf16's. `sim-` arms hold 4-bit-valued weights in bf16 on bf16 kernels: quality only, no memory or speed claim. Real `nvfp4` is `--mode nvfp4` (torchao W4A4), not weight-only, not counted toward E02-H14.
+
+| Build | Kind | Accuracy | Drop points (items) | Raw ECE (rise) | Brier | NLL | Top-answer agreement | p50 ms | Decisions/s, conc. 64 | VRAM after load MiB |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| max-bf16 | real | 0.8312 | reference | 0.0533 (reference) | 0.2324 | 0.4198 | self | 61.72 | 6.62 | 26,427 |
+| max-fp8 | real | 0.8268 | +0.43 (+1) | 0.0521 (-0.0011) | 0.2287 | 0.4063 | 0.9784 | 34.74 | 10.19 | 23,039 |
+| max-nvfp4 | real W4A4 | 0.8182 | +1.30 (+3) | 0.0646 (+0.0114) | 0.2389 | 0.4205 | 0.9524 | 29.06 | 11.21 | 15,237 |
+| max-sim-rtn-int4 | simulated | 0.8355 | -0.43 (-1) | 0.0462 (-0.0071) | 0.2171 | 0.3935 | 0.9307 | not claimed | not claimed | not claimed |
+| max-sim-nvfp4 | simulated | 0.8052 | +2.60 (+6) | 0.0681 (+0.0148) | 0.2444 | 0.4260 | 0.9697 | not claimed | not claimed | not claimed |
+| max-sim-nf4 | simulated | 0.8312 | +0.00 (+0) | 0.0572 (+0.0040) | 0.2271 | 0.3993 | 0.9610 | not claimed | not claimed | not claimed |
+| max-sim-gptq-int4 | simulated | 0.8139 | +1.73 (+4) | 0.0613 (+0.0081) | 0.2388 | 0.4178 | 0.9437 | not claimed | not claimed | not claimed |
+| mini-bf16 | real | 0.8052 | reference | 0.0848 (reference) | 0.2599 | 0.4556 | self | 26.11 | 13.85 | 14,009 |
+| mini-fp8 | real | 0.8009 | +0.43 (+1) | 0.0740 (-0.0108) | 0.2595 | 0.4510 | 0.9740 | 18.22 | 20.64 | 11,923 |
+| mini-nvfp4 | real W4A4 | 0.7922 | +1.30 (+3) | 0.0847 (-0.0001) | 0.2709 | 0.4685 | 0.9827 | 20.53 | 20.76 | 10,791 |
+| mini-sim-rtn-int4 | simulated | 0.4675 | +33.77 (+78) | 0.1298 (+0.0450) | 0.6651 | 1.2572 | 0.4719 | not claimed | not claimed | not claimed |
+| mini-sim-nvfp4 | simulated | 0.7965 | +0.87 (+2) | 0.0754 (-0.0094) | 0.2776 | 0.4801 | 0.9567 | not claimed | not claimed | not claimed |
+| mini-sim-nf4 | simulated | 0.7835 | +2.16 (+5) | 0.0766 (-0.0082) | 0.2673 | 0.4602 | 0.9437 | not claimed | not claimed | not claimed |
+| mini-sim-gptq-int4 | simulated | 0.7965 | +0.87 (+2) | 0.0587 (-0.0261) | 0.2622 | 0.4533 | 0.9654 | not claimed | not claimed | not claimed |

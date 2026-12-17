@@ -5,7 +5,7 @@ Usage: my-gpu-skill index [-C DIR] [--check]
        my-gpu-skill find WORDS... [-C DIR] [--json] [--limit N]
 
 DIR is the skill folder; it defaults to the folder that holds bin/my-gpu-skill, so the
-project copy, the global copy and the kolomolo copy each index and search themselves.
+project copy, the global copy and the shared copy each index and search themselves.
 
 index writes DIR/references/index.json: one entry per .md file under DIR (.ipynb_checkpoints
 and @archive skipped), sorted by path, each with kind (skill for SKILL.md, page for every

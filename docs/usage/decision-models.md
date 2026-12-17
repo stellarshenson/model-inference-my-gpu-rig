@@ -1,87 +1,39 @@
 # Decision models - choosing and operating them
 
-Typed decisions (`noul`, `choice`, `score`) on this workstation; setup details are in the recipes.
+Typed decisions (`noul`, `choice`, `score`) on this workstation: one forward pass returns calibrated probabilities for a yes/no statement, 1 to 255 options and 2 to 10 ordered levels. The two recipes are the source of every number on this page and the home of serve commands, the API contract, thresholds, recalibration and traps; this page chooses by need and routes each step to the recipe section.
 
 ## Choose
 
-| Need | Model | Headline | Recipe |
+| Need | Model | Measured here | Recipe or source |
 |---|---|---|---|
-| Fast general decisions, 24 GB fit | Jev-Style 2B v4, bf16 | acc 0.7489, p50 16.5 ms, 2,197 MiB peak delta | [recipe](../recipes/models/jev-style-2b-decision-v4.md) |
-| General decisions, accuracy first | basal-3.0-max-FP8 | acc 0.8268, p50 34.6 ms, 23,039 MiB after load | [rows](../experiments/decision-models-experiments.md#model-choice-2026-12-10) |
-| Binary claim support, best transfer | jevstyle-sharp fine-tune | acc 0.8561, ECE 0.0443, no unseen-source drop | [recipe](../recipes/models/jev-style-2b-hallucination-finetune.md) |
-| Binary claim support, best calibration | decider-sharp fine-tune | acc 0.8540, ECE 0.0036, 12.27 pt unseen drop | [recipe](../recipes/models/jev-style-2b-hallucination-finetune.md) |
+| General typed decisions, default | Jev-Style 2B v4, bf16 | JevBench 231: accuracy 0.7489, ECE 0.0799, p50 12.45 ms, 38.27 decisions/s at batch 64, 8,069 MiB on PRO 5000 72 GB; 24 GB display card p50 16.5 ms and 2,197 MiB peak delta; CPU float32 p50 519.96 ms, p90 8,423.67 ms, 9.49 GiB RSS | [Jev-Style 2B v4 recipe](../recipes/models/jev-style-2b-decision-v4.md) |
+| General typed decisions, accuracy first | basal-3.0-max-FP8, PRO 5000 72 GB | accuracy 0.8268, ECE 0.0521, p50 34.6 ms, 10.34 decisions/s at batch 64, 23,039 MiB after load; max-bf16 accuracy 0.8312, p50 61.72 ms, 26,427 MiB; real NVFP4 accuracy 0.8182, p50 29.06 ms, 15,237 MiB; 24 GB fit projected, not measured | [decision-model SOTA, basal-3.0-max-FP8](../quantized-inference-sota.md#basal-30-max-fp8-typed-decisions-accuracy-first-arm-no-recipe-file) |
+| General typed decisions, second 24 GB runner-up | basal-3.0-mini-FP8, PRO 5000 72 GB | accuracy 0.8009, ECE 0.0740, p50 16.9 ms, 20.83 decisions/s at batch 64, 11,923 MiB | [decision-model experiment, model choice](../experiments/decision-models-experiments.md#model-choice-2026-12-10) |
+| General typed decisions, highest accuracy, 96 GB card only | AutoTrust Decider Pro Vision 27B v1.1; decider-35b-a3b NVFP4 | AutoTrust: accuracy 0.8615, ECE 0.0405, p50 154.38 ms, 13.86 decisions/s at batch 64, 93,511 MiB; decider-35b-a3b NVFP4: accuracy 0.8182, p50 29.04 ms, 86.62 decisions/s at batch 64, 87,671 MiB | [decision-model experiment, model choice](../experiments/decision-models-experiments.md#model-choice-2026-12-10) |
+| Binary claim support, best transfer | jevstyle-sharp fine-tune | accuracy 0.8561, ECE 0.0443, Brier 0.2115, +15.30 points over base, no unseen-source drop, JevBench 0.5281 (specialist only) | [fine-tuning recipe, Setup 1](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-1---jev-style-family-macjevtraincli-sharp-and-smooth) |
+| Binary claim support, best calibration | decider-sharp fine-tune | accuracy 0.8540, ECE 0.0036 (0.0052 fitted), Brier 0.2068, unseen-source drop 12.27 points, JevBench 0.6277 | [fine-tuning recipe, Setup 2](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-2---decider-family-decidertrain-sharp-and-smooth) |
+| Binary claim support, basal-3.0-mini winner | basal-3.0-mini full-data combine | accuracy 0.851244, raw Brier 0.229727, fitted Brier 0.212413 at T 1.682456, fitted ECE 0.028703, JevBench 0.757576, +1.46 points over the sharp arm; accepted 2026-12-14; E03-H30 Refuted on the JevBench floor, so claim support only | [fine-tuning recipe, Setup 4](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-4---basal-30-two-way-lora-fine-tune-train_basalpy-and-basal-serve-mini-on-one-rtx-pro-6000) |
+| Quantized picks | decider-sharp FP8 native; jevstyle-sharp NF4; decider-sharp NVFP4 weight-only | decider-sharp FP8 native accuracy 0.852802, ECE 0.004274, p50 18.90 ms; jevstyle-sharp NF4 accuracy 0.853526, ECE 0.044706, p50 22.27 ms, 4,186 MiB; decider-sharp NVFP4 weight-only accuracy 0.848851, ECE 0.015502, p50 76.82 ms | [fine-tuning recipe, Setup 3](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-3---quantized-serving-e02-decider-and-jev-style-runtimes-pro-6000-and-pro-5000) |
+| CPU only | native torch float32; smallest build | jevstyle-sharp p50 1,277.36 ms and decider-sharp p50 1,407.08 ms; jevstyle-sharp PTQ int4 + Q2_K embedding 0.95 GB text-only GGUF on ik_llama.cpp 84f7631a, 32 threads, `--rtr`: accuracy 0.851188, ECE 0.046452, p50 453.56 ms, p90 902.63 ms over the 2,000-row latency sample, 0 failures | [fine-tuning recipe, Setup 5](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-5---cpu-only-serving-e04-native-torch-float32) and [Setup 7](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-7---cpu-only-serving-e06-ik_llamacpp-84f7631a-095-gb-gguf-block-scorer) |
 
-- Default: Jev-Style 2B v4; basal gains 7.8 accuracy points but costs 2.8 times the p50 on the same 72 GB card.
-- Specialists: binary claim support only, at a cost of 12 to 22 general accuracy points.
-- basal 24 GB fit: projected, not measured; served on the 72 GB card only.
+- Default is Jev-Style 2B v4.
+- basal-3.0-max-FP8 costs 2.8 times the p50 and about 3.7 times lower batch-64 throughput for +7.8 accuracy points.
+- Specialists cover binary claim support only.
+- JevBench is comparable only within one run.
+- No 512-token saturation ladder is measured for any decision model.
 
-## Serve
+## Operate
 
-Set `PROJECT=/home/lab/workspace/learning/projects/gpu-benchmark`. One model per card, selected by nvidia-smi index; `.venv-serve` is created by `make serve_environment` and `.venv-train` by `make train_environment`.
-Ports are measurement-time assignments, not reserved services; the AWS SAML bridge holds 8765 when it runs.
+| Step | Recipe section |
+|---|---|
+| Serve and wait for health | Jev-Style recipe [Setup 1](../recipes/models/jev-style-2b-decision-v4.md#setup-1---jev-style-063-bundled-torch-runtime-bf16-rtx-pro-5000-72-gb), [Setup 2](../recipes/models/jev-style-2b-decision-v4.md#setup-2---jev-style-063-bundled-torch-runtime-bf16-rtx-pro-4000-24-gb-display-card) and [Setup 3](../recipes/models/jev-style-2b-decision-v4.md#setup-3---jev-style-063-bundled-torch-runtime-float32-cpu-32-threads); hallucination recipe [Setup 1](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-1---jev-style-family-macjevtraincli-sharp-and-smooth), [Setup 2](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-2---decider-family-decidertrain-sharp-and-smooth), [Setup 3](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-3---quantized-serving-e02-decider-and-jev-style-runtimes-pro-6000-and-pro-5000), [Setup 4](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-4---basal-30-two-way-lora-fine-tune-train_basalpy-and-basal-serve-mini-on-one-rtx-pro-6000), [Setup 5](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-5---cpu-only-serving-e04-native-torch-float32) and [Setup 7](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-7---cpu-only-serving-e06-ik_llamacpp-84f7631a-095-gb-gguf-block-scorer) |
+| Query shape | [Jev-Style recipe, API contract](../recipes/models/jev-style-2b-decision-v4.md#api-contract): one state with all its questions in one call via `POST /v1/systemone` |
+| Thresholds and recalibration | [Jev-Style recipe, Use](../recipes/models/jev-style-2b-decision-v4.md#use); risk-budget thresholds in the [hallucination recipe Setup 1](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-1---jev-style-family-macjevtraincli-sharp-and-smooth) and [Setup 2](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-2---decider-family-decidertrain-sharp-and-smooth) measured tables |
+| Quantized serving | [hallucination recipe Setup 3](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-3---quantized-serving-e02-decider-and-jev-style-runtimes-pro-6000-and-pro-5000) |
+| CPU serving | [Jev-Style recipe Setup 3](../recipes/models/jev-style-2b-decision-v4.md#setup-3---jev-style-063-bundled-torch-runtime-float32-cpu-32-threads); [hallucination recipe Setup 5](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-5---cpu-only-serving-e04-native-torch-float32) and [Setup 7](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-7---cpu-only-serving-e06-ik_llamacpp-84f7631a-095-gb-gguf-block-scorer) |
+| Training | [hallucination recipe Setup 1](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-1---jev-style-family-macjevtraincli-sharp-and-smooth), [Setup 2](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-2---decider-family-decidertrain-sharp-and-smooth) and [Setup 4](../recipes/models/jev-style-2b-hallucination-finetune.md#setup-4---basal-30-two-way-lora-fine-tune-train_basalpy-and-basal-serve-mini-on-one-rtx-pro-6000) |
 
-```bash
-# primary, RTX PRO 5000 72 GB, index 2, health http://127.0.0.1:8765/healthz, ready 70 s
-CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 HF_HUB_OFFLINE=1 \
-  $PROJECT/.venv-serve/bin/jev-style serve --release 2b-v4 --backend torch \
-  --model-dir models/Jev-Style-2B-Decision-v4 --device cuda --dtype bfloat16 --host 127.0.0.1 --port 8765
-# 24 GB card: index 0, port 8775, ready 32.1 s
-# jevstyle-sharp specialist, health http://127.0.0.1:8867/healthz, ready 21 s
-CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 HF_HUB_OFFLINE=1 \
-  $PROJECT/.venv-serve/bin/jev-style serve --release 2b-v4 --backend torch \
-  --model-dir $PROJECT/models/jevstyle-sharp \
-  --device cuda --dtype bfloat16 --host 127.0.0.1 --port 8867
-# decider-sharp specialist, health http://127.0.0.1:8000/health, ready 96 s
-CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 \
-  DECIDER_MODEL=$PROJECT/models/decider-sharp \
-  $PROJECT/.venv-serve/bin/uvicorn decider.serve:app --host 127.0.0.1 --port 8000
-# basal-3.0-max-FP8, RTX PRO 5000 72 GB, index 2, health http://127.0.0.1:8781/health, ready 145 s, 23,039 MiB after load
-CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 \
-  $PROJECT/.venv-train/bin/basal-serve --model $PROJECT/models/basal-3.0-max-FP8 \
-  --mode fp8 --llama-graph on --host 127.0.0.1 --port 8781
-```
-
-## Query
-
-```bash
-curl -s http://127.0.0.1:8765/v1/systemone -H 'Content-Type: application/json' --data-binary @request.json
-```
-
-| Type | Request criteria | Answer | Confidence |
-|---|---|---|---|
-| `noul` | optional `true`/`false` descriptions | `noul` = P(true) | none |
-| `choice` | object of 1 to 255 options | `choice` name, `probabilities` | `(k * p_max - 1) / (k - 1)`, clipped to [0, 1] |
-| `score` | ordered array of 2 to 10 levels | `score`, `legend`, `probabilities` | ordinal |
-
-Full request and response examples: [primary recipe, API contract](../recipes/models/jev-style-2b-decision-v4.md#api-contract).
-
-## Thresholds
-
-Starting bands: `noul` above 0.7 reads yes and below 0.3 reads no; a `choice` top probability below 0.67 means the selected option is wrong at least one time in three; high-stakes transfer uses p > 0.93; a `score` confidence below 0.5 goes to a person. For a risk budget, the threshold is the lowest calibration-split confidence whose kept set meets the exact one-sided 95% Clopper-Pearson upper bound at the target; coverage and error are measured on the test split at that threshold.
-
-| Specialist | Target | Threshold | Test coverage | Test error |
-|---|---:|---:|---:|---:|
-| jevstyle-sharp | 1% | 0.9972 | 0.1687 | 0.0059 |
-| jevstyle-sharp | 5% | 0.9449 | 0.6054 | 0.0416 |
-| jevstyle-sharp | 10% | 0.7273 | 0.8521 | 0.0978 |
-| decider-sharp | 1% | 0.9883 | 0.1429 | 0.0058 |
-| decider-sharp | 5% | 0.8808 | 0.5829 | 0.0403 |
-| decider-sharp | 10% | 0.6654 | 0.8506 | 0.0975 |
-
-## Recalibrate
-
-1. Hold out labelled rows disjoint from the test set and every training row; the pool's `cal.jsonl` is grouped so no source straddles a split.
-2. Fit one temperature per question type for `choice` and `score`; use Platt scaling for `noul`.
-3. Apply `p^(1/T)` and renormalise; recompute top-label ECE (10 equal-width bins) on the untouched test rows.
-4. Keep the refit only if ECE drops; also measure Brier and NLL, because a calibration change must not hide an accuracy change.
-
-The refit in this campaign ran in `tmp/workflows/decision-models/hallu-eval/hallu_score.py`, which is campaign-specific with a hardcoded model list and paths, so the steps are the reusable part.
-
-Fitted temperatures: the primary ships choice 0.7698, noul 0.8247 and score 0.5836, fitted by the publisher on 3,325 held-out rows; jevstyle-sharp goes from ECE 0.0443 to 0.0060 at T 1.5169; decider-sharp from 0.0036 to 0.0052 at T 1.0506, so a refit can leave ECE slightly worse. decider-sharp serves temperature 1.0 because it has no `decider_config.json`.
-
-## Do not
-
-- Do not copy temperatures between builds: decider-2b's shipped noul default 0.05 gives ECE 0.341 against 0.095 at its fitted 3.185.
-- Do not use decider probabilities without renormalising: they are rounded to 4 decimals and can sum to 0.9999 or 1.0002.
-- Do not replace the primary with a specialist for general decisions; the fine-tune costs 12 to 22 accuracy points.
-- Do not serve two models on one card in production; every measured row is one server at a time.
+- One model per card and one server at a time; serve commands select one card with `CUDA_VISIBLE_DEVICES` from its nvidia-smi index.
+- Do not copy temperatures between builds: fit them on held-out rows for each build.
+- Renormalise decider probabilities: they are rounded to 4 decimals and can sum to 0.9999 or 1.0002.
+- Never use a specialist for general routing.

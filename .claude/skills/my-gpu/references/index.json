@@ -3,7 +3,7 @@
   {
    "kind": "skill",
    "name": "my-gpu",
-   "description": "GPU and CUDA quirks plus benchmarked fast-inference recipes for the three-GPU WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries the measured model chooser, benchmark tables, recipe copies and a finder for language, decision, media and voice models: DeepSeek V4.1 Flash-1017 and Flash-1214, Qwen 4 35B-A3B, GLM-5.3-Flash, Jev-Style 2B v4 typed decisions (noul/choice/score), calibration refits and hallucination fine-tuning, FLUX 3 Klein, SeedVR2, Nemotron 3.5 Transcribe, Fish Audio S2 Pro. Use when finding a recipe, a benchmark or a model for a purpose, choosing a decision model or serving stack, quantizing or checking quantized quality, serving MoE or models above 96 GB, typed decisions, CPU hallucination checks or hallucination fine-tuning, running Claude Code or an agent harness on a local model, serving media or voice models, or debugging CUDA device ordering, Blackwell torch wheels, device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS storage, hangs and flaky downloads.",
+   "description": "GPU and CUDA quirks plus benchmarked fast-inference recipes for the WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries per-model SOTA lines and job routes (no global winner), benchmark tables, recipe copies and a finder for every model: DeepSeek V4.1 Flash-1017 and Flash-1214, Qwen 4 35B-A3B, Qwen3.8-Flash-Next, GLM-5.3-Flash, Jev-Style 2B v4 typed decisions, calibration refits and hallucination fine-tuning, FLUX 3 Klein, SeedVR2, LivePortrait, MiniMax H3, LTX-2.5, Nemotron 3.5 Transcribe, Fish Audio S2 Pro. Use when finding a recipe, a benchmark or a model for a purpose, choosing a decision model or serving stack, quantizing or checking quantized quality, serving MoE or models above 96 GB, typed decisions, CPU hallucination checks or fine-tuning, running Claude Code or an agent harness on a local model, serving media or voice models, or debugging CUDA ordering, Blackwell torch wheels, device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS storage, hangs and flaky downloads.",
    "path": "SKILL.md"
   },
   {
@@ -15,7 +15,7 @@
   {
    "kind": "page",
    "name": "benchmarks",
-   "description": "Use when comparing measured configurations that the recipes did not pick: benchmark tables of tokens per second at single stream and aggregate, saturation ladders, first-token wait, VRAM, accuracy, ECE and latency on this rig, carried from the SOTA doc's Performance section.",
+   "description": "Use when comparing measured configurations that the recipes did not pick: per-model benchmark tables of tokens per second at single stream and aggregate, saturation ladders, first-token wait, VRAM, accuracy, ECE and latency on this rig, carried from the SOTA doc's Performance section.",
    "path": "references/benchmarks.md"
   },
   {
@@ -63,7 +63,7 @@
   {
    "kind": "page",
    "name": "quantized-inference-sota",
-   "description": "Making Quantized Inference Faster - Final Design (Ada + Blackwell)",
+   "description": "State of the Art per Model on This Rig (Ada + Blackwell)",
    "path": "references/quantized-inference-sota.md"
   },
   {
@@ -93,7 +93,7 @@
   {
    "kind": "page",
    "name": "deepseek-v41-flash-1214",
-   "description": "Use when choosing DeepSeek V4.1 Flash-1214 (DeepSeek V4.1, 1214, the 1214 release, 763B MoE) for one user at the fastest single stream above 100 tok/s, many users or multi-agent work, or a coding run under DeepSeek Harness: NInfer-all with the WaveCut 1214 IQ2_XXS build cut to the Coder expert list and the 1214 DSpark drafter, RTX PRO 6000 alone.",
+   "description": "Use when choosing DeepSeek V4.1 Flash-1214 (DeepSeek V4.1, 1214, the 1214 release, 763B MoE) for one user at 110.33 tok/s mean wall at 512 tokens at the maximum 1,048,576-token context, many users or multi-agent work at the maximum context, a near-1M-token prompt, or a coding run under DeepSeek Harness: NInfer-all 2026-12-15.1 with the WaveCut 1214 IQ2_XXS build cut to the Coder expert list (Setup 13 single stream with the 1214 DSpark drafter; Setup 14 many users, no drafter), RTX PRO 6000 alone, with Project Maya v1.2.19 Maya-XS on the RTX PRO 6000 + RTX PRO 5000 pair (Setup 12) second single stream; the 32,768-context numbers of Setups 6 and 8 are legacy lower-context diagnostics and vLLM, Strata and llama.cpp are blocked for 1214.",
    "path": "references/recipes/models/deepseek-v41-flash-1214.md"
   },
   {
@@ -183,7 +183,7 @@
   {
    "kind": "page",
    "name": "qwen4-35b-a3b",
-   "description": "Use when the fastest single stream for one user, many users with steady per-request speed up to 32 concurrent requests, or an agentic coding harness fallback is needed with Qwen 4 35B-A3B (Qwen 4, Qwen4, 35B-A3B, MoE with 3B active): vLLM pip nightly FP8 with MTP and the booking-shim forwarder on one RTX PRO 6000; llama.cpp Q4_K_M with the MTP draft for agentic work.",
+   "description": "Use when the fastest 512-token single stream for one user at 1,048,576 context, many users with steady aggregate throughput up to 32 concurrent requests, the fastest near-1M prompt and prefill, or an agentic coding harness fallback is needed with Qwen 4 35B-A3B (Qwen 4, Qwen4, 35B-A3B, MoE with 3B active): Project Maya v1.2.19 with FITQ-4.0bpw on one RTX PRO 6000 for single stream at 1,048,576 context; vLLM pip nightly FP8 with MTP and the booking-shim forwarder on one RTX PRO 6000 for many users and the fastest near-1M prompt and prefill at 1,048,576 context; llama.cpp Q4_K_M with the MTP draft for agentic work.",
    "path": "references/recipes/models/qwen4-35b-a3b.md"
   },
   {
