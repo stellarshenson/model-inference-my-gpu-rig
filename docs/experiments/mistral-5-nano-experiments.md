@@ -5,7 +5,7 @@
 Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) on one card at 1,048,576 context: which engine gives one agent the highest speed, and which gives several agents the highest total speed with at least 70 tok/s per agent. Basalt ran on the RTX PRO 5000 and the RTX PRO 6000; Eke Hive, NInfer-all, vLLM and Flare ran on the RTX PRO 6000. The setups, full ladders and start scripts are in the [recipe](../recipes/models/mistral-5-nano.md).
 
 > [!IMPORTANT]
-> All entries were written after the runs: E01 to E08 on 2026-12-24, E09 and E10 on 2026-12-25. No hypothesis was registered before its run. The targets and the accept rule are older than the runs: they are in the design and the benchmarking plan. A prediction that no document held before the run is marked "not recorded before the run".
+> All entries were written after the runs: E01 to E08 on 2026-12-24, E09 to E11 on 2026-12-25. No hypothesis was registered before its run. The targets and the accept rule are older than the runs: they are in the design and the benchmarking plan. A prediction that no document held before the run is marked "not recorded before the run".
 
 ## Authors
 
@@ -16,7 +16,7 @@ Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) 
 - **Model** - 95.2B parameters, 6.7B active per token, mixture-of-experts, experts in MXFP4, built-in drafter (MTP), 1,048,576 context
 - **One agent** - target 140 tok/s
 - **Several agents** - highest total speed at an agent count with a mean of at least 70 tok/s per agent. The Star Colonel decided this on 2026-12-25. The entries E01 to E08 were judged under the rule of 2026-12-24, which also asked for at least half of the one-agent speed of the same setup; "the rule in force" in these entries means that earlier rule. Their logs state the effect of the change
-- **Accept rule for a lever** - its gain over the control mean must be larger than the control spread, the highest minus the lowest control round (`docs/model-benchmarking-plan.md`, stage 7, a proposed rule)
+- **Accept rule for a lever** - its gain over the control mean must be larger than the control spread, the highest minus the lowest control round (`docs/model-benchmarking-plan.md`, stage 7, accepted by the Star Colonel on 2026-12-25)
 - **Quality bar** - at least 57 of 60 questions correct
 - **Flare** - it always uses temperature 1.0. Its speeds are compared with Basalt at 1.0 (E10-H42); the ladders and repeats of all other entries are at temperature 0
 
@@ -185,6 +185,7 @@ Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) 
   - log: 2026-12-24 @cc - result recorded
   - log: 2026-12-24 @cc - verdict recorded: Refuted (null)
   - log: 2026-12-25 @cc - rule changed on 2026-12-25: at least 70 tok/s per agent decides alone, the half rate no longer; the verdict above used the earlier rule and is kept. Under the new rule 4 agents pass with every tested slot count, and 8 agents pass with 8 slots (581.3 tok/s total, 72.9 per agent over four runs) and with 16 slots (641.9 and 80.4, one run of 3 rounds). 16 slots with 8 agents is the choice for several agents on the PRO 5000
+  - log: 2026-12-25 @cc - 16 slots on the PRO 5000 answered 60 of 60 questions and the near-1M prompt correctly (E11-H47)
 
 ### E02-H11 basalt-draft-depth
 
@@ -461,6 +462,7 @@ Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) 
   - log: 2026-12-24 @cc - second measurement: 76.9 tok/s per agent at 12 agents in the mean of 20 rounds; the verdict stays
   - log: 2026-12-25 @cc - rule changed on 2026-12-25: at least 70 tok/s per agent decides alone, the half rate no longer; the verdict above used the earlier rule and is kept. Under the new rule this setting passes and is the winner for several agents on the PRO 6000, with 12 agents
   - log: 2026-12-25 @cc - Flare has a higher total at a passing agent count (E10-H41); this setting is now second for several agents. At temperature 1.0 it missed 70 tok/s per agent at 12, 14 and 16 agents (E10-H42). The verdict is kept
+  - log: 2026-12-25 @cc - third measurement of 12 agents: 876.1 tok/s total, 73.2 per agent, 14 of 20 rounds at 70 or more, host load 48 to 109 (E11-H44); the setting stays second for several agents and the verdict is kept
 
 ## E07 - hive-vllm-repeat
 
@@ -512,6 +514,7 @@ Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) 
   - log: 2026-12-24 @cc - second measurement: 12 agents pass on two more server starts, coding task 5/5 in 3 of 3 runs; the verdict stays
   - log: 2026-12-25 @cc - rule changed on 2026-12-25: at least 70 tok/s per agent decides alone, the half rate no longer; the verdict above used the earlier rule and is kept. The counts still pass; the setting is now second behind E06-H28
   - log: 2026-12-25 @cc - the setting is now third for several agents, behind E10-H41 and E06-H28
+  - log: 2026-12-25 @cc - 12 agents missed 70 tok/s per agent at host load 95 to 113 on a 16-slot server, 62.0 each (E11-H45); the setting stays third for several agents and the verdict is kept
 
 ### E07-H32 vllm-sixteen-slots
 
@@ -618,26 +621,24 @@ Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) 
   - log: 2026-12-25 @cc - result recorded
   - log: 2026-12-25 @cc - verdict recorded: Confirmed
   - log: 2026-12-25 @cc - Basalt with 32 slots on the PRO 5000, which the result calls not measured, was measured later on 2026-12-25 (12:13 to 12:17), one run: 1,034,999 prompt tokens, answer 7391, first token 171.4 s, prefill 6,063.2 tok/s, highest card memory 62,479 MiB. The verdict is kept. File: `reports/results/mistral-5-nano/coding-basalt-0.11.0-pro5000-ctx1048576-slots32-context1m.json`
+  - log: 2026-12-25 @cc - the vLLM reading of this entry comes from a start with the `b12x` kernel. The setting with `flashinfer_cutlass` answered the same prompt correctly on 2026-12-25 (E11-H47)
 
 ## Conclusions
 
+- **Status** - the campaign is closed since 2026-12-25 and the picks of the recipe are final. Only a new hypothesis that beats the setup of a pick changes that pick
 - **One agent** - Basalt with one slot on the PRO 6000, 330.4 tok/s (E06-H24). Eke Hive had 261.5 (E07-H29), NInfer-all 211.7 (E01-H5), Flare 194.6 at temperature 1.0 (E10-H40) and vLLM 105.9 (E07-H31). On the PRO 5000 Basalt is the only engine measured, 282.1 tok/s (E01-H1)
 - **Several agents** - Flare on the PRO 6000 has the highest total with at least 70 tok/s per agent: 1,211.7 tok/s and 78.1 per agent at 16 agents, and 1,218.1 and 70.1 at 18 agents, where only 11 of 18 rounds reached 70 (E10-H41). 16 agents are recommended. At temperature 1.0 it had more total than Basalt at 12 and 16 agents (E10-H42). Limits: fixed temperature 1.0, a helper library for the start on WSL2 (E10-H39), a publisher key that the owner must approve, and a start that does not ask the hub about the card
-- **Several agents, second** - Basalt with 16 slots on the PRO 6000, at temperature 0: 971.6 tok/s and 81.1 per agent at 12 agents, and 918.5 and 76.9 in the second measurement (E06-H28). At the same host load it had more total than vLLM; this is proven at 10 agents (E08-H34) and not at 12 (E08-H35). Limits: 12 agents missed 70 tok/s per agent while the host load rose from 44 to 97, the KV pool holds one full context for all agents together, and 13 to 15 agents are not measured at temperature 0. At temperature 1.0 it missed 70 tok/s per agent with 12, 14 and 16 agents (E10-H42)
+- **Several agents, second** - Basalt with 16 slots on the PRO 6000, at temperature 0: 971.6 tok/s and 81.1 per agent at 12 agents, 918.5 and 76.9 in the second measurement (E06-H28), and 876.1 and 73.2 in the third at host load 48 to 109 (E11-H44). 13 agents miss the limit by 0.14 tok/s, which proves no order of 12 and 13 agents. At the same host load it had more total than vLLM; this is proven at 10 agents (E08-H34) and not at 12 (E08-H35). Limits: 12 agents missed 70 tok/s per agent while the host load rose from 44 to 97 and in two passes at host load 64 to 109, and the KV pool holds one full context for all agents together. At temperature 1.0 it missed 70 tok/s per agent with 12, 14 and 16 agents (E10-H42)
 - **Several agents, PRO 5000** - Basalt with 16 slots has the highest mean total with at least 70 tok/s per agent on this card: 641.9 tok/s and 80.4 per agent at 8 agents (E02-H10). It is one run of 3 rounds and was not repeated; 8 slots had 581.3 tok/s on average over four runs, 671.1 in the best one; more than 8 agents were not measured with 16 slots
-- **Several agents, third** - vLLM with 12 slots, MTP 3 and the drafter output layer in FP8 on the PRO 6000: 841.8 tok/s total and 74.0 per agent at 12 agents, 856.6 and 75.0 in the second measurement; 10 agents had 70 or more in 50 of 50 rounds (E07-H31). 12 agents missed 70 tok/s on a 16-slot server in a pass at host load 32 to 102 (E07-H32). It is the better choice when a request needs another temperature than 1.0 and the agents together need more than one full context, because its pool holds 4.16. The setting passes the coding task, 5/5 in 3 of 3 runs
-- **Coding, one agent** - Basalt with one slot on the PRO 6000 passed 8 of 8 runs of the agent task (E09-H37) and 5 of 5 tool-call tests (E09-H36). No other setup ran the agent task. The Claude Code start script was not run
-- **Near-1M prompt** - every engine and the four PRO 6000 setups for several agents answered it correctly (E09-H38, E10-H43)
+- **Several agents, third** - vLLM with 12 slots, MTP 3 and the drafter output layer in FP8 on the PRO 6000: 841.8 tok/s total and 74.0 per agent at 12 agents, 856.6 and 75.0 in the second measurement; 10 agents had 70 or more in 50 of 50 rounds (E07-H31). 12 agents missed 70 tok/s on 16-slot servers in a pass at host load 32 to 102 (E07-H32) and at host load 95 to 113 (E11-H45). A gain of the `b12x` kernel is not proven (E11-H45). It is the better choice when a request needs another temperature than 1.0 and the agents together need more than one full context, because its pool holds 4.16. The setting passes the coding task, 5/5 in 3 of 3 runs
+- **Coding, one agent** - Basalt with one slot on the PRO 6000 passed 8 of 8 runs of the agent task (E09-H37) and 5 of 5 tool-call tests (E09-H36). No other setup ran the agent task. The Claude Code start script completed one file edit (E11-H46)
+- **Near-1M prompt** - every engine, the four PRO 6000 setups for several agents (E09-H38, E10-H43) and Basalt with 16 slots on the PRO 5000 (E11-H47) answered it correctly
 - **Eke Hive** - 6 agents pass with 673.7 tok/s total, 116.1 per agent (E07-H29). Forced drafting gives wrong answers with several agents (E07-H30), so the 552.3 tok/s of E03-H15 are not a usable result
 - **Tuning** - no lever exceeded the control spread. The changes that decided a result were the KV layout and the two slots with CUDA graphs of NInfer-all, the C++ quantize kernel of vLLM, and the slot count of 12 in vLLM
 
 ## Next steps
 
-- Measure Basalt with 13 to 16 agents as a new series
-- Measure vLLM with the `b12x` kernel at 512 tokens
-- Measure Basalt with 16 slots at temperature 0 and at 1.0 at the same host load, to find the cause of its lower speed in E10-H42
-- Run the Claude Code start script `src/scripts/claude-mistral-5-nano.sh` for one file edit; this needs the permission of the user
-- Compare Basalt with 16 slots and vLLM with 12 slots at the same high host load
+None. The campaign is closed. Setups without a measurement are listed in the [recipe](../recipes/models/mistral-5-nano.md#not-measured-or-blocked)
 
 ## E10 - flare-pro6000
 
@@ -654,6 +655,7 @@ Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) 
   - log: 2026-12-25 @cc - registered
   - log: 2026-12-25 @cc - result recorded
   - log: 2026-12-25 @cc - verdict recorded: Confirmed
+  - log: 2026-12-25 @cc - a fourth start with the library worked, with the script of the recipe and 32 requests: ready after 69 s, host load 101 to 117. The verdict is kept
 
 ### E10-H40 flare-one-agent
 
@@ -706,6 +708,64 @@ Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) 
 - **Acceptance bar** - at least 57 of 60 questions correct; coding task 5/5 checks; answer 7391 to a prompt of at least 1,000,000 tokens
 - **Result** - PRO 6000, temperature 1.0 for every answer; the quality and near-1M scripts sent 0, and Flare used 1.0. Quality 60 of 60, 16 questions at the same time, longest answer 604 tokens, host load 35 to 36. Coding task 5/5 checks with seeds 1, 2 and 3 at the same time, output limit 32,768, host load 35 to 47: 17,986 / 14,939 / 15,268 tokens at 169.3 / 169.3 / 163.9 tok/s, mean 97.5 s per run. Prompt of 1,034,999 tokens answered 7391, first token 98.1 s, prefill 10,589.6 tok/s, 96,594 MiB, host load 44 to 51. One tool call and its result round passed on the server with 1 request. The agent task was not run. Files: `reports/results/mistral-5-nano/flare-0.7.11-pro6000-ctx1048576-n32-quality.csv`, `-n32-codegen-limit32768-seed*.json`, `-n32-context1m.json`, `-toolcall.txt`
 - **Verdict** - Confirmed; 60 of 60, 5/5 in 3 of 3 runs, answer 7391
+- **Log**
+  - log: 2026-12-25 @cc - registered
+  - log: 2026-12-25 @cc - result recorded
+  - log: 2026-12-25 @cc - verdict recorded: Confirmed
+
+## E11 - final-measurements
+
+### E11-H44 basalt-thirteen-agents
+
+- **Hypothesis** - Basalt with 16 slots keeps 70 tok/s per agent at more than 12 agents on the PRO 6000
+- **Lever** - agent count 13 to 16 on one 16-slot server; control: 12 agents on the same server
+- **Mechanism** - shared steps for all active agents, all experts on the card
+- **Prediction** - not recorded before the run; 16 agents missed with 65.8 tok/s per agent in E06-H28
+- **Acceptance bar** - highest total at an agent count with a mean of at least 70 tok/s per agent (rule of 2026-12-25)
+- **Result** - PRO 6000, temperature 0, 2026-12-25, one server start, 20 rounds per count in five passes, the order of the counts changed in each pass, host load 48 to 109. Total / per agent: 12 agents 876.1 (763.2 to 1,007.0) / 73.2, 14 of 20 rounds at 70 or more; 13: 906.1 (763.7 to 1,050.3) / 69.86, 10 of 20; 14: 938.8 / 67.2, 7 of 20; 15: 938.4 / 62.7, 1 of 20; 16: 983.4 / 61.6, 2 of 20. One agent 303.5 (100 rounds). Standard error of the mean per agent 1.40 at 12 agents and 1.33 at 13. Passes 1 to 3, host load 48 to 77: 12 agents 920.3 / 76.9, 13 agents 939.5 / 72.4. Passes 4 and 5, host load 64 to 109: no count reached 70 in the mean. Coding task 5/5 checks with seeds 1, 2 and 3 at the same time, 109.9 / 108.0 / 115.2 tok/s, mean 130.9 s per run, host load 89 to 114. 1,500 requests, 0 failed. Files: `reports/results/mistral-5-nano/many-basalt-*`
+- **Verdict** - Refuted (null); 69.86 tok/s per agent at 13 agents against 70. The distance of 0.14 is smaller than the standard error of 1.33, so the order of 12 and 13 agents at the limit is not proven; 12 agents stay the setting
+- **Log**
+  - log: 2026-12-25 @cc - registered
+  - log: 2026-12-25 @cc - result recorded
+  - log: 2026-12-25 @cc - verdict recorded: Refuted (null)
+
+### E11-H45 vllm-b12x-kernel
+
+- **Hypothesis** - The `b12x` kernel gives vLLM a higher total than `flashinfer_cutlass` at 12 agents
+- **Lever** - `--kernel-config.linear_backend_per_quant` `b12x` with the CuTe-DSL kernels on, 16 slots, MTP 3, drafter output layer in FP8; control: `flashinfer_cutlass` with the helper folder of the recipe, one block between two blocks of `b12x`
+- **Mechanism** - a faster kernel for the MXFP8 linear layers
+- **Prediction** - 22 % more speed, published
+- **Acceptance bar** - gain over the control mean larger than the control spread (plan, stage 7)
+- **Result** - PRO 6000, temperature 0, 2026-12-25, 20 rounds per count with `b12x` at host load 62 to 102 and 10 with the control at 95 to 113. Total / per agent, `b12x` against control: 1 agent 103.8 against 87.8; 12 agents 791.3 (691.5 to 938.4) / 69.2 against 709.8 (499.9 to 819.4) / 62.0; 14 agents 864.9 / 64.9 against 797.0 / 59.7; 16 agents 942.1 / 61.7 against 888.1 / 58.4. No count from 12 to 16 reaches 70. In the rounds at host load 85 to 105 the difference at 12 agents is 3 %. Ladder of `b12x` at 1, 2, 4, 8, 16, 32 agents, host load 79 to 115: 79.4 / 143.9 / 279.2 / 472.6 / 735.3 / 591.8 tok/s total; 4 agents pass with 71.7 each, 8 miss with 62.0, 9 to 11 were not measured. Quality of `b12x` 60 of 60, 12 questions at the same time. No error 999. 1,479 requests, 0 failed. Files: `reports/results/mistral-5-nano/vllm-b12x-*`
+- **Verdict** - Refuted (null); +81.5 tok/s at 12 agents, control spread 319.5, and the control ran at higher host load. The recipe keeps `flashinfer_cutlass`
+- **Log**
+  - log: 2026-12-25 @cc - registered
+  - log: 2026-12-25 @cc - result recorded
+  - log: 2026-12-25 @cc - verdict recorded: Refuted (null)
+
+### E11-H46 claude-code-session
+
+- **Hypothesis** - The Claude Code start script completes a file edit against Basalt with one slot
+- **Lever** - `src/scripts/claude-mistral-5-nano.sh` on the one-slot server of E06-H24; no control setup
+- **Mechanism** - the server has the Anthropic route and returns valid tool calls (E09-H36)
+- **Prediction** - not recorded before the run
+- **Acceptance bar** - one script starts Claude Code against the local server and completes a file edit (acceptance criterion ACC-NANO-151, written before the run)
+- **Result** - PRO 6000, one session on 2026-12-25, approved by the Star Colonel, host load 69 to 77. Claude Code 2.1.358 read and edited one Python file: the program printed 7.5 before and 5.0 after, the correct value. 3 requests, 928 / 281 / 432 generated tokens at 320.2 / 335.6 / 365.9 tok/s, largest prompt 13,462 tokens, 9.7 s for the whole command. The script against vLLM, a long session and the automatic compaction were not tested. Files: `reports/results/mistral-5-nano/claude-session.json`, `claude-session-server-log.txt`
+- **Verdict** - Confirmed; one session, one correct file edit
+- **Log**
+  - log: 2026-12-25 @cc - registered
+  - log: 2026-12-25 @cc - result recorded
+  - log: 2026-12-25 @cc - verdict recorded: Confirmed
+
+### E11-H47 near1m-remaining-setups
+
+- **Hypothesis** - Basalt with 16 slots on the PRO 5000 and vLLM with 12 slots and `flashinfer_cutlass` on the PRO 6000 answer a prompt near 1M tokens correctly
+- **Lever** - setup - the two recommended or recorded setups for several agents without such a run; no control setup
+- **Mechanism** - one request can use the full context, because its KV fits in the shared pool
+- **Prediction** - not recorded before the run
+- **Acceptance bar** - each setup answers 7391 to a prompt of at least 1,000,000 tokens (acceptance criterion ACC-NANO-148, written before the run)
+- **Result** - 2026-12-25, 1,034,999 prompt tokens, temperature 0, one prompt alone on each server, both answered 7391. Basalt, PRO 5000, 16 slots, host load 66 to 92: first token 173.6 s, prefill 6,038.8 tok/s, highest card memory 62,315 MiB. vLLM, PRO 6000, 12 slots, MTP 3, drafter output layer in FP8, host load 85 to 121: first token 267.4 s, prefill 3,870 tok/s (prompt tokens divided by the time to the first token), 94,540 MiB. Quality of Basalt with 16 slots on the PRO 5000: 60 of 60, 8 questions at the same time, host load 88 to 92. Files: `reports/results/mistral-5-nano/coding-basalt-0.11.0-pro5000-ctx1048576-slots16-*`, `coding-vllm-cutlass-pro6000-ctx1048576-slots12-context1m.*`
+- **Verdict** - Confirmed; 2 of 2 setups answered 7391
 - **Log**
   - log: 2026-12-25 @cc - registered
   - log: 2026-12-25 @cc - result recorded

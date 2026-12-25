@@ -1,0 +1,51 @@
+Proof of correct operation: Basalt 0.11.0
+Model Mistral 5 Nano (mistralai/NemoChonk-Nano-95B-A7B-Preview), RTX PRO 6000, written 2026-12-25.
+Each entry gives the property, the source file with its line number, and below it the copied line. Colour codes are removed and the project folder reads <project>. Files in logs/ and *.log files are not in git. The *-running.txt files cited below are raw files and are also not in git.
+
+## Server with 1 slot, start 2026-12-24 20:05:22. Results: basalt-0.11.0-pro6000-ctx1048576-slots1-*.csv
+* slots | logs/mistral-5-nano-basalt-pro6000-restart.log:18
+  [server] slots    slots 1 × up to 1048576 ctx, others queue
+* experts: 512 of 512 in each layer on the card; the RAM value is a second copy. Context, KV format, drafts | logs/mistral-5-nano-basalt-pro6000-restart.log:28
+  12-24 20:05:31 basalt mistral5: weights: 4.28 GiB on the card, experts (MXFP4) 46.22 GiB on the cards (512 of 512 a layer), 46.31 GiB in RAM, embedding 1.50 GiB in RAM; context 1048576, int8 KV, MTP drafts 3
+* experts: every copy slot on the card is filled | logs/mistral-5-nano-basalt-pro6000-restart.log:30
+  12-24 20:06:46 basalt mistral5: VRAM expert tier seed: 14848 of 14848 copy slots filled from the 512 experts a layer held in RAM
+* context and slots: asked and granted | logs/mistral-5-nano-basalt-pro6000-restart.log:32
+  {'max_context': 1048576, 'context': 1048576, 'batch_slots': 1, 'slot_cache': 1, 'slot0_solo': 1, 'solo_any_slot': 1, 'expert_slots': 14848, 'expert_slots_primary': 14848, 'ram_experts_mib': 47420, 'batch_slots_asked': 1, 'batch_slots_granted': 1, 'expert_total': 14848}
+* drafting (acc=) and experts (hit=100%, pcie=0.0%) | reports/results/mistral-5-nano/basalt-0.11.0-pro6000-ctx1048576-slots1-l1-512-engine.log:1
+  [server] s1 done  pp=503/502c 0.0s  tg=512 333.3t/s acc=46% dl=2.0  ttft=0.0s  end=length  hit=100.0%  pcie=0.0%
+
+## Server with 16 slots, start 2026-12-24 22:17:45. Results: final-basalt-0.11.0-pro6000-ctx1048576-slots16-B1-*.csv
+* slots | logs/mistral-5-nano-final.log:16
+  [server] slots    slots 16 × up to 1048576 ctx, others queue
+* experts: 512 of 512 in each layer on the card; the RAM value is a second copy. Context, KV format, drafts | logs/mistral-5-nano-final.log:26
+  12-24 22:17:53 basalt mistral5: weights: 4.28 GiB on the card, experts (MXFP4) 46.22 GiB on the cards (512 of 512 a layer), 46.31 GiB in RAM, embedding 1.50 GiB in RAM; context 1048576, int8 KV, MTP drafts 3
+* experts: every copy slot on the card is filled | logs/mistral-5-nano-final.log:28
+  12-24 22:18:19 basalt mistral5: VRAM expert tier seed: 14848 of 14848 copy slots filled from the 512 experts a layer held in RAM
+* context and slots: asked and granted | logs/mistral-5-nano-final.log:30
+  {'max_context': 1048576, 'context': 1048576, 'batch_slots': 16, 'slot_cache': 1, 'slot0_solo': 1, 'solo_any_slot': 1, 'expert_slots': 14848, 'expert_slots_primary': 14848, 'ram_experts_mib': 47420, 'batch_slots_asked': 16, 'batch_slots_granted': 16, 'expert_total': 14848}
+* drafting (acc=) and experts (hit=100%, pcie=0.0%) | reports/results/mistral-5-nano/final-basalt-0.11.0-pro6000-ctx1048576-slots16-B1-p1-engine.log:1
+  [server] s16 done  pp=503/0c 0.1s  tg=512 299.5t/s acc=39% dl=2.0  ttft=0.1s  end=length  hit=100.0%  pcie=0.0%
+* slots: 12 requests run, none waits | reports/results/mistral-5-nano/final-basalt-0.11.0-pro6000-ctx1048576-slots16-B1-p1-newprompt1-running.txt:26
+  basalt_requests_running 12 basalt_requests_waiting 0
+
+## Server with 32 slots, start 2026-12-24 20:10:10. Results: basalt-0.11.0-pro6000-ctx1048576-slots32-ladder-512.csv
+* slots | logs/mistral-5-nano-basalt-pro6000-b1.log:5
+  [server] slots    slots 32 × up to 1048576 ctx, others queue
+* experts: 512 of 512 in each layer on the card; the RAM value is a second copy. Context, KV format, drafts | logs/mistral-5-nano-basalt-pro6000-b1.log:9
+  12-24 20:10:16 basalt mistral5: weights: 4.28 GiB on the card, experts (MXFP4) 46.22 GiB on the cards (512 of 512 a layer), 46.31 GiB in RAM, embedding 1.50 GiB in RAM; context 1048576, int8 KV, MTP drafts 3
+* experts: every copy slot on the card is filled | logs/mistral-5-nano-basalt-pro6000-b1.log:10
+  12-24 20:10:31 basalt mistral5: VRAM expert tier seed: 14848 of 14848 copy slots filled from the 512 experts a layer held in RAM
+* context and slots: asked and granted | logs/mistral-5-nano-basalt-pro6000-b1.log:12
+  {'max_context': 1048576, 'context': 1048576, 'batch_slots': 32, 'slot_cache': 1, 'slot0_solo': 1, 'solo_any_slot': 1, 'expert_slots': 14848, 'expert_slots_primary': 14848, 'ram_experts_mib': 47420, 'batch_slots_asked': 32, 'batch_slots_granted': 32, 'expert_total': 14848}
+* drafting (acc=) and experts (hit=100%, pcie=0.0%) | reports/results/mistral-5-nano/basalt-0.11.0-pro6000-ctx1048576-slots32-ladder-512-engine.log:1
+  [server] s1 done  pp=503/502c 0.0s  tg=512 313.0t/s acc=43% dl=2.0  ttft=0.0s  end=length  hit=100.0%  pcie=0.0%
+
+## Server with 32 slots, start 2026-12-24 20:24:15. Results: basalt-0.11.0-pro6000-ctx1048576-slots32-quality.csv
+* slots | logs/mistral-5-nano-basalt-pro6000-b2.log:167
+  [server] slots    slots 32 × up to 1048576 ctx, others queue
+* experts, context, KV format, drafts | logs/mistral-5-nano-basalt-pro6000-b2.log:171
+  12-24 20:24:21 basalt mistral5: weights: 4.28 GiB on the card, experts (MXFP4) 46.22 GiB on the cards (512 of 512 a layer), 46.31 GiB in RAM, embedding 1.50 GiB in RAM; context 1048576, int8 KV, MTP drafts 3
+* experts: every copy slot on the card is filled | logs/mistral-5-nano-basalt-pro6000-b2.log:172
+  12-24 20:24:39 basalt mistral5: VRAM expert tier seed: 14848 of 14848 copy slots filled from the 512 experts a layer held in RAM
+* context and slots: asked and granted | logs/mistral-5-nano-basalt-pro6000-b2.log:174
+  {'max_context': 1048576, 'context': 1048576, 'batch_slots': 32, 'slot_cache': 1, 'slot0_solo': 1, 'solo_any_slot': 1, 'expert_slots': 14848, 'expert_slots_primary': 14848, 'ram_experts_mib': 47420, 'batch_slots_asked': 32, 'batch_slots_granted': 32, 'expert_total': 14848}

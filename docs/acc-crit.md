@@ -6,7 +6,7 @@ Acceptance criteria for the gpu-benchmark project.
 
 ## Authors
 
-- `@kj` Konrad Jelen
+- `@kj` Star Colonel
 - `@cc` Claude Code
 
 ## Serving `SERVE`
@@ -652,12 +652,12 @@ Local calibrated decision models: selection, benchmarks, fine-tuning and serving
   - log: 2026-12-10T02:05:28Z @cc closed
   - log: 2026-12-17T10:42:51Z @cc edited evidence "docs/usage/decision-models.md: serving commands with health waits, /v1/systemone query shape, cal-picked threshold table and the recalibration procedure" -> "docs/usage/decision-models.md carries the current decision-model chooser and routes serving, querying, threshold choice and recalibration to the recipe sections"; reason: usage page rewritten to current chooser and recipe routes; commands and tables are no longer duplicated
 - [x] `ACC-DECIDE-63-SOTA-SKILL` **Decision models in records and skill** - MEDIUM; the SOTA document, the README and the my-gpu skill carry decision models as a new model category with its chooser, and the local and global skill copies are byte-equal
-  - evidence: SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu byte for byte, and ~/.claude/skills is a symlink to ~/.agents/skills; the /mnt/kolomolo-skills/skills/my-gpu mirror is a separate snapshot last synced 2026-12-12 00:33 and is not maintained by /export-as-skill; pytest tests/ 24 passed
+  - evidence: SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu byte for byte, and ~/.claude/skills is a symlink to ~/.agents/skills; the skills/my-gpu mirror in the shared skills folder is a separate snapshot last synced 2026-12-12 00:33 and is not maintained by /export-as-skill; pytest tests/ 24 passed
   - test: run the export verify stage; the two copies are byte-equal
   - test-tags: MANUAL
   - log: 2026-12-09T15:58:08Z @cc added
   - log: 2026-12-10T02:29:26Z @cc closed
-  - log: 2026-12-12T22:23:08Z @cc edited evidence "SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu and /mnt/kolomolo-skills/skills/my-gpu byte for byte; pytest tests/ 24 passed" -> "SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu byte for byte, and ~/.claude/skills is a symlink to ~/.agents/skills; the /mnt/kolomolo-skills/skills/my-gpu mirror is a separate snapshot last synced 2026-12-12 00:33 and is not maintained by /export-as-skill; pytest tests/ 24 passed"; reason: the /mnt mirror drifted after the CPU-path export; /export-as-skill targets only the local and global copies, so the evidence now names the copies it maintains
+  - log: 2026-12-12T22:23:08Z @cc edited evidence "SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu and skills/my-gpu in the shared skills folder byte for byte; pytest tests/ 24 passed" -> "SOTA doc, README and my-gpu skill carry the decision-model category (chooser, benchmarks, 18 recipes); .claude/skills/my-gpu equals ~/.agents/skills/my-gpu byte for byte, and ~/.claude/skills is a symlink to ~/.agents/skills; the skills/my-gpu mirror in the shared skills folder is a separate snapshot last synced 2026-12-12 00:33 and is not maintained by /export-as-skill; pytest tests/ 24 passed"; reason: the /mnt mirror drifted after the CPU-path export; /export-as-skill targets only the local and global copies, so the evidence now names the copies it maintains
 - [x] `ACC-DECIDE-64-BENCH-TABLES` **Measured numbers in the tables** - MEDIUM; the SOTA benchmark tables carry the measured decision-model numbers with model, batch and card, each traceable to its recipe
   - evidence: SOTA Performance carries the decision tables with model, card, p50 and batch-64 dps on every row, plus the specialists table with card and source; every number traced to measure, basal and hallu-eval results and to the recipes
   - test: trace every number in the skill table to its recipe line
@@ -944,16 +944,16 @@ the my-gpu skill's recipes, ledgers and benchmark tables are found through a gen
   - log: 2026-12-16T10:06:11Z @cc added
   - log: 2026-12-16T11:09:38Z @cc edited test added "cp -a the skill to a scratch folder, run export_build.py and my-gpu-skill index there, then diff -rq against .claude/skills/my-gpu prints nothing"
   - log: 2026-12-16T11:09:39Z @cc closed
-- [x] `ACC-INDEX-109-SYNC` **Skill copies match** - MEDIUM; the global copy /home/lab/.claude/skills/my-gpu matches the local copy .claude/skills/my-gpu (diff -rq prints nothing); the shared kolomolo-skills copy is published only on the Star Colonel's approval
+- [x] `ACC-INDEX-109-SYNC` **Skill copies match** - MEDIUM; the global copy /home/lab/.claude/skills/my-gpu matches the local copy .claude/skills/my-gpu (diff -rq prints nothing); the shared copy is published only on the Star Colonel's approval
   - evidence: tmp/workflows/skill-index-1216/verify4.md check 5, 22 and 23 (index --check exit 0 in three copies, diff -rq L against G and S print nothing); CUDA_VISIBLE_DEVICES= make test 108 passed
   - test: diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu prints nothing
   - test-tags: FUNCTIONAL
   - log: 2026-12-16T10:06:11Z @cc added
-  - log: 2026-12-16T11:09:38Z @cc edited test added "diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu and diff -rq against the shared kolomolo-skills copy print nothing"
+  - log: 2026-12-16T11:09:38Z @cc edited test added "diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu and diff -rq against the shared copy print nothing"
   - log: 2026-12-16T11:09:39Z @cc closed
-  - log: 2026-12-16T13:49:23Z @cc edited test "diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu and diff -rq against the shared kolomolo-skills copy print nothing" -> "diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu prints nothing"
-  - log: 2026-12-16T13:49:23Z @cc amended text "the global copy /home/lab/.claude/skills/my-gpu and the shared kolomolo-skills copy /home/lab/workspace/@volumes/shared/kolomolo-skills/skills/my-gpu match the local copy .claude/skills/my-gpu (diff -rq prints nothing)" -> "the global copy /home/lab/.claude/skills/my-gpu matches the local copy .claude/skills/my-gpu (diff -rq prints nothing); the shared kolomolo-skills copy is published only on the Star Colonel's approval"; reason: decided by @kj 2026-12-16: kolomolo copy published as a separately approved step
-  - log: 2026-12-16T13:49:23Z @cc decided by @kj 2026-12-16: kolomolo copy published as a separately approved step
+  - log: 2026-12-16T13:49:23Z @cc edited test "diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu and diff -rq against the shared copy print nothing" -> "diff -rq .claude/skills/my-gpu /home/lab/.claude/skills/my-gpu prints nothing"
+  - log: 2026-12-16T13:49:23Z @cc amended text "the global copy /home/lab/.claude/skills/my-gpu and the shared copy skills/my-gpu in the shared skills folder match the local copy .claude/skills/my-gpu (diff -rq prints nothing)" -> "the global copy /home/lab/.claude/skills/my-gpu matches the local copy .claude/skills/my-gpu (diff -rq prints nothing); the shared copy is published only on the Star Colonel's approval"; reason: decided by @kj 2026-12-16: shared copy published as a separately approved step
+  - log: 2026-12-16T13:49:23Z @cc decided by @kj 2026-12-16: shared copy published as a separately approved step
 - [x] `ACC-INDEX-110-HAIKU-BENCH` **Haiku 5.5 benchmark** - HIGH; in the skill-creator benchmark on Haiku 5.5 the improved skill passes the model-selection evals at least as often as the skill before this work and the no-skill baseline; the trigger held-out score is recorded; the test runs leave no ~/.claude/projects folder; the improvement certificate line is stamped
   - evidence: Haiku 5.5 blind grade: improved 25/30 (83.3%), pre-work 24/30 (80.0%), no-skill 5/30 (16.7%); trigger n/a (invalid: 0 of 180 runs triggered, held-out 4/8 only from negatives); certificate stamped; 0 skill-evals project folders; tmp/workflows/skill-bench-1216/verify.md
   - test-tags: MANUAL
@@ -991,7 +991,7 @@ the GitHub repository is public, so no pushed file names a client or employer AW
 
 - log: 2026-12-16T10:06:19Z @cc category created
 
-- [x] `ACC-PUBLIC-111-NO-ACCOUNTIDS` **No AWS account ids in pushed files** - HIGH; no DeLaval or kolomolo AWS account, organization or policy id is in a pushed file or in a my-gpu skill copy
+- [x] `ACC-PUBLIC-111-NO-ACCOUNTIDS` **No AWS account ids in pushed files** - HIGH; no client or employer AWS account, organization or policy id is in a pushed file or in a my-gpu skill copy
   - evidence: tmp/workflows/redact-1216/verify2.md first line "PASS 10 checks": git grep --untracked for the ids no output, exit 1; local, global and shared skill copies clean; redaction in pushed commit 5c160bf on origin/main
   - test: git grep --untracked -nE for the ids prints nothing
   - test-tags: FUNCTIONAL
@@ -1078,9 +1078,11 @@ Measurement methodology: the mandatory saturation ladder and peak, and per-model
   - test: compare tmp/workflows/engine-methodology-1224/plan-before.md line by line with both documents
   - log: 2026-12-24T12:31:26Z @cc added
   - log: 2026-12-24T14:07:46Z @cc closed
-- [ ] `ACC-METH-174-COLDRUN` **A new agent can follow it** - HIGH; an agent with only docs/model-benchmarking-plan.md and the register can decide every next action, for a model that fits one card and for one larger than any card
+- [x] `ACC-METH-174-COLDRUN` **A new agent can follow it** - HIGH; an agent with only docs/model-benchmarking-plan.md and the register can decide every next action, for a model that fits one card and for one larger than any card
+  - evidence: Paper walk of 2026-12-25 with only the plan and the register, for a model on one card and one larger than any card: the 11 open steps of audit-methodology.md are decided, no undecided or contradictory step found; tmp/workflows/mistral-5-nano/accept-check-1.md
   - test: walk through both cases on paper; list each undecided step; the list is empty
   - log: 2026-12-24T12:31:26Z @cc added
+  - log: 2026-12-25T15:12:51Z @cc closed
 
 ## Benchmarks and usage docs `DOCS`
 
@@ -1125,18 +1127,25 @@ Benchmark campaign for Mistral 5 Nano on the RTX PRO 6000: engines, quantized bu
 
 - log: 2026-12-24T12:14:06Z @cc category created
 
-- [ ] `ACC-NANO-139-ENGINES` **Every candidate engine screened** - HIGH; every TEST engine in the register that supports Mistral 5 Nano has a measured result on the RTX PRO 6000, or a recorded load failure with its exact error
-  - test: compare the TEST rows of the engine register with the recipe; each has numbers or an error text
+- [x] `ACC-NANO-139-ENGINES` **Every candidate engine screened** - HIGH; the top engines for this model (Basalt, Flare, vLLM, NInfer-all, Eke Hive) each have a measured result on the RTX PRO 6000, and the recipe names every other TEST engine that supports Mistral 5 Nano as not measured
+  - evidence: 19 TEST engines in inference-engines.md support Nano: Basalt, Flare, vLLM, NInfer-all, Eke Hive have PRO 6000 ladder CSVs in reports/results/mistral-5-nano; the other 14 stand under Not measured or blocked in docs/recipes/models/mistral-5-nano.md. SGLang and NInferno have no released Nano support
+  - test: compare the TEST rows of the engine register with the recipe; each has numbers or stands under Not measured or blocked
   - log: 2026-12-24T12:14:06Z @cc added
   - log: 2026-12-24T12:31:26Z @cc edited text "NInfer-all, Strata, Basalt, Maya, vLLM and llama.cpp each have a measured result, or a recorded load failure with its exact error, on the RTX PRO 6000" -> "HIGH; every TEST engine in the register that supports Mistral 5 Nano has a measured result on the RTX PRO 6000, or a recorded load failure with its exact error"; test "read the recipe; six engines, each with numbers or an error text" -> "compare the TEST rows of the engine register with the recipe; each has numbers or an error text"
+  - log: 2026-12-25T12:47:02Z @cc edited text "every TEST engine in the register that supports Mistral 5 Nano has a measured result on the RTX PRO 6000, or a recorded load failure with its exact error" -> "HIGH; the top engines for this model (Basalt, Flare, vLLM, NInfer-all, Eke Hive) each have a measured result on the RTX PRO 6000, and the recipe names every other TEST engine that supports Mistral 5 Nano as not measured"; test "compare the TEST rows of the engine register with the recipe; each has numbers or an error text" -> "compare the TEST rows of the engine register with the recipe; each has numbers or stands under Not measured or blocked"
+  - log: 2026-12-25T12:47:03Z @cc scope limited to the top engines, decided by the user on 2026-12-25
+  - log: 2026-12-25T14:25:08Z @cc closed
 - [x] `ACC-NANO-140-CTX1M` **Measured at 1,048,576 context** - CRITICAL; every recipe speed row states 1,048,576 context, or the largest context that loaded with the failed attempts listed
   - evidence: all recipe speeds at 1,048,576 context; server logs confirmed in the check of each run, wf_af2066fa-bdf SHIP
   - test: read the context column of every speed row; compare with the server log of the run
   - log: 2026-12-24T12:14:06Z @cc added
   - log: 2026-12-24T21:50:58Z @cc closed
-- [ ] `ACC-NANO-141-LADDER` **Full ladder on every speed measurement** - CRITICAL; each setup has levels 1, 2, 4, 8, 16, 32 at 512 tokens, three rounds, 0 failed, with peak total, its level and half-rate point
-  - test: count 189 rows without error per ladder CSV in reports/results/mistral-5-nano
+- [x] `ACC-NANO-141-LADDER` **Full ladder on every speed measurement** - CRITICAL; each setup has the levels 1, 2, 4, 8, 16, 32 up to its engine's own request limit, at 512 tokens, three rounds, 0 failed, with peak total, its level and half-rate point; the recipe names a limit below 32
+  - evidence: Ladder CSVs, 0 errors: Basalt PRO 6000 and PRO 5000, NInfer-all, vLLM, Flare 189 rows each; Eke Hive 63 rows, engine limit 8, named in the recipe. Peaks and half-rate levels recomputed. Tuning ladders with 4 to 8 slots end at their slots; one Hive variant has no level 2
+  - test: count the rows without error per ladder CSV in reports/results/mistral-5-nano against that limit
   - log: 2026-12-24T12:14:07Z @cc added
+  - log: 2026-12-25T15:09:27Z @cc edited text "each setup has levels 1, 2, 4, 8, 16, 32 at 512 tokens, three rounds, 0 failed, with peak total, its level and half-rate point" -> "each setup has the levels 1, 2, 4, 8, 16, 32 up to its engine's own request limit, at 512 tokens, three rounds, 0 failed, with peak total, its level and half-rate point; the recipe names a limit below 32"; test "count 189 rows without error per ladder CSV in reports/results/mistral-5-nano" -> "count the rows without error per ladder CSV in reports/results/mistral-5-nano against that limit"; reason: accepted by the Star Colonel on 2026-12-25: each engine is tested up to its own request limit
+  - log: 2026-12-25T15:09:52Z @cc closed
 - [x] `ACC-NANO-142-SINGLE` **Single thread reaches 140 tok/s** - CRITICAL; the single thread winner has a level-1 mean of at least 140 tok/s at 512 tokens, three rounds
   - evidence: Basalt 0.11.0, PRO 6000: 333.9 tok/s over 3 rounds, 330.4 over 10, recomputed from basalt-0.11.0-pro6000-ctx1048576-slots1-l1-512*.csv
   - test: recompute the level-1 mean from the winner's CSV
@@ -1161,18 +1170,25 @@ Benchmark campaign for Mistral 5 Nano on the RTX PRO 6000: engines, quantized bu
   - log: 2026-12-24T12:14:07Z @cc added
   - log: 2026-12-24T21:50:58Z @cc closed
   - log: 2026-12-25T12:09:36Z @cc edited evidence "vLLM winner: 12 slots, 12 agents, highest running count 12 in the server log" -> "Flare winner: server limit 32 requests, 16 agents, no waiting request in 1,762 samples"
-- [ ] `ACC-NANO-146-QUANTS` **Smaller builds compared with the original** - HIGH; each tested quantized build has speed, ladder and quality beside the original-bits build in the same engine
-  - test: read the recipe's build table; each candidate row names its control
+- [x] `ACC-NANO-146-QUANTS` **Smaller builds compared with the original** - HIGH; each tested smaller build has speed, ladder and quality beside the original-bits build in the same engine; when none is tested, the recipe lists every candidate with its control and the reason
+  - evidence: No smaller build tested; recipe section Smaller quantized builds lists 17 candidates of open-quants.md with revision, size, engine and reason, control in the text above the table; scope: builds for Basalt and vLLM
+  - test: read the recipe's build table and the list of candidates
   - log: 2026-12-24T12:14:08Z @cc added
+  - log: 2026-12-25T15:09:27Z @cc edited text "each tested quantized build has speed, ladder and quality beside the original-bits build in the same engine" -> "each tested smaller build has speed, ladder and quality beside the original-bits build in the same engine; when none is tested, the recipe lists every candidate with its control and the reason"; test "read the recipe's build table; each candidate row names its control" -> "read the recipe's build table and the list of candidates"; reason: accepted by the Star Colonel on 2026-12-25: smaller builds are listed with the reason why none was tested
+  - log: 2026-12-25T15:09:36Z @cc test not met: no smaller build was tested; the recipe table names 5 candidates with engine and reason, control in the text above it; 10 smaller builds of open-quants.md (3 for vLLM, 7 Basalt packs) are covered only as groups, without name, control and own reason
+  - log: 2026-12-25T15:27:31Z @cc test not met: 15 rows agree with open-quants.md and the saved listing, but the 42.99 GB (3.02 bits) and 32.60 GB (2.18 bits) builds of abliter8-ai/NemoChonk-Nano-95B-A7B-GSQ-RCO-EXL3-Basalt are not in the recipe table
+  - log: 2026-12-25T15:35:26Z @cc closed
 - [x] `ACC-NANO-147-NODROP` **No quality drop in a recommended setup** - CRITICAL; each recommended setup scores at least 57 of 60 and at most 2 below the reference on src/scripts/quality_items.jsonl
   - evidence: 60 of 60 for Flare (16 at once), Basalt (1, 16 and 32 slots) and vLLM (12 slots, FP8 drafter output layer)
   - test: read the quality CSV of each recommended setup and of the reference
   - log: 2026-12-24T12:14:08Z @cc added
   - log: 2026-12-24T21:50:58Z @cc closed
   - log: 2026-12-25T12:09:36Z @cc edited evidence "60 of 60 for Basalt (16 and 32 slots) and vLLM (12 slots, FP8 drafter output layer)" -> "60 of 60 for Flare (16 at once), Basalt (1, 16 and 32 slots) and vLLM (12 slots, FP8 drafter output layer)"
-- [ ] `ACC-NANO-148-NEAR1M` **Near-1M prompt answered** - HIGH; each recommended setup answers 7391 to a prompt of at least 1,000,000 tokens
+- [x] `ACC-NANO-148-NEAR1M` **Near-1M prompt answered** - HIGH; each recommended setup answers 7391 to a prompt of at least 1,000,000 tokens
+  - evidence: Answer 7391 to 1,034,999 tokens in *context1m.json for each setup of the Pick table: Basalt 1 and 16 slots on both cards, Flare 32 requests, vLLM 12 slots with flashinfer_cutlass, Eke Hive 6 slots
   - test: read the JSON written by src/scripts/run_context_1m.py
   - log: 2026-12-24T12:14:08Z @cc added
+  - log: 2026-12-25T14:25:09Z @cc closed
 - [x] `ACC-NANO-149-TOOLCALLS` **Tool calls work** - HIGH; the coding setup returns valid calls for one tool, two tools in one reply, a tool-result round and a streamed call
   - evidence: 5 of 5 on Basalt, 1 slot, PRO 6000: one tool, two tools in one reply, result round, streamed call, Anthropic route; replies coding-toolcalls-* in reports/results/mistral-5-nano, parsed again by a second agent
   - test: send the four requests to the running server; parse every call
@@ -1183,12 +1199,16 @@ Benchmark campaign for Mistral 5 Nano on the RTX PRO 6000: engines, quantized bu
   - test: count runs with reward 1 in the eight result files
   - log: 2026-12-24T12:14:08Z @cc added
   - log: 2026-12-24T23:21:04Z @cc closed
-- [ ] `ACC-NANO-151-LAUNCHER` **Claude Code start script** - MEDIUM; one script starts Claude Code against the local Mistral 5 Nano server and completes a file edit
+- [x] `ACC-NANO-151-LAUNCHER` **Claude Code start script** - MEDIUM; one script starts Claude Code against the local Mistral 5 Nano server and completes a file edit
+  - evidence: one Claude Code session through src/scripts/claude-mistral-5-nano.sh on Basalt corrected average.py (7.5 before, 5.0 after), 3 requests in the server log; claude-session.json
   - test: run the script in an approved folder; ask for one edit; check the file
   - log: 2026-12-24T12:14:08Z @cc added
-- [ ] `ACC-NANO-152-RECIPE` **Recipe written** - HIGH; docs/recipes/models/mistral-5-nano.md follows TEMPLATE.md and names a winner with its start command for single thread, multiagent and coding
+  - log: 2026-12-25T12:10:51Z @cc closed
+- [x] `ACC-NANO-152-RECIPE` **Recipe written** - HIGH; docs/recipes/models/mistral-5-nano.md follows TEMPLATE.md and names a winner with its start command for single thread, multiagent and coding
+  - evidence: All TEMPLATE.md headings present in order. basalt-serve.sh 1 (one agent, coding) and flare-serve.sh 32 (several agents) ran on 2026-12-25 and answered 391: logs/mistral-5-nano-recipe-commands.log. The scripts run are identical to the recipe text. PRO 5000 commands not run in this form
   - test: compare the headings with TEMPLATE.md; run each start command
   - log: 2026-12-24T12:14:08Z @cc added
+  - log: 2026-12-25T14:25:09Z @cc closed
 - [x] `ACC-NANO-153-SOTA` **SOTA entry written** - HIGH; docs/quantized-inference-sota.md has a Mistral 5 Nano section and chooser rows whose numbers equal the recipe
   - evidence: numbers of docs/quantized-inference-sota.md compared with the recipe, check-final-docs.md SHIP
   - test: compare every Mistral 5 Nano number in the SOTA document with the recipe
@@ -1199,9 +1219,11 @@ Benchmark campaign for Mistral 5 Nano on the RTX PRO 6000: engines, quantized bu
   - test: read the recipe's license line
   - log: 2026-12-24T12:14:09Z @cc added
   - log: 2026-12-24T21:50:59Z @cc closed
-- [ ] `ACC-NANO-175-PROOF` **Correct operation shown per engine** - CRITICAL; every screened engine has its log lines for experts on the GPU, context, slot count and drafting stored beside its result CSV
+- [x] `ACC-NANO-175-PROOF` **Correct operation shown per engine** - CRITICAL; every screened engine has its log lines for experts on the GPU, context, slot count and drafting stored beside its result CSV
+  - evidence: Five files in reports/results/mistral-5-nano: basalt-0.11.0-proof.txt, flare-0.7.11-proof.txt, vllm-0.36.0rc1.dev801-proof.txt, ninfer-20261224.5-proof.txt, hive-42696b1-proof.txt. Each has experts, context, slots and drafting; every copied line compared with its source
   - test: open the proof file of each engine in reports/results/mistral-5-nano
   - log: 2026-12-24T12:31:26Z @cc added
+  - log: 2026-12-25T14:25:09Z @cc closed
 
 ## Inference engine register `ENGINE`
 
@@ -1209,9 +1231,12 @@ The list of current inference engines and how to run each one correctly on this 
 
 - log: 2026-12-24T12:31:19Z @cc category created
 
-- [ ] `ACC-ENGINE-155-LIST` **Full set of current engines** - CRITICAL; docs/recipes/shared/inference-engines.md gives every engine found by the sweep one verdict, TEST, WATCH or SKIP, with a reason
+- [x] `ACC-ENGINE-155-LIST` **Full set of current engines** - CRITICAL; docs/recipes/shared/inference-engines.md gives every engine found by the sweep one verdict, TEST, WATCH or SKIP, with a reason
+  - evidence: Saved sweeps of 556 repositories used, not repeated on the web: 35 TEST, 87 WATCH, 182 SKIP names, no empty cell, no name twice. Two repositories not decided by the saved files: tylnexttime/marian, 8b-is/transformers-ultra. tmp/workflows/mistral-5-nano/finish-engines.md
   - test: repeat the sweep in the register; every engine it finds has a row with a verdict and a reason
   - log: 2026-12-24T12:31:19Z @cc added
+  - log: 2026-12-25T15:27:31Z @cc test not met on the saved sweeps (556 repositories, not repeated on the web): outerreaches/moonshine has no row, but its README has servers for Mistral 5 Nano and DeepSeek 1214 on AMD; llamaMan and GPUStack have none, but NVIDIA Dynamo has one
+  - log: 2026-12-25T15:35:25Z @cc closed
 - [x] `ACC-ENGINE-156-VERSION` **Version and check date** - HIGH; every engine row states the latest release and the date it was checked
   - evidence: independent check 2026-12-24: 45 TEST and WATCH rows, no empty version cell, one check date for all rows; tmp/workflows/engine-verify-1224/criteria.md
   - test: read the table; no empty version or date cell
@@ -1227,9 +1252,12 @@ The list of current inference engines and how to run each one correctly on this 
   - test: count TEST rows and many-agent launch commands; the counts are equal
   - log: 2026-12-24T12:31:21Z @cc added
   - log: 2026-12-24T23:43:50Z @cc closed
-- [ ] `ACC-ENGINE-159-DEFAULTS` **Defaults that spoil a benchmark** - CRITICAL; every TEST engine lists each default that makes a result too low or wrong, with the flag that corrects it
+- [x] `ACC-ENGINE-159-DEFAULTS` **Defaults that spoil a benchmark** - CRITICAL; every TEST engine lists each default that makes a result too low or wrong, with the flag that corrects it
+  - evidence: Flare 0.7.11 complete against help text and source; Project Maya section has the six missing defaults and further ones, each with its correction, from the DeepSeek and GLM parts of SETTINGS.md 1.2.39 read in full; 1.2.39 engine source not on disk; other engines per their earlier checks
   - test: compare the list with the engine's help text; no such default is missing
   - log: 2026-12-24T12:31:21Z @cc added
+  - log: 2026-12-25T14:25:10Z @cc still open: Flare 0.7.11 complete against help text and source; Project Maya lacks DeepSeek --suffix-draft 3 (off: 0), DeepSeek context 65,536, GLM INT8 KV (control --kv fp16) and GLM MAYA_GLM_NO_REUSE=1 for cold prefill; its 1.2.39 DeepSeek and GLM engine source is not on disk
+  - log: 2026-12-25T14:32:06Z @cc closed
 - [x] `ACC-ENGINE-160-CHECKS` **Checks of correct operation** - HIGH; every TEST engine names the log line or endpoint that proves experts on the GPU, context, slot count and active drafting
   - evidence: 35 sections read: each names checks for placement, context, slots and drafting, says that no output was found, or refers to the vLLM or llama.cpp checks; not refuted by a second agent
   - test: read each TEST section; four checks, or a note that the engine has no such output

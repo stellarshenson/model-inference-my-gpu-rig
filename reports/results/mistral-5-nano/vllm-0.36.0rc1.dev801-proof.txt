@@ -1,0 +1,43 @@
+Proof of correct operation: vLLM 0.36.0rc1.dev801, kernel flashinfer_cutlass
+Model Mistral 5 Nano (mistralai/NemoChonk-Nano-95B-A7B-Preview), RTX PRO 6000, written 2026-12-25.
+Each entry gives the property, the source file with its line number, and below it the copied line. Colour codes are removed and the project folder reads <project>. Files in logs/ and *.log files are not in git.
+
+## Server with 12 slots and MTP 3, start 2026-12-24 22:21:55. Results: final-vllm-0.36.0rc1.dev801-pro6000-ctx1048576-slots12-V1-*.csv
+* start | logs/mistral-5-nano-vllm-12.log:4706
+  === 2026-12-24T22:21:55+01:00 slots=12 ctx=1048576 extra=--kernel-config.linear_backend_per_quant {"mxfp8":"flashinfer_cutlass"} --speculative-config {"method":"mtp","num_speculative_tokens":3,"draft_lm_head_quantization":"fp8"}
+* context, slots, drafting: max_model_len, max_num_seqs, speculative_config | logs/mistral-5-nano-vllm-12.log:4719
+  (APIServer pid=125984) INFO 12-24 22:22:18 [startup.py:96] non-default args: {'model_tag': '<project>/models/mistralai--NemoChonk-Nano-95B-A7B-Preview', 'default_chat_template_kwargs': {'reasoning_effort': 'high'}, 'enable_auto_tool_choice': True, 'tool_call_parser': 'mistral', 'host': '127.0.0.1', 'port': 8130, 'model': '<project>/models/mistralai--NemoChonk-Nano-95B-A7B-Preview', 'tokenizer_mode': 'mistral', 'max_model_len': 1048576, 'served_model_name': ['mistral-5-nano'], 'config_format': 'mistral', 'override_generation_config': {'temperature': 1.0, 'top_p': 1.0, 'min_p': 0.005}, 'load_format': 'mistral', 'reasoning_parser': 'mistral', 'kv_cache_dtype': 'fp8_ds_mla', 'max_num_seqs': 12, 'speculative_config': {'method': 'mtp', 'num_speculative_tokens': 3, 'draft_lm_head_quantization': 'fp8'}, 'kernel_config': KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=[], fused_add_rms_norm=[], gelu_and_mul_sparse=[], rotary_embedding=[], rotary_embedding_query_only=[]), enable_flashinfer_autotune=RuntimeDefault(), enable_triton_autotune=RuntimeDefault(), enable_flashinfer_mm_encoder_autotune=False, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, deepep_v2_do_expand=False, deepep_v2_do_cpu_sync=False, monokernel=False, monokernel_tp_experts=False, amd_kernels=AmdKernelsConfig(enabled=True, serving_transient_gib=None, disabled_routes=[], indexer_max_ctx=0, ergo_replicated_vocab_table=False, prefill_warmup=True, ergo_attn_proj_dual_weights=False, ergo_ffn_packed_weights=False, ergo_fused_ep_prefill=False, ergo_fused_ep_shared_mxfp8=False, ergo_prefill_fp8kv_max_query_len=4096), moe_backend='auto', step5_attention_backend='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant={'mxfp8': 'flashinfer_cutlass'}, rdna_hybrid_w4a16_prefill_dequant='disable', enable_compressed_scales=None, b12x_moe_uncompressed_scales=False)}
+* kernel of the dense layers | logs/mistral-5-nano-vllm-12.log:4762
+  (EngineCore pid=130542) INFO 12-24 22:24:43 [utils.py:493]   linear    |    88 | FlashInferCutlassMxfp8LinearKernel       | language_model.model.layers.[0-1, 38-39].mlp.{w1,w2}, language_model.model.layers.[3-37 (28)].mlp.shared_experts.{w1,w2}, language_model.model.layers.[3-36 (8)].self_attn.{qkv_proj,o_proj}, language_model.model.layers.[3-36 (8)].self_attn.indexer.wq_b
+* kernel of the experts | logs/mistral-5-nano-vllm-12.log:4764
+  (EngineCore pid=130542) INFO 12-24 22:24:43 [utils.py:493]   moe       |    28 | MarlinExperts [w=mxfp4, a=none]          | language_model.model.layers.[3-37 (28)].mlp.experts.routed_experts
+* experts: model memory on the card; the start has no --cpu-offload-gb | logs/mistral-5-nano-vllm-12.log:4788
+  (EngineCore pid=130542) INFO 12-24 22:24:46 [model_runner.py:489] Model loading took 60.59 GiB memory and 128.587696 seconds
+* CUDA graphs | logs/mistral-5-nano-vllm-12.log:4814
+  (EngineCore pid=130542) INFO 12-24 22:25:08 [model_runner.py:1333] Graph capturing finished in 9 secs, took 0.90 GiB
+* context: shared KV pool | logs/mistral-5-nano-vllm-12.log:4819
+  (EngineCore pid=130542) INFO 12-24 22:25:09 [kv_cache_utils.py:1200] GPU KV cache size: 4,361,527 tokens, Maximum concurrency for 1,048,576 tokens per request: 4.16x
+* drafting | logs/mistral-5-nano-vllm-12.log:4889
+  (APIServer pid=125984) INFO 12-24 22:25:21 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 2.37, Mean draft length: 3.00, Accepted throughput: 26.77 tokens/s, Drafted throughput: 58.77 tokens/s, Accepted: 302 tokens, Drafted: 663 tokens, Verified: 663 tokens, Per-position acceptance rate: 0.715, 0.439, 0.213, Avg Draft acceptance rate: 45.6%
+* slots: 12 requests run, none waits | logs/mistral-5-nano-vllm-12.log:5033
+  (APIServer pid=125984) INFO 12-24 22:26:01 [loggers.py:346] Engine 000: Avg prompt throughput: 1206.8 tokens/s, Avg generation throughput: 773.5 tokens/s, Running: 12 reqs, Waiting: 0 reqs, Finished: 22 reqs, GPU KV cache usage: 6.4%, Prefix cache hit rate: 0.0%
+
+## Server with 32 slots, start 2026-12-24 19:20:47. Results: vllm-0.36.0rc1.dev801-pro6000-ctx1048576-slots32-ladder-512.csv
+* start | logs/mistral-5-nano-vllm-32.log:1
+  === 2026-12-24T19:20:47+01:00 slots=32 ctx=1048576 extra=--kernel-config.linear_backend_per_quant {"mxfp8":"flashinfer_cutlass"}
+* context | logs/mistral-5-nano-vllm-32.log:5
+  (MainProcess pid=2906509) INFO 12-24 19:21:03 [model.py:2481] Using max model len 1048576
+* kernel of the dense layers | logs/mistral-5-nano-vllm-32.log:56
+  (EngineCore pid=2908513) INFO 12-24 19:23:09 [utils.py:493]   linear    |    88 | FlashInferCutlassMxfp8LinearKernel       | language_model.model.layers.[0-1, 38-39].mlp.{w1,w2}, language_model.model.layers.[3-37 (28)].mlp.shared_experts.{w1,w2}, language_model.model.layers.[3-36 (8)].self_attn.{qkv_proj,o_proj}, language_model.model.layers.[3-36 (8)].self_attn.indexer.wq_b
+* kernel of the experts | logs/mistral-5-nano-vllm-32.log:58
+  (EngineCore pid=2908513) INFO 12-24 19:23:09 [utils.py:493]   moe       |    28 | MarlinExperts [w=mxfp4, a=none]          | language_model.model.layers.[3-37 (28)].mlp.experts.routed_experts
+* experts: model memory on the card | logs/mistral-5-nano-vllm-32.log:77
+  (EngineCore pid=2908513) INFO 12-24 19:23:16 [model_runner.py:489] Model loading took 59.84 GiB memory and 98.069045 seconds
+* CUDA graphs | logs/mistral-5-nano-vllm-32.log:105
+  (EngineCore pid=2908513) INFO 12-24 19:24:26 [model_runner.py:1333] Graph capturing finished in 43 secs, took 1.97 GiB
+* context: shared KV pool | logs/mistral-5-nano-vllm-32.log:110
+  (EngineCore pid=2908513) INFO 12-24 19:24:29 [kv_cache_utils.py:1200] GPU KV cache size: 4,297,105 tokens, Maximum concurrency for 1,048,576 tokens per request: 4.10x
+* drafting | logs/mistral-5-nano-vllm-32.log:177
+  (APIServer pid=2906509) INFO 12-24 19:24:55 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 2.35, Mean draft length: 3.00, Accepted throughput: 13.21 tokens/s, Drafted throughput: 29.42 tokens/s, Accepted: 159 tokens, Drafted: 354 tokens, Verified: 354 tokens, Per-position acceptance rate: 0.754, 0.407, 0.186, Avg Draft acceptance rate: 44.9%
+* slots: 32 requests run, none waits | logs/mistral-5-nano-vllm-32.log:534
+  (APIServer pid=2906509) INFO 12-24 19:26:45 [loggers.py:346] Engine 000: Avg prompt throughput: 1608.2 tokens/s, Avg generation throughput: 800.1 tokens/s, Running: 32 reqs, Waiting: 0 reqs, Finished: 16 reqs, GPU KV cache usage: 17.4%, Prefix cache hit rate: 0.0%

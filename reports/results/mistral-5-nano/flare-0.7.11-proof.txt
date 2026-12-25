@@ -1,0 +1,39 @@
+Proof of correct operation: Flare 0.7.11
+Model Mistral 5 Nano (mistralai/NemoChonk-Nano-95B-A7B-Preview), RTX PRO 6000, written 2026-12-25.
+Each entry gives the property, the source file with its line number, and below it the copied line. Colour codes are removed and the project folder reads <project>. Files in logs/ and *.log files are not in git. The *-running.txt and *-metrics.txt files cited below are raw files and are also not in git.
+
+## Server for 32 requests, start 2026-12-25 12:19:00. Results: flare-0.7.11-pro6000-ctx1048576-n32-ladder.csv
+* start | logs/mistral-5-nano-flare-32.log:1
+  === 2026-12-25T12:19:00+01:00 requests=32 policy=throughput extra=
+* experts: all model memory on the card, none in host memory | logs/mistral-5-nano-flare-32.log:11
+  [    OK    ] Allocate model memory.  63.3 GiB GPU · 0.0 GiB host  1.1s
+* slots | logs/mistral-5-nano-flare-32.log:17
+  [    OK    ] Prepare execution.  concurrency 32 · 66 graphs uploaded  1.0s
+* context: shared KV pool | logs/mistral-5-nano-flare-32.log:22
+  [    OK    ] Allocate cache.  30.5 GiB · 4893312 KV tokens · 687 shared snapshot slots · limited by memory  10.3s
+* slots: 32 requests active, none waiting | reports/results/mistral-5-nano/flare-0.7.11-pro6000-ctx1048576-n32-ladder-running.txt:128
+  flare_active_requests 32 flare_pending_requests 0
+* drafting: offered | reports/results/mistral-5-nano/flare-0.7.11-pro6000-ctx1048576-n32-ladder-metrics.txt:511
+  flare_speculative_drafts_total{depth="1",source="mtp",outcome="offered"} 62148
+* drafting: accepted | reports/results/mistral-5-nano/flare-0.7.11-pro6000-ctx1048576-n32-ladder-metrics.txt:512
+  flare_speculative_drafts_total{depth="1",source="mtp",outcome="accepted"} 39398
+* no preemption | reports/results/mistral-5-nano/flare-0.7.11-pro6000-ctx1048576-n32-ladder-metrics.txt:596
+  flare_preemptions_total 0
+* no KV in host memory | reports/results/mistral-5-nano/flare-0.7.11-pro6000-ctx1048576-n32-ladder-metrics.txt:1157
+  flare_host_kv_pages 0
+* context: value of the server | reports/results/mistral-5-nano/flare-0.7.11-pro6000-ctx1048576-n32-context1m.json:4
+    "loaded_context": 1048576,
+* context: prompt tokens of one answered request | reports/results/mistral-5-nano/flare-0.7.11-pro6000-ctx1048576-n32-context1m.json:22
+    "prompt_tokens": 1034999,
+* context: answer to that request, 7391 is correct | reports/results/mistral-5-nano/flare-0.7.11-pro6000-ctx1048576-n32-context1m.json:50
+    "answer": "7391",
+
+## Server for 1 request, start 2026-12-25 12:15:32. Results: flare-0.7.11-pro6000-ctx1048576-one-F1-*.csv
+* start | logs/mistral-5-nano-flare-1.log:46
+  === 2026-12-25T12:15:32+01:00 requests=1 policy=interactive extra=
+* experts: all model memory on the card, none in host memory | logs/mistral-5-nano-flare-1.log:57
+  [    OK    ] Allocate model memory.  63.3 GiB GPU · 0.0 GiB host  1.0s
+* slots | logs/mistral-5-nano-flare-1.log:63
+  [    OK    ] Prepare execution.  concurrency 1 · 19 graphs uploaded  0.3s
+* context: KV pool | logs/mistral-5-nano-flare-1.log:67
+  [    OK    ] Allocate cache.  30.6 GiB · 5087232 KV tokens · 714 shared snapshot slots · limited by memory  9.7s

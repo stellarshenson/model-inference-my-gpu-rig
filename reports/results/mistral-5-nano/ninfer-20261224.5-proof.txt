@@ -1,0 +1,33 @@
+Proof of correct operation: NInfer-all 2026-12-24.5
+Model Mistral 5 Nano (mistralai/NemoChonk-Nano-95B-A7B-Preview), RTX PRO 6000, written 2026-12-25.
+Each entry gives the property, the source file with its line number, and below it the copied line. Colour codes are removed and the project folder reads <project>. Files in logs/ and *.log files are not in git.
+
+## Server with 2 slots and two MTP drafts, start 2026-12-24 18:30:54. Results: ninfer-20261224.5-pro6000-ctx1048576-slots2-mtp2.csv
+* start: context, slots, drafting | logs/mistral-5-nano-ninfer-2.log:1
+  === 2026-12-24T18:30:54+01:00 slots=2 ctx=1048576 pool=--kv-page-budget 0 extra=--spec mtp --draft-tokens 2
+* experts: weights on the card | logs/mistral-5-nano-ninfer-2.log:9
+  2026-12-24 18:31:13.484  INFO  weights ready | 53.8 GiB | 16.9s | 3.19 GiB/s
+* experts: no expert cache; slots | logs/mistral-5-nano-ninfer-2.log:11
+  2026-12-24 18:31:15.261  INFO  engine | Mistral 5, 2 sequences, 8192 prompt rows layer by layer in spans of 65536, 13219 MiB state, 0 MiB expert cache
+* context: KV for two full contexts | logs/mistral-5-nano-ninfer-2.log:14
+  2026-12-24 18:31:16.985  INFO  capacity | KV 2,097,152 tokens, fp8, explicit | pages 0/0 | runtime 17.0 GiB | free 23.0 GiB
+* drafting | logs/mistral-5-nano-ninfer-2.log:21
+  2026-12-24 18:31:20.636  INFO  req#1 done | openai-chat | output limit | prompt 503 | output 512 | cache 0 (0.0%) | TTFT 171 ms | total 2.7s | prefill 2.97k tok/s | decode 200.1 tok/s | mtp accepted 246/518 (47.5%)
+* slots: 2 requests run together | logs/mistral-5-nano-ninfer-2.log:47
+  2026-12-24 18:31:42.057  INFO  throughput | 5.0s | prefill 0.4 tok/s (2 tok) | decode 308.2 tok/s (1,540 tok) | running 2 (decode-ready 2) | batch 2.00 | host 0.0% (0 us)
+* fields of the start record | logs/mistral-5-nano-ninfer-2-requests.jsonl:1
+  --expert-residency device; engine: max_context: 1048576; max_concurrency: 2; speculative_backend: mtp; speculative_draft_window: 2; kv_cache: fp8-e4m3-row256; cuda_graph: True
+
+## Server with 32 slots, no drafting, start 2026-12-24 18:13:27. Results: ninfer-20261224.5-pro6000-ctx1048576-slots32-ladder-512.csv
+* start: context, slots | logs/mistral-5-nano-ninfer-32.log:14
+  === 2026-12-24T18:13:27+01:00 slots=32 ctx=1048576 pool=--kv-page-budget 26240 extra=
+* experts: weights on the card | logs/mistral-5-nano-ninfer-32.log:21
+  2026-12-24 18:13:46.853  INFO  weights ready | 51.7 GiB | 16.6s | 3.12 GiB/s
+* experts: no expert cache; slots | logs/mistral-5-nano-ninfer-32.log:23
+  2026-12-24 18:13:56.091  INFO  engine | Mistral 5, 32 sequences, 8192 prompt rows layer by layer in spans of 65536, 27974 MiB state, 0 MiB expert cache
+* context: shared KV pool | logs/mistral-5-nano-ninfer-32.log:25
+  2026-12-24 18:16:21.330  INFO  capacity | KV 1,048,576 tokens, fp8, explicit | pages 13,120/13,120 | runtime 31.4 GiB | free 36.2 GiB
+* slots: 32 requests run together | logs/mistral-5-nano-ninfer-32.log:92
+  2026-12-24 18:16:56.640  INFO  throughput | 5.0s | decode 275.2 tok/s (1,376 tok) | running 32 (decode-ready 32) | batch 32.00 | host 0.0% (0 us)
+* fields of the start record | logs/mistral-5-nano-ninfer-32-requests.jsonl:1
+  --expert-residency device; engine: max_context: 1048576; max_concurrency: 32; speculative_backend: none; speculative_draft_window: 0; kv_cache: fp8-e4m3-row256; cuda_graph: True

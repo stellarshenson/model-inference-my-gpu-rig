@@ -1,6 +1,6 @@
 # Mistral 5 Nano campaign - design
 
-2026-12-24, third version, changed on 2026-12-25 by the decisions about the rule for several agents and about Flare. Status: the design of the full screen is not approved. A reduced scope was ordered for 2026-12-24. Five engines are measured, see the section "Reduced scope of 2026-12-24".
+2026-12-24, third version, changed on 2026-12-25 by the decisions about the rule for several agents and about Flare. Status: the campaign is closed since 2026-12-25 and the picks of the recipe are final. Only a new hypothesis that beats the setup of a pick changes that pick. The full screen was not approved and did not run. Five engines are measured, see the section "Reduced scope of 2026-12-24".
 
 The campaign finds the best way to run Mistral 5 Nano on this workstation: one agent at the highest speed, many agents at once, and coding work. It follows the stages of `docs/model-benchmarking-plan.md` and starts every engine as `docs/recipes/shared/inference-engines.md` (the engine register) states. This document states only what is specific to this model.
 
@@ -8,7 +8,7 @@ The second version screened six engines and made others conditional. The Star Co
 
 ## Reduced scope of 2026-12-24
 
-This section states what replaced the screen of all engines on 2026-12-24 and which work is still open. The rest of this document describes the full screen.
+This section states what replaced the screen of all engines on 2026-12-24. No measurement is open. The rest of this document describes the full screen.
 
 - **Order** - at about 15:10 the Star Colonel ordered: "the most promising only, I would like to have the results until midnight today"
 - **Measured** - Eke Hive, NInfer-all, vLLM and Basalt on 2026-12-24, Flare on 2026-12-25. The results are in the [recipe](../../recipes/models/mistral-5-nano.md)
@@ -16,8 +16,8 @@ This section states what replaced the screen of all engines on 2026-12-24 and wh
 - **Smaller builds** - the search for Basalt and vLLM is finished without a candidate. The recipe lists the builds and the reasons
 - **Flare** - approved at about 17:12. On 2026-12-25 the Star Colonel decided that Flare may start without the hub token. Without the token the GPU booking library does not ask the hub about the card. Flare is measured since 2026-12-25: 16 agents have 1,211.7 tok/s in total and 78.1 each. It always uses temperature 1.0, so it could not run at the temperature 0 of the section "Measurement"; Basalt was measured again at 1.0 for the comparison
 - **Rule for several agents** - the Star Colonel decided on 2026-12-25: at least 70 tok/s per agent decides alone, half of the one-agent speed no longer decides. The winner is Flare, with 16 agents recommended; 18 agents also pass in the mean. Basalt with 16 slots at 12 agents is second and vLLM with 12 slots third
-- **Open work** - Basalt with 13 to 16 agents as a new series, and vLLM with the `b12x` kernel
-- **Other engines of the screen** - not started
+- **Last measurements, 2026-12-25** - Basalt with 13 agents misses the limit by 0.14 tok/s per agent, which proves no order of 12 and 13 agents, and 14 to 16 agents miss it. A gain of the `b12x` kernel of vLLM is not proven. The Claude Code start script completed one file edit
+- **Other engines of the screen** - not measured. The Star Colonel decided on 2026-12-25 that for this model only the top engines need a measurement: Basalt, Flare, vLLM, NInfer-all and Eke Hive
 
 ## Orders from the Star Colonel
 
@@ -206,7 +206,7 @@ If nothing reaches 140 tok/s, or no setup passes above one agent, the recipe say
 - **siphon-engine, tqLLM and RAD** - their release files hold prebuilt executable code. Approval of the design allows these files; without it siphon-engine and RAD are built from source, and tqLLM is left out
 - **Phylotic** - left out of the screen, although the engine supports the model and `ACC-NANO-139` asks for a result of every such engine. Approval of the design confirms the exclusion. Without it Phylotic is screened with a pack made from build E, after a `--dry-run` check of the packer, and the campaign has nineteen engines
 - **Reasoning effort** - all speed and quality runs use the effort `high`
-- **Marked rules of the plan** - rules with the sign † were proposed on 2026-12-24. This campaign uses them
+- **Marked rules of the plan** - the 20 rules that had the sign † were proposed on 2026-12-24. The Star Colonel accepted them on 2026-12-25. This campaign uses them
 
 Each point can be refused alone; a refused engine is then recorded as left out by the Star Colonel.
 

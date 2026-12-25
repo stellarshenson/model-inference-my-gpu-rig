@@ -135,7 +135,7 @@ Setup 1 at 512 is 6.69% lower (0.9331x) than Setup 5's 282.74 at the same 1,048,
 
 ## Mistral 5 Nano, one agent
 
-Mistral 5 Nano (E01 to E10, 2026-12-24 to 2026-12-25) was measured on five engines at a 1,048,576-token context and effort `high`. Flare always uses temperature 1.0. The other engines ran the speed, quality and near-1M tests at temperature 0, except where a table says 1.0. The rule for several agents is a mean of at least 70 tok/s for each agent. Host load is the 1-minute load average on 64 threads; other projects used the processor during all runs. Speeds measured at different host load are not a proven ranking. No request in the speed tables failed. Every number is copied from the recipe.
+Mistral 5 Nano (E01 to E11, 2026-12-24 to 2026-12-25) was measured on five engines at a 1,048,576-token context and effort `high`. Flare always uses temperature 1.0. The other engines ran the speed, quality and near-1M tests at temperature 0, except where a table says 1.0. The rule for several agents is a mean of at least 70 tok/s for each agent. Host load is the 1-minute load average on 64 threads; other projects used the processor during all runs. Speeds measured at different host load are not a proven ranking. No request in the speed tables failed. Every number is copied from the recipe.
 
 One agent, 512 output tokens, one row for each engine, on the RTX PRO 6000:
 
@@ -182,11 +182,18 @@ Several agents, 512 output tokens, repeats near the limit of 70 tok/s with the b
 | Flare, 32 requests - misses | PRO 6000 | 1.0 | 19 | 16 | 1,287.8 (1,226.1 to 1,359.6) | 69.8 | 8 of 16 | 27 to 68 | E10-H41 |
 | Basalt, 16 slots - second | PRO 6000 | 0 | 12 | 10 | 971.6 (894.8 to 1,079.6) | 81.1 | 10 of 10 | 29 to 43 | E06-H28 |
 | Basalt, 16 slots, second measurement | PRO 6000 | 0 | 12 | 20 | 918.5 (570.4 to 1,075.4) | 76.9 | 15 of 20 | 28 to 97 | E08-H35 |
+| Basalt, 16 slots, third measurement | PRO 6000 | 0 | 12 | 20 | 876.1 (763.2 to 1,007.0) | 73.2 | 14 of 20 | 48 to 109 | E11-H44 |
+| Basalt, 16 slots, third measurement - misses by 0.14 | PRO 6000 | 0 | 13 | 20 | 906.1 (763.7 to 1,050.3) | 69.86 | 10 of 20 | 48 to 109 | E11-H44 |
 | Basalt, 16 slots | PRO 6000 | 0 | 10 | 20 | 880.7 (614.9 to 1,015.5) | 88.2 | 18 of 20 | 28 to 97 | E08-H34 |
 | Basalt, 16 slots - misses | PRO 6000 | 0 | 16 | 10 | 1,050.4 (975.0 to 1,116.5) | 65.8 | none, highest 69.9 | 29 to 37 | E06-H28 |
+| Basalt, 16 slots, third measurement - misses | PRO 6000 | 0 | 14 | 20 | 938.8 (771.7 to 1,085.1) | 67.2 | 7 of 20 | 48 to 109 | E11-H44 |
+| Basalt, 16 slots, third measurement - misses | PRO 6000 | 0 | 15 | 20 | 938.4 (728.0 to 1,094.3) | 62.7 | 1 of 20 | 48 to 109 | E11-H44 |
+| Basalt, 16 slots, third measurement - misses | PRO 6000 | 0 | 16 | 20 | 983.4 (847.4 to 1,164.8) | 61.6 | 2 of 20 | 48 to 109 | E11-H44 |
 | vLLM, 12 slots, MTP 3, drafter output layer in FP8 - third | PRO 6000 | 0 | 12 | 10 | 841.8 (781.3 to 968.5) | 74.0 | 9 of 10 | 25 to 70 | E07-H31 |
 | vLLM, the same setting, second measurement | PRO 6000 | 0 | 12 | 20 | 856.6 (782.6 to 983.0) | 75.0 | 19 of 20 | 15 to 63 | E08-H35 |
 | vLLM, the same setting | PRO 6000 | 0 | 10 | 30 | 729.8 (674.2 to 825.9) | 76.6 | 30 of 30 | 21 to 70 | E07-H31 |
+| vLLM, the same setting with 16 slots - misses | PRO 6000 | 0 | 12 | 10 | 709.8 (499.9 to 819.4) | 62.0 | 1 of 10 | 95 to 113 | E11-H45 |
+| vLLM, 16 slots, `b12x` kernel - misses | PRO 6000 | 0 | 12 | 20 | 791.3 (691.5 to 938.4) | 69.2 | 7 of 20 | 62 to 102 | E11-H45 |
 | Eke Hive, 6 slots, `batch_rows` 32 | PRO 6000 | 0 | 6 | 35 | 673.7 (634.6 to 739.2) | 116.1 | all, lowest 107.5 | 16 to 95 | E07-H29 |
 | NInfer-all, 2 slots, MTP 2 | PRO 6000 | 0 | 2 | 18 | 310.1 (278.6 to 345.1) | 155.4 | all, lowest 140.4 | 24 to 37 | E04-H18 |
 | Basalt, 16 slots | PRO 5000 | 0 | 8 | 3 | 641.9 (571.3 to 688.5) | 80.4 | 3 of 3 | 102 to 110 | E02-H10 |
@@ -237,8 +244,10 @@ Prompt of 1,034,999 tokens, alone on the server. Every engine answered `7391` co
 | Basalt, 1 slot | PRO 6000 | 0 | not stated | 148.1 s | 7,042 tok/s | 62,074 MiB |
 | Eke Hive, 1 slot | PRO 6000 | 0 | not stated | 159.4 s | 6,493 tok/s | 65,646 MiB |
 | vLLM, 12 slots, MTP 3, drafter output layer in FP8, `b12x` kernel | PRO 6000 | 0 | 34 to 50 | 265.1 s | 3,904 tok/s | 94,618 MiB |
+| vLLM, 12 slots, MTP 3, drafter output layer in FP8, `flashinfer_cutlass` kernel | PRO 6000 | 0 | 85 to 121 | 267.4 s | 3,870 tok/s | 94,540 MiB |
 | vLLM, 1 slot, MTP 3 | PRO 6000 | 0 | not stated | 272.5 s | 3,798 tok/s | 94,906 MiB |
 | Basalt, 32 slots | PRO 5000 | 0 | 15 to 32 | 171.4 s | 6,063.2 tok/s | 62,479 MiB |
+| Basalt, 16 slots | PRO 5000 | 0 | 66 to 92 | 173.6 s | 6,038.8 tok/s | 62,315 MiB |
 | Basalt, 1 slot | PRO 5000 | 0 | not stated | 176.3 s | 5,897.4 tok/s | 63,949 MiB |
 
 ## Mistral 5 Nano, quality
@@ -253,7 +262,9 @@ Quality on the fixed 60-item set. A score of 100 % cannot show a small differenc
 | Basalt, 32 slots | PRO 6000 | 0 | not stated | 8 | 60 of 60 |
 | Basalt, 16 slots | PRO 6000 | 0 | 102 to 108 | 12 | 60 of 60 |
 | Basalt, 1 slot | PRO 5000 | 0 | not stated | 1 | 60 of 60 |
+| Basalt, 16 slots | PRO 5000 | 0 | 88 to 92 | 8 | 60 of 60 |
 | vLLM, 12 slots, MTP 3, drafter output layer in FP8 | PRO 6000 | 0 | not stated | 8 | 60 of 60 |
+| vLLM, 16 slots, MTP 3, drafter output layer in FP8, `b12x` kernel | PRO 6000 | 0 | 91 to 93 | 12 | 60 of 60 |
 | vLLM, 8 slots, MTP 3 | PRO 6000 | 0 | not stated | 8 | 60 of 60 |
 | Eke Hive, 6 slots, `batch_rows` 32, two servers | PRO 6000 | 0 | not stated | 6 | 60 of 60 and 60 of 60 |
 | Eke Hive, 8 slots, `batch_rows` 8 | PRO 6000 | 0 | not stated | 8 | 60 of 60 |
@@ -273,6 +284,7 @@ Coding task `src/scripts/qbench_codegen.py`, temperature 1.0 for every engine. T
 | Flare, 32 requests | PRO 6000 | 35 to 47 | 3 together | 5/5, 5/5, 5/5 | 169.3 / 169.3 / 163.9 | 97.5 s |
 | Basalt, 2 slots | PRO 6000 | 36 to 47 | 2 together | 5/5, 5/5 | 154.0 / 157.7 | 102.9 s |
 | NInfer-all, 2 slots, MTP 2 | PRO 6000 | 23 to 33 | 2 together, then 1 | 5/5, 5/5, 5/5 | 145.2 / 158.8 / 223.8 | 121.8 s |
+| Basalt, 16 slots | PRO 6000 | 89 to 114 | 3 together | 5/5, 5/5, 5/5 | 109.9 / 108.0 / 115.2 | 130.9 s |
 | Eke Hive, 8 slots, `batch_rows` 32 | PRO 6000 | 172 to 184 | 3 together | 5/5, 5/5, 5/5 | 120.7 / 139.0 / 125.0 | 142.6 s |
 | Basalt, 32 slots | PRO 6000 | 53 to 81 | 3 together | 5/5, 5/5, 5/5 | 91.4 / 86.9 / 94.7 | 159.5 s |
 | vLLM, 12 slots, MTP 3, drafter output layer in FP8 | PRO 6000 | 14 to 33 | 3 together | 5/5, 5/5, 5/5 | 113.3 / 109.3 / 108.5 | 185.2 s |
@@ -290,6 +302,7 @@ Agent task and tool calls, Basalt with 1 slot on the RTX PRO 6000, temperature 1
 |---|---:|---:|---|---|
 | Agent task `jupyterlab-hello-anim`, DeepSeek Harness 0.1.5-rc.1 | 26 to 60 | 8 of 8 runs | reward 1 and 6 of 6 checks in each run; median 162.6 s and mean 194.2 s per run (108.1 to 326.7); 245 requests; largest prompt 80,613 tokens | E09-H37 |
 | Tool calls | not stated | 5 of 5 tests | one tool, round with the tool result, two tools in one reply, one tool streamed, one tool on the Anthropic route | E09-H36 |
+| Claude Code 2.1.358 through the start script, one file edit | 69 to 77 | 1 of 1 session | 3 requests, largest prompt 13,462 tokens, 9.7 s for the whole command | E11-H46 |
 
 - NInfer-all, Eke Hive, vLLM and Flare each returned one valid tool call and used its result on the OpenAI route. No other setup ran the agent task
 - "Not stated" means that the recipe gives no host load for that test

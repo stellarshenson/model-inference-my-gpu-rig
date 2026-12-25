@@ -1,0 +1,1 @@
+- 2026-12-25T15:08:03Z @cc acc-crit.md 183817e3 sha256:ac07d28fde7ddad92bba95b7d64c9659ad19f1726eeb333611e8b03d48a1987c: remove client and employer names from the text; pm-tools edit would keep the old wording in the log lines; approved by the Star Colonel on 2026-12-25

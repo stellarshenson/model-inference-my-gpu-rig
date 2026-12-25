@@ -1,6 +1,6 @@
 # Optimising a model on this workstation
 
-How to find the best way to run any language model on the RTX PRO 6000 (96 GB) and RTX PRO 5000 (72 GB). Follow the stages in order, with the [engine register](recipes/shared/inference-engines.md). Rewritten 2026-12-24. A rule marked † was proposed on that day, has no earlier source and waits for confirmation.
+How to find the best way to run any language model on the RTX PRO 6000 (96 GB) and RTX PRO 5000 (72 GB). Follow the stages in order, with the [engine register](recipes/shared/inference-engines.md). Rewritten 2026-12-24. On 2026-12-25 the Star Colonel accepted the 20 rules that this plan had marked as proposed.
 
 Each stage leaves one file in `tmp/workflows/<campaign>/`. Earlier campaigns took two to five days, and three to six GPU hours per build.
 
@@ -8,16 +8,17 @@ Each stage leaves one file in `tmp/workflows/<campaign>/`. Earlier campaigns too
 
 - **Maximum context** - measure at the largest supported context that loads, never at a smaller default such as 32,768
 - **Load ladder** - try 1,048,576 tokens first. When it fails, try the engine's memory settings at the same context (for vLLM `--max-num-seqs`, KV format, CUDA graph limits, `--enforce-eager`, `--cpu-offload-gb`). Then try 786,432, 655,360 (both accepted fallback targets), 524,288, 262,144 and 131,072 in this order. When 1,048,576 loads only without CUDA graphs, it ranks the engine; also report the largest context that loads with graphs
-- **Lower trained maximum** - when the model's own maximum is below 1,048,576, start at that maximum †
+- **Lower trained maximum** - when the model's own maximum is below 1,048,576, start at that maximum
 - **Context record** - record every attempt (context, flags, outcome, exact error) and the context of every reading. A reading below the maximum is a fallback result; stage 1 says when it can win a profile
 - **Saturation ladder** - every speed measurement, a screen included, uses `src/scripts/bench_saturation.py` with levels 1, 2, 4, 8, 16, 32, 512 tokens, three rounds, temperature 0, a fixed prompt and 0 failed requests. Always pass `--base-url`, `--csv-out`, `--md-out` and `--timeout 3600`
-- **New-text check** - the ladder repeats one prompt, so an engine can copy its earlier answer. After the ladder run level 1 and the winning level again, each with `--repeats 1` and a `--prompt` file not sent before. Rank by these readings when one is more than 10 % lower †
+- **Fixed temperature** - an engine that answers at another fixed temperature than 0 is ranked against the best other engine of the profile, with both at the fixed temperature (Star Colonel, 2026-12-25). `bench_saturation.py` has no temperature option: run the other engine with a copy of the script in which only the line `"temperature": 0,` has the fixed sampling values. On 2026-12-25 the copy `tmp/workflows/mistral-5-nano/flare-bench-t1.py` sent temperature 1.0, `top_p` 1.0 and `min_p` 0.005 to Flare and to Basalt, in separate blocks on the same day (E10-H42). The readings at temperature 0 rank the engines without a fixed temperature
+- **New-text check** - the ladder repeats one prompt, so an engine can copy its earlier answer. After the ladder run level 1 and the winning level again, each with `--repeats 1` and a `--prompt` file not sent before. Rank by these readings when one is more than 10 % lower
 - **Report** - level 1 at 128 and at 512 tokens. Per level the total tok/s (mean, minimum, maximum) and the mean per request. The highest mean total with its level, and the highest single round. The first level below 90 % and below 50 % of the level-1 speed per request
 - **Half-rate point** - the largest tested level where the mean per request is at least half of the level-1 mean
 - **Level 1 alone** - incomplete, and names no winner
-- **Warm-up** - discard one request of 512 tokens after each start †
-- **Slot limit** - when an engine allows fewer than 32 requests at once, run it at one slot and at its maximum, and record the setting. Levels above the limit measure a queue. They stay in the ladder and the half-rate rule, but cannot name the multiagent winner †
-- **Slots do not fit** - use a shared pool if the engine has one. Otherwise keep the context and halve the slots from 32 until it loads. Then also run 32 slots at the largest context that loads, as a fallback result †
+- **Warm-up** - discard one request of 512 tokens after each start
+- **Slot limit** - when an engine allows fewer than 32 requests at once, run it at one slot and at its maximum, and record the setting. Levels above the limit measure a queue. They stay in the ladder and the half-rate rule, but cannot name the multiagent winner
+- **Slots do not fit** - use a shared pool if the engine has one. Otherwise keep the context and halve the slots from 32 until it loads. Then also run 32 slots at the largest context that loads, as a fallback result
 - **Gates before a start** - no server on the port, enough CUDA free memory, no foreign holder, no other GPU experiment. When other projects load the host, wait up to 15 minutes, then run and record the overlap
 - **Memory reading** - decide on CUDA free memory, because nvidia-smi shows about 63.5 GiB used on index 2 without a foreign job. CUDA was also wrong once: check `nvidia-smi -i 1 --query-gpu=memory.used` (near zero) and `src/scripts/gpu_holders.sh`
 - **Ready check** - watch the port and the server process; a refused start never opens the port
@@ -36,7 +37,7 @@ Each stage leaves one file in `tmp/workflows/<campaign>/`. Earlier campaigns too
   2. Write the target of each profile; without a campaign value use the default of the table
   3. Write the allowed quality difference, the coding task with its harness, context, pass bar and number of runs, the reasoning effort of the measurements, the end of the GPU booking and the available days
   4. Ask for every approval: Flare package publishers, Seppia licence, and the hosted full-precision reference when the original weights do not fit
-  5. Create `docs/experiments/<model>-experiments.md`. Each hypothesis names as control the recipe setup it tries to beat. For a model without a recipe the control is the best setup measured so far in the campaign †. `docs/experiments/quantized-inference-experiments.md` is the old log, E01-E31
+  5. Create `docs/experiments/<model>-experiments.md`. Each hypothesis names as control the recipe setup it tries to beat. For a model without a recipe the control is the best setup measured so far in the campaign. `docs/experiments/quantized-inference-experiments.md` is the old log, E01-E31
 
 | Profile | Winner | Default target |
 |---|---|---|
@@ -44,9 +45,9 @@ Each stage leaves one file in `tmp/workflows/<campaign>/`. Earlier campaigns too
 | Multiagent | highest total tok/s at a level where each agent keeps at least half of its level-1 speed, and at least the campaign's floor per agent | steady speed per request; also report the total at 32 |
 | Coding work | shortest time for the fixed coding task at the required pass rate | set in the brief |
 
-An engine that loads only a context below the maximum cannot win a profile, unless no engine loads the maximum (Star Colonel, 2026-12-25). The maximum is 1,048,576 tokens, or the model's own maximum when that is lower. The results of such an engine stay recorded as fallback results. The same holds for a single reading below the maximum of an engine that also loads the maximum (proposed 2026-12-25) †
+An engine that loads only a context below the maximum cannot win a profile, unless no engine loads the maximum (Star Colonel, 2026-12-25). The maximum is 1,048,576 tokens, or the model's own maximum when that is lower. The results of such an engine stay recorded as fallback results. The same holds for a single reading below the maximum of an engine that also loads the maximum
 
-- **Exit check** - all fields are filled and the Star Colonel has approved the brief †
+- **Exit check** - all fields are filled and the Star Colonel has approved the brief
 - **File** - `brief.md`
 - **On failure** - ask for the missing value; do not take a target from another campaign
 
@@ -67,22 +68,22 @@ An engine that loads only a context below the maximum cannot win a profile, unle
 - **Actions**
   1. Follow "Refresh the register" in the register
   2. Record the model: family, active and total parameters, trained context, publisher's sampling, drafter, licence
-  3. For every TEST engine run its support check on the newest version, read merged pull requests, open sm_120 defects and WSL2 notes, and record the version to use. A check that needs an installation or the weights runs at the end of stage 5; a failure there corrects this survey
-  4. List every published build: format, exact size, revision, engines that read it. Record expert bytes, KV bytes per token and recurrent state per sequence
+  3. For every TEST engine run its support check on the newest version, read merged pull requests, open sm_120 defects and WSL2 notes, and record the version to use. An engine without a launch section in the register is WATCH and is not tested until the section exists. A check that needs an installation or the weights runs at the end of stage 5; a failure there corrects this survey
+  4. List every published build, and every build that we can make with an engine's own tool; both count as valid builds (Star Colonel, 2026-12-25). Give format, exact size (calculated for a build that is not made yet), revision, engines that read it. Record expert bytes, KV bytes per token and recurrent state per sequence
   5. Record published speeds of each engine for this model with card, power limit, context and drafting
   6. Record quality claims as publisher-run, and both figures when a claim is disputed. Name the harness and the index version of each public score; Artificial Analysis v5.0.2 and v4.3.2 values cannot be mixed
 - **Exit check** - every TEST engine has one line: eligible with a build, or left out with a reason
 - **File** - `survey.md`
 - **On failure** - no eligible engine: check the WATCH engines for this model, then report to the Star Colonel
 
-An engine is eligible when it supports the model and one of its builds fits a placement of stage 4. Valid reasons to leave it out: model not supported, no build in its format, no build fits, start refused on this rig. Preference, a published speed or a result on another model is not valid.
+An engine is eligible when it supports the model and one of its builds fits a placement of stage 4. Valid reasons to leave it out: model not supported, no published build in its format and no tool of the engine that makes one, no build fits, start refused on this rig, or an engine that the register limits to experts in host memory while a build fits row 1 or 2. Preference, a published speed or a result on another model is not valid. For Mistral 5 Nano the Star Colonel decided on 2026-12-25 that only the top engines need a measurement: Basalt, Flare, vLLM, NInfer-all and Eke Hive; its recipe names the other TEST engines as not measured.
 
 ## Stage 4 - Speed estimate
 
 - **Input** - `survey.md`
 - **Actions**
   1. **Fit** - add weights, KV cache at the maximum context, working memory and headroom, once with BF16 KV and once with the smallest KV format of the engine. Less than 2 GiB free blocks a larger cache later
-  2. **Build and placement** - for each engine take the build closest to the original weights that fits row 1 or 2 at the maximum context, if necessary with the smallest KV format; use row 1 when it holds that build. When none fits, or all that fit fail stage 9, estimate rows 3 and 4 and take the shorter time per token. Reduce the context only when no row fits †. Experts on the card gave 114.05 tok/s against 85.50 in host memory (DeepSeek 1017)
+  2. **Build and placement** - for each engine take the build of the survey, published or made by us, that is closest to the original weights and fits row 1 or 2 at the maximum context, if necessary with the smallest KV format; use row 1 when it holds that build. When none fits, or all that fit fail stage 9, take the build closest to the original weights that fits row 3 or 4 at the maximum context, because quality comes before speed (Star Colonel, 2026-12-25). When that build fits both rows, take the row with the shorter time per token. Reduce the context only when no row fits. Experts on the card gave 114.05 tok/s against 85.50 in host memory (DeepSeek 1017)
   3. **GB per token** - active parameters in billions × bits per weight ÷ 8
   4. **Time per token without drafting** - shortest = GB ÷ 1,220 GB/s. Longest = GB ÷ 940 GB/s, times 2.15 for a mixture-of-experts model
   5. **Shares** - with two cards add the time of each card for its layers; the PRO 5000 has 0.75 of the bandwidth. For experts in host memory add GB ÷ 112 (shortest) or ÷ 50 GB/s (longest)
@@ -99,18 +100,18 @@ Measured here: bandwidth on the PRO 6000 (E12-H34, E24-H80), 2.15 on one model (
 
 - **Exit check** - every eligible engine has a build, a placement, a low and a high estimate
 - **File** - `estimate.md`
-- **On failure** - bytes per token unknown: read tensor sizes from the file index. Two placements with overlapping estimates: screen both †. An engine that cannot divide a model between two cards takes the closest build that fits row 1; it uses row 3 only when no build fits row 1, or when all that fit fail stage 9. No row fits: take the next context of the load ladder, then a smaller build
+- **On failure** - bytes per token unknown: read tensor sizes from the file index. Two placements with overlapping estimates: screen both. An engine that cannot divide a model between two cards takes the closest build that fits row 1; it uses row 3 only when no build fits row 1, or when all that fit fail stage 9. No build fits any row at the maximum context: take the next context of the load ladder
 
 ## Stage 5 - Acquisition
 
 - **Input** - `estimate.md`
 - **Actions**
-  1. For each engine get the build of stage 4. Also get the reference: the original weights in any row that holds them. A larger build that needs host memory is only an extra quality candidate. Add two or three candidates for stage 8: the smallest with headroom, one of about 3 bits, the best quality that fits. Never start with one build
+  1. For each engine get the build of stage 4, or make it with the engine's own tool from downloaded weights. Also get the reference: the original weights in any row that holds them. A larger build that needs host memory is only an extra quality candidate. Add two or three candidates for stage 8: the smallest with headroom, one of about 3 bits, the best quality that fits. Never start with one build
   2. Check `/mnt/nas-shared/models/<org>--<name>/` and its sidecar. When the revision is there, copy it to `models/`. Download only what the archive lacks
   3. Pass tokens in the environment, never as an argument. Plain HTTP was faster than Xet (8-9 MB/s)
   4. Archive every download to the NAS, through `/mnt/nas-shared` and never SSH. A NAS write uses space in `/home` until about three minutes after it ends; a copy tool must wait for both sides
   5. Install engines in the project: uv environments through Make targets, sources in `vendor/`. Change `.venv-serve` only when no server runs from it
-- **Exit check** - size and checksum of each file match the publisher, and weights are served from `models/` on the local disk
+- **Exit check** - size and checksum of each downloaded file match the publisher, and weights are served from `models/` on the local disk
 - **File** - `builds.md` with revision, size, checksum, path
 - **On failure** - download stops: resume it. NAS read slow: 1.3 to 13 MB/s were measured. Disk full: as in stage 2
 
@@ -123,7 +124,7 @@ Measured here: bandwidth on the PRO 6000 (E12-H34, E24-H80), 2.15 on one model (
   3. Send the warm-up request, then run the full ladder
   4. With the same launch run the quality set of stage 9 and `src/scripts/qbench_codegen.py` with `--repeats 3` and the publisher's `--temperature`, `--top-p` and `--top-k`. Set its other sampling values as server defaults. Measure the reference once, in the first engine that holds the original weights, before the other builds are scored
   5. Repeat steps 1 to 3 with the many-agents launch
-- **Low result** - find the cause before you record an engine as slow. The one-agent result is low when level 1 is below 70 % of a published speed (same model, similar format, comparable card), below 70 % of the best engine within 1 bit per weight, or, in one extra run with drafting off, below the low estimate †
+- **Low result** - find the cause before you record an engine as slow. The one-agent result is low when level 1 is below 70 % of a published speed (same model, similar format, comparable card), below 70 % of the best engine within 1 bit per weight, or, in one extra run with drafting off, below the low estimate
 - **Action on a low result** - work through the "Slow" rows of the fault table, then the engine's wrong defaults, then the publisher's exact command. Change one thing at a time and repeat level 1. Cause found: repeat the screen. No cause after all checks: record "low, cause unknown" with the checks
 - **Comparable card** - an RTX PRO 6000 Blackwell at 300 W; a 600 W figure is only an upper limit
 - **Exit check** - each eligible engine has two ladders, or one for an engine with one slot, with passed proof checks, a quality score and three coding runs, or an exact error text after the load ladder. A ladder without proof does not count
@@ -136,21 +137,21 @@ Compare results of different days only through a control: two setups lost 8.1 % 
 
 - **Input** - `screen.md`
 - **Actions** - three separate runs, one per profile, because a setting that helps one can hurt another
-  1. **Engines** - among the setups within the allowed quality difference that can win by the context rule of stage 1, take the best engine of the profile and each engine within 30 % of it †. The others keep their ladder as recorded
+  1. **Engines** - among the setups within the allowed quality difference that can win by the context rule of stage 1, take the best engine of the profile and each engine within 30 % of it. The others keep their ladder as recorded
   2. **Control** - run the current best setup at the start and at the end of every batch
   3. **One lever at a time** - follow the lever order of the register for that profile. Check first that CUDA graphs are on and that all experts are on the card. Test a lever that frees memory (KV format, smaller graph set) together with the largest slot number it allows
-  4. **Accept** - keep a lever only when its gain over the control mean is larger than the control spread. The spread is the highest minus the lowest round of both control runs †
+  4. **Accept** - keep a lever only when its gain over the control mean is larger than the control spread. The spread is the highest minus the lowest round of both control runs
   5. **Loss** - a loss ends only that direction of the lever. Go on with the next lever
   6. **Combine** - run all kept levers together with the full ladder. When the combination is slower than the best single lever, remove levers one at a time. Then add every lever with a positive mean gain in one more run, and keep it when it passes "Accept"
   7. **Neighbours** - test the values next to the strongest lever, for example draft depth 3 and 5 around 4
 - **Single thread** - rank by the level-1 mean. Draft depth depends on placement: on DeepSeek 5 was best with all experts on the card, 3 with host experts
 - **Multiagent** - rank by the rule of stage 1. During tuning compare the total at one fixed level, the winning level of the first control, because a faster level 1 also raises the half-speed limit. When only the half-speed rule excludes a setup with a higher total, report both and the Star Colonel chooses. Always test drafting on and off, and the slot number
-- **Coding work** - rank by the mean `e2e_s` of the `qbench_codegen.py` runs with 5 of 5 checks and finish reason `stop`; "Accept" uses the spread of these runs. A setup without such a run has no rank †. Then test the first-token wait of a long prompt sent twice. Extra levers: prefix cache, n-gram drafting, prefill batch. Stage 10 confirms the winner
-- **Stop a profile** - when all levers of the register are tested, and the neighbours give no accepted gain †
-- **Return to a rejected engine** - when a cause for its low result is found, a new release or build appears, or the winning lever also exists there and was off in its screen †
+- **Coding work** - rank by the mean `e2e_s` of the `qbench_codegen.py` runs with 5 of 5 checks and finish reason `stop`; "Accept" uses the spread of these runs. A setup without such a run has no rank. Then test the first-token wait of a long prompt sent twice. Extra levers: prefix cache, n-gram drafting, prefill batch. Stage 10 confirms the winner
+- **Stop a profile** - when all levers of the register are tested, and the neighbours give no accepted gain
+- **Return to a rejected engine** - when a cause for its low result is found, a new release or build appears, or the winning lever also exists there and was off in its screen
 - **Exit check** - each profile has one confirmed combined run with proof checks, full ladder and a control before and after
 - **File** - `tuning.md`: one table per profile with lever, value, control, gain, spread, kept or not
-- **On failure** - the two controls differ by more than 5 % †: discard the batch, find the cause under "Unstable", repeat. Target missed after the stop rule: report the best value and the distance
+- **On failure** - the two controls differ by more than 5 %: discard the batch, find the cause under "Unstable", repeat. Target missed after the stop rule: report the best value and the distance; the Star Colonel decides (stage 11)
 
 ## Stage 8 - Quantised builds
 
@@ -160,18 +161,18 @@ Compare results of different days only through a control: two setups lost 8.1 % 
   2. Test one smaller build at a time in the winning engine of each profile. A format that only another engine reads: screen that engine as in stage 6
   3. Run the proof checks and the full ladder, then repeat the strongest lever and the slot number, because a smaller build leaves more memory
   4. Run stage 9 for each build that gains speed, agents or context
-- **Exit check** - each smaller build has speed, ladder, context and quality beside its control. It stays only when it gains speed, agents or context without a quality drop
+- **Exit check** - each smaller build has speed, ladder, context and quality beside its control. It stays only when it gains speed, agents or context and its quality is within the allowed difference
 - **File** - `quants.md`
-- **On failure** - quality drops: go back to the next larger build. No gain: stop with smaller builds of that format
+- **On failure** - quality is outside the allowed difference: go back to the next larger build. No gain: stop with smaller builds of that format
 
-When the original weights fit no placement, the quality reference is the hosted full-precision model, when the Star Colonel allows that service, or else the build closest to the original weights †.
+When the original weights fit no placement, the quality reference is the hosted full-precision model, when the Star Colonel allows that service, or else the build closest to the original weights.
 
 ## Stage 9 - Quality (one day)
 
 - **Input** - the winners of stage 7 and the candidates of stage 8
 - **Actions**
-  1. Read public benchmark scores first. A build without its own public score is unproven, whatever its bit width. Recommend it only when it is within the allowed difference on the fixed set and passes the agent task of stage 10 at the rate of the reference, and mark it "local evidence only" †
-  2. Run `src/scripts/run_quality.py` (60 fixed questions, exact match) on the full-precision reference, then on each build. Scores from before 2026-12-24 used another set
+  1. Read public benchmark scores first. A build without its own public score is unproven, whatever its bit width. Recommend it only when it is within the allowed difference on the fixed set and passes the agent task of stage 10 at the rate of the reference, and mark it "local evidence only"
+  2. Run `src/scripts/run_quality.py` (60 fixed questions, exact match) on the full-precision reference, on the served model when it has no score on this set, then on each build. Scores from before 2026-12-24 used another set
   3. Run the set at one request and at the winning level when the register names a precision change under load. The script sends one request at a time: for level N start N copies together, each with its own `--out`. Its limits, 8,192 tokens and 600 s, are fixed in the code: below about 14 tok/s per request raise the 600 s. An INCOMPLETE run is no quality loss
   4. Run `src/scripts/run_context_1m.py` at the loaded context
 - **Exit check** - each recommended setup scores within the allowed difference and answers the long prompt
@@ -210,7 +211,7 @@ A Claude Code style harness uses the vLLM Anthropic route with the server-wide s
 
 - **Input** - all earlier files
 - **Actions**
-  1. Name one winner per profile by the rules of stage 1. The served default changes only when the new model leads on quality and keeps satisfactory comfort. A tie on the local set is decided by the public full-precision scores (Star Colonel, 2026-12-07)
+  1. Name one winner per profile by the rules of stage 1. The served default changes only when the new model leads on quality and keeps satisfactory comfort: its winners reach the speed targets of the brief. When a winner misses a target, the Star Colonel decides (2026-12-25). A tie on the local set is decided by the public full-precision scores (Star Colonel, 2026-12-07)
   2. Update `docs/recipes/models/<model>.md` by [TEMPLATE.md](recipes/TEMPLATE.md). A win replaces the winner, a loss goes under "Tested, no gain". Every measured setup stays with its numbers and a status. A publisher's number from other hardware is context
   3. Copy the numbers to [the cross-model document](quantized-inference-sota.md). The state of the art is per model, without one global winner
   4. Write one numbered report in `reports/research/<model>/`: Scope, Protocol, Results, Half-rate point, Limitations. Write a result and a verdict per hypothesis
@@ -224,7 +225,7 @@ A Claude Code style harness uses the vLLM Anthropic route with the server-wide s
 ## Stage 12 - Re-test
 
 - **Input** - the finished recipe and the refreshed register
-- **Actions** - find the event, then run the smallest re-test †
+- **Actions** - find the event, then run the smallest re-test
 
 | Event | Smallest re-test |
 |---|---|

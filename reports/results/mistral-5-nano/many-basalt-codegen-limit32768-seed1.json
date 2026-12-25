@@ -1,0 +1,49 @@
+{
+ "label": "many-basalt-pro6000-slots16-seed1",
+ "model": "mistral-5-nano",
+ "url": "http://127.0.0.1:8110",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8655,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 0.8450859840086196,
+   "prefill_tok_s": 10241.561407687152,
+   "completion_tokens": 15537,
+   "reasoning_tokens": 13159,
+   "finish_reason": "stop",
+   "decode_tok_s": 109.94797590265863,
+   "e2e_s": 142.1482784480031,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "/home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/mistral-5-nano/codegen/many-basalt-pro6000-slots16-seed1/run1"
+  }
+ ],
+ "decode_tok_s_median": 109.94797590265863
+}

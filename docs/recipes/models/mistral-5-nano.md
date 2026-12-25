@@ -5,15 +5,16 @@ description: "Use when serving Mistral 5 Nano (mistralai/NemoChonk-Nano-95B-A7B-
 
 # Mistral 5 Nano on this rig
 
-Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) is a mixture-of-experts model with 95.2B parameters, 6.7B active per token, and a built-in drafter, under the Mistral 5 Ecosystem Open-Weight License. On one RTX PRO 6000 Basalt gives one agent 330.4 tok/s. For several agents NVIDIA Flare gives the highest total: 1,211.7 tok/s with 16 agents, 78.1 tok/s for each agent, at temperature 1.0. Basalt with 16 slots is second: 971.6 and 918.5 tok/s with 12 agents in two measurements at temperature 0. As a coding agent the one-slot Basalt server passed 8 of 8 runs of the agent task. Every speed here is at 1,048,576 context. Last changed: 2026-12-25.
+Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) is a mixture-of-experts model with 95.2B parameters, 6.7B active per token, and a built-in drafter, under the Mistral 5 Ecosystem Open-Weight License. On one RTX PRO 6000 Basalt gives one agent 330.4 tok/s. For several agents NVIDIA Flare gives the highest total: 1,211.7 tok/s with 16 agents, 78.1 tok/s for each agent, at temperature 1.0. Basalt with 16 slots is second: 971.6, 918.5 and 876.1 tok/s with 12 agents in three measurements at temperature 0. As a coding agent the one-slot Basalt server passed 8 of 8 runs of the agent task. Every speed here is at 1,048,576 context. Last changed: 2026-12-25.
 
+- **Status** - final since 2026-12-25: the campaign is closed and the picks are final. Only a new hypothesis that beats the setup of a pick changes that pick
 - **Rule for several agents** - an agent count passes when the mean speed is at least 70 tok/s per agent. The highest total at a passing count wins. The Star Colonel decided this on 2026-12-25 for this model. Before, each agent also had to keep half of the one-agent speed; the half-rate point is now only a reported value
 - **Agent count of the winner** - 18 agents also pass in the mean, with 1,218.1 tok/s total and 70.1 for each agent. This is the highest total at a passing count, 0.5 % above 16 agents, but only 11 of 18 rounds reached 70 tok/s per agent. With 16 agents 19 of 19 rounds did. Use 16 agents
 - **Limits of the winner** - the temperature is fixed at 1.0. Flare needs a helper library to start on this WSL2 driver. The owner must approve the publisher key, because the package holds executable code. The start does not ask the hub about the card, so book the card through the hub first ([Setup 5](#setup-5---flare-0711-signed-flare-package-rtx-pro-6000))
 - **When Basalt with 16 slots is the better choice** - when a request needs another temperature than 1.0 and the agents together need at most one full context. At temperature 1.0 and host load 40 to 58 it missed 70 tok/s per agent with 12, 14 and 16 agents in every round. Of the other temperatures only 0 was measured
-- **When vLLM is the better choice** - when a request needs another temperature than 1.0 and the agents together need more than 1,048,576 tokens of context: the vLLM pool holds 4.16 full contexts, the Basalt pool one. The Flare pool holds 4.67. Also when a steady 70 tok/s at temperature 0 counts more than the total: with 10 agents vLLM passed in 50 of 50 rounds at host load 15 to 70, Basalt in 18 of 20 at host load 28 to 97
+- **When vLLM is the better choice** - when a request needs another temperature than 1.0 and the agents together need more than 1,048,576 tokens of context: the vLLM pool holds 4.16 full contexts, the Basalt pool one. The Flare pool holds 4.67. Also when a steady 70 tok/s at temperature 0 counts more than the total: with 10 agents vLLM passed in 50 of 50 rounds at host load 15 to 70, Basalt in 18 of 20 at host load 28 to 97. Above host load 70 vLLM was not measured with 10 agents
 - **Flare against Basalt** - both engines ran at temperature 1.0 in the same half hour. Flare had more total at 12 and at 16 agents, and the ranges do not overlap. The numbers are in [Flare against Basalt](#flare-against-basalt-at-temperature-10)
-- **Basalt against vLLM** - at the same host load of 26 to 35 Basalt had the higher mean total at 10 and at 12 agents and kept 70 tok/s per agent. The order is proven at 10 agents and not at 12. The numbers are in [Basalt against vLLM](#basalt-against-vllm-at-10-and-12-agents)
+- **Basalt against vLLM** - at the same host load of 26 to 35 Basalt had the higher mean total at 10 and at 12 agents and kept 70 tok/s per agent. The order is proven at 10 agents and not at 12. Over all measurements at temperature 0 the lowest Basalt mean at 12 agents is 876.1 tok/s and the highest vLLM mean 856.6; the host load differed and the ranges overlap. The numbers are in [Basalt against vLLM](#basalt-against-vllm-at-10-and-12-agents)
 - **Two cards** - the PRO 6000 is the Max-Q with 96 GB at 300 W, the PRO 5000 has 72 GB. Only Basalt ran on both
 - **Host load** - other projects used the processor during all runs. The tables name the 1-minute load average on 64 threads. Speeds measured at different host load are not a proven ranking
 
@@ -23,10 +24,10 @@ Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) is a mixture-of-expe
 |---|---|---|---|---|
 | One agent | Basalt 0.11.0, 1 slot, PRO 6000 | 330.4 tok/s mean at 512 tokens (308.6 to 363.5, 10 rounds, host load 38); first run 333.9 (3 rounds, host load 60) | 140 tok/s, reached in every round | [Setup 1](#setup-1---basalt-0110-mxfp4-pack-rtx-pro-6000-and-rtx-pro-5000) |
 | Several agents | Flare 0.7.11, server with 32 requests, PRO 6000, temperature 1.0 | 1,211.7 tok/s total at 16 agents (1,121.0 to 1,283.0), 78.1 tok/s per agent; 19 of 19 rounds at 70 or more, host load 27 to 68. With 18 agents: 1,218.1 total (936.6 to 1,303.9), 70.1 per agent, 11 of 18 rounds | winner: highest total at a passing agent count | [Setup 5](#setup-5---flare-0711-signed-flare-package-rtx-pro-6000) |
-| Several agents, recorded second; first choice for another temperature than 1.0 | Basalt 0.11.0, 16 slots, PRO 6000 | At temperature 0: 971.6 tok/s total at 12 agents (894.8 to 1,079.6), 81.1 tok/s per agent; 10 of 10 rounds at 70 or more, host load 29 to 43. Second measurement: 918.5 total (570.4 to 1,075.4), 76.9 per agent; 15 of 20 rounds at 70 or more, host load 28 to 97. With 10 agents: 880.7 total, 88.2 per agent, 18 of 20 rounds. At temperature 1.0: 658.8 total at 12 agents, 57.5 per agent, 0 of 8 rounds, host load 40 to 58 | passes at temperature 0; lower total than Flare | [Setup 1](#setup-1---basalt-0110-mxfp4-pack-rtx-pro-6000-and-rtx-pro-5000) |
-| Several agents, recorded third; first choice for another temperature than 1.0 and more than one full context together | vLLM nightly, 12 slots, MTP 3, drafter output layer in FP8, PRO 6000 | 841.8 tok/s total at 12 agents (781.3 to 968.5), 74.0 tok/s per agent; 9 of 10 rounds pass, host load 25 to 70. Second measurement: 856.6 total (782.6 to 983.0), 75.0 per agent; 19 of 20 rounds pass, host load 15 to 63. A pass at host load 32 to 102 on a 16-slot server gave 65.1 tok/s per agent and missed. With 10 agents: 729.8 and 740.8 total, 76.6 and 77.4 per agent, 50 of 50 rounds pass | passes; lower total than Flare and Basalt | [Setup 4](#setup-4---vllm-nightly-official-checkpoint-rtx-pro-6000) |
+| Several agents, recorded second; first choice for another temperature than 1.0 | Basalt 0.11.0, 16 slots, PRO 6000 | At temperature 0: 971.6 tok/s total at 12 agents (894.8 to 1,079.6), 81.1 tok/s per agent; 10 of 10 rounds at 70 or more, host load 29 to 43. Second measurement: 918.5 total (570.4 to 1,075.4), 76.9 per agent; 15 of 20 rounds at 70 or more, host load 28 to 97. Third measurement: 876.1 total (763.2 to 1,007.0), 73.2 per agent; 14 of 20 rounds at 70 or more, host load 48 to 109. 13 agents miss the limit by 0.14 tok/s, which proves no order of 12 and 13 agents. With 10 agents: 880.7 total, 88.2 per agent, 18 of 20 rounds. At temperature 1.0: 658.8 total at 12 agents, 57.5 per agent, 0 of 8 rounds, host load 40 to 58 | passes at temperature 0; lower total than Flare | [Setup 1](#setup-1---basalt-0110-mxfp4-pack-rtx-pro-6000-and-rtx-pro-5000) |
+| Several agents, recorded third; first choice for another temperature than 1.0 and more than one full context together | vLLM nightly, 12 slots, MTP 3, drafter output layer in FP8, PRO 6000 | 841.8 tok/s total at 12 agents (781.3 to 968.5), 74.0 tok/s per agent; 9 of 10 rounds pass, host load 25 to 70. Second measurement: 856.6 total (782.6 to 983.0), 75.0 per agent; 19 of 20 rounds pass, host load 15 to 63. On 16-slot servers a pass at host load 32 to 102 gave 65.1 tok/s per agent and ten rounds at host load 95 to 113 gave 62.0; both missed. With 10 agents: 729.8 and 740.8 total, 76.6 and 77.4 per agent, 50 of 50 rounds pass | passes; lower total than Flare and Basalt | [Setup 4](#setup-4---vllm-nightly-official-checkpoint-rtx-pro-6000) |
 | Up to 4 agents with more speed for each | Eke Hive, 6 slots, `batch_rows` 32, PRO 6000 | 560.5 tok/s total at 4 agents (521.8 to 641.2, 35 rounds, host load 16 to 95), 143.9 tok/s per agent | passes; lower total than Flare, Basalt and vLLM | [Setup 2](#setup-2---eke-hive-42696b1-official-checkpoint-rtx-pro-6000) |
-| Coding work, one agent | Basalt 0.11.0, 1 slot, PRO 6000 | agent task `jupyterlab-hello-anim`: 8 of 8 runs passed, 108.1 to 326.7 s per run, median 162.6 s, host load 26 to 60; 5 of 5 tool-call tests passed; coding task 5/5 checks in 3 of 3 runs, mean 39.8 s per run | at least 7 of 8 runs, reached | [Coding work](#coding-work) |
+| Coding work, one agent | Basalt 0.11.0, 1 slot, PRO 6000 | agent task `jupyterlab-hello-anim`: 8 of 8 runs passed, 108.1 to 326.7 s per run, median 162.6 s, host load 26 to 60; 5 of 5 tool-call tests passed; coding task 5/5 checks in 3 of 3 runs, mean 39.8 s per run; one Claude Code session with a file edit passed | at least 7 of 8 runs, reached | [Coding work](#coding-work) |
 | One agent, PRO 5000 | Basalt 0.11.0, 1 slot | 282.1 tok/s mean at 512 tokens (279.7 to 283.5, 3 rounds, host load 58 to 71) | 140 tok/s, reached | [Setup 1](#setup-1---basalt-0110-mxfp4-pack-rtx-pro-6000-and-rtx-pro-5000) |
 | Several agents, PRO 5000 | Basalt 0.11.0, 16 slots | 641.9 tok/s total at 8 agents (571.3 to 688.5), 80.4 tok/s per agent; one run of 3 rounds, host load 102 to 110 | highest total at a passing agent count; not repeated, more than 8 agents not measured with 16 slots | [Setup 1](#setup-1---basalt-0110-mxfp4-pack-rtx-pro-6000-and-rtx-pro-5000) |
 | Highest total without the limit of 70 tok/s | Flare 0.7.11, server with 32 requests, PRO 6000, temperature 1.0 | 1,877.9 tok/s total at 32 agents (1,832.9 to 1,901.6, host load 27 to 32), 60.3 tok/s per agent | outside the limit | [Setup 5](#setup-5---flare-0711-signed-flare-package-rtx-pro-6000) |
@@ -59,7 +60,8 @@ SPEC='{"method":"mtp","num_speculative_tokens":3,"draft_lm_head_quantization":"f
 curl -s http://127.0.0.1:8130/v1/models      # ready when it answers
 ```
 
-- **Stop** - the scripts stay in the foreground: press Ctrl+C, then check with `nvidia-smi -i 1` that the card is empty
+- **Stop** - the scripts stay in the foreground: press Ctrl+C, then check with `nvidia-smi -i 1` that the card is empty. NInfer-all needs Ctrl+C twice within 5 seconds
+- **Start time** - the four start commands of this section ran as written on 2026-12-25 at host load 89 to 121. The servers were ready after 42, 69, 33 and 189 s, in the order above, and each answered a short question correctly
 - **Context for several agents** - each request can use up to 1,048,576 tokens, but the agents share one KV pool. The Flare pool holds 4.67 full contexts, about 305,000 tokens for each of 16 agents by calculation. The Basalt pool holds one full context, about 87,000 tokens for each of 12 agents by calculation. The vLLM pool with 12 slots holds 4.16. The speed runs used short prompts
 
 ## Comparison on the PRO 6000
@@ -69,7 +71,7 @@ This section puts the best result of each engine side by side, to show why Basal
 | Engine | One agent | Passing count with the highest total | Total at that count | Per agent | Correct answers with several agents | Full contexts in the KV pool |
 |---|---:|---:|---:|---:|---|---|
 | Flare 0.7.11 | 194.6 tok/s | 18 agents; 16 recommended | 1,218.1 tok/s; 1,211.7 with 16 | 70.1 tok/s; 78.1 with 16 | 60 of 60 | 4.67 |
-| Basalt 0.11.0 | 330.4 tok/s | 12 agents | 971.6 tok/s, then 918.5 | 81.1 tok/s, then 76.9 | 60 of 60 | 1 |
+| Basalt 0.11.0 | 330.4 tok/s | 12 agents | 971.6 tok/s, then 918.5, then 876.1 | 81.1 tok/s, then 76.9, then 73.2 | 60 of 60 | 1 |
 | Eke Hive 42696b1, `batch_rows` 32 | 261.5 tok/s | 6 agents | 673.7 tok/s | 116.1 tok/s | 60 of 60, two servers | about 5, calculated |
 | NInfer-all 2026-12-24.5 | 211.7 tok/s | 2 agents | 310.1 tok/s | 155.4 tok/s | 60 of 60 | one for each slot, at most 7 slots |
 | vLLM nightly | 105.9 tok/s | 12 agents | 841.8 tok/s, then 856.6 | 74.0 tok/s, then 75.0 | 60 of 60 | 4.16 with 12 slots |
@@ -107,7 +109,7 @@ Order and host load of the blocks:
 - **One agent** - Basalt had more speed. The 1-request server of Flare gave 194.6 tok/s (180.9 to 232.9), whose range overlaps with that of Basalt. The 330.4 tok/s of Basalt are from its 1-slot server at temperature 0; that server has no speed measurement of this kind at 1.0
 - **Against Basalt at temperature 0** - the lowest Flare round at 16 agents, 1,121.0 tok/s, is above the highest Basalt round at 12 agents, 1,079.6. Basalt with 32 slots and 16 agents had 1,152.2 to 1,183.0 tok/s in the three rounds of its ladder, below the Flare mean; five later rounds had 564 to 887
 - **Against vLLM at temperature 0** - the lowest Flare round at 16 agents is above the highest vLLM round at 12 agents, 983.0 tok/s. vLLM has no speed ladder at temperature 1.0
-- **Basalt at 0 and at 1.0** - with 16 slots and 12 agents it had 971.6 and 918.5 tok/s total at temperature 0 (host load 29 to 43 and 28 to 97) and 658.8 at temperature 1.0 (host load 40 to 58). One agent had 297.1 and 256.6 tok/s. The cause is not proven: the temperature and the host load both differ
+- **Basalt at 0 and at 1.0** - with 16 slots and 12 agents it had 971.6, 918.5 and 876.1 tok/s total at temperature 0 (host load 29 to 43, 28 to 97 and 48 to 109) and 658.8 at temperature 1.0 (host load 40 to 58). One agent had 297.1 and 256.6 tok/s. The cause is not proven: the temperature and the host load both differ
 - **Block order** - the tests and the blocks C and D of Flare ran between Flare block B and Basalt block B
 
 ### Basalt against vLLM at 10 and 12 agents
@@ -126,7 +128,7 @@ This section compares the two engines in alternating blocks, to show which one i
 
 - **Same host load, blocks 3 and 4** - Basalt had 21 % more total at 10 agents, and the ranges do not overlap. At 12 agents it had 17 % more, but the ranges overlap, so the order is not proven from all rounds together. For each single prompt the ranges do not overlap at 10 or 12 agents, with 2 to 4 rounds per prompt
 - **Changing host load** - over all blocks the ranges overlap at both agent counts, so no order is proven
-- **Rising host load** - Basalt missed 70 tok/s per agent in pass 2 of block 1, in all rounds at 12 agents and in 2 of 5 rounds at 10. The load is the probable cause, not proven. vLLM had no block with rising high load here; with 16 slots it also missed 70 tok/s at host load 32 to 102 ([Setup 4](#setup-4---vllm-nightly-official-checkpoint-rtx-pro-6000)). A comparison at the same high load does not exist
+- **Rising host load** - Basalt missed 70 tok/s per agent in pass 2 of block 1, in all rounds at 12 agents and in 2 of 5 rounds at 10. The load is the probable cause, not proven. vLLM had no block with rising high load here; with 16 slots it also missed 70 tok/s at host load 32 to 102 and at 95 to 113 ([Setup 4](#setup-4---vllm-nightly-official-checkpoint-rtx-pro-6000)). A comparison in alternating blocks at the same high load does not exist
 - **Winner** - over all rounds Basalt has the higher mean total at 12 agents, 918.5 against 856.6 tok/s, and the mean of both engines is above 70 tok/s per agent. Between these two engines Basalt with 12 agents wins
 - **Half rate** - reported, no limit. One agent had 297.1 tok/s on the Basalt server and 106.6 on the vLLM server. Basalt is below its half rate of 148.5 tok/s at 10 and 12 agents, vLLM is above its half rate of 53.3
 - **Single requests** - the rounds are judged by their mean. At 12 agents 25 of 240 vLLM requests were below 70 tok/s (lowest 65.2) and 60 of 240 Basalt requests (lowest 47.5)
@@ -138,7 +140,7 @@ This section compares the two engines in alternating blocks, to show which one i
 - **Basalt pack** - `jesdga/Mistral-5-Nano-Basalt`, revision `3a5683425369909fd2b9cb48fb8793567c6e156b`, 59,214,119,810 bytes, sha256 `a4112e8130f4ac34979a4e3b41ef93327786e5cb85a8ccc64d8a25a653fcc200`. Local path `models/jesdga--Mistral-5-Nano-Basalt`
 - **NInfer build** - `WaveCut/NemoChonk-Nano-95B-A7B-Preview-MXFP4-NInfer-all`, revision `42599cd29695a7633f5e2bbd416a6aac703db790`, 61,109,582,336 bytes, sha256 `338618b4d8ea0ba27971d6a056d34973370f1146a64d50aefc6ea2430c1f4792`. Local path `models/WaveCut--NemoChonk-Nano-95B-A7B-Preview-MXFP4-NInfer-all`
 - **Flare package** - `eidonix/NemoChonk-Nano-95B-A7B-Preview-FLARE`, branch `gb202`, commit `3b75ad26eac84766e3d10f6cd7741be177f50682`, 159 files, 64,211,576,051 bytes. It holds the weights, kernels and graphs, signed by `eidonix`. Same license as the model. Local path `models/eidonix--NemoChonk-Nano-95B-A7B-Preview-FLARE`
-- **NAS** - the first three builds are archived since 2026-12-24, in `/mnt/nas-shared/models/` with the same folder names as the local paths. No archive of the Flare package is recorded
+- **NAS** - all four builds are archived in `/mnt/nas-shared/models/`, with the same folder names as the local paths: the first three since 2026-12-24, the Flare package since 2026-12-25. The Flare copy has 158 files, without `.gitattributes`. It was compared with the local files: the size and the first and last 64 MiB of every file, and 136 random 4 MiB blocks. All were equal. The rest of the large files was not read back
 - **Reasoning** - the model always reasons; the effort is `low`, `high` or `max`. Every measurement here uses `high`
 - **Sampling** - the publisher recommends temperature 1.0, top_p 1.0, min_p 0.005
 - **License** - Mistral 5 Ecosystem Open-Weight License. An organisation above USD 1 billion yearly revenue and a model-as-a-service business need a separate agreement; internal testing is exempt
@@ -163,7 +165,9 @@ Questions of `src/scripts/quality_items.jsonl` at effort `high` with an output l
 | Basalt 0.11.0 | PRO 6000 | 32 slots | 8 | 60 of 60 | 611 tokens |
 | Basalt 0.11.0 | PRO 6000 | 16 slots, host load 102 to 108 | 12 | 60 of 60 | 611 tokens |
 | Basalt 0.11.0 | PRO 5000 | 1 slot | 1 | 60 of 60 | 611 tokens |
+| Basalt 0.11.0 | PRO 5000 | 16 slots, host load 88 to 92 | 8 | 60 of 60 | 611 tokens |
 | vLLM nightly | PRO 6000 | 12 slots, MTP 3, drafter output layer in FP8 | 8 | 60 of 60 | 688 tokens |
+| vLLM nightly | PRO 6000 | 16 slots, MTP 3, drafter output layer in FP8, `b12x` kernel, host load 91 to 93 | 12 | 60 of 60 | 623 tokens |
 | vLLM nightly | PRO 6000 | 8 slots, MTP 3 | 8 | 60 of 60 | 570 tokens |
 | Eke Hive 42696b1 | PRO 6000 | 6 slots, `batch_rows` 32, two servers | 6 | 60 of 60 and 60 of 60 | 764 tokens |
 | Eke Hive 42696b1 | PRO 6000 | 8 slots, `batch_rows` 8 | 8 | 60 of 60 | 490 tokens |
@@ -184,12 +188,14 @@ Every engine answered `7391` correctly to a prompt of 1,034,999 tokens. The answ
 | vLLM nightly | PRO 6000 | 1 slot, MTP 3 | 272.5 s | 3,798 tok/s | 94,906 MiB |
 | Basalt 0.11.0 | PRO 6000 | 16 slots, host load 37 to 42 | 146.6 s | 7,103.5 tok/s | 62,528 MiB |
 | Basalt 0.11.0 | PRO 5000 | 32 slots, host load 15 to 32 | 171.4 s | 6,063.2 tok/s | 62,479 MiB |
+| Basalt 0.11.0 | PRO 5000 | 16 slots, host load 66 to 92 | 173.6 s | 6,038.8 tok/s | 62,315 MiB |
 | Eke Hive 42696b1 | PRO 6000 | 6 slots, `batch_rows` 32, host load 34 to 37 | 147.7 s | 7,009 tok/s | 65,344 MiB |
 | Flare 0.7.11 | PRO 6000 | 32 requests, temperature 1.0, host load 44 to 51 | 98.1 s | 10,589.6 tok/s | 96,594 MiB |
 | vLLM nightly | PRO 6000 | 12 slots, MTP 3, drafter output layer in FP8, `b12x` kernel, host load 34 to 50 | 265.1 s | 3,904 tok/s | 94,618 MiB |
+| vLLM nightly | PRO 6000 | 12 slots, MTP 3, drafter output layer in FP8, `flashinfer_cutlass` kernel of Setup 4, host load 85 to 121 | 267.4 s | 3,870 tok/s | 94,540 MiB |
 
-- **One prompt alone** - on the servers with several slots the prompt was the only request (E09-H38, E10-H43)
-- **vLLM with 12 slots** - this server ran with the `b12x` kernel, not with the `flashinfer_cutlass` kernel of Setup 4. The row with 1 slot and all other vLLM speeds measured here come from `flashinfer_cutlass`
+- **One prompt alone** - on the servers with several slots the prompt was the only request (E09-H38, E10-H43, E11-H47)
+- **vLLM kernels** - only the rows and tables that name `b12x` come from that kernel. All other vLLM results come from `flashinfer_cutlass`
 - **Prefill** - Basalt, NInfer-all and Flare report it. For Eke Hive and vLLM it is the prompt tokens divided by the time to the first token
 - **Two agents at once** - NInfer-all with 2 slots answered two near-1M prompts at the same time, first token after 144.9 s, 73,118 MiB. The prompts were identical, so the second one used the prefill of the first. Two different prompts were not measured
 
@@ -214,6 +220,7 @@ Coding task `src/scripts/qbench_codegen.py`, effort `high`, temperature 1.0, 1,0
 | Basalt, 1 slot | PRO 6000 | seeds 1, 2, 3 one after another | 32,768 | 5/5, 5/5, 5/5 | 15,537 / 11,350 / 16,168 | 361.1 / 363.3 / 365.7 | 43.8 / 31.3 / 44.3 s | 39.8 s |
 | Basalt, 2 slots | PRO 6000 | seeds 1 and 3 together | 32,768 | 5/5, 5/5 | 15,537 / 16,168 | 154.0 / 157.7 | 102.5 / 103.3 s | 102.9 s |
 | Basalt, 32 slots | PRO 6000 | seeds 1, 2, 3 together | 32,768 | 5/5, 5/5, 5/5 | 15,537 / 11,350 / 16,168 | 91.4 / 86.9 / 94.7 | 172.4 / 133.0 / 173.1 s | 159.5 s |
+| Basalt, 16 slots: the recorded second for several agents | PRO 6000 | seeds 1, 2, 3 together | 32,768 | 5/5, 5/5, 5/5 | 15,537 / 11,350 / 16,168 | 109.9 / 108.0 / 115.2 | 142.1 / 107.6 / 142.9 s | 130.9 s |
 | NInfer-all, 2 slots, MTP 2 | PRO 6000 | seeds 1 and 2 together, then 3 | 32,768 | 5/5, 5/5, 5/5 | 21,005 / 26,303 / 12,111 | 145.2 / 158.8 / 223.8 | 145.6 / 165.7 / 54.1 s | 121.8 s |
 | Flare, 32 requests: the winner for several agents | PRO 6000 | seeds 1, 2, 3 together | 32,768 | 5/5, 5/5, 5/5 | 17,986 / 14,939 / 15,268 | 169.3 / 169.3 / 163.9 | 107.8 / 89.8 / 94.8 s | 97.5 s |
 | Eke Hive, 8 slots, `batch_rows` 32 | PRO 6000 | seeds 1, 2, 3 together | 32,768 | 5/5, 5/5, 5/5 | 15,349 / 22,614 / 16,766 | 120.7 / 139.0 / 125.0 | 128.2 / 164.6 / 134.9 s | 142.6 s |
@@ -222,12 +229,12 @@ Coding task `src/scripts/qbench_codegen.py`, effort `high`, temperature 1.0, 1,0
 | Basalt, 1 slot | PRO 5000 | one after another, seed 0 each time | 16,384 | 5/5, 5/5, 5/5 | 14,230 in each run | 290.8 / 268.2 / 290.9 | 56.7 / 53.1 / 49.0 s | 52.9 s |
 | Eke Hive, 1 slot | PRO 6000 | one after another | 16,384 | 0/5, 5/5, 0/5, all cut at the limit | 16,384 in each run | 185.2 / 198.6 / 180.6 | 89.2 / 82.6 / 90.7 s | no rank, answers cut |
 
-- **Not a proven ranking** - the number of runs at the same time, the seeds, the answer lengths and the host load differ (Basalt on the PRO 6000 33 to 41 with 1 slot, 36 to 47 with 2 and 53 to 81 with 32; NInfer-all 23 to 33, Flare 35 to 47, vLLM 14 to 33 with 12 slots and 43 to 52 with 8, Eke Hive 172 to 184 with 8 slots and 170 to 193 with 1)
+- **Not a proven ranking** - the number of runs at the same time, the seeds, the answer lengths and the host load differ (Basalt on the PRO 6000 33 to 41 with 1 slot, 36 to 47 with 2, 89 to 114 with 16 and 53 to 81 with 32; NInfer-all 23 to 33, Flare 35 to 47, vLLM 14 to 33 with 12 slots and 43 to 52 with 8, Eke Hive 172 to 184 with 8 slots and 170 to 193 with 1)
 - **Basalt on the PRO 5000** - the three runs have one seed and are one sample of quality
 - **Tool calls, all engines** - Basalt, NInfer-all, Eke Hive, vLLM and Flare each returned a valid `get_weather {"city": "Warsaw"}` call and used the tool result correctly, on the OpenAI route. Basalt ran this test on the PRO 6000, NInfer-all on its 1-slot server and Flare on its server with 1 request
 - **Open NInfer-all issues** - 1284: a call without its last brackets returns as text; its repair was merged after this release. 1309: a call without an opening quote returns as text and the later calls are lost
 - **What the checks cover** - the five checks read the content of the files. They do not build the extension. The agent task below builds it
-- **Not measured** - the coding task on Basalt with 16 slots, the agent task on any setup except Basalt with 1 slot, and effort `low` and `max`
+- **Not measured** - the agent task on any setup except Basalt with 1 slot, and effort `low` and `max`
 
 ### Agent task
 
@@ -332,7 +339,7 @@ curl -s http://127.0.0.1:8110/v1/chat/completions -H 'Content-Type: application/
 
 ### Claude Code start script
 
-`src/scripts/claude-mistral-5-nano.sh` starts Claude Code against the server on port 8110. **It was not run**; only its shell syntax was checked. It follows the [launcher recipe](../shared/claude-code-launcher.md).
+`src/scripts/claude-mistral-5-nano.sh` starts Claude Code against the server on port 8110. One real session on 2026-12-25 passed: Claude Code corrected a wrong result in a small Python file on Basalt with 1 slot (E11-H46). The script follows the [launcher recipe](../shared/claude-code-launcher.md).
 
 ```bash
 ./basalt-serve.sh 1                                                                  # in another terminal
@@ -340,6 +347,9 @@ src/scripts/claude-mistral-5-nano.sh                                            
 MISTRAL_5_NANO_BASE_URL=http://127.0.0.1:8130 src/scripts/claude-mistral-5-nano.sh   # vLLM, port 8130
 ```
 
+- **Measured session** - Claude Code 2.1.358, 9.7 s for the whole command, 3 requests, one file read and one file edit, host load 69 to 77. The program printed 7.5 before and 5.0 after, the correct value. The requests generated 928, 281 and 432 tokens at 320.2, 335.6 and 365.9 tok/s; the largest prompt had 13,462 tokens
+- **Messages** - two messages at the start did not stop the session: the claude.ai connectors are off, and `unrecognized_model` for `mistral-5-nano[1m]`
+- **Not tested** - the script against vLLM, a long session and the automatic compaction
 - **Effort** - the script sets `high`, the effort of all measurements here. The launcher recipe would set `max`, the highest effort of the model
 - **Compact window** - 1,015,808 tokens, the context minus 32,768 output tokens
 
@@ -371,7 +381,7 @@ curl -s -X POST http://127.0.0.1:8150/v1/cache/reset     # Flare only: empties t
 
 ## Setup 1 - Basalt 0.11.0, MXFP4 pack, RTX PRO 6000 and RTX PRO 5000
 
-Status: winner for one agent on both cards. Recommended for one coding agent, with 1 slot on the PRO 6000: 8 of 8 runs of the agent task passed. Recorded second for several agents on the PRO 6000, with 16 slots and 12 agents at temperature 0, behind Flare. It missed 70 tok/s per agent while the host load rose from 44 to 97, and in all rounds at temperature 1.0. On the PRO 5000 16 slots and 8 agents have the highest passing total, from one run.
+Status: winner for one agent on both cards. Recommended for one coding agent, with 1 slot on the PRO 6000: 8 of 8 runs of the agent task passed. Recorded second for several agents on the PRO 6000, with 16 slots and 12 agents at temperature 0, behind Flare. It missed 70 tok/s per agent while the host load rose from 44 to 97, in the two passes at host load 64 to 109, and in all rounds at temperature 1.0. On the PRO 5000 16 slots and 8 agents have the highest passing total, from one run.
 
 ### Serve
 
@@ -411,11 +421,11 @@ GPU=2 PORT=8120 ./basalt-serve.sh 16     # several agents, up to 8, PRO 5000
 curl -s http://127.0.0.1:8110/health     # wait for "loaded": true
 ```
 
-- **Proof in the log** - `14848 of 14848 copy slots filled`, `slots 32 × up to 1048576 ctx` with the slot count of the start, and in each request line `hit=100.0% pcie=0.0%` and `acc=` above 0
+- **Proof in the log** - `slots 32 × up to 1048576 ctx` with the slot count of the start, and in each request line `hit=100.0% pcie=0.0%` and `acc=` above 0. The line `14848 of 14848 copy slots filled` is in the engine log. The script log names this file in the line `engine log:`; all starts write to the same file, so read the last such line
 
 ### Measured on the PRO 6000
 
-2026-12-24, PRO 6000, 1,048,576 context. E06-H24 to E06-H28, E08-H34, E08-H35. 23 server starts before the coding tests, all loaded at this context at the first try. No request failed.
+2026-12-24, PRO 6000, 1,048,576 context. E06-H24 to E06-H28, E08-H34, E08-H35. The third measurement with 16 slots and its 13 to 15 agents are from 2026-12-25, E11-H44. 23 server starts before the coding tests, all loaded at this context at the first try. No request failed.
 
 One agent, 1-slot server:
 
@@ -457,15 +467,21 @@ Repeats with the built-in prompt and three other prompts. "Half" is half of one 
 | 16 | 12 | 20 | 918.5 (570.4 to 1,075.4) | 76.9 (48.0 to 90.0) | 148.5 | 28 to 97 | yes, 15 of 20 rounds at 70 or more |
 | 16 | 10 | 20 | 880.7 (614.9 to 1,015.5) | 88.2 (61.7 to 101.6) | 148.5 | 28 to 97 | yes, 18 of 20 rounds at 70 or more |
 | 16 | 16 | 10 | 1,050.4 (975.0 to 1,116.5) | 65.8 (61.1 to 69.9) | not measured | 29 to 37 | no, below 70 |
+| 16 | 12 | 20 | 876.1 (763.2 to 1,007.0) | 73.2 (63.9 to 84.1) | 151.8 | 48 to 109 | yes, 14 of 20 rounds at 70 or more |
+| 16 | 13 | 20 | 906.1 (763.7 to 1,050.3) | 69.86 (58.9 to 80.9) | 151.8 | 48 to 109 | no, 0.14 below 70; 10 of 20 rounds at 70 or more |
+| 16 | 14 | 20 | 938.8 (771.7 to 1,085.1) | 67.2 (55.2 to 77.6) | 151.8 | 48 to 109 | no, 7 of 20 rounds at 70 or more |
+| 16 | 15 | 20 | 938.4 (728.0 to 1,094.3) | 62.7 (48.8 to 73.0) | 151.8 | 48 to 109 | no, 1 of 20 rounds at 70 or more |
+| 16 | 16 | 20 | 983.4 (847.4 to 1,164.8) | 61.6 (53.1 to 73.0) | 151.8 | 48 to 109 | no, 2 of 20 rounds at 70 or more |
 
-- **One agent with 16 slots** - 297.1 tok/s (170.6 to 337.7, 20 rounds, host load 28 to 97). The round of 170.6 ran while the host load rose; the next lowest is 273.3
+- **12 or 13 agents with 16 slots** - 13 agents miss the limit by 0.14 tok/s per agent. The standard error of this mean is 1.33, so the order of 12 and 13 agents at the limit is not proven. In passes 1 to 3, at host load 48 to 77, 13 agents had 939.5 tok/s total and 72.4 per agent, 12 agents 920.3 and 76.9. In passes 4 and 5, at host load 64 to 109, no count from 12 to 16 reached 70 in the mean; 12 agents had 68.5 and 66.8. Use 12 agents
+- **One agent with 16 slots** - 297.1 tok/s (170.6 to 337.7, 20 rounds, host load 28 to 97) and 303.5 (196.5 to 352.6, 100 rounds, host load 48 to 109). The round of 170.6 ran while the host load rose; the next lowest of that measurement is 273.3
 - **16 agents with 32 slots** - they pass in the three rounds of the ladder only. With the five repeat rounds the mean is 58.0 tok/s per agent, so the count does not pass
 - **2 agents give no more total than one** - 329.6 against 330.4 tok/s of the 1-slot server. In the coding task 2 agents had 43 % of the one-agent speed each
 - **Host load** - it changes the speed of several agents. With 32 slots, 4 agents had 527.5 tok/s total at host load 21 to 23 and 380.5 at 44 to 46; 16 agents had 1,169.5 in the ladder and 778.5 at host load 49 to 54. One agent did not change in these 32-slot runs. With 16 slots, 12 agents had 1,051.9 tok/s total while the load fell from 89 to 47 and 640.8 while it rose from 44 to 97
-- **Memory** - 53,384 MiB after loading with 1 slot, 53,516 MiB with 16 slots, up to 55,916 MiB in the 16-slot runs, 62,074 MiB with the near-1M prompt and 62,528 MiB with that prompt on 16 slots. A second copy of the experts, 46.31 GiB, is in host memory
+- **Memory** - 53,384 MiB after loading with 1 slot, 53,516 MiB with 16 slots, up to 56,344 MiB in the 16-slot runs, 62,074 MiB with the near-1M prompt and 62,528 MiB with that prompt on 16 slots. A second copy of the experts, 46.31 GiB, is in host memory
 - **Card** - 266 W mean, up to 90.3 C
 - **Temperature 1.0** - the tables above are at temperature 0. With 16 slots at temperature 1.0 and host load 40 to 58, 12, 14 and 16 agents had 57.5, 53.7 and 49.5 tok/s each and miss 70 ([Flare against Basalt](#flare-against-basalt-at-temperature-10))
-- **Not measured** - 13 to 15 agents at temperature 0, 2 to 11, 13 and 15 agents at 1.0, the coding task on the 16-slot server, drafting off
+- **Not measured** - 2 to 11, 13 and 15 agents at 1.0, drafting off
 
 ### Measured on the PRO 5000
 
@@ -516,7 +532,7 @@ Settings for 2 to 8 agents, total / per agent in tok/s, mean of three rounds, on
 | 8 slots, `--draft-vocab none` | 52 to 99 | 242.9 | 262.5 / 131.3 | 418.7 / 104.8 | 580.5 / 72.7 | yes |
 
 - **8 slots against 32 slots, 8 agents** - four runs each: 581.3 against 491.7 tok/s total on average (runs 507.9 to 671.1 against 483.5 to 500.6), 72.9 tok/s per agent, 7 of 12 rounds at 70 or more. The count of 8 agents misses the half rate in every run. At 16 and 32 agents 8 slots gave 484.8 and 557.6 tok/s total
-- **16 slots, 8 agents** - the highest total with at least 70 tok/s per agent in the mean: 641.9 tok/s (571.3 to 688.5), 80.4 per agent, 3 of 3 rounds at 70 or more. It is one run and was not repeated. 8 slots had 671.1 in their best run and 581.3 on average
+- **16 slots, 8 agents** - the highest total with at least 70 tok/s per agent in the mean: 641.9 tok/s (571.3 to 688.5), 80.4 per agent, 3 of 3 rounds at 70 or more. It is one run and was not repeated. This setting answered 60 of 60 questions and the near-1M prompt correctly (E11-H47). 8 slots had 671.1 in their best run and 581.3 on average
 - **Two agents** - the highest total is 276.3 tok/s with 4 slots, one run; the 32-slot control gave 216.6 and 257.2 tok/s, and with trace flags 241.3 and 282.9 tok/s. No setting is proven better
 
 ### Traps
@@ -722,10 +738,10 @@ exec vendor/ninfer-all-2026-12-24.5/unpacked/ninfer-linux-x64-cuda13.4-sm75-80-8
 ```bash
 ./ninfer-serve.sh 1                                          # one agent
 KV_MIB=0 ./ninfer-serve.sh 2 --spec mtp --draft-tokens 2     # two agents, coding work
-curl -s http://127.0.0.1:8140/health                         # wait for "status": "ok"
+curl -s http://127.0.0.1:8140/health                         # wait for "status":"ok"
 ```
 
-- **Proof** - log lines `CUDA graphs ready` and `Mistral 5 uses MTP`; `/props` with `n_ctx` 1048576 and `total_slots`; `/metrics` with `requests_deferred` 0
+- **Proof** - log line `CUDA graphs ready`; with `--spec mtp` also `Mistral 5 uses MTP`, and with one slot `mtp accepted 18/24` with the counts of the request in each request line; `/props` with `n_ctx` 1048576 and `total_slots`; `/metrics` with `requests_deferred` 0
 
 ### Measured
 
@@ -871,7 +887,7 @@ curl -s http://127.0.0.1:8130/v1/models     # ready when it answers
 
 ### Measured
 
-2026-12-24, PRO 6000, 1,048,576 context. E01-H7 to E01-H9, E05-H21 to E05-H23, E07-H31 to E07-H33, E08-H34, E08-H35.
+2026-12-24, PRO 6000, 1,048,576 context. E01-H7 to E01-H9, E05-H21 to E05-H23, E07-H31 to E07-H33, E08-H34, E08-H35. The table of the two kernels is from 2026-12-25, E11-H45.
 
 The best vLLM setting for several agents, 12 slots, MTP 3, drafter output layer in FP8, built-in prompt and three other prompts. Three blocks for 1 to 10 agents, one block and one server start for 11 and 12 agents:
 
@@ -907,7 +923,18 @@ The same setting with 16 slots, one server start, two passes of 5 rounds, total 
 - **Pass 2** - the speed fell when the host load rose. The load is the probable cause, not proven. 10 agents were not measured at that load
 - **12 agents over this server and the first 12-slot measurement** - 20 rounds, 822.1 tok/s total, 72.3 per agent, 15 of 20 rounds at 70 or more. The built-in prompt misses with 68.1
 
-The tables below are the older runs of the same day.
+Kernel `b12x` against `flashinfer_cutlass`, 16 slots, MTP 3, drafter output layer in FP8, blocks in the order `b12x`, `flashinfer_cutlass`, `b12x`, built-in prompt and three other prompts, total / per agent in tok/s:
+
+| Kernel | Rounds per count | Host load | 1 agent | 12 agents | 14 agents | 16 agents |
+|---|---:|---:|---:|---:|---:|---:|
+| `b12x` | 20 | 62 to 102 | 103.8 | 791.3 (691.5 to 938.4) / 69.2 | 864.9 (748.5 to 977.1) / 64.9 | 942.1 (622.5 to 1,058.7) / 61.7 |
+| `flashinfer_cutlass` | 10 | 95 to 113 | 87.8 | 709.8 (499.9 to 819.4) / 62.0 | 797.0 (678.7 to 960.0) / 59.7 | 888.1 (826.6 to 987.8) / 58.4 |
+
+- **No gain is proven** - every difference is smaller than the distance between the lowest and highest round of `flashinfer_cutlass`, and that kernel ran at higher host load. In the rounds at host load 85 to 105 `b12x` had 3 % more total at 12 agents. This setup keeps `flashinfer_cutlass`
+- **No count from 12 to 16 agents passes** - with both kernels the mean is below 70 tok/s per agent. With `b12x` 12 agents had 70 or more in 7 of 20 rounds
+- **`b12x` ladder** - 79.4 / 143.9 / 279.2 / 472.6 / 735.3 / 591.8 tok/s total at 1 / 2 / 4 / 8 / 16 / 32 agents on 16 slots, three rounds, host load 79 to 115. At 32 agents 16 requests waited in a queue. 4 agents pass with 71.7 tok/s each, 8 agents miss with 62.0; 9 to 11 agents were not measured. Half-rate point 16 agents
+
+The tables below are the older runs of 2026-12-24.
 
 Ladder, 32 slots, MTP 3, host load 36 to 40:
 
@@ -944,7 +971,7 @@ Repeats, built-in prompt and three other prompts:
 ### Traps
 
 - **Not every agent can fill its context** - the agents share 4.16 full contexts with 12 slots. 12 agents can use about 363,000 tokens each at the same time, by calculation
-- **`b12x` kernel** - a CuTe-DSL kernel; the publisher states 22 % more speed. One start here, with 12 slots and without the file above, answered 3 requests without error 999, one of them the near-1M prompt. Its speed at 512 tokens is not measured
+- **`b12x` kernel** - a CuTe-DSL kernel; the publisher states 22 % more speed. Three starts here without the file above ran without error 999. A gain is not proven, see the table of the two kernels in [Setup 4](#setup-4---vllm-nightly-official-checkpoint-rtx-pro-6000)
 - **Slow first use of a prompt length** - the first request with a new prompt had 2.0 s to the first token, because one kernel was compiled in that request
 - **Default of 1,024 slots** - always set `--max-num-seqs`
 
@@ -956,7 +983,7 @@ Status: winner for several agents on the PRO 6000, with a server for 32 requests
 
 - **Booking** - book the PRO 6000 through the hub before every start. The start script removes the hub token and all other variables from the environment, so the GPU booking library does not ask the hub about the card. The Star Colonel approved this start on 2026-12-25. The booking library stays loaded in the Flare process. Never remove it and never bypass its check
 - **Publisher key** - the package holds executable GPU code, signed by the publisher `eidonix`. That code can read the data of the Flare process. The owner of the workstation must approve the key before the first start. The Star Colonel approved this publisher and this package on 2026-12-24. Another package or another key needs a new approval
-- **Helper library** - Flare 0.7.11 did not start on this WSL2 driver in 2 of 2 starts: `host CUDA address collision at 0xc0000000000`. With `flare-va-guard.so` 3 of 3 starts worked
+- **Helper library** - Flare 0.7.11 did not start on this WSL2 driver in 2 of 2 starts: `host CUDA address collision at 0xc0000000000`. With `flare-va-guard.so` 4 of 4 starts worked
 
 Install, in its own folder; `/vendor/` is not in git. The archive needs no install script:
 
@@ -1022,7 +1049,7 @@ exec env -i HOME="$FLARE/home" PATH=/usr/bin:/bin LANG=C.UTF-8 LD_PRELOAD="$FLAR
 until curl -sf http://127.0.0.1:8150/health; do sleep 2; done      # ready: {"status":"ok"}
 ```
 
-- **State of this script** - the measured script had the same flags and the same environment; it used absolute paths, wrote a process number to a file, and got the helper library from its caller. The form above was not run with the engine
+- **State of this script** - the form above ran on 2026-12-25 with 32 requests and was ready after 69 s. The measured script had the same flags and the same environment; it used absolute paths, wrote a process number to a file, and got the helper library from its caller
 - **Download address** - it is made from the release tag and the file name and was not tested. The checksum is the one GitHub publishes for this file
 - **Key** - the start without a terminal needs the two `--dangerously-` flags and `publisher.json`. They accept only this key and this publisher
 - **Network** - at the start Flare reads `publisher.json` from huggingface.co and refuses a withdrawn key
@@ -1076,7 +1103,7 @@ All rounds of the server with 32 requests around the limit, built-in prompt and 
 - **Drafting** - up to 7 drafts for each step; 249,638 of 439,252 offered drafts were accepted
 - **Slots** - 32 active requests at 32 agents; no request waited in 1,762 samples, and none was preempted
 - **Card** - up to 306.5 W and 89.4 C
-- **Start time** - 32 to 37 s in the three working starts, with the check of the weights
+- **Start time** - 32 to 37 s in three starts, and 69 s in a fourth at host load 101 to 117, with the check of the weights
 - **Published, not measured here** - 300 W Max-Q: 196.4 / 559.8 / 1,198.0 / 1,464.1 tok/s at 1 / 4 / 16 / 32 agents
 
 ### Traps
@@ -1090,7 +1117,7 @@ All rounds of the server with 32 requests around the limit, built-in prompt and 
 
 ## Tested, no gain
 
-A setting counts as a gain when its mean is above the control mean by more than the distance between the lowest and highest control round. All runs at 1,048,576 context. The verdicts are of 2026-12-24, when the half rate was also a limit for several agents.
+A setting counts as a gain when its mean is above the control mean by more than the distance between the lowest and highest control round. All runs at 1,048,576 context. The verdicts of E01 to E08 are of 2026-12-24, when the half rate was also a limit for several agents.
 
 | Lever | Result | Hypothesis | Verdict |
 |---|---|---|---|
@@ -1112,55 +1139,64 @@ A setting counts as a gain when its mean is above the control mean by more than 
 | vLLM, PRO 6000: drafter output layer in FP8 | 577.1 against 545.0 tok/s total at 8 agents, +5.9 %, inside the control range and not in alternation | E05-H23 | Refuted (null) |
 | Basalt with 16 slots in place of vLLM with 12 slots, 12 agents, PRO 6000 | 990.7 against 848.1 tok/s total at the same host load, +142.6, below the control spread of 152.0. At 10 agents the gain is proven, 894.0 against 738.8 (E08-H34). Basalt has the higher mean total; at 12 agents the order is not proven | E08-H35 | Refuted (null) |
 | vLLM, PRO 6000: 16 slots for 13 or 14 agents | 62.7 and 66.5 tok/s per agent over two passes against 70 | E07-H32 | Refuted |
+| vLLM, PRO 6000: `b12x` kernel in place of `flashinfer_cutlass`, 16 slots, 12 agents | 791.3 against 709.8 tok/s total, +81.5, below the control spread of 319.5; the control ran at higher host load. Both miss 70 tok/s per agent, 69.2 and 62.0 | E11-H45 | Refuted (null) |
+| Basalt, PRO 6000: 13 agents in place of 12, 16 slots | 906.1 against 876.1 tok/s total, but 69.86 tok/s per agent against 70. The distance of 0.14 is smaller than the standard error of 1.33, so no order is proven | E11-H44 | Refuted (null) |
 
 The FP8 drafter output layer is part of the recorded vLLM setting, because every passing count above 8 was measured with it. Its own gain is not proven.
 
 ## Under test
 
-- **Basalt with 13 to 16 agents, PRO 6000** - the new series has no result here yet
+None
 
 ## Not measured or blocked
 
 | Setup | Reason | Hypothesis |
 |---|---|---|
-| vLLM with the `b12x` kernel: speed at 512 tokens | One start answered 3 requests without error 999; no speed run was made | none |
 | Basalt `--kv-pool 1M` and `--kv-pool 256k` | Refused at the start: `mistral5: --kv-pool N\|full: the pool holds one conversation of the context and the slots' state; no floor` | E02-H13 |
-| Other engines of the design (Strata, Perence, siphon-engine, Seppia, chonk.cpp, llama.cpp and others) | Not started; the screen was reduced to four engines for 2026-12-24, and Flare was added on 2026-12-25 | none |
+| The other 14 engines of the [engine list](../shared/inference-engines.md) with the verdict TEST that support this model: Strata, Perence, siphon-engine, Seppia, chonk.cpp, llama.cpp, ik_llama.cpp, Project Maya, ExLlamaV3 with TabbyAPI, lunatic-local, kaiLLM, tqLLM, RAD and Phylotic | Not measured. The Star Colonel decided on 2026-12-25 that for this model only the top engines need a measurement: Basalt, Flare, vLLM, NInfer-all and Eke Hive | none |
 | Smaller quantized builds | Search finished on 2026-12-24, no candidate; see [Smaller quantized builds](#smaller-quantized-builds) | none |
-| Basalt with 13 to 16 agents as a new series, PRO 6000 | Not measured. 14 agents have eight rounds at temperature 1.0 only; 16 agents have ten rounds at temperature 0 and eight at 1.0 | none |
 | Speed ladders of vLLM, Eke Hive and NInfer-all at temperature 1.0 | Not measured; Flare against these engines is a comparison of 1.0 with 0 | none |
 | Cause of the lower Basalt speed at temperature 1.0 | The temperature and the host load both changed | none |
 | Flare on an unchanged start, without `flare-va-guard.so` | Stops on this WSL2 driver with `host CUDA address collision` | E10-H39 |
-| Basalt with 16 slots against vLLM with 12 slots at the same high host load | The host load changed between the blocks; only blocks 3 and 4 had the same load, 26 to 35 | none |
-| Quality of vLLM with 12 questions at the same time | Measured with 8 at the same time | none |
+| Basalt with 16 slots against vLLM with 12 slots at the same high host load | The host load changed between the blocks of E08; only blocks 3 and 4 had the same load, 26 to 35. The runs of 2026-12-25 at high host load were not in alternation | none |
+| Quality of vLLM with `flashinfer_cutlass` and 12 questions at the same time | Measured with 8 at the same time; with `b12x` 12 at the same time gave 60 of 60 | none |
 | Several agents with long contexts at the same time | The speed runs used prompts of about 110 to 503 tokens | none |
 | Agent task on Flare, NInfer-all with 2 slots, vLLM or Eke Hive | Only the setup for one coding agent was tested | none |
-| Claude Code start script | Written, not run; a run needs the permission of the user | none |
 | Any engine on an idle host | Other projects used the processor in all runs | none |
 
 ### Smaller quantized builds
 
 No smaller build found on Hugging Face on 2026-12-24 both loads in the installed Basalt 0.11.0 or vLLM nightly and has a possible gain in speed or number of agents. Nothing was downloaded or started. One repository could not be read. The search covered builds for these two engines, the winners of the two profiles on that day.
 
-Basalt 0.11.0 accepts only MXFP4 experts for this model. The installed vLLM accepts only MXFP4 experts, with the other layers in MXFP8 or BF16. For comparison, the Basalt pack in use has 59.21 GB and the official checkpoint 63.29 GB. KL is the divergence from the source model, published by each author on different texts. A lower value is better.
+Basalt 0.11.0 accepts only MXFP4 experts for this model. The installed vLLM accepts only MXFP4 experts, with the other layers in MXFP8 or BF16. The control for a smaller build is the build with the original bits in the same engine: the Basalt pack with 59.21 GB or the official checkpoint with 63.29 GB. The column Engine names the installed engine, Basalt or vLLM, whose control applies; the reason names another engine or a fork that the build needs. KL is the divergence from the source model, published by each author on different texts. A lower value is better.
 
 | Build | Revision | Size | Engine | Reason why it was not measured |
 |---|---|---:|---|---|
 | `abliter8-ai/NemoChonk-Nano-95B-A7B-GSQ-RCO-EXL3-Basalt`, 3.16 bits | `8b51a202a555` | 44.35 GB | Basalt | EXL3 experts; needs the author's fork of Basalt. Published mean KL 0.0275 |
+| `abliter8-ai/NemoChonk-Nano-95B-A7B-GSQ-RCO-EXL3-Basalt`, 3.02 bits | `8b51a202a555` | 42.99 GB | Basalt | EXL3 experts; needs the author's fork of Basalt. KL of this file not found |
+| `abliter8-ai/NemoChonk-Nano-95B-A7B-GSQ-RCO-EXL3-Basalt`, 2.18 bits | `8b51a202a555` | 32.60 GB | Basalt | EXL3 experts; needs the author's fork of Basalt. Published mean KL 0.0932 |
 | `elisepaul/NemoChonk-Nano-95B-A7B-Preview-NVFP4-Spark` | `1be4fe548bc7` | 57.19 GB | vLLM | Dense layers in NVFP4; its patch is for Mistral's vLLM fork and must be ported. No quality number published. Published on DGX Spark: 53.9 to 63.5 tok/s against about 27.5 for the official checkpoint |
 | `Minachist/NemoChonk-Nano-95B-A7B-Preview-W3A16-EfficientQAT` | `7fda1eb4462d` | 47.19 GB | vLLM | INT3 experts; needs a patched vLLM fork. Published mean KL 0.0127 |
 | `nivvis/NemoChonk-Nano-Preview-REAP-77B-A7B` | `3df338341663` | 53.19 GB | vLLM | Expected to load, but 104 of 512 experts per layer are removed. Published KL 0.2610. It reads almost the same weights per token, so no speed gain is expected |
-| `nivvis/NemoChonk-Nano-Preview-REAP-73B-A7B` | `ccbacb464bdb` | 50.86 GB | vLLM | As above, with 128 of 512 experts per layer removed. Published KL 0.3141 |
+| `nivvis/NemoChonk-Nano-Preview-REAP-73B-A7B` | `ccbacb464bdb` | 50.86 GB | vLLM | As above, with 128 of 512 experts per layer removed. Published KL 0.3141. The repository `nivvis/NemoChonk-Nano-Preview-REAP-73B-A7B-Heretic` (`c3460d5c068d`, 50.86 GB) is an uncensored variant of this build |
+| `xfalcox/NemoChonk-Nano-95B-A7B-Preview-Ampere-Mixed` | `babdcadce0ce` | 57.07 GB | vLLM | Needs a patched vLLM fork for A100-class cards |
+| `Beling86/NemoChonk-Nano-95B-A7B-MXFP4-W8A8` | `d00d55410105` | 57.17 GB | vLLM | Needs a patched vLLM fork for A100-class cards. No vision part. Published KL 0.0032 |
+| `JoaoZaokk/NemoChonk-Nano-95B-A7B-NVFP4-SIGReg` | `fe485fb622e4` | 54.61 GB | vLLM | Dense layers in NVFP4 or FP8; only a PyTorch reference loader exists. Published KL 0.0218 |
+| `Paultimate/Mistral-5-Nano-Coder-Bastet-Cal-446` | `0e6eed177be9` | 38.32 GB | Basalt | Needs the Bastet fork of Basalt. Experts are removed. Published perplexity 13 % higher on general text |
+| `Paultimate/Mistral-5-Nano-Coder-Bastet-Cal4Tier-512` | `b225f661f1bd` | 45.53 GB | Basalt | Needs the Bastet fork of Basalt. Published KL 0.082 on general text |
+| `FlopSterStudios/RadiSalt-MMAScout`, IQ2_XS file | `21ccded4f9d5` | 40.79 GB | Basalt | IQ2_XS experts; made for the RadiSalt engine |
+| `ouroborosofficial/nemochonk-nano-95b`, three files | `72983d3b56b9` | 45.15 to 45.72 GB | Basalt | EXL3 or Q3_K and Q2_K experts; needs nemochonk-engine |
+| `DarkKitsune/NemoChonk-Nano-95B-A7B-Heterosis-UD-Q3_K_XL-Basalt-Uncensored` | `af4dc75d7368` | 56.79 GB | Basalt | Q3_K experts; made from an uncensored model; tested by its author on Basalt-Ada. Its card says that it also loads in Basalt, but the source code of Basalt 0.11.0 refuses these experts |
+| `jdmsadfS/Mistral-5-Nano-95B-A7B-Preview-MXFP4-Basalt` | `80e7f77cfce2` | 57.96 GB | Basalt | Same MXFP4 experts; smaller only because it is text only. Needs a fork of Basalt |
+| `ncls-p/NemoChonk-Nano-95B-A7B-Preview-Q8_0-BF16-MXFP4-Basalt` | `e34b39d36cef` | 55.89 GB | Basalt | Same MXFP4 experts; smaller only because the vision part is a separate file of 3.11 GiB |
 
-- **Largest possible gain** - the NVFP4-Spark build. It needs new engine code, so a test is a decision of the user
+- **Largest possible gain** - the NVFP4-Spark build. It needs new engine code and was not measured
 - **Not smaller** - `Xylolabs/NemoChonk-Nano-95B-A7B-Preview-NVFP4`, the vLLM candidate of the design, has 65.62 GB, and the installed vLLM refuses its configuration
-- **Other smaller vLLM builds** - they need a patched vLLM fork or have only a PyTorch loader
-- **Other smaller Basalt packs** - they need another engine or a fork, or they have the same MXFP4 experts and are smaller only because the vision part is missing or in a separate file
 
 ## Sources
 
-- [`docs/experiments/mistral-5-nano-experiments.md`](../../experiments/mistral-5-nano-experiments.md) - E01-H1 to E10-H43
-- `reports/results/mistral-5-nano/` - CSV, summary, telemetry, quality, near-1M and coding files of every run. The repeats of vLLM and Eke Hive have the prefix `decide-`, the comparison of Basalt and vLLM has the prefix `final-`, the tool calls, the agent task and the near-1M prompts on servers with several slots have the prefix `coding-`. The Flare files have the prefix `flare-`, and the Basalt rounds at temperature 1.0 the prefix `flare-vs-basalt-`
+- [`docs/experiments/mistral-5-nano-experiments.md`](../../experiments/mistral-5-nano-experiments.md) - E01-H1 to E11-H47
+- `reports/results/mistral-5-nano/` - CSV, summary, telemetry, quality, near-1M and coding files of every run. The repeats of vLLM and Eke Hive have the prefix `decide-`, the comparison of Basalt and vLLM has the prefix `final-`, the tool calls, the agent task and the near-1M prompts on servers with several slots have the prefix `coding-`. The Flare files have the prefix `flare-`, and the Basalt rounds at temperature 1.0 the prefix `flare-vs-basalt-`. The third measurement of Basalt with 16 slots has the prefix `many-basalt-`, the kernels of vLLM `vllm-b12x-`, the Claude Code session `claude-session`. The log lines that prove experts on the card, context, slots and drafting are in the files `*-proof.txt`, and for Eke Hive in `hive-42696b1-proof.txt` and `*-health.json`
 - `docs/superpowers/specs/2026-12-24-mistral-5-nano-design.md` - targets, profile rules and the published speeds
 - [Inference engines (shared)](../shared/inference-engines.md) - published speeds and flags of each engine
 - `tmp/workflows/mistral-5-nano/` - measurement notes and their independent checks; not in git

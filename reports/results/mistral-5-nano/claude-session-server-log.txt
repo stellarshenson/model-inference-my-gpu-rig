@@ -1,0 +1,3 @@
+[server] s1 done  pp=12131/0c 1.2s 10060t/s  tg=928 320.2t/s acc=45% dl=2.2  ttft=1.3s  end=stop  hit=100.0%  pcie=0.0%
+[server] s1 done  pp=13134/13058c 0.1s  tg=281 335.6t/s acc=46% dl=2.2  ttft=0.1s  end=stop  hit=100.0%  pcie=0.0%
+[server] s1 done  pp=13462/13414c 0.0s  tg=432 365.9t/s acc=53% dl=2.4  ttft=0.0s  end=stop  hit=100.0%  pcie=0.0%

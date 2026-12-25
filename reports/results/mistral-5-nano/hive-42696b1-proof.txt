@@ -1,0 +1,43 @@
+Proof of correct operation: Eke Hive 42696b1
+Model Mistral 5 Nano (mistralai/NemoChonk-Nano-95B-A7B-Preview), RTX PRO 6000, written 2026-12-25.
+Each entry gives the property, the source file with its line number, and below it the copied line. The project folder reads <project>. Files in logs/ are not in git. The counters of each run are in the *-health.json file beside its CSV.
+
+## Server with 1 slot, start 2026-12-24 21:06:45. Results: decide-hive-42696b1-pro6000-ctx1048576-slots1-O1-*.csv
+* start; slots is the value given to --max-batch | logs/mistral-5-nano-hive-1.log:8892
+  === 2026-12-24T21:06:45+01:00 slots=1 ctx=1048576 trunk=2 head_int8=1 extra=
+* context, drafting on | logs/mistral-5-nano-hive-1.log:8902
+  [ml5] runtime: family mistral_large5 | dim 3072 | blocks 40 (32 GDP, 8 DSA, 28 MoE) | ctx 1048576 | mtp on (k=7, batch_k=3, batch_rows=8)
+* experts: every expert on the card | logs/mistral-5-nano-hive-1.log:8908
+  [ml5] expert cache: 14848 / 14848 slots (46.22 GiB, all_resident=1, mx_direct=1)
+* ready with this context | logs/mistral-5-nano-hive-1.log:8911
+  [hived] ready in 66.1s · layers 40 · ctx 1048576 · chunk 4096 · dspark on(block 7 · conf ≥ -1.00 · max 7)
+* slots: one request decoded (batch); experts: cpu 0; drafting: accepted/offered after mtp | logs/mistral-5-nano-hive-1.log:8918
+  [hived] cacb0b60c01ba238: prefill 503 tok 187 ms · decode 512 tok 2129 ms (240.0 tok/s, batch 1) · hit 5880 cpu 0 · resident 14848/14848 · mtp 205/332 in 174 steps · length · wall t0=1798142872227 t1=1798142872414 t2=1798142874543 queue_ms=1 restore_ms=0 rid=b7e8de06b7964724954bc7bed5cc90be
+
+## Server with 6 slots, batch_rows 32, start 2026-12-24 21:08:29. Results: decide-hive-42696b1-pro6000-ctx1048576-slots6-C1-*.csv
+* start; slots is the value given to --max-batch | logs/mistral-5-nano-hive-6.log:2759
+  === 2026-12-24T21:08:29+01:00 slots=6 ctx=1048576 trunk=2 head_int8=1 extra=
+* context, drafting on | logs/mistral-5-nano-hive-6.log:2769
+  [ml5] runtime: family mistral_large5 | dim 3072 | blocks 40 (32 GDP, 8 DSA, 28 MoE) | ctx 1048576 | mtp on (k=7, batch_k=3, batch_rows=32)
+* experts: every expert on the card | logs/mistral-5-nano-hive-6.log:2775
+  [ml5] expert cache: 14848 / 14848 slots (46.22 GiB, all_resident=1, mx_direct=1)
+* ready with this context | logs/mistral-5-nano-hive-6.log:2778
+  [hived] ready in 48.8s · layers 40 · ctx 1048576 · chunk 4096 · dspark on(block 7 · conf ≥ -1.00 · max 7)
+* slots: one session for each slot | logs/mistral-5-nano-hive-6.log:2774
+  [hived] session pool 6 × 32 MiB reserved · VRAM free 77584 MiB (= operating headroom: the only runtime allocation is the image patch buffer)
+* slots: 6 requests decoded together (batch); experts: cpu 0; drafting: accepted/offered after mtp | logs/mistral-5-nano-hive-6.log:2804
+  [hived] cacb0b60c01ba238~3: prefill 503 tok 47 ms · decode 512 tok 4603 ms (111.0 tok/s, batch 6) · hit 1120 cpu 0 · resident 14848/14848 · mtp 78/102 in 66 steps · length · wall t0=1798142961464 t1=1798142961510 t2=1798142966113 queue_ms=140 restore_ms=0 rid=a232f6068cc648f4bacd817294e2929a
+
+## Server with 8 slots, batch_rows 8, start 2026-12-24 17:09:51. Results: hive-42696b1-pro6000-ctx1048576-slots8-ladder-512.csv
+* start; slots is the value given to --max-batch | logs/mistral-5-nano-hive-8.log:1
+  === 2026-12-24T17:09:51+01:00 slots=8 ctx=1048576 trunk=2 head_int8=1 extra=
+* context, drafting on | logs/mistral-5-nano-hive-8.log:11
+  [ml5] runtime: family mistral_large5 | dim 3072 | blocks 40 (32 GDP, 8 DSA, 28 MoE) | ctx 1048576 | mtp on (k=7, batch_k=3, batch_rows=8)
+* experts: every expert on the card | logs/mistral-5-nano-hive-8.log:17
+  [ml5] expert cache: 14848 / 14848 slots (46.22 GiB, all_resident=1, mx_direct=1)
+* ready with this context | logs/mistral-5-nano-hive-8.log:20
+  [hived] ready in 95.5s · layers 40 · ctx 1048576 · chunk 4096 · dspark on(block 7 · conf ≥ -1.00 · max 7)
+* slots: one session for each slot | logs/mistral-5-nano-hive-8.log:16
+  [hived] session pool 8 × 32 MiB reserved · VRAM free 77520 MiB (= operating headroom: the only runtime allocation is the image patch buffer)
+* slots: 8 requests decoded together (batch); experts: cpu 0; drafting: accepted/offered after mtp | logs/mistral-5-nano-hive-8.log:218
+  [hived] cacb0b60c01ba238: prefill 0 tok 8 ms · decode 512 tok 5705 ms (89.6 tok/s, batch 8) · hit 560 cpu 0 · resident 14848/14848 · mtp 4/4 in 3 steps · length · wall t0=1798128749855 t1=1798128749864 t2=1798128755569 queue_ms=0 restore_ms=8 rid=452ff4046410490e8a450531eba80c53
