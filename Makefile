@@ -250,51 +250,6 @@ bench_agent:
 	tmp/agent-bench/.venv-mh/bin/python src/scripts/qbench_agent.py --url $(BENCH_URL) --model $(BENCH_MODEL) \
 		--label $(BENCH_LABEL) --out reports/results/codegen/agent-$(BENCH_LABEL).json
 
-GRAVITON_TF_DIR = $(PROJECT_DIR)/configs/terraform/graviton-bench
-INSTANCE_TYPE ?= t4g.medium
-INGRESS_CIDR ?= $(shell curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')/32
-# self-termination deadline: kept from the state while the instance exists, else apply start + 70 min
-GRAVITON_EXPIRY = $$(terraform -chdir=$(GRAVITON_TF_DIR) output -raw expiry 2>/dev/null | grep -xE '[0-9-]{10}T[0-9:]{8}Z' || date -u -d '+70 min' +%Y-%m-%dT%H:%M:%SZ)
-
-## Apply the graviton-bench AWS Graviton instance in DeLaval dev (INSTANCE_TYPE, INGRESS_CIDR)
-graviton_bench_up:
-	@echo "$(MSG_PREFIX) graviton-bench apply: $(HIGHLIGHT_STYLE)$(INSTANCE_TYPE)$(NO_STYLE)"
-	@test -d $(GRAVITON_TF_DIR)/.terraform || terraform -chdir=$(GRAVITON_TF_DIR) init -input=false
-	terraform -chdir=$(GRAVITON_TF_DIR) apply -auto-approve -input=false \
-		-var "instance_type=$(INSTANCE_TYPE)" -var "ingress_cidr=$(INGRESS_CIDR)" -var "expiry=$(GRAVITON_EXPIRY)"
-
-# destroy does not use the ingress value; a fixed one keeps teardown independent of checkip
-## Destroy every graviton-bench AWS resource
-graviton_bench_down:
-	@echo "$(MSG_PREFIX) graviton-bench destroy"
-	@test -d $(GRAVITON_TF_DIR)/.terraform || terraform -chdir=$(GRAVITON_TF_DIR) init -input=false
-	terraform -chdir=$(GRAVITON_TF_DIR) destroy -auto-approve -input=false \
-		-var "ingress_cidr=127.0.0.1/32" -var "expiry=$(GRAVITON_EXPIRY)"
-
-GRAVITON_LAMBDA_TF_DIR = $(PROJECT_DIR)/configs/terraform/graviton-lambda
-GRAVITON_LAMBDA_REGION ?= eu-west-1
-GRAVITON_LAMBDA_PROFILE ?= delaval-dev-saml
-IMAGE_URI ?=
-MEMORY_SIZE ?= 3538
-CREATE_FUNCTION ?= $(if $(IMAGE_URI),true,false)
-# expiry tag: kept from the state while resources exist, else apply start + 180 min
-GRAVITON_LAMBDA_EXPIRY = $$(terraform -chdir=$(GRAVITON_LAMBDA_TF_DIR) output -raw expiry 2>/dev/null | grep -xE '[0-9-]{10}T[0-9:]{8}Z' || date -u -d '+180 min' +%Y-%m-%dT%H:%M:%SZ)
-
-## Apply the graviton-bench AWS Lambda arm64 function in the account of GRAVITON_LAMBDA_PROFILE (IMAGE_URI, MEMORY_SIZE; no IMAGE_URI: ECR repository only)
-graviton_lambda_up:
-	@echo "$(MSG_PREFIX) graviton-lambda apply: create_function=$(HIGHLIGHT_STYLE)$(CREATE_FUNCTION)$(NO_STYLE) memory=$(MEMORY_SIZE) region=$(GRAVITON_LAMBDA_REGION) profile=$(GRAVITON_LAMBDA_PROFILE)"
-	@test -d $(GRAVITON_LAMBDA_TF_DIR)/.terraform || terraform -chdir=$(GRAVITON_LAMBDA_TF_DIR) init -input=false
-	terraform -chdir=$(GRAVITON_LAMBDA_TF_DIR) apply -auto-approve -input=false -var "create_function=$(CREATE_FUNCTION)" \
-		-var "image_uri=$(IMAGE_URI)" -var "memory_size=$(MEMORY_SIZE)" -var "expiry=$(GRAVITON_LAMBDA_EXPIRY)" \
-		-var "region=$(GRAVITON_LAMBDA_REGION)" -var "profile=$(GRAVITON_LAMBDA_PROFILE)"
-
-## Destroy every graviton-bench AWS Lambda resource (function, role, log group, ECR repository with its images)
-graviton_lambda_down:
-	@echo "$(MSG_PREFIX) graviton-lambda destroy: region=$(GRAVITON_LAMBDA_REGION) profile=$(GRAVITON_LAMBDA_PROFILE)"
-	@test -d $(GRAVITON_LAMBDA_TF_DIR)/.terraform || terraform -chdir=$(GRAVITON_LAMBDA_TF_DIR) init -input=false
-	terraform -chdir=$(GRAVITON_LAMBDA_TF_DIR) destroy -auto-approve -input=false -var "expiry=$(GRAVITON_LAMBDA_EXPIRY)" \
-		-var "region=$(GRAVITON_LAMBDA_REGION)" -var "profile=$(GRAVITON_LAMBDA_PROFILE)"
-
 #################################################################################
 # Self Documenting Commands                                                     #
 #################################################################################

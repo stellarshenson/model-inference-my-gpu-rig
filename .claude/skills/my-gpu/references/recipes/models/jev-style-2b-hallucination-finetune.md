@@ -702,7 +702,9 @@ The image is the AWS Lambda Python 3.12 arm64 base with the GGUF in `/opt/model`
 bash tmp/workflows/decision-models/graviton-lambda/image/build.sh graviton-bench:e06-h38
 ```
 
-Infrastructure goes through Terraform in `configs/terraform/graviton-lambda/` and its Make targets. The first apply creates only the ECR repository; after the push, the second apply creates the IAM role, the log group (1-day retention) and the function (arm64, package type Image, timeout 900 s, ephemeral storage 2,048 MB, tags Name=graviton-bench, purpose=benchmark, expiry). `<profile>` and `<account>` stand for the AWS profile and account:
+This benchmark is no longer run. Its Terraform file and Make targets were removed on 2026-12-25; both are in git at commit 923c48f: `git show 923c48f:configs/terraform/graviton-lambda/main.tf` and `git show 923c48f:Makefile`. The `make` commands below work only with both files restored. The image build files and `prepare_rows.py` in `tmp/workflows/decision-models/graviton-lambda/` were not in git and were lost on 2026-12-17, so this section records the run; a new run needs a new image build.
+
+The infrastructure went through Terraform in `configs/terraform/graviton-lambda/` and its Make targets. The first apply created only the ECR repository; after the push, the second apply created the IAM role, the log group (1-day retention) and the function (arm64, package type Image, timeout 900 s, ephemeral storage 2,048 MB, tags Name=graviton-bench, purpose=benchmark, expiry). `<profile>` and `<account>` stand for the AWS profile and account:
 
 ```
 make graviton_lambda_up GRAVITON_LAMBDA_PROFILE=<profile> GRAVITON_LAMBDA_REGION=eu-central-1 GRAVITON_LAMBDA_EXPIRY=<UTC deadline>
@@ -715,7 +717,7 @@ make graviton_lambda_up GRAVITON_LAMBDA_PROFILE=<profile> GRAVITON_LAMBDA_REGION
 make graviton_lambda_down GRAVITON_LAMBDA_PROFILE=<profile> GRAVITON_LAMBDA_REGION=eu-central-1
 ```
 
-The 10,240 MB probe repeats the second `make graviton_lambda_up` with `MEMORY_SIZE=10240`, an in-place change. Each check is one synchronous invocation with one row:
+The 10,240 MB probe repeated the second `make graviton_lambda_up` with `MEMORY_SIZE=10240`, an in-place change. Each check was one synchronous invocation with one row:
 
 ```
 aws lambda invoke --profile <profile> --region eu-central-1 --function-name graviton-bench \
@@ -912,6 +914,6 @@ Parameters and on-disk size for each decision model and quantized arm. "measured
 - `tmp/workflows/decision-models/qat-cpu/score.json`, `verify-train.json` and `qat-cpu/int1p25/score.json` - the QAT and PTQ arms at int4, int2 and 1.25-bit (E06-H31, E06-H32, E06-H35)
 - `tmp/workflows/decision-models/smallest-cpu/ladder.json`, `scorer.json`, `final.json`, `timing.json`, `accuracy.json` and `ort.json` - the embedding ladder, the GGUF build, the CPU timing and the full-test CPU accuracy (E06-H36, E06-H37, E06-H33)
 - `tmp/workflows/decision-models/qat-cpu/onnx.json`, `vllm.json` and `vllm/format-probe.json` - the ONNX Runtime export and the vLLM CPU build (E06-H33, E06-H34)
-- `tmp/workflows/decision-models/graviton-lambda/image/` (`build.sh`, `Dockerfile`, `Dockerfile.runtime`, `handler.py`), `graviton-lambda/prepare_rows.py` and `configs/terraform/graviton-lambda/main.tf` - the AWS Lambda arm64 image, row preparation and infrastructure; the E06-H38 Result in the ledger names the run checkpoints (E06-H38)
+- `tmp/workflows/decision-models/graviton-lambda/image/` (`build.sh`, `Dockerfile`, `Dockerfile.runtime`, `handler.py`), `graviton-lambda/prepare_rows.py` and `configs/terraform/graviton-lambda/main.tf` - the AWS Lambda arm64 image, row preparation and infrastructure; the benchmark is no longer run, and its Terraform file and Make targets were removed on 2026-12-25 (`git show 923c48f:configs/terraform/graviton-lambda/main.tf`, `git show 923c48f:Makefile`); the E06-H38 Result in the ledger names the run checkpoints (E06-H38)
 - [docs/experiments/decision-models-experiments.md](../../experiments/decision-models-experiments.md) - E01-H4 to E01-H8, E02-H9 to E02-H12, E06-H31 to E06-H38
 - [docs/recipes/models/jev-style-2b-decision-v4.md](jev-style-2b-decision-v4.md) - the base model recipe and the general-decision serving setup

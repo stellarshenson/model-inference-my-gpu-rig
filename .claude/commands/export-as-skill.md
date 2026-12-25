@@ -16,7 +16,7 @@ Scan the project's canonical docs and export their current findings into the `my
 
 - `.claude/skills/my-gpu/SKILL.md` + `.claude/skills/my-gpu/references/` + `.claude/skills/my-gpu/bin/` - **local, authoritative copy**, lives in the repo so the skill is checkpointed with the research that produced it
 - `~/.claude/skills/my-gpu/` - global copy, synced verbatim from local after every export
-- `/home/lab/workspace/@volumes/shared/kolomolo-skills/skills/my-gpu` - shared kolomolo-skills copy; **not an export target**: updated only as a separate step the Star Colonel approves each time, by copying the local skill folder over it after the PII scan in step 5 passes (client and employer names, AWS account, organization and policy ids, literal ARN strings, private IPv4 host addresses and e-mail addresses)
+- `/home/lab/workspace/@volumes/shared/*-skills/skills/my-gpu` - shared skills copy; **not an export target**: updated only as a separate step the Star Colonel approves each time, by copying the local skill folder over it after the PII scan in step 5 passes (client and employer names, AWS account, organization and policy ids, literal ARN strings, private IPv4 host addresses and e-mail addresses)
 - **`bin/` (hand-written, preserve)** - `bin/my-gpu-skill` is the finder CLI: `index` writes `references/index.json` from the frontmatter of every `.md` file in the skill folder, `find <words>` ranks those files; copy it as it is on every export, like the banner and the quirks, and never regenerate or delete it
 
 ## SKILL.md structure

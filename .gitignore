@@ -224,9 +224,3 @@ cython_debug/
 
 # run logs - local only
 /logs/
-
-# Terraform state and provider cache stay local
-/configs/terraform/**/*.tfstate
-/configs/terraform/**/*.tfstate.*
-/configs/terraform/**/.terraform/
-/configs/terraform/**/.terraform.lock.hcl
