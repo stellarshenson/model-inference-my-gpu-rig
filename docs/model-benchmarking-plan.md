@@ -1,122 +1,261 @@
-# Benchmarking a new model on this rig - the generic plan
+# Optimising a model on this workstation
 
-2026-12-06. Derived from the DeepSeek V4.1 Flash, Qwen3.8-Flash-Next and GLM-5.3-Flash campaigns. Use it for any new model candidate considered for local serving on the RTX PRO 6000 and PRO 5000 pair.
+How to find the best way to run any language model on the RTX PRO 6000 (96 GB) and RTX PRO 5000 (72 GB). Follow the stages in order, with the [engine register](recipes/shared/inference-engines.md). Rewritten 2026-12-24. A rule marked † was proposed on that day, has no earlier source and waits for confirmation.
 
-## The decision the plan serves
+Each stage leaves one file in `tmp/workflows/<campaign>/`. Earlier campaigns took two to five days, and three to six GPU hours per build.
 
-- One question: at the precision that fits this rig, does the new model beat the current served model on quality and on working comfort enough to replace it? `ACC-DSV-27-MODEL-CHOICE` is that criterion.
-- Every measured build keeps its recipe. A losing build is recorded, not deleted.
-- One user is judged by the 512-token single-stream mean against a 100 tok/s target. Multi-agent work is judged by per-request speed that stays steady as requests are added, with the half-rate point, the peak aggregate mean and the aggregate at 32 requests, all read from the same 512-token saturation ladder.
-- Every speed measurement runs at the model's maximum supported context that loads (for Qwen 4 35B-A3B and DeepSeek V4.1 Flash, 1,048,576 tokens, the trained model maximum), never a smaller setup default such as 32,768. Load ladder: try 1,048,576 first; if it fails, try the engine's memory tunings at the same context (for vLLM: --max-num-seqs, KV dtype, CUDA-graph bounds, --enforce-eager, --cpu-offload-gb) before a smaller context; fallback contexts in order are 786,432 (768k), 655,360 (640k), 524,288, 262,144 and 131,072; 768k and 640k are accepted fallback targets. Record every attempt (context, tuning flags, outcome, exact error) so what works and what fails is visible, run the full 512-token saturation ladder and the rest of the suite at the largest working context, and record the context with every reading; a lower context than 1,048,576 is recorded as a fallback result, not the maximum-context result.
+## Rules for every measurement
 
-## 1. Rig and constraints (about one hour)
+- **Maximum context** - measure at the largest supported context that loads, never at a smaller default such as 32,768
+- **Load ladder** - try 1,048,576 tokens first. When it fails, try the engine's memory settings at the same context (for vLLM `--max-num-seqs`, KV format, CUDA graph limits, `--enforce-eager`, `--cpu-offload-gb`). Then try 786,432, 655,360 (both accepted fallback targets), 524,288, 262,144 and 131,072 in this order. When 1,048,576 loads only without CUDA graphs, it ranks the engine; also report the largest context that loads with graphs
+- **Lower trained maximum** - when the model's own maximum is below 1,048,576, start at that maximum †
+- **Context record** - record every attempt (context, flags, outcome, exact error) and the context of every reading. A reading below the maximum is a fallback result; stage 1 says when it can win a profile
+- **Saturation ladder** - every speed measurement, a screen included, uses `src/scripts/bench_saturation.py` with levels 1, 2, 4, 8, 16, 32, 512 tokens, three rounds, temperature 0, a fixed prompt and 0 failed requests. Always pass `--base-url`, `--csv-out`, `--md-out` and `--timeout 3600`
+- **New-text check** - the ladder repeats one prompt, so an engine can copy its earlier answer. After the ladder run level 1 and the winning level again, each with `--repeats 1` and a `--prompt` file not sent before. Rank by these readings when one is more than 10 % lower †
+- **Report** - level 1 at 128 and at 512 tokens. Per level the total tok/s (mean, minimum, maximum) and the mean per request. The highest mean total with its level, and the highest single round. The first level below 90 % and below 50 % of the level-1 speed per request
+- **Half-rate point** - the largest tested level where the mean per request is at least half of the level-1 mean
+- **Level 1 alone** - incomplete, and names no winner
+- **Warm-up** - discard one request of 512 tokens after each start †
+- **Slot limit** - when an engine allows fewer than 32 requests at once, run it at one slot and at its maximum, and record the setting. Levels above the limit measure a queue. They stay in the ladder and the half-rate rule, but cannot name the multiagent winner †
+- **Slots do not fit** - use a shared pool if the engine has one. Otherwise keep the context and halve the slots from 32 until it loads. Then also run 32 slots at the largest context that loads, as a fallback result †
+- **Gates before a start** - no server on the port, enough CUDA free memory, no foreign holder, no other GPU experiment. When other projects load the host, wait up to 15 minutes, then run and record the overlap
+- **Memory reading** - decide on CUDA free memory, because nvidia-smi shows about 63.5 GiB used on index 2 without a foreign job. CUDA was also wrong once: check `nvidia-smi -i 1 --query-gpu=memory.used` (near zero) and `src/scripts/gpu_holders.sh`
+- **Ready check** - watch the port and the server process; a refused start never opens the port
+- **Two probes** - before any measurement `What is 2+2?` must give `4` and `What is 1234*2?` must give `2468`
+- **Record per trial** - launch command, ready time, VRAM per card, placement lines, draft acceptance, host load at start and end, prefix cache warm or cold, every error, CSV names
+- **Failed trial** - a load error, a failed probe, an out-of-memory error or failed requests end the trial. Repeat the same command once at most, then record the error text. Each other step of the load ladder is a new trial
+- **Refusals** - an error that names a limit: record the text and stay inside it
+- **Files** - a runner that a recipe names lives in `src/scripts/`. Result CSVs live in `reports/results/<model>/`, logs in `logs/`. Git ignores `tmp/`
+- **Restart** - save each result before the next step, make each step safe to repeat, keep the workflow script with its arguments, and write the run id and resume command in the journal at launch
 
-- Record the card inventory, CUDA free memory, host RAM, free disk, NAS mount and the booking end before any trial.
-- Gate every trial on CUDA free memory, never on nvidia-smi: under WSL2 index 2 shows about 63.5 GiB used when no foreign job runs.
-- Run one GPU experiment at a time. Record host load at start and end, and the overlap when other projects run.
-- The NAS is the archive, not a serving location: reads measured 1.3 MB/s. Serve from local NVMe only, and archive every download afterwards through `/mnt/nas-shared`, never SSH.
+## Stage 1 - Campaign brief (one hour)
 
-## 2. Checkpoint search and fit (about half a day)
+- **Input** - the model name and the request of the Star Colonel
+- **Actions**
+  1. Write the question. Default: at the precision that fits this rig, does the model beat the served model on quality and working comfort enough to replace it (`ACC-DSV-27-MODEL-CHOICE`)
+  2. Write the target of each profile; without a campaign value use the default of the table
+  3. Write the allowed quality difference, the coding task with its harness, context, pass bar and number of runs, the reasoning effort of the measurements, the end of the GPU booking and the available days
+  4. Ask for every approval: Flare package publishers, Seppia licence, and the hosted full-precision reference when the original weights do not fit
+  5. Create `docs/experiments/<model>-experiments.md`. Each hypothesis names as control the recipe setup it tries to beat. For a model without a recipe the control is the best setup measured so far in the campaign †. `docs/experiments/quantized-inference-experiments.md` is the old log, E01-E31
 
-- Name the model family, its active and total parameters, and every published quant level.
-- Record exact sizes and bytes per decoded token: expert bytes, attention cache per token, recurrent state per sequence.
-- Fit arithmetic: weights + KV cache + activations + headroom, against total card memory and host RAM. A build that fits with under 2 GiB free will refuse a larger cache later.
-- Read the publisher's quality claims and mark them as publisher-run. A claim disputed by another quantizer is recorded with both figures.
-- Public benchmarks: use one index version throughout. The Artificial Analysis index was rebased to v5.0.2 on 2026-10-27, and v4.3.2 values cannot be mixed with it. Name the harness for every row, because the same Terminal-Bench row reads 33.8, 42.3 and 19.70 under three harnesses.
-- Shortlist two or three builds: the smallest that fits with headroom, a 3-bit class, and the best-quality build that fits. Never start a campaign with one build, because a refused load is common.
+| Profile | Winner | Default target |
+|---|---|---|
+| Single thread | highest level-1 mean at 512 tokens | 100 tok/s |
+| Multiagent | highest total tok/s at a level where each agent keeps at least half of its level-1 speed, and at least the campaign's floor per agent | steady speed per request; also report the total at 32 |
+| Coding work | shortest time for the fixed coding task at the required pass rate | set in the brief |
 
-## 3. The probe ladder - screening a new model in one session
+An engine that loads only a context below the maximum cannot win a profile, unless no engine loads the maximum (Star Colonel, 2026-12-25). The maximum is 1,048,576 tokens, or the model's own maximum when that is lower. The results of such an engine stay recorded as fallback results. The same holds for a single reading below the maximum of an engine that also loads the maximum (proposed 2026-12-25) †
 
-- Before any load, do the bytes and placement arithmetic and prefer the build whose experts fit on the card: the Coder IQ2_XXS pack at 70.9 GiB device-resident measured 114.05 tok/s at 512 tokens on 2026-12-06, against 85.50 for the 1.75 general build with host experts the same day.
-- Load gate: record the exact launch line, the ready time and CUDA free memory. A readiness poll must also watch the server process: a refused startup otherwise leaves the port poll blocked (K1-dhi refused `--draft-tokens 6` 12 s after launch; the poll watched only the port, and its timeout is 1800 s).
-- Run the two exact-answer probes before any measurement: `What is 2+2?` must answer `4` and `What is 1234*2?` must answer `2468`; a wrong chat template is caught here.
-- Take one decisive reading: level 1, 512 tokens, three rounds. Read every result against a control repeated at the start of its batch: the Strata control repeated on 2026-12-05 measured 54.4 against the 2026-12-04 figure 59.2 (-8.1%), and the NInfer control repeated on 2026-12-06 measured 44.67 against the 2026-12-05 figure 50.8 (-12.1%).
-- Apply the levers in this order and stop at the first loss: CUDA graphs (+84% measured), draft depth (5 is the DSpark ceiling; 4 lost 0.4%), all draft experts on the GPU (+3.8%), cache size, lanes, card placement.
-- Read refusals as the envelope: the engine names its own limits (expert delivery needs 75612 MiB, drafts 1 to 5, mutually exclusive flags, the two-card CUDA-graph delivery hang); record the text instead of retrying blindly.
-- Kill rules: a failed startup, an out-of-memory, a failed probe, an HTTP 503 delivery hang on two cards with graphs.
-- Recommendation gate: quality first; never recommend a build on speed or bit width alone.
+- **Exit check** - all fields are filled and the Star Colonel has approved the brief †
+- **File** - `brief.md`
+- **On failure** - ask for the missing value; do not take a target from another campaign
 
-## 4. Engine selection (about one day)
+## Stage 2 - Rig check (one hour)
 
-- Host-capability check before an engine is chosen: run `docker run --rm --gpus all hello-world` and confirm the daemon accepts the GPU device request, then start `bwrap` or `unshare -rm` and confirm unprivileged namespaces work. A daemon that pulls images can still refuse every GPU request by field name.
-- Booking-shim check before any vLLM launch: `/etc/ld.so.preload` may load `/usr/local/libgpubooking/libgpubooking.so`, whose `dlopen` intercept returns a private fake libcuda handle; the CuTe-DSL runtime resolves its driver entry points on that handle and every kernel dies in `cuda_dialect_init_library_once` with `cudaErrorUnknown` (999). The per-process route is an LD_PRELOAD dlopen forwarder (43 lines, exports only `dlopen`, forwards to the real loader); a mount-namespace mask is impossible because the container lacks `CAP_SYS_ADMIN` and `unshare -m` returns EPERM. Never edit `/etc/ld.so.preload`.
-- When neither holds, two routes remain: the host-side interpreter run from an exported image rootfs through its own dynamic loader (no runtime, no namespaces, no chroot; launching works, serving is unproven until measured), and a plain Linux Docker daemon with the NVIDIA container runtime as the alternative.
-- Order of preference: the engine the project already runs (llama.cpp or ik_llama.cpp), then the model-specific engine (Strata, Maya, NInfer), then datacenter engines (vLLM, SGLang) only when they support sm_120 and run under WSL2.
-- Check the upstream support: merged PRs, open sm_120 defects, WSL2 notes. A build that predates the model's architecture refuses by name.
-- Prefer an engine with speculative decoding and CUDA graphs. Measured on NInfer: CUDA graphs lifted the 1.75 build from 44.7 to 82.3 tok/s (+84%), and full-expert drafting added another 3.8%.
-- Verify with a load and two probe questions before any measurement. Probe answers also catch a wrong chat template.
-- Qwen 4 35B-A3B evidence, 2026-12-08: the vLLM 0.36.0 nightly pip first failed in the CuTe-DSL GDN kernels with `cudaErrorUnknown` (999); the cause was the booking shim, and under the per-process forwarder the same nightly served the FP8 build at 269.92 tok/s mean at 512 tokens with 60/60 quality (E01-H13).
-- Both qwen4 images were blocked at the Docker socket before any GPU request: 5 vLLM and 6 SGLang attempts, 0 containers.
-- The vLLM qwen4 image was later pulled by digest (34,990,048,537 bytes) and exported to a rootfs for the host-side run below.
-- ik_llama.cpp served the same Q4_K_M GGUF at 65.26 tok/s mean at 512 tokens against mainline llama.cpp's 187.6, so loading the architecture is not the same as speed.
-- CUDA graphs off measured 68.26 against 184.62, so the graphs lever is checked first on this engine too.
-- The exported vLLM rootfs ran host-side through its own loader, its torch saw the RTX PRO 6000 and the engine loaded all 33 FP8 shards, then the CuTe-DSL GDN warmup raised `cudaErrorUnknown` and 0 of 2 probes were served; the failure carries the same booking-shim signature as the pip carrier, and the image is untested with the forwarder.
-- Full record: [Qwen 4 35B-A3B recipe](recipes/models/qwen4-35b-a3b.md), [report 30](../reports/research/qwen4/30-qwen4-35b-a3b-2026-12-08.md), `tmp/workflows/qwen4-vllm-rootfs/probe.md` for the E01-H12 rootfs result, and `tmp/workflows/qwen4-vllm-fix/attempts.md` for the E01-H13 forwarder fix.
+- **Input** - `brief.md`
+- **Actions**
+  1. Record cards, driver, CUDA free memory, host RAM, free disk, NAS mount and booking end
+  2. Run `docker run --rm --gpus all hello-world` and `unshare -rm true`. Both are refused today, so engines are installed natively
+  3. Read `/etc/ld.so.preload`. Compare the driver with the last campaign; a new driver starts stage 12
+- **Exit check** - the PRO 6000 is free until the booking end, for a model above 96 GB also the PRO 5000, and free disk is recorded
+- **File** - `rig.md`
+- **On failure** - card in use: wait, or ask for a booking. Disk full: clear rebuildable caches and old scratch files, then ask the Star Colonel which builds to keep. NAS missing: continue and keep every build that must survive
 
-## 5. Performance protocol (one to two days)
+## Stage 3 - Engine and build survey (half a day)
 
-- The 512-token saturation ladder is mandatory for EVERY speed measurement, not only a final sweep. Runner `src/scripts/bench_saturation.py`, fixed prompt, temperature 0, max tokens 512, levels 1, 2, 4, 8, 16 and 32, three rounds per level, 0 failed; always pass `--csv-out` and `--md-out`.
-- Maximum context: every speed measurement runs at the model's maximum supported context that loads (for Qwen 4 35B-A3B and DeepSeek V4.1 Flash, 1,048,576 tokens, the trained model maximum), never a smaller setup default such as 32,768. Load ladder: try 1,048,576 first; if it fails, try the engine's memory tunings at the same context (for vLLM: --max-num-seqs, KV dtype, CUDA-graph bounds, --enforce-eager, --cpu-offload-gb) before a smaller context; fallback contexts in order are 786,432 (768k), 655,360 (640k), 524,288, 262,144 and 131,072; 768k and 640k are accepted fallback targets. Record every attempt (context, tuning flags, outcome, exact error) so what works and what fails is visible, run the full 512-token saturation ladder and the rest of the suite at the largest working context, and record the context with every reading; a lower context than 1,048,576 is recorded as a fallback result, not the maximum-context result.
-- Report for every setup: single-stream level 1 at 128 and at 512 tokens; the ladder aggregate mean, min and max and the per-request mean at every level; the peak aggregate mean and the level where it occurs; the peak single-round aggregate; and the half-rate point - the largest tested level whose per-request mean stays at or above half the level-1 per-request mean - plus the first level below 90 percent and below 50 percent of level-1 per-request speed.
-- A setup measured only at level 1 has an incomplete performance measurement and cannot be named a winner for speed or many users.
-- Engine cap: when an engine caps parallel conversations below 32 (for example Maya `--parallel` up to 8), run the server at that maximum and record the exact parallel setting and context with the ladder. Levels above the engine cap measure queueing and still count in the tested-level rule.
-- Per-trial record: exact launch command, ready time, VRAM per card, the engine's placement lines, drafter acceptance, host load, every error, and the CSV names.
-- Gates: no server on the port, CUDA free memory above the plan's bar, and the host-overlap rule - wait up to 15 minutes, then run and record the overlap.
-- Kill rules: a load error, a failed probe, an out-of-memory, or an erroring screen ends the trial. One retry maximum, then record the error text.
-- Optimise in this order: CUDA graphs, draft depth, draft experts, cache size, lane count, then card placement. Stop when a lever loses; do not retry deeper settings after the first loss.
-- Every screen runs the same ladder as a final sweep. A setup that beats the control by more than noise earns further optimisation sweeps; the others keep their ladder numbers as recorded.
+- **Input** - `rig.md`, the register
+- **Actions**
+  1. Follow "Refresh the register" in the register
+  2. Record the model: family, active and total parameters, trained context, publisher's sampling, drafter, licence
+  3. For every TEST engine run its support check on the newest version, read merged pull requests, open sm_120 defects and WSL2 notes, and record the version to use. A check that needs an installation or the weights runs at the end of stage 5; a failure there corrects this survey
+  4. List every published build: format, exact size, revision, engines that read it. Record expert bytes, KV bytes per token and recurrent state per sequence
+  5. Record published speeds of each engine for this model with card, power limit, context and drafting
+  6. Record quality claims as publisher-run, and both figures when a claim is disputed. Name the harness and the index version of each public score; Artificial Analysis v5.0.2 and v4.3.2 values cannot be mixed
+- **Exit check** - every TEST engine has one line: eligible with a build, or left out with a reason
+- **File** - `survey.md`
+- **On failure** - no eligible engine: check the WATCH engines for this model, then report to the Star Colonel
 
-## 6. Quality (about one day)
+An engine is eligible when it supports the model and one of its builds fits a placement of stage 4. Valid reasons to leave it out: model not supported, no build in its format, no build fits, start refused on this rig. Preference, a published speed or a result on another model is not valid.
 
-- Public benchmark scores come first. A build with no per-quant public score is unproven, whatever its bit width.
-- Local measurement: a fixed exact-answer set of 60 items, scored by exact match, run against the full-precision reference. The DeepSeek campaign's hosted reference scored 60/60, so any local error is a measured drop.
-- Compare the quantized build against the base on the same set. Record the ceiling caveat when the reference scores 100%.
-- Never recommend a build on bit width or speed alone. A 1-bit build is ruled out only when its measured quality drops too much, not because it is 1-bit.
+## Stage 4 - Speed estimate
 
-## 7. Post-inference post-processing and harness setup (about half a day)
+- **Input** - `survey.md`
+- **Actions**
+  1. **Fit** - add weights, KV cache at the maximum context, working memory and headroom, once with BF16 KV and once with the smallest KV format of the engine. Less than 2 GiB free blocks a larger cache later
+  2. **Build and placement** - for each engine take the build closest to the original weights that fits row 1 or 2 at the maximum context, if necessary with the smallest KV format; use row 1 when it holds that build. When none fits, or all that fit fail stage 9, estimate rows 3 and 4 and take the shorter time per token. Reduce the context only when no row fits †. Experts on the card gave 114.05 tok/s against 85.50 in host memory (DeepSeek 1017)
+  3. **GB per token** - active parameters in billions × bits per weight ÷ 8
+  4. **Time per token without drafting** - shortest = GB ÷ 1,220 GB/s. Longest = GB ÷ 940 GB/s, times 2.15 for a mixture-of-experts model
+  5. **Shares** - with two cards add the time of each card for its layers; the PRO 5000 has 0.75 of the bandwidth. For experts in host memory add GB ÷ 112 (shortest) or ÷ 50 GB/s (longest)
+  6. **Estimate** - high = 1 ÷ shortest time, low = 1 ÷ longest time
 
-- Source: [report 31](../reports/research/qwen4/31-qwen4-reasoning-history-2026-12-08.md). Each control below carries one label: verified-local (read in the installed encoder, renderer or binary, or measured by a CPU render), documented-upstream (stated in a fetched public page) or proposed (not yet measured on a live server).
-- History rule: the harness sends prior thinking in the assistant `reasoning` field (llama.cpp accepts `reasoning_content`), never inlined in `content`; thinking inlined in `content` is ordinary text and no engine strip can remove it (verified-local).
-- History strip: the server default is `preserve_thinking=true`; set `preserve_thinking=false` in `chat_template_kwargs` per request, or set the server-wide default to false with `--default-chat-template-kwargs '{"preserve_thinking": false}'`. It strips prior-turn reasoning before the last user message and keeps the reasoning inside the active tool loop (verified-local; the server flag is documented-upstream, and the live server behaviour is proposed until the check below passes). On llama.cpp the equivalent is `--no-reasoning-preserve` (verified-local).
-- Effort cap: top-level `reasoning_effort` with `xhigh`, `high`, `low` or `none` on Qwen 4, where `none` becomes `off` and `off` is the encoder level, not a top-level request value; default `high`. It is a prompt instruction, not a token cap (verified-local). `--reasoning-effort-map '{"xhigh": "low"}'` rewrites the typed effort at the server and does not rewrite an effort inside `chat_template_kwargs` (documented-upstream; implemented in the installed source, verified-local). The hard cap is `thinking_token_budget` (verified-local). On llama.cpp the equivalents are `--reasoning-budget N` and per-request `reasoning_budget_tokens`, with the forced end tag proposed until a live run (the flag and the sampler arming are verified-local).
-- Response side: `--reasoning-parser qwen4` splits thinking out of `content` into the response `reasoning` field, so the next request can carry it as history (verified-local; documented-upstream). Without the parser, thinking stays in `content` and the strip has nothing to act on.
-- Harness stage: the agentic pass rate is measured at this setup, with the harness named and its history policy stated. A Claude Code style harness points at the vLLM Anthropic route with the server strip; an OpenAI chat-completions harness (DeepSeek Harness 0.1.5-rc.1, qwen-code, Qwen-Agent) points at the engine direct and sets the request kwargs. The harness resends prior thinking in the reasoning field and never resends it inlined (proposed: no live harness run against Qwen 4 yet). The pass-rate bar and its task set are registered in the model's hypothesis document, `docs/experiments/<model>-experiments.md` (section 9), not in this step.
-- Live check (proposed: needs a GPU): send one request with prior-turn thinking in the history and one without, and compare the prompt-token counts; equal counts show the strip. Decode the rendered prompt and confirm the prior-turn think block is empty and the active tool loop's reasoning is present.
+| Row | Placement | Memory |
+|---|---|---|
+| 1 | PRO 6000 | 96 GB |
+| 2 | PRO 6000 and PRO 5000, layers divided between them | 168 GB, less about 2 GB for the display |
+| 3 | PRO 6000 with experts partly in host memory | 503 GB host RAM, less other projects |
+| 4 | both cards with experts partly in host memory | both |
 
-## 8. Agentic tests (one to two days)
+Measured here: bandwidth on the PRO 6000 (E12-H34, E24-H80), 2.15 on one model (E24-H80), 50 GB/s with gpt-oss-120b on the PRO 4000 (E24-H83). 112 GB/s is calculated: 0.75 × the measured host read of 149.6 GB/s. Drafting changed speed by -20 % to +128 %, so a drafted result can exceed the high estimate.
 
-- Fix the task set and the agent scaffold before the first run. A single task is not a benchmark.
-- Run every trial at the best post-inference and harness setup from section 7, never at the engine and client defaults: the history strip, the effort cap and the harness history policy are part of the measured setup.
-- Run the same tasks on the quantized build and on the full-precision reference. The pass-rate gap is the result.
-- Name the harness with every number: the scaffold moves a score more than a version bump does.
+- **Exit check** - every eligible engine has a build, a placement, a low and a high estimate
+- **File** - `estimate.md`
+- **On failure** - bytes per token unknown: read tensor sizes from the file index. Two placements with overlapping estimates: screen both †. An engine that cannot divide a model between two cards takes the closest build that fits row 1; it uses row 3 only when no build fits row 1, or when all that fit fail stage 9. No row fits: take the next context of the load ladder, then a smaller build
 
-## 9. Decision and records (about half a day)
+## Stage 5 - Acquisition
 
-- The served default changes only when the new model leads on quality and keeps satisfactory comfort. Otherwise the current model stays and the new one is recorded. A tie on the fixed local quality set is broken by the public full-precision scores: the model that leads them leads on quality (Star Colonel, 2026-12-07).
-- Records: one numbered report with Scope, Protocol, Results, Half-rate point, Limitations; an independent verifier that traces every number to a CSV or a checkpoint; a result and a verdict per hypothesis; criteria closed through `pm-tools`; a journal entry through the journal plugin.
-- Hypothesis document per model: each model campaign keeps its own `docs/experiments/<model>-experiments.md`, named for the model; the probing ladder and its hypotheses run per model. The shared `docs/experiments/quantized-inference-experiments.md` remains the legacy cross-model log E01-E31.
-- SOTA is recorded per model: each model's recipe holds that model's best setup per workload and that model's SOTA. The cross-model document gathers each model's SOTA side by side to help choose a model for a job, without a single global champion.
-- Cleanup: stop every server, confirm the ports and both cards are idle, archive the downloads, and record the freed disk.
+- **Input** - `estimate.md`
+- **Actions**
+  1. For each engine get the build of stage 4. Also get the reference: the original weights in any row that holds them. A larger build that needs host memory is only an extra quality candidate. Add two or three candidates for stage 8: the smallest with headroom, one of about 3 bits, the best quality that fits. Never start with one build
+  2. Check `/mnt/nas-shared/models/<org>--<name>/` and its sidecar. When the revision is there, copy it to `models/`. Download only what the archive lacks
+  3. Pass tokens in the environment, never as an argument. Plain HTTP was faster than Xet (8-9 MB/s)
+  4. Archive every download to the NAS, through `/mnt/nas-shared` and never SSH. A NAS write uses space in `/home` until about three minutes after it ends; a copy tool must wait for both sides
+  5. Install engines in the project: uv environments through Make targets, sources in `vendor/`. Change `.venv-serve` only when no server runs from it
+- **Exit check** - size and checksum of each file match the publisher, and weights are served from `models/` on the local disk
+- **File** - `builds.md` with revision, size, checksum, path
+- **On failure** - download stops: resume it. NAS read slow: 1.3 to 13 MB/s were measured. Disk full: as in stage 2
 
-## 10. Traps collected from the campaigns
+## Stage 6 - Engine screen (one day for a few engines)
 
-- WSL2: nvidia-smi reports phantom memory; gate on CUDA free memory.
-- CUDA graphs are off by default in NInfer for host-resident experts; turning them on is the largest single lever measured.
-- ik_llama.cpp sizes the DeepSeek cache for the full context in every slot; 32 slots overflow the card, so it is not a contender under the protocol layout.
-- vLLM + vllm-exl3 under WSL2: the cudart driverStatus is never written (fixed with an LD_PRELOAD shim), the cudaHostRegister alias differs from the host address (fixed in `_uva_alias`), and a Gloo all-reduce cannot be captured in CUDA graphs (not fixed).
-- NInfer on two cards with CUDA graphs hung in expert delivery under WSL2; record the hang, do not retry indefinitely.
-- The NFS mount consumes `/home` free space during writes and releases it about three minutes after close; a copy tool must wait for both sides.
-- Hugging Face Xet was CPU-bound at 8-9 MB/s; plain HTTP was faster. A token passed in argv leaks into the process list; pass it by environment.
-- The prefix cache changes the measured first-token wait (99.6% hit inside a session); report whether the cache was warm.
-- Readiness poll: a poll that watches only the port waits out its whole timeout when startup is refused; K1-dhi refused `--draft-tokens 6` 12 s after launch and the poll stayed blocked on a port that never opened; watch the server process too.
-- Draft ceiling: the DSpark drafter accepts 1 to 5 drafts a round; `--draft-tokens 6` is refused at startup with `--spec dspark verifies 1 to 5 drafts a round`, so 5 is the maximum and K1's default is also the highest.
-- Docker socket proxy: `docker run --gpus all` is refused with `HostConfig field is not allowed: DeviceRequests`; device passthrough, privileged mode, host path bind mounts and a non-default runtime are refused by name, and `docker info` reports `Runtimes: null`.
-- Unprivileged namespaces off: `bwrap` 0.9.0 fails with `No permissions to create new namespace` and `unshare -rm` fails EPERM, so no namespace-based fallback exists.
-- GPU booking shim: `/etc/ld.so.preload` loads `/usr/local/libgpubooking/libgpubooking.so`, whose `dlopen` intercept hands back a private fake libcuda handle; CuTe-DSL kernels die with `RuntimeError: Got Cuda Runtime Error: cudaErrorUnknown unknown error` (999) in `cuda_dialect_init_library_once`. Fix it per process with an LD_PRELOAD dlopen forwarder; never edit the preload file; no namespace mask (no `CAP_SYS_ADMIN`, `unshare -m` EPERM).
-- Rootfs-loader fallback: an exported image rootfs runs host-side through its own `ld-linux-x86-64.so.2` with `PYTHONNOUSERSITE=1` and the host driver libraries first on the loader path; on Qwen 4 it launched the vLLM engine with its torch on the GPU, then the CuTe-DSL GDN warmup raised `cudaErrorUnknown`, the booking-shim signature, so a launchable rootfs is not a serving engine and this image is untested with the forwarder. Record: [recipe](recipes/models/qwen4-35b-a3b.md), [report 30](../reports/research/qwen4/30-qwen4-35b-a3b-2026-12-08.md) and `tmp/workflows/qwen4-vllm-rootfs/probe.md` (E01-H12).
+- **Input** - `builds.md`, `estimate.md`, the register section of each engine
+- **Actions**, for every eligible engine, highest published speed on a 300 W card first, engines without one last
+  1. Start it with the one-agent launch of the register and climb the load ladder
+  2. Run the two probes, then the proof checks of the register. Save the log lines beside the CSV
+  3. Send the warm-up request, then run the full ladder
+  4. With the same launch run the quality set of stage 9 and `src/scripts/qbench_codegen.py` with `--repeats 3` and the publisher's `--temperature`, `--top-p` and `--top-k`. Set its other sampling values as server defaults. Measure the reference once, in the first engine that holds the original weights, before the other builds are scored
+  5. Repeat steps 1 to 3 with the many-agents launch
+- **Low result** - find the cause before you record an engine as slow. The one-agent result is low when level 1 is below 70 % of a published speed (same model, similar format, comparable card), below 70 % of the best engine within 1 bit per weight, or, in one extra run with drafting off, below the low estimate †
+- **Action on a low result** - work through the "Slow" rows of the fault table, then the engine's wrong defaults, then the publisher's exact command. Change one thing at a time and repeat level 1. Cause found: repeat the screen. No cause after all checks: record "low, cause unknown" with the checks
+- **Comparable card** - an RTX PRO 6000 Blackwell at 300 W; a 600 W figure is only an upper limit
+- **Exit check** - each eligible engine has two ladders, or one for an engine with one slot, with passed proof checks, a quality score and three coding runs, or an exact error text after the load ladder. A ladder without proof does not count
+- **File** - `screen.md`: per engine version, launch, context, evidence, both ladders, state
+- **On failure** - start fails: "Failing" rows of the fault table. A proof check fails: correct the launch and repeat. Booking ends: save, and continue in the next booking. Available days end: list the engines without a screen here and in the decision
 
-## 11. Budget and resumability
+Compare results of different days only through a control: two setups lost 8.1 % and 12.1 % from one day to the next.
 
-- A full model campaign takes two to five days and three to six GPU hours per build, with booking ends bounding every trial.
-- Checkpoint every stage to disk under `tmp/workflows/<campaign>/`; write every agent's result to a file before it returns; make each agent idempotent so a rerun rewrites nothing.
-- Persist the workflow script and its args; record the run id and the resume command in the journal at launch.
+## Stage 7 - Tuning (one to two days)
+
+- **Input** - `screen.md`
+- **Actions** - three separate runs, one per profile, because a setting that helps one can hurt another
+  1. **Engines** - among the setups within the allowed quality difference that can win by the context rule of stage 1, take the best engine of the profile and each engine within 30 % of it †. The others keep their ladder as recorded
+  2. **Control** - run the current best setup at the start and at the end of every batch
+  3. **One lever at a time** - follow the lever order of the register for that profile. Check first that CUDA graphs are on and that all experts are on the card. Test a lever that frees memory (KV format, smaller graph set) together with the largest slot number it allows
+  4. **Accept** - keep a lever only when its gain over the control mean is larger than the control spread. The spread is the highest minus the lowest round of both control runs †
+  5. **Loss** - a loss ends only that direction of the lever. Go on with the next lever
+  6. **Combine** - run all kept levers together with the full ladder. When the combination is slower than the best single lever, remove levers one at a time. Then add every lever with a positive mean gain in one more run, and keep it when it passes "Accept"
+  7. **Neighbours** - test the values next to the strongest lever, for example draft depth 3 and 5 around 4
+- **Single thread** - rank by the level-1 mean. Draft depth depends on placement: on DeepSeek 5 was best with all experts on the card, 3 with host experts
+- **Multiagent** - rank by the rule of stage 1. During tuning compare the total at one fixed level, the winning level of the first control, because a faster level 1 also raises the half-speed limit. When only the half-speed rule excludes a setup with a higher total, report both and the Star Colonel chooses. Always test drafting on and off, and the slot number
+- **Coding work** - rank by the mean `e2e_s` of the `qbench_codegen.py` runs with 5 of 5 checks and finish reason `stop`; "Accept" uses the spread of these runs. A setup without such a run has no rank †. Then test the first-token wait of a long prompt sent twice. Extra levers: prefix cache, n-gram drafting, prefill batch. Stage 10 confirms the winner
+- **Stop a profile** - when all levers of the register are tested, and the neighbours give no accepted gain †
+- **Return to a rejected engine** - when a cause for its low result is found, a new release or build appears, or the winning lever also exists there and was off in its screen †
+- **Exit check** - each profile has one confirmed combined run with proof checks, full ladder and a control before and after
+- **File** - `tuning.md`: one table per profile with lever, value, control, gain, spread, kept or not
+- **On failure** - the two controls differ by more than 5 % †: discard the batch, find the cause under "Unstable", repeat. Target missed after the stop rule: report the best value and the distance
+
+## Stage 8 - Quantised builds
+
+- **Input** - `tuning.md`, the smaller candidates of `builds.md`
+- **Actions**
+  1. Control: the tuned build closest to the original weights, in the same engine
+  2. Test one smaller build at a time in the winning engine of each profile. A format that only another engine reads: screen that engine as in stage 6
+  3. Run the proof checks and the full ladder, then repeat the strongest lever and the slot number, because a smaller build leaves more memory
+  4. Run stage 9 for each build that gains speed, agents or context
+- **Exit check** - each smaller build has speed, ladder, context and quality beside its control. It stays only when it gains speed, agents or context without a quality drop
+- **File** - `quants.md`
+- **On failure** - quality drops: go back to the next larger build. No gain: stop with smaller builds of that format
+
+When the original weights fit no placement, the quality reference is the hosted full-precision model, when the Star Colonel allows that service, or else the build closest to the original weights †.
+
+## Stage 9 - Quality (one day)
+
+- **Input** - the winners of stage 7 and the candidates of stage 8
+- **Actions**
+  1. Read public benchmark scores first. A build without its own public score is unproven, whatever its bit width. Recommend it only when it is within the allowed difference on the fixed set and passes the agent task of stage 10 at the rate of the reference, and mark it "local evidence only" †
+  2. Run `src/scripts/run_quality.py` (60 fixed questions, exact match) on the full-precision reference, then on each build. Scores from before 2026-12-24 used another set
+  3. Run the set at one request and at the winning level when the register names a precision change under load. The script sends one request at a time: for level N start N copies together, each with its own `--out`. Its limits, 8,192 tokens and 600 s, are fixed in the code: below about 14 tok/s per request raise the 600 s. An INCOMPLETE run is no quality loss
+  4. Run `src/scripts/run_context_1m.py` at the loaded context
+- **Exit check** - each recommended setup scores within the allowed difference and answers the long prompt
+- **File** - `quality.md`
+- **On failure** - score too low: check chat template, sampling, effort and KV format in the fault table, then reject the setup and take the next one of the stage 6 ranking to stage 7. Reference scores 100 %: state that the set cannot show an advantage; the agent task decides
+
+Quality decides before speed. Never recommend a build on speed or bit width alone. A 1-bit build is rejected only when its measured quality drops too much.
+
+## Stage 10 - Harness and coding (one to two days)
+
+- **Input** - the coding winner of stage 7 with passed quality, and each recommended build without a public score
+- **Actions**
+  1. **Settings** - apply the controls below; for another model find the same controls in its chat template
+  2. **Live check** - send one request with earlier thinking and one without. Equal prompt token counts show that the strip works; decode the rendered prompt and confirm that the earlier think block is empty and the reasoning of the active tool loop is present
+  3. **Tool calls** - test one tool, two tools in one reply, a round with a tool result, and a streamed call
+  4. **Agent task** - fix the tasks and the harness first. Run `src/scripts/qbench_agent.py` with `--agent`, `--context` and `--repeats` from the brief on the build and on the full-precision reference; the difference in pass rate is the result. Skip the reference only when no result of it can change the verdict, and record that
+  5. Name the harness and its history policy with every number: the harness changes a score more than a model version does
+- **Exit check** - the pass rate reaches the bar with these settings, never with engine or client defaults
+- **File** - `coding.md`, and the bar with its task set in the hypothesis document
+- **On failure** - tool calls arrive as text: check the parser. Pass rate low: read the transcripts, repair the settings, repeat all runs. Bar still missed: take the next setup of the coding ranking to stage 7. When `tmp/agent-bench/` (Harbor) is missing, rebuild it first with the commands under "How to run" in the [E30 specification](experiments/e30-agentic-codegen-benchmark-spec.md)
+
+One task is not a benchmark: run a second task before a general statement about coding or token use. Ask before a test that needs a real Claude Code client, name its folder, and delete its session folder afterwards.
+
+| Control | Qwen 4 setting | State |
+|---|---|---|
+| History | the harness returns earlier thinking in the `reasoning` field (llama.cpp also `reasoning_content`), never in `content`, where no strip can remove it | verified-local; harness behaviour proposed |
+| Strip | `preserve_thinking=false` in `chat_template_kwargs`, or `--default-chat-template-kwargs '{"preserve_thinking": false}'`; llama.cpp `--no-reasoning-preserve`. Default true. The strip removes thinking before the last user message and keeps the active tool loop | verified-local, live on vLLM FP8 2026-12-08 |
+| Effort | `reasoning_effort` `xhigh`, `high` (default), `low`, `none`; `none` becomes the encoder level `off`. It is an instruction in the prompt, not a token limit | verified-local |
+| Effort map | `--reasoning-effort-map '{"xhigh": "low"}'` changes the request field, not a value in `chat_template_kwargs` | verified-local |
+| Token limit | `thinking_token_budget`; llama.cpp `--reasoning-budget N` or `reasoning_budget_tokens` | verified-local; forced end tag on llama.cpp proposed |
+| Parser | `--reasoning-parser qwen4`; without it thinking stays in `content` | verified-local |
+
+A Claude Code style harness uses the vLLM Anthropic route with the server-wide strip; an OpenAI chat harness (DeepSeek Harness 0.1.5-rc.1, qwen-code, Qwen-Agent) calls the engine directly and sets the request fields. Label every new control verified-local (read in the installed code or measured here), documented-upstream (stated on a public page) or proposed (not measured on a live server). Source: [report 31](../reports/research/qwen4/31-qwen4-reasoning-history-2026-12-08.md).
+
+## Stage 11 - Decision and records (half a day)
+
+- **Input** - all earlier files
+- **Actions**
+  1. Name one winner per profile by the rules of stage 1. The served default changes only when the new model leads on quality and keeps satisfactory comfort. A tie on the local set is decided by the public full-precision scores (Star Colonel, 2026-12-07)
+  2. Update `docs/recipes/models/<model>.md` by [TEMPLATE.md](recipes/TEMPLATE.md). A win replaces the winner, a loss goes under "Tested, no gain". Every measured setup stays with its numbers and a status. A publisher's number from other hardware is context
+  3. Copy the numbers to [the cross-model document](quantized-inference-sota.md). The state of the art is per model, without one global winner
+  4. Write one numbered report in `reports/research/<model>/`: Scope, Protocol, Results, Half-rate point, Limitations. Write a result and a verdict per hypothesis
+  5. Update the register: versions, flags that ran here, new failures
+  6. Close criteria with `pm-tools`, and write the journal entry with the journal plugin. Edit recipes only in `docs/recipes/`; `/export-as-skill` copies them
+  7. Stop every server and confirm that ports and cards are idle. Archive each winner to the NAS, then ask the Star Colonel which local builds to delete, and record the freed disk
+- **Exit check** - an independent verifier traces every number to a CSV or a saved result
+- **File** - the recipe, the report, the hypothesis document
+- **On failure** - a number without a source: measure again or remove it. NAS unavailable: keep the build on the local disk
+
+## Stage 12 - Re-test
+
+- **Input** - the finished recipe and the refreshed register
+- **Actions** - find the event, then run the smallest re-test †
+
+| Event | Smallest re-test |
+|---|---|
+| New release of an engine that names the model or a kernel for it | that engine: stage 6, beside the current winner as control |
+| New engine with verdict TEST | stages 3 to 6 for that engine |
+| New build | stages 4 to 6 in the winning engine, or in the engine of its format, then stage 9 |
+| New driver | proof checks, one long answer with the prefix cache on and off, and the ladder of each winner |
+
+- **Exit check** - the new result and the control ran in the same batch
+- **File** - `retest.md`, and the recipe
+- **On failure** - the winner itself became slower: use the fault table, then compare with the earlier engine version
+
+A new result within 30 % of the control or above it continues with stage 7. Otherwise record it and close.
+
+## Fault table
+
+| Result | Symptom | Likely cause | Check | Action |
+|---|---|---|---|---|
+| Slow | level 1 far below the estimate | experts in host memory | placement lines, VRAM | smaller build, fewer slots, or the second card |
+| Slow | level 1 at about half of a published speed | drafting or CUDA graphs off | acceptance, graph lines | turn them on; use one slot |
+| Slow | round 1 below rounds 2 and 3 | cold kernels and caches, or an answer copied from an earlier request | rounds in the CSV | warm-up, repeat, new-text check |
+| Slow | total does not rise with the level | one slot, a queue | granted slots, waiting requests | many-agents launch |
+| Slow | total falls at high levels | drafting under load, or preemption | preemption count | drafting off, smaller KV format |
+| Wrong | probe fails, text is broken | chat template, wrong architecture version, damaged file | rendered prompt, checksum | correct the template or version |
+| Wrong | empty answer | `max_tokens` ended inside the thinking | `reasoning` field | higher `max_tokens`, lower effort |
+| Wrong | quality below the reference | KV format, approximate setting, sampling | register, "Quality" | exact settings |
+| Wrong | first-token wait too short | prefix cache hit | cache metric | new prompt; record warm or cold |
+| Failing | `cudaErrorUnknown` (999) | booking library | `/etc/ld.so.preload` | register, Traps: report the error to the hub owner and use kernels without CuTe-DSL (ran with Nano on vLLM), else stop this engine; never bypass the booking check |
+| Failing | unknown architecture | old version | support check | newer version |
+| Failing | out of memory | context × slots | KV size in the log | load ladder, "Slots do not fit" |
+| Failing | port never opens | start refused | server process, log | correct the flag that the text names |
+| Unstable | controls differ | other load, cache state | holders, host load, cache metric | wait, repeat the batch |
+| Unstable | server hangs under load | expert delivery, two cards with graphs | last log line, HTTP 503 | record it, do not repeat; other placement |
+| Unstable | answers change at temperature 0 | batch size changes the arithmetic | same prompt at levels 1 and 8 | quality set at both levels |

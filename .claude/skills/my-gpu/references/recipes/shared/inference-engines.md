@@ -1,0 +1,872 @@
+---
+name: inference-engines
+description: "Use when choosing, launching, checking or tuning an inference engine on this WSL2 rig (vLLM, SGLang, TensorRT-LLM, llama.cpp, ik_llama.cpp, ExLlamaV3, KTransformers, Basalt, Maya, Strata, NInfer, NInferno, Flare, Eke Hive, siphon-engine, tqLLM, RAD, Barbatos, extensa, qwengine, imp, Perence, Rhyolite, Zako, Phylotic, Lumenfold, Gravel and others): verdict TEST, WATCH or SKIP, launches, wrong defaults, proof of correct operation, tuning levers, failures and the refresh of the register."
+---
+
+# Inference engines (shared)
+
+Which inference engines to test on this workstation, how to start each one, and how to prove that it works correctly. The [benchmarking plan](../../model-benchmarking-plan.md) uses it for every model. Last refresh: 2026-12-24; steps 2 and 3 of the refresh were repeated on 2026-12-25.
+
+## Use when
+
+- **A campaign starts** - refresh the register, then read the engine table
+- **An engine is started for a measurement** - copy the launch, then run the checks under Verify
+- **A result is slow or wrong** - read its wrong defaults and failures
+
+## Steps
+
+### Engine table
+
+- **TEST** - screen it for every model that it supports and that fits. **WATCH** - do not test it until the event in the last column happens. **SKIP** - do not test it
+- **Which programs have a row** - only an engine or a serving program that can run at least one of the four models under **Models** (Star Colonel, 2026-12-25)
+- **Engine** - generates text with its own kernels, or is a changed copy of another engine
+- **Serving program** - has its own request server and uses the kernels of another engine or of PyTorch: it loads the model through them, or it divides requests between several running engines. It gets a SKIP row with that reason
+- **No row** - a recipe, benchmark, launcher, installer, quantiser, plugin or kernel library that is no engine by this rule. A launcher starts one server of another engine or forwards requests to it
+- **Dates** - release dates are in 2026; every row was checked on 2026-12-24 or 2026-12-25
+- **WSL2 column** - "ran" means on this workstation; "?" means that no statement was found
+- **Models** - Nano = Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`), Qwen 4 = Qwen 4 35B-A3B, DeepSeek = DeepSeek V4.1 Flash, GLM = GLM-5.3-Flash. For another model run the support check of each TEST engine
+
+| Engine | Verdict | Version, date | Formats | sm_120 | WSL2 | Models, or the event that changes a WATCH |
+|---|---|---|---|---|---|---|
+| vLLM | TEST | 0.35.0 12-08; 0.36.0rc2 12-24 | BF16, FP8, MXFP8, MXFP4, NVFP4, AWQ, GPTQ | yes | ran | Nano (nightly), Qwen 4, DeepSeek, GLM |
+| SGLang | TEST | 1.0.1 12-22 | as vLLM, GGUF | yes | 0.5.14 ran | Qwen 4, DeepSeek, GLM; Nano after PR 60501 |
+| TensorRT-LLM | TEST | 1.3.0 11-20; 1.4.0rc8 12-21 | BF16, FP8, NVFP4 | yes | 1.3.0rc9 stopped at import | Qwen 4, DeepSeek, GLM |
+| llama.cpp | TEST | b13687 12-24 | GGUF | yes | ran | all four |
+| ik_llama.cpp | TEST | `main` 12-24 | GGUF | yes | ran | all four |
+| ExLlamaV3 + TabbyAPI | TEST | 1.7.5 12-20 | EXL3, BF16 | yes | 1.6.2 ran | all four |
+| KTransformers | TEST, only for experts in host memory | 0.7.3 12-22 | FP8, BF16, MXFP4, GGUF | yes | ? | Qwen 4, GLM |
+| Basalt | TEST | 0.11.0 12-23 | `.basalt` | yes | ran | all four |
+| Barbatos | TEST, at most 524,288 context | commit `5d8c5be` 12-24 | `.basalt` | yes | ? | Qwen 4; DeepSeek 1214 without a published speed |
+| Project Maya | TEST | 1.2.39 12-24 | Maya packs, FITQ, GGUF | yes | ran | all four |
+| Strata | TEST | 0.2.41 12-23 | `.strata`, GGUF | yes | ran | Nano, Qwen 4, DeepSeek 1214 |
+| NInfer | TEST | commit 12-16 | `.ninfer` | yes | ? | Qwen 4 |
+| NInfer-all | TEST | 2026-12-24.5 | `.ninfer` | yes | ran | Nano, Qwen 4, DeepSeek |
+| NInferno | TEST | 0.1.0-beta.3 12-08 | GGUF, NVFP4, MXFP4, FP8, AWQ, GPTQ | yes | yes | Qwen 4; Nano only in unreleased code |
+| Flare | TEST | 0.7.11 12-24 | Flare package | yes | ran, with a helper library | Nano, Qwen 4, DeepSeek |
+| Seppia | TEST | 0.8.3 12-23 | MXFP4, NVFP4, GGUF | yes | ? | Nano, Qwen 4 |
+| Eke Hive | TEST | `main` 42696b1 12-24 | MXFP4, NVFP4, FP8, BF16 | yes | ran | all four |
+| siphon-engine | TEST | 0.3.0 12-18 | BF16, FP8, MXFP8, MXFP4, NVFP4, INT8 | yes | ? | Nano (0.3.0 only), Qwen 4 |
+| tqLLM | TEST | 3.7.0 12-22 | GGUF, TQ, FITQ, EXL3, HF folder | yes | yes | Nano, Qwen 4; DeepSeek experimental |
+| RAD | TEST | 0.98.0 12-24 | GGUF, EXL3, safetensors, TFQ, MLX, NVFP4 | yes | ? | Qwen 4, DeepSeek 1214; Nano without a published speed |
+| lunatic-local | TEST | 0.6.2 12-22 | HF folder, GGUF | yes | ? | Nano, Qwen 4 |
+| FreeToken | TEST | 0.2.5 12-12 | FP8, NVFP4, GGUF | yes | ran | Qwen 4, DeepSeek, GLM |
+| kaiLLM | TEST | `main` 12-23 | kaiPTQ, GGUF | yes | ? | Nano, Qwen 4 |
+| Ignis | TEST | 0.12.1 12-19 | `.ignis` | yes | ? | Qwen 4 |
+| FLYX | TEST | 0.4.2 12-22 | GGUF | yes | yes | Qwen 4 |
+| extensa | TEST | 0.8.1 12-21 | NVFP4 | yes | ? | Qwen 4 |
+| qwengine | TEST | 2.3 12-22 | NVFP4 | yes | ? | Qwen 4 |
+| imp | TEST | 0.82.0 12-24 | NVFP4, FP8, MXFP4, GGUF | yes | yes | Qwen 4 |
+| chonk.cpp | TEST | 2.3.0 12-24 | GGUF | yes | yes | all four |
+| Perence | TEST | `main` a2c1e65 12-24 | NVFP4 | yes | ? | Nano, Qwen 4 |
+| Rhyolite | TEST | `main` c9d12b3 12-14 | `.basalt`, `.rhyolite` | yes | yes | Qwen 4 |
+| Zako | TEST, at most 262,144 context | 0.2.28 12-24 | `.q4iq` | yes | yes | Qwen 4 |
+| Phylotic | TEST | `main` 7acd189 12-23 | `.jane` | yes | ? | Nano, Qwen 4 |
+| Lumenfold | TEST | `main` 3e38b82 12-23 | `.lumenfold` | yes | yes | Qwen 4; GLM without a published speed on one sm_120 card |
+| Gravel (`acvcmaster/gravel`) | TEST, at most 262,144 context | 0.1.3 12-16 | `.gravel` | yes | ? | Qwen 4 |
+| TokenSpeed | WATCH | 0.1.1 10-06 | ? | no | ? | an sm_120 build target |
+| DwarfStar ds4 | WATCH | commits 12-19 | own GGUF | ? | ? | a speed on a discrete Blackwell card |
+| capy-flash | WATCH | 0.20.0 12-24 | ? | yes | yes | all experts on a 96 GB card, or a PRO 4000 campaign |
+| FastLLM | WATCH | 1.9.3 11-26 | EXL3, others | ? | ? | a one-card sm_120 decode speed |
+| Glyd | WATCH | 0.43.0 12-23 | ? | yes | ? | a Qwen 4 or GLM speed on an sm_120 card; its changelog names both |
+| phonon | WATCH | 2.1.0 12-24 | own | yes | ? | 1,048,576 context, or a second priority model |
+| QEngine | WATCH | 2.7.0 12-24 | ? | ? | ? | a confirmed sm_120 one-card run |
+| RustingStrata | WATCH | 1.8.8 12-21 | GGUF | ? | ? | a Blackwell benchmark |
+| Xolotl | WATCH | commits 12-24 | ? | ? | ? | a Blackwell statement |
+| TensorFold | WATCH | 1.4.9 12-23 | ? | yes | ? | a one-card row for a priority model |
+| BreadGin | WATCH | commits 12-22 | ? | yes | ? | Nano on sm_120 |
+| Aether | WATCH | 1.0.4 12-24 | as Basalt | yes | ? | a speed above Basalt on the same card |
+| PolyStrata | WATCH | 0.2.20-poly.17 12-23 | as Strata | yes | ? | a speed above Strata |
+| Nefon | WATCH | 0.5.17 12-24 | EXL3 | ? | ? | Nano, or a Blackwell speed |
+| LoomInfer | WATCH | 0.1.0 12-17 | ? | ? | ? | an independent run |
+| tinycoder-inference | WATCH | 1.0.14 12-22 | ? | yes | yes | a full read of its benchmark |
+| Magnitude | WATCH | cli 0.3.51 12-23 | ? | ? | ? | an NVIDIA workstation speed |
+| Colibri | WATCH | 2.4.0 12-06 | ? | ? | ? | a model larger than memory |
+| Modular MAX | WATCH | 26.8 12-17 | ? | ? | ? | a Qwen 4 or Nano class, and an RTX PRO 6000 statement |
+| LMDeploy | WATCH | 0.18.0 09-28 | ? | yes | ? | a row for a priority model |
+| ONNX Runtime GenAI | WATCH | 0.20.0 11-14 | ONNX | ? | ? | an ONNX build of a priority model |
+| ferrum-infer-rs | WATCH | 0.24.0 12-24 | GGUF, NVFP4, MXFP4 | yes | yes | a Qwen 4 speed on a discrete Blackwell card |
+| Kinetic | WATCH | 0.1.1 12-15 | GGUF | ? | ? | a Blackwell benchmark |
+| qwenling | WATCH | 0.4.3 12-23 | `.strata` | yes | yes | a speed on a 96 GB card |
+| FLACT | WATCH | 0.1.0 12-15 | GGUF, safetensors | yes | ? | a Blackwell benchmark |
+| fLLM | WATCH | 0.2.5 12-18 | GGUF, EXL3, NVFP4, others | yes | ? | Nano or Qwen 4 support |
+| LocalMind | WATCH | 0.3 12-21 | safetensors, GGUF | ? | ? | a Blackwell benchmark |
+| NInfer Workstation (`igorls/ninfer`) | WATCH | 2026.12.21-workstation.35 12-21 | `.ninfer` | yes | ? | no launch written yet: the rule gives TEST for Qwen 4 (264.1 tok/s on one RTX PRO 6000 under Windows) |
+| Mantissa | WATCH | 2.1.0 12-22 | GGUF | ? | ? | a speed on a 96 GB card |
+| Ult | WATCH | 0.2.31 12-24 | GGUF | ? | ? | a Blackwell benchmark |
+| vLLM-Moet | WATCH | r23 11-03; commit 12-22 | EXL3, MXFP4, FP8 | yes | ? | a documented install without Docker |
+| glimmer-apex (`fjlmcm/glimmer-apex`) | WATCH | 0.6.0 12-25 | GGUF, NVFP4 | yes | ? | a Qwen 4 speed measured with glimmer-apex itself; the 713.43 tok/s on one RTX 5090 in its benchmark file come from loopy |
+| loopy (`itsthecsguy/loopy`) | WATCH | 0.2.0 12-19 | GGUF, NVFP4 | yes | ? | no launch written yet: the rule gives TEST for Qwen 4 (713.4 tok/s with DFlash2 on one RTX 5090) |
+| Beetle | WATCH | 0.1.0 12-23 | GGUF | yes | yes | a speed on an sm_120 card |
+| Paddock | WATCH | 0.1.26 12-23 | GGUF, FP8, NVFP4, MXFP4 | yes | ? | a Qwen 4 speed on a named sm_120 card |
+| sm120-engine | WATCH | commits 12-08 | safetensors, `.ninfer` | yes | ? | a one-card sm_120 speed with a server on `main` |
+| Magnon | WATCH | commit 0768e0d 12-24 | NVFP4 | yes | ? | a Qwen 4 speed on an sm_120 card |
+| CUDAXceed | WATCH | commit b90682e 12-24 | NVFP4, FITQ, VTQ, GGUF | yes | ? | its own Blackwell kernels for Nano, Qwen 4 or DeepSeek; today they run on general CUDA kernels |
+| Sylph | WATCH | commit 11a9eb3 12-07 | NVFP4, FP8 | yes | ? | a documented install without Docker |
+| Tortoise | WATCH | 0.1.31 12-21 | NVFP4 | yes | yes | a speed on a discrete Blackwell card |
+| YASAKANI | WATCH | 0.7.8 12-20 | `.yskn` | yes | ? | a Linux run on an sm_120 card |
+| Flux Engine | WATCH | 1.3.6 12-23 | NVFP4, FP8, BF16 | yes | ? | a speed of a priority model on a discrete Blackwell card |
+| Memra | WATCH | 0.141.1 11-11 | GGUF, safetensors, EXL3 | yes | ? | a published speed of Qwen 4 or GLM on one sm_120 card |
+| BasaltTP | WATCH | 0.2.0 12-23 | `.basalt` | yes | ? | a one-card speed above the current Basalt on the same card, or a two-card campaign |
+| Gravel engine (`reterret/gravel-engine`) | WATCH | not found | NVFP4 | yes | ? | a published decode speed with Qwen 4 |
+| invram-run, Infernix | WATCH | no repository found | ? | ? | ? | a public repository |
+| NemoChonk-Nano-95B-1x-RTX-Pro-6000 | WATCH | commit 6d50170 12-23 | BF16, MXFP4 | yes | ? | a documented install without Docker; it is vLLM with its own kernels for Nano |
+| TurboMistral | WATCH | commit 1af4194 12-18 | `.basalt` | yes | ? | a launch section here: the rule gives TEST for Nano, but no launch is written yet |
+| basalt-5060ti-turbo | WATCH | 0.7.3 12-11; commit 7d280fc 12-21 | `.basalt` | yes | ? | a launch section here: the rule gives TEST for Qwen 4, but no launch is written yet |
+| amperegen (`sunjeewa/amperegen`) | WATCH | 0.5.0 12-25 | NVFP4, FITQ | yes | ? | no launch written yet: the rule gives TEST for Qwen 4 (577 tok/s on one RTX 5090) |
+| Dragha Small Engine (`DraghaAI/small-engine`) | WATCH | 0.1.0-wave13b 12-25 | FP8, NVFP4 | yes | ? | no launch written yet: the rule gives TEST for Qwen 4 (2,685.0 tok/s at 64 requests on one RTX PRO 6000, FP8). Its licence permits only non-commercial evaluation |
+| Luma (`joaosump/luma`) | WATCH | 1.9.0 12-25 | EXL3, GGUF | yes | ? | no launch written yet: the rule gives TEST for Qwen 4 (652.1 tok/s on one RTX 5090, at most 524,288 context); also DeepSeek |
+| crow-nest (`nibor1896/crow-nest`) | WATCH | 0.15.0 10-22 | `.cnq` | yes | ? | no launch written yet: the rule gives TEST for GLM (16.84 tok/s on one RTX 5090 under Windows 11, experts read from the SSD) |
+| FastLocalExperts (`sirfyyn/FastLocalExperts`) | WATCH | 2.1.0 12-25 | GGUF | yes | ? | no launch written yet: the rule gives TEST for Qwen 4 (360 tok/s on one RTX PRO 4500 Blackwell); a llama.cpp copy with decode kernels from Basalt; also DeepSeek |
+| Strata NVFP4 (`sergqwer/strata-nvfp4`) | WATCH | 0.2.15-nvfp4.9 12-06 | NVFP4, GGUF | yes | ? | no launch written yet: the rule gives TEST for Qwen 4 (564 tok/s on one RTX 5090); a copy of Strata 0.2.15 with its own Qwen 4 engine |
+| qwen4-sm120-inference-opt (`kciceblue/qwen4-sm120-inference-opt`) | WATCH | commit 96db7eb 12-12 | GGUF | yes | ? | no launch written yet: the rule gives TEST for Qwen 4 (502.6 to 524.3 tok/s on one RTX 5090); a patch of 32 files for one llama.cpp commit |
+| DACAN (`tirex999/DACAN`) | WATCH | 0.53.3 12-25 | GGUF | yes | ? | a Qwen 4 speed on an sm_120 card |
+| yas (`Licenser/yas`) | WATCH | 0.3.3 12-24 | GGUF | ? | ? | a speed on an sm_120 card; Nano, Qwen 4 and DeepSeek ran on an A40 |
+| ptx-serve (`barbatos-maker/ptx-serve`) | WATCH | commit 22385e8 12-20 | NVFP4 | yes | ? | a Qwen 4 speed on one sm_120 card; today only on two RTX 5060 Ti |
+| basalt-p2p (`martonsagi/basalt-p2p`) | WATCH | commit 354283a 12-24 | `.basalt` | yes | ? | a two-card campaign, or a one-card speed above Basalt on the same card |
+| SSDamn (`selimsengil/ssdamn`) | WATCH | 0.1.1 12-25 | `.basalt` | yes | ? | a model larger than memory; Basalt with another decode path for experts on the SSD |
+| Lucy Engine (`lucy-labs/lucy-engine`) | WATCH | 1.5.5 12-20 | MXFP4, FITQ | yes | ? | a Nano or Qwen 4 speed on an sm_120 card; today only on V100 and P100 |
+| AmaFloat (`AmaLS367/AmaFloat`) | WATCH | commit 11b667f 12-25 | safetensors | ? | ? | a Qwen 4 speed on an sm_120 card; today only on an L40S |
+| Tintero (`GodGMN/tintero`) | WATCH | commit 42a4c0e 12-25 | GGUF | ? | ? | a Qwen 4 speed on an sm_120 card; today on an RTX 4070 |
+| Wizza Engine (`siriwiz/wizza-engine`) | WATCH | 2.5.8 12-24 | GGUF | ? | ? | a Qwen 4 speed on an sm_120 card |
+| Limbo (`ITERFORM/Limbo`) | WATCH | 0.1.0 12-01; commit e6f263a 12-22 | GGUF, NVFP4 | ? | ? | a Qwen 4 speed on an sm_120 card; today on an RTX 4060 Ti |
+| MegaSlot (`BenjaminHornung/MegaSlot`) | WATCH | 0.4.7 12-15; commit a572021 12-22 | EXL3, GGUF, MXFP4 | yes | yes | a Nano or Qwen 4 speed on an sm_120 card; built on Nefon |
+| Zwaan (`zwaan-labs/zwaan-inference`) | WATCH | 0.1.0-beta.4 12-23 | GGUF | ? | ? | a Qwen 4 speed on an sm_120 card; its README calls Blackwell not tested |
+| hg4-engine (`santhoshsathish94/hg4-engine`) | WATCH | commit 7f3e11f 12-23 | `.hg4` | no | ? | an sm_120 build; Qwen 4 and DeepSeek |
+| M3TiS (`CanadaApollo6/M3TiS`) | WATCH | commit 87b4a91 12-24 | EXL3, NVFP4, MXFP4, FP8 | no | ? | an sm_120 build; Nano, Qwen 4 and GLM |
+| Qml-engine (`KPST-LAB/Qml-engine`) | WATCH | 0.1.2 12-21 | GGUF, NVFP4, BF16 | no | ? | an sm_120 build; Qwen 4 and DeepSeek |
+| live-vlm (`PrithviSeran/live-vlm`) | WATCH | commit 852ccd7 12-24 | BF16 | ? | ? | a Qwen 4 speed on an sm_120 card; today only on an H200 |
+| Flide (`OmniJev/Flide`) | WATCH | 0.2.6 12-24 | FP8, BF16 | yes | yes | a Qwen 4 speed on an sm_120 card, and a campaign of decision requests |
+| MegaInfer (`ohtensorplay/megainfer`) | WATCH | commit b627e28 12-24 | FP8, INT4 (AWQ, compressed-tensors) | yes | ? | a measured speed of the complete Qwen 4 on one card; today a projection on two RTX 5090 |
+| Kindi (`ahtx/kindi`) | WATCH | 1.2.2 12-25 | GGUF | ? | yes | a Qwen 4 speed on an sm_120 card; today on an RTX 3090 |
+| Air.rs (`SunayHegde2006/Air.rs`) | WATCH | 2.1.0 12-25 | GGUF, safetensors | ? | yes | a Qwen 4 speed on an sm_120 card |
+| NormandyLLM (`OneZmodrinth/NormandyLLM`) | WATCH | commit 2c4a1a9 12-25 | GGUF | ? | ? | a Qwen 4 speed on an sm_120 card |
+| draggy-engine (`Lucki74/draggy-engine`) | WATCH | commit f44a0c8 12-25 | GGUF | ? | ? | a Qwen 4 speed on an sm_120 card; its Qwen 4 check ran on a CPU |
+| Tritium (`Quitetall/tritium`) | WATCH | commit 6689711 12-24 | own ternary | ? | ? | a Qwen 4 speed on an sm_120 card, and a quality check of its ternary file |
+| Sandwich Engine (`sandeepmuttvarpu-png/sandwich-engine`) | WATCH | commit 27fbb13 12-22 | GGUF | ? | ? | compute kernels that differ from llama.cpp; Qwen 4 ran at 44.20 tok/s on an RTX 5050 Laptop |
+| Icarus (`legendarylolo318-cloud/Icarus-engine`) | WATCH | xe0.2.25-1 12-04 | GGUF | ? | ? | a Qwen 4 speed on one PC with an sm_120 card; it divides a model between two PCs |
+| llmx (`mxxm-t/llmx`) | WATCH | nightly 12-24 | GGUF | ? | ? | a tested CUDA build; today it runs on Vulkan and ROCm |
+| gr8 (`kindlingai/gr8`) | WATCH | 1.8.0 11-29 | EXLR8 | yes | ? | a GLM speed on a discrete Blackwell card without Docker; today GLM runs on DGX Spark |
+
+| SKIP | Reason |
+|---|---|
+| Ollama, LM Studio, KoboldCpp, Unsloth Desktop, InferSSD, Betelgeuse, Phollama, Atomic-Chat, TensorSharp (default backend), text-generation-webui, Quasar (`retroheim/quasar.cpp`), Cluaiz, RAMforge, Skippy-QM, Twarok, kvmem-qwen4-nvfp4 | use llama.cpp kernels |
+| ninfer-all-swap, ninfer-dual5090-1m, basalt-avx, qwen4-35b-a3b-rtx5070ti | copies of NInfer-all, Basalt or Zako for another use (model switching, two RTX 5090, a CPU without AVX2) or in an earlier state |
+| NVIDIA Dynamo, Narwhal, fluxibri_core | serving programs without their own kernels: they divide requests between other engines |
+| Transformers | serving program without its own kernels: it runs on PyTorch |
+| GCPU (`Generated-Computers/GCPU`) | serving program without its own model kernels: it uses the kernels of vLLM |
+| ljqinfer (`lsdefine/ljqinfer`) | written for servers with NVIDIA A100 or A800, Ascend 910B or MetaX C588 cards |
+| Quartz | written for one RTX 5060 Ti together with one RTX 3070 |
+| ChonkStream | Windows 11 only: its requirements exclude Linux |
+| QJet | RTX 5090 only: its requirements exclude every other card |
+| OpenVINO GenAI, FastFlowLM, Radiance, Brilliance, Saber Engine, Gufo, halogen-flash-server, Pyroclast, Ocak, crucible-strix-halo, OmegaHIP, robigus, strata-hrx-loom, xe-serve, B-Line, asymarc-nano, ArcHitecture, intel-arc-inference-server, ruby-gfx906, mi-scream, SnowLLM, blueshift, llama.cpp-rdna-lab, caldera, ferrite (`grym3s/ferrite`), Lucebox, Keyhole, sycl-infer, Loki, Mantic, annul, artlite | Intel, AMD or Vulkan |
+| mlx-lm, MLX-Serve, Splash, Kapitsa, Sushi, OXIL, inferrax, MacFlash, Genie, mlx-engine, oMLX, Quench, nanoattention, mlx-vlm, vllm-mlx, nemo-engine, Locals, Vesperforge, qwen4-35B-A3B-metal, pmetal, evonwork, Rapid-MLX | Apple |
+| spark-lang, spark.cu, bare-engine, WenFeng, qwengine-dual-sparks, nosia-nano, basalt_gx10, LlamaTurbo, Mirage, STBLarge, dsv41-flash-1214-cuda-spark, qwen4-35b-a3b-dgx-spark-tinygrad, tenyak, Dluth, BeastLlama (`random-llama/spark-1000gbs-moe`), pico-dgx-ds4, pico-thor, openjev-qwen4, Alzeo (`hasso5703/alzeo`), NemoChonk-Nano-95B-DGXSpark (`ZackO2o/NemoChonk-Nano-95B-DGXSpark`), Mistral5-NemoChonk-Nano-Single-DGX-Spark (`prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark`) | DGX Spark, Jetson Thor or DRIVE Thor |
+| Scream-P100, Scream-NC, 1CatRT, VoltaXceed, AmpereXceed, Tenseries, oce-pascal-llm-engine, aerinfer-t10, Basalt-Ampere, Basalt-Ampere-Next, Basalt-RTX40, llamAmpere, ninfer-4090, ninfer-3090, inkling-4090-engine, seppia-sm86, Strata-HotRod, manhattan-strata-inference-engine, ada-rust-8g | written for NVIDIA cards before Blackwell |
+| REXL3, ALDRISE, Lapilli, volta-revival-35B, ninfer-all-rtx4090 | one other card only |
+| Delta, qwen-blackwell-engine, ninfer-5090-windows, MobiInfer, TriPi, llm.asm, inferzero, tLLM, Densillion, Xinfer, bareback (`junioroo/barebackA`), MoE-Turbo, hot-context, Lightning-Infer, WinInfer, Tachyon-Qwen4, HyperStrata, Mantiq, xLLM, cv84x6-gguf-jit, hybrid-engine | Windows, phone, CPU or other platform |
+
+### Every launch
+
+- **Label** - **Run here** lists what ran on this workstation. Flags with the label "documented, not run here" come from the engine's own pages
+- **Names** - `$MODEL` local path, `$DRAFT` drafter file, `$N` number of agents, `P6="CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1"` selects the PRO 6000, `P65="CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1,2"` selects both cards
+- **Publisher page** - copy its flags for this model and card first
+- **No Failures line** - no error text is recorded yet: read the open issues of that engine
+- **Context** - give the number; defaults start at 2,048 tokens
+- **Slots** - the usual default is one request at a time, so a ladder measures a queue. The queue limit must be at least 32 in both launches
+- **Two launches** - one agent and many agents; several engines stop drafting above one slot
+- **Request fields** - send `temperature`, `max_tokens` and the reasoning effort in every request. `bench_saturation.py`, `qbench_codegen.py` and `run_quality.py` send the effort with `--reasoning-effort`. `run_context_1m.py` cannot send it: set the server default at launch where the engine has one, and record it
+- **Cold prefill** - prefix caches are usually on: use a new prompt or clear the cache
+- **Warm-up** - discard one request of 512 tokens; the first request compiles kernels and fills caches
+- **Drafting** - background in [Speculative decoding](speculative-decoding.md)
+
+A model larger than one card needs one of these placements. Entries marked * ran here; the others are documented, not run here. For two cards replace `$P6` by `$P65`; the PRO 6000 is then device 0. Basalt, Maya and Strata select cards with their own flag.
+
+| Placement | Engines and flags |
+|---|---|
+| Layers on the PRO 6000 and PRO 5000 | llama.cpp `-ts 96,72` *, ExLlamaV3 `gpu_split` *, Maya `--gpus 1,2` *, Strata `--gpu 1,2` *, vLLM `pipeline_parallel_size=2` with `VLLM_PP_LAYER_PARTITION` (ran on the PRO 6000 and PRO 4000), NInfer-all `--tensor-parallel` without `--cuda-graph` * (lost 43.4 %), Basalt `--gpu 1,2 --gpu-mode peer` |
+| Experts partly in host memory | llama.cpp `--n-cpu-moe` *, NInfer-all `--expert-residency host --expert-host-mib <MiB> --cuda-graph` *, FreeToken `--moe-strategy offload --moe-cache-auto` *, Strata and Maya (automatic) *, Flare deployment `gb202-tp1-pool`, KTransformers, chonk.cpp, SGLang `--enable-paged-experts`, vLLM `--cpu-offload-gb` (not with CUDA graphs) |
+
+### vLLM
+
+- **Run here** - 0.24.0 to 0.35.0rc1.dev648: `--max-model-len`, `--max-num-seqs`, `--gpu-memory-utilization`, FP8 KV, MTP 3, prefix caching, both parsers. 0.36.0rc1.dev801 with Nano, 1, 8, 12, 16 and 32 slots: the flags of **Nano adds**, MTP 2 and 3, `draft_lm_head_quantization` `fp8`; start script in [Mistral 5 Nano](../models/mistral-5-nano.md). `b12x` with Nano: one start with 12 slots, see Traps. Other flags: documented, not run here
+- **Before the start** - export the block of [Toolchain env](toolchain-env.md)
+- **Support check** - search the `architectures` value of `config.json` in `vllm/model_executor/models/registry.py` of the installed package. No match: use a newer nightly. `vendor/vllm` is stale
+
+```bash
+env $P6 VLLM_ENGINE_READY_TIMEOUT_S=3600 vllm serve $MODEL --max-model-len 1048576 --max-num-seqs 1 \
+  --enable-auto-tool-choice --tool-call-parser <name> --reasoning-parser <name> \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3}'
+```
+
+- **Nano adds** - `--tokenizer-mode mistral --config-format mistral --load-format mistral --kv-cache-dtype fp8_ds_mla --kernel-config.linear_backend_per_quant '{"mxfp8":"flashinfer_cutlass"}'`, and in the environment `PYTHONPATH` with the helper folder `no-cutedsl-cuda-quant` of the [Nano recipe](../models/mistral-5-nano.md). `{"mxfp8":"b12x"}` is a CuTe-DSL kernel: one start here, speed not compared, see Traps
+- **Qwen 4 adds** - `--kv-cache-dtype nvfp4 --attention-config.indexer_kv_dtype fp8`; in the speculative block `"index_share_for_mtp_iteration":true,"draft_lm_head_quantization":"nvfp4"`
+- **Many agents** - `--max-num-seqs` at the highest level. Context is per request; one shared KV pool
+- **Wrong defaults** - no drafting without `--speculative-config`. `--max-model-len auto` lowers the context. The default 1,024 slots exceed memory with Nano at 1M. `--enforce-eager` turns CUDA graphs off. The API server reads at most 8,192 prompt tokens per step on a card of 70 to 160 GiB and 2,048 on a smaller one: `--max-num-batched-tokens 16384`. `generation_config.json` of the model fills omitted sampling fields, and its `max_new_tokens` limits the output: `--generation-config vllm`. `--kv-cache-dtype auto` follows the checkpoint, on Nano `fp8_ds_mla`: give and record the format. A drafter with a shorter context can lower the context with only the warning `reducing max_model_len`. In 0.36.0rc2 the n-gram table of Qwen 4 and DeepSeek is in host memory: `--engram-config '{"cpu_offload": false}'` when it fits on the card
+- **Proof** - log `Resolved architecture`, `Using max model len`, `Maximum concurrency for`, `Graph capturing finished`, `Avg Draft acceptance rate`, kernel `FlashInferCutlassMxfp8LinearKernel`, for b12x `B12xMxfp8LinearKernel`; slots: `Running: N reqs` reaches the level; metric `vllm:num_preemptions` 0. Placement: `Model loading took N GiB memory` close to the size of the weights, and no `--cpu-offload-gb`
+- **Levers, one agent** - MTP 3, then 2, 4, 5 → b12x (published +22 % on our card type) → `draft_lm_head_quantization` → FlashInfer autotune on. Nano here, not alternated: MTP 2 gave no gain over MTP 3; the gain of `draft_lm_head_quantization` `fp8` is not proven, 577.1 against 545.0 tok/s in total at 8 agents is inside the spread of the control
+- **Levers, many agents** - smaller KV format → `--max-num-seqs` → `--max-num-batched-tokens 16384` → b12x → drafting off
+- **Quality** - KV below BF16 needs the quality set. `rejection_sample_method: fly` is lossy
+- **Published** - Nano, PRO 6000 Max-Q 300 W, 1M context, default kernel: 97.7 / 413.1 / 581.1 tok/s at 1 / 8 / 16
+- **Failures** - `cudaErrorUnknown` (999): see Traps. `CuTe-DSL backend requested but CuTe-DSL is not available`: the helper folder of **Nano adds** is missing. `UVA is not available`: `VLLM_WSL2_ENABLE_PIN_MEMORY=1`. `KV cache is needed`: smaller KV format, then fewer slots
+- **EXL3 plug-in** - vllm-exl3 on two cards never answered here: cudart `driverStatus` is not written (repaired with a preload library), the `cudaHostRegister` alias differs (repaired in `_uva_alias`), and a Gloo all-reduce cannot be captured in CUDA graphs (not repaired)
+
+### SGLang
+
+- **Run here** - 0.5.14 with default settings. Every flag below: documented, not run here
+- **Install** - own environment, cu134 torch index, full CUDA 13 toolkit
+- **Support check** - the cookbook page of the model offers "RTX PRO 6000"
+
+```bash
+env $P6 python -m sglang.launch_server --model-path $MODEL --trust-remote-code --context-length 1048576 \
+  --max-running-requests 1 --mem-fraction-static 0.85 --chunked-prefill-size 8192 --enable-metrics \
+  --speculative-algorithm NEXTN --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 \
+  --reasoning-parser auto --tool-call-parser auto
+```
+
+- **Qwen 4 adds** - `--qsa-indexer-dtype fp8_e4m3 --linear-attn-prefill-backend flashinfer --linear-attn-decode-backend flashinfer --mamba-ssm-dtype bfloat16 --no-ple-offload-embedding`
+- **Many agents** - set `--max-running-requests $N` and add `--cuda-graph-max-bs-decode $N`. Context is per request; one shared pool
+- **Wrong defaults** - no drafting, no metrics, no parsers; the n-gram table of BF16 Qwen 4 goes to host memory. With a drafter and no `--max-running-requests` the limit is 48 requests. Omitted sampling fields come from the model: `--sampling-defaults openai`. Qwen 4 on Blackwell gets the 4-bit KV format `fp4_e4m3_block16` when the checkpoint names none: `--kv-cache-dtype fp8_e4m3`, control `bf16`
+- **Proof** - start line with `max_running_requests` and `context_len`; `Decode batch` lines with `cuda graph: True` and `#queue-req: 0`; metric `sglang:spec_accept_rate`. Placement: `Load weight end. ... mem usage=N GB` close to the size of the weights, with no `--enable-paged-experts` and no `--cpu-offload-gb`
+- **Levers, one agent** - DFlash2 drafter → NEXTN depth → n-gram table on the card → `--moe-runner-backend`
+- **Levers, many agents** - `--mem-fraction-static` in steps of 0.01 → KV format → DFlash2 → `--moe-runner-backend flashinfer_cutlass`
+- **Quality** - pin `--kv-cache-dtype`. `flashinfer_cutlass` uses 4-bit activations, Marlin BF16. Keep acceptance thresholds at 1.0
+- **Published** - Qwen 4 NVFP4, DFlash2, PRO 6000, power not stated: 320.3 / 1,167.8 / 1,757.2 tok/s at 1 / 8 / 32
+- **Failures** - `KV cache pool is full. Retract requests.` makes a peak invalid. `CUDA_HOME environment variable is not set`: toolkit missing
+
+### TensorRT-LLM
+
+- **Run here** - only the import of 1.3.0rc9, which never returned from `MPI_Init`. Every flag below: documented, not run here
+- **Install** - `tensorrt_llm==1.4.0rc8`; the plain name installs 1.3.0, which has no PRO 6000 file for Qwen 4
+- **First step** - `timeout 120 python -c "import tensorrt_llm"`. If it does not return, record the failure and stop with this engine
+- **Support check** - `supported-models.md`, then a `rtx-pro-6000` file in `examples/configs/curated/`
+- **Start** - `env $P6 trtllm-serve $MODEL --port 8080 --reasoning_parser auto --tool_parser auto --config <file>`
+
+```yaml
+max_seq_len: 1048576
+max_batch_size: 1   # many agents: N here and in cuda_graph_config; context is per request, one shared KV pool
+enable_chunked_prefill: true
+cuda_graph_config: {enable_padding: true, max_batch_size: 1}
+kv_cache_config: {free_gpu_memory_fraction: 0.9}
+speculative_config: {decoding_type: MTP, max_draft_len: 3}
+```
+
+- **Wrong defaults** - no CUDA graphs and no drafting on Qwen 4. Curated files stop at 16 requests and half of the free memory
+- **Proof** - `enable_iter_perf_stats: true` gives `numActiveRequests` and `numQueuedRequests` in `/metrics`; `per_request_spec_decode_stats: true` gives acceptance. Turn both off for the speed run. The resolved configuration shows context and graphs. Placement: no such output found
+- **Levers, one agent** - CUDA graphs → MTP 3 → `moe_config.backend` → n-gram table on the card
+- **Levers, many agents** - batch and graph size → KV format → `enable_block_reuse` with `mamba_state_config.periodic_snapshot_interval: 256` → `max_num_tokens`
+- **Quality** - KV `dtype` overrides the checkpoint. Keep `use_relaxed_acceptance_for_thinking` off; set `use_rejection_sampling: true` above temperature 0
+- **Failures** - CUDA invalid argument at start: lower `free_gpu_memory_fraction`
+
+### llama.cpp
+
+- **Run here** - `4fc4ec5`, b12977: drafter flags, `-c`, `-np`, `-ngl`, `-ngld`, `-fa on`, `--fit off`, `-ts`, `-t`, `-b`, `-ub`, `--n-cpu-moe`. Other flags: documented, not run here
+- **Build** - [llama.cpp CUDA build](llamacpp-build.md); `vendor/llama.cpp` is older than Nano support
+- **Support check** - search the architecture in `src/llama-arch.cpp`, and the pull requests for MTP
+
+```bash
+env $P6 llama-server -m $MODEL -md $DRAFT --spec-type draft-mtp --spec-draft-n-max 3 \
+  -c 1048576 -np 1 -ngl all -ngld all --fit off -fa on --metrics --port 8080
+```
+
+- **DeepSeek** - its drafter is DSpark: `--spec-type draft-dspark` with the DSpark file in `-md`
+- **Many agents** - `-np $N -kvu --kv-unified-per-slot 1048576 -c <pool>`. Without `-kvu` each slot gets `-c` divided by `-np`
+- **Wrong defaults** - `--fit on` reduces the context without an error. No `-np` means 4 slots. No drafting. Temperature 0.8. `-cmoe` and `-ncmoe` put experts in host memory. Samplers `top_k` 40, `top_p` 0.95 and `min_p` 0.05 are on: `--top-k 0 --top-p 1 --min-p 0`, or send the fields. With a full shared pool the newest request pauses and is computed again: use a larger `-c`; `--no-kv-unified-preempt` shows the shortage
+- **Proof** - `offloaded N/N layers to GPU`, `n_slots`, `n_ctx_slot`, `flash_attn`, `draft acceptance`, `USE_GRAPHS = 1`; metric `llamacpp:n_busy_slots_per_decode`
+- **Levers, one agent** - drafting → CUDA graphs on (off: 68.26 against 184.62) → draft depth 1 to 5 → n-gram drafting for copied text → `-ub`, `-b` for prefill
+- **Levers, many agents** - slots equal to the level → `-kvu` against divided → drafting on or off per level → `-ub`, `-b`
+- **Quality** - MXFP4 uses 4-bit activations on Blackwell; `GGML_CUDA_MMQ_PREC=q8` uses 8 bits. Precision can differ between 1 and many requests: run the quality set at both
+- **Failures** - library errors: see the build recipe. The DeepSeek drafter lost 22 to 37 % at 32 agents
+
+### ik_llama.cpp
+
+- **Run here** - build 5380: drafter flags, `-c`, `-np`, `-ngl`, `-ngld`, `-fa on`. Other flags: documented, not run here
+- **Build** - `main` of 2026-12-24 or later for Nano; `vendor/ik_llama.cpp` has no CUDA server
+- **Support check** - as llama.cpp, in its own source
+
+```bash
+env $P6 llama-server -m $MODEL -md $DRAFT --spec-type mtp:n_max=3 -np 1 -c 1048576 -ngl 999 -ngld 999 \
+  -fa on --jinja --reasoning-format deepseek --metrics --no-context-shift --port 8080
+```
+
+- **DeepSeek** - `--spec-type dspark:n_max=3` with the DSpark file
+- **Many agents** - remove `-md` and `--spec-type`: drafting works with one slot only. `-np $N -c <N × context>`; the slots divide `-c`
+- **Wrong defaults** - GLM needs `--dsa`. MTP drafting stops below a probability of 0.75: `--spec-type mtp:n_max=3,p_min=0.0`. Temperature 0.8, `top_k` 40, `top_p` 0.95 and `min_p` 0.05: `--top-k 0 --top-p 1 --min-p 0`, and send the temperature
+- **Proof** - `offloaded N/N layers`, `KV self size`, slots: `initializing slots` with `n_slots`, `n_ctx_slot`, `draft acceptance rate`
+- **Levers** - one agent: `n_max` 1 to 5 → `--spec-autotune` → `-ub 4096 -b 4096`; CUDA graphs are on in a build with `USE_CUDA_GRAPH`, and `-cuda graphs=0` is only a control. Many agents: slots → `-ub`, `-b`
+- **Quality** - never use `-ser`, which removes experts. `--nvfp4-precision auto` can select 4-bit activations and `--fp8-precision auto` 8-bit ones; control: `--nvfp4-precision int8 --fp8-precision w8a16`
+- **Failures** - DeepSeek reserves the full context in every slot: 32 slots exceeded the card (4.05 tok/s). Qwen 4 gave 65.26 tok/s with default flags (llama.cpp: 187.6), cause unknown
+
+### ExLlamaV3 with TabbyAPI
+
+- **Run here** - 1.6.2: `max_seq_len`, `cache_size`, `cache_mode`, `max_batch_size: 1`, `chunk_size`, `gpu_split`, MTP. Other keys: documented, not run here
+- **Install** - torch 2.13.0+cu132, release wheel, TabbyAPI checkout
+- **Support check** - `arch_string` in `exllamav3/architecture/`
+- **Start** - save the block as `config.yml` in the TabbyAPI checkout and run `env $P6 python main.py` there
+
+```yaml
+model: {model_name: <folder>, max_seq_len: 1048576, cache_size: 1048576, cache_mode: FP16, max_batch_size: 1, chunk_size: 2048, warmup: true, reasoning: true, tool_format: <name>}
+draft_model: {draft_mode: mtp, draft_num_tokens: 3}
+network: {port: 8080, disable_auth: true, enable_metrics: true}
+```
+
+- **Many agents** - `max_batch_size: N`, `cache_size` as large as fits; all requests share it
+- **Wrong defaults** - 4 requests at a time on recurrent models such as Nano. `draft_mode: model` drafts nothing. `warmup: false` gave 29.33 tok/s in round 1 here. Without `cache_size` the cache gets the size of `max_seq_len`; a smaller `cache_size` lowers `max_seq_len` to the same number: set both. While other requests generate, prompts are read in half chunks with a pause of 4 steps: `shared_chunk_size: 2048`, `prefill_cooldown: 0`. The n-gram table is read from the disk: `ngram_ram: true`
+- **Proof** - `Context: max_seq_len`, `Using main model MTP component for drafting`, `draft a/b accepted`; metric `requests_deferred` 0. Placement: no line `Running N MoE layers ... on the CPU`
+- **Levers** - one agent: MTP → depth 2 to 5 → smaller build → `dynamic_draft`. Many agents: `max_batch_size` → drafting off → `chunk_size`
+- **Quality** - bits per weight, `cache_mode`, `EXL3_INT8_GEMV`. `recurrent_state_fp32: true` as control, because the recurrent state is FP16
+- **Failures** - `Insufficient VRAM in split`: leave working memory in `gpu_split`. Tensor parallel needs more than the 64 MiB of `/dev/shm`. No Anthropic route
+
+### KTransformers
+
+- **Documented, not run here** - every flag. It computes experts on the CPU
+- **Support check** - a page for the model in `doc/en/`
+
+```bash
+env $P6 python -m sglang.launch_server --model-path $MODEL --kt-weight-path $MODEL --kt-method FP8 \
+  --kt-cpuinfer 32 --kt-threadpool-count 1 --kt-num-gpu-experts <as many as fit> --context-length 1048576 \
+  --max-total-tokens <pool> --max-running-requests 1 --cuda-graph-bs 1 --trust-remote-code
+```
+
+- **Qwen 4** - every routed expert stays on the CPU and drafting is not supported, so neither is a lever. Use `--kt-num-gpu-experts 0 --disable-radix-cache --disable-overlap-schedule --disable-cuda-graph-padding --moe-runner-backend triton --attention-backend triton --mamba-scheduler-strategy no_buffer`
+- **GLM** - `--kt-gpu-prefill-token-threshold 0`: above 0 the engine sets the number of experts on the card to 0 without a message
+- **Many agents** - `--max-running-requests $N --cuda-graph-bs 1 2 4 8 16 32`; other batch sizes run without graphs. On GLM the engine always uses the graph sizes 1, 2 and 4 and turns the prefix cache off: more than 4 requests run without graphs, record it. Context is per request; one shared KV pool of `--max-total-tokens`
+- **Wrong defaults** - example contexts of 8,192 and 16,384; more threads than 32 physical cores. `--kt-method` is AMXINT4 and `--kt-threadpool-count` 2: the launch sets both
+- **Proof** - `kt_kernel.__cpu_variant__` is an AVX512 BF16 variant; graph sizes in the start log; VRAM before and after loading for the experts. Context, slots and draft acceptance: no such output found
+- **Levers** - one agent: graphs → experts on the card → threads → EAGLE drafting. Many agents: graph sizes → experts on the card
+- **Quality** - `AMXINT4` and `--kt-max-deferred-experts-per-token` above 0 lose accuracy
+- **Failures** - `CUDA compiler not found`: put `nvcc` on the path
+
+### Basalt
+
+- **Run here** - 0.11.0 with Nano on the PRO 6000 and the PRO 5000: `--gpu`, `--max-context 1048576`, `--kv int8`, `--max-running` 1 to 32, `--spec` 0 to 8, `--answer-room 0`, `--draft-vocab none`, `--pool-workers`, `--reproducible`; start script in [Mistral 5 Nano](../models/mistral-5-nano.md). On Nano `--kv-pool` with a number is refused, and all slots share one pool that holds one full context. Other flags and models: documented, not run here
+- **Card** - `--gpu` uses nvidia-smi numbers; do not set `CUDA_VISIBLE_DEVICES`
+- **Support check** - `docs/models/models.json`, then a start with `--gpu-plan`
+
+```bash
+bin/basalt serve $MODEL --gpu 1 --max-context 1048576 --kv <format> --host 127.0.0.1 --port 8080
+```
+
+- **KV format** - `int8` for Nano and Qwen 4, `fp8` for DeepSeek (it refuses `int8`), `fp16` for GLM
+- **Drafting** - defaults: Nano `--spec 4`, Qwen 4 `--spec 8`, GLM 0; state the value
+- **Many agents** - `--max-running $N`; context per slot, one shared pool. On Nano 1, 2, 3, 4, 8, 16 and 32 slots were granted as asked. No best number of slots is proven: 8 agents got 811.2 tok/s with 8 slots and 639.3 with 32, and one round of the control reached 792.4; 2 agents got 310.8 / 259.6 / 329.6 / 323.0 with 2 / 3 / 4 / 32 slots. GLM has one slot and refuses `--max-running`
+- **Wrong defaults** - context 8,192 (Nano 32,768), one request, GPU 0. On Nano `top_p` below 1 or `top_k` above 64 can turn the fast output head off; `top_p` 1.0 does not. `--answer-room auto` ends the thinking to keep a quarter of the output limit: `--answer-room 0`. Set `--thinking-loop-tokens` (default 256) to 0, and `--mtp-window` (default 32,768) for the MTP drafter of Qwen 4 to 0. `--ple-io direct` reads the n-gram table of Qwen 4 and DeepSeek from the SSD: `--ple-io ram`. Nano knows only the efforts low, high and max: `medium` becomes high, `minimal` and `none` become low, `xhigh` becomes max
+- **Proof** - load line `512 of 512 a layer`, `0 GiB in RAM` (Nano names a second copy there, `46.31 GiB in RAM`, with every expert on the card), `context C`; request line `hit=100%`, `acc=`; `/metrics` `batch_slots_asked` equals `batch_slots_granted`
+- **Levers** - one agent: drafting → all experts on the card → KV format. Many agents: `--max-running` → KV format. `--draft-vocab none` on Nano was slower at 1, 2 and 3 agents on the PRO 6000 with 4 slots; on the PRO 5000 no difference is proven
+- **Quality** - keep `--relaxed-drafting`, `--route-prior`, `--route-tail-skip` off
+- **EXL3 packs** - fork `abliter8-ai/basalt`, `--spec 6`
+- **Published** - 300 W Max-Q, 60K context, conversation text: Nano 320.9, Qwen 4 NVFP4 554.8 tok/s
+- **Failures** - open WSL2 defect: the first request fails when experts are partly in RAM (issue 3480). Exit code 78: a setting was refused
+
+### Barbatos
+
+- **Documented, not run here** - every flag and variable, read in the source at commit `5d8c5be`
+- **Build** - `cargo build --release -p barbatos-server` with `nvcc` on the path
+- **Model file** - no public pack was found. Make one from the BF16 checkpoint with `tools/pack_qwen4_basalt.py`; it needs the module `model_file` of the Basalt tools on `PYTHONPATH` and a built `libqwen4_quant.so`. Whether a public Basalt pack loads is unproven
+- **Support check** - `./target/release/barbatos inspect --model $MODEL`
+
+```bash
+env $P6 BARBATOS_QWEN4_SLOTS=1 BARBATOS_QWEN4_TIR=0 ./target/release/barbatos serve --model $MODEL \
+  --qwen4-dflash2 $DRAFT --spec dflash2 --max-ctx 524288 --bind 127.0.0.1:8080
+```
+
+- **Context** - the code refuses more than 524,288 tokens on Qwen 4, so 1,048,576 is not possible: record a fallback result
+- **Drafter** - `$DRAFT` is the folder of `RadixArk/Qwen4-35B-A3B-Dflash2`
+- **Many agents** - `BARBATOS_QWEN4_SLOTS=$N`, at most 32, or 64 with `BARBATOS_QWEN4_SLOTS64=1`. Each slot has its own full `--max-ctx`. `BARBATOS_QWEN4_PAGED_KV=1` selects paged KV memory
+- **Wrong defaults** - context 262,144; 12 slots; `BARBATOS_QWEN4_TIR` on, which lets the server run tools inside a request; 16,384 output tokens when the request gives no limit; port 8012. Above temperature 0 omitted fields get presence penalty 0.5 and frequency penalty 0.05 (with tools 0.15 and 0.03), and an omitted temperature is 0.7 (with tools 0.35): send all three, both penalties as 0. Above 256 output tokens the thinking ends early to keep a quarter of the limit, at most 2,048 tokens, and no switch was found: send a large `max_tokens`. A request without streaming ends after 600 s: `BARBATOS_REQUEST_TIMEOUT_SECS=3600`. DFlash2 drafts for at most 6 requests together; `BARBATOS_QWEN4_WIDE_SPEC_BATCH=1` gives 12, and with `BARBATOS_QWEN4_SPEC16=1` 16
+- **Proof** - context, slots and VRAM: `Barbatos Standalone Qwen4 ready: <name> (<N> chat lanes x <context> ctx, ...)`; KV: `KV quant: fp8`; drafting: `Speculative method: dflash2` and the status field `qwen4_dflash2_mean_accept_len`; CUDA graphs: `qwen4_graph_replays`. Placement: no such output found
+- **Levers** - one agent: `--spec none` → `dflash2` → `BARBATOS_QWEN4_PLE_VRAM=1` (n-gram table on the card). Many agents: slots → `BARBATOS_QWEN4_WIDE_SPEC_BATCH=1` with `BARBATOS_QWEN4_SPEC16=1` → `kv_quant` `nvfp4` in a `--profile` file
+- **Quality** - the pack holds NVFP4 experts, and Q8_0 experts in the last four layers. No score against BF16 was found
+- **Published** - Qwen 4 with altered weights ("Obliterated"), PRO 6000, power not stated: 128.5 tok/s at 1; 2,067.1 at 24 with 262,144 context per slot
+- **Failures** - `exceeds QSA_MAX_IDX_BLOCKS limit (524288)`: lower `--max-ctx`. `--spec dflash2 requires a DFlash2 drafter`: add `--qwen4-dflash2`
+
+### Project Maya
+
+- **Run here** - 1.1.14, 1.2.19: the setup command, `--drafting auto`, `--parallel 8`, `--tp 1`, `--dspark on`. Other flags: documented, not run here
+- **WSL2** - its README excludes WSL2, but it ran here. Missing headers: [Qwen 4 recipe](../models/qwen4-35b-a3b.md)
+- **Support check** - `docs/MODELS.md`, then `./maya.sh --check --model <id>`
+
+```bash
+./maya.sh --setup --backend cuda --model <id> --context 1048576 --gpus 1 --kv q8 --drafting on \
+  --no-vision --download-model --plain --yes --no-start --models-dir <project>/models
+./maya.sh --port 8080
+```
+
+- **KV format** - `--kv` acts on Nano. Qwen 4 uses `--qwen4moe-kv`, whose default is already q8
+- **Many agents** - repeat the setup with `--parallel 8`, the maximum; each slot has its own full context. On Qwen 4 give `--drafting mtp` (the same as `on`), because `auto` turns drafting off above one slot; the setup refuses `mtp+lookup` for this model
+- **Measure one slot and eight** - Qwen 4 total 287.71 against 180.62 (drafting off at eight); DeepSeek 74.13 against 144.78
+- **Wrong defaults** - without `--setup` changed flags are ignored on an installed configuration. `--drafting measure` can leave drafting off. Without `--context`: 32,768 on Nano and GLM, 128K on Qwen 4. Thinking ends after 32,768 tokens (8,192 on the GLM build Maya-XS): `"thinking_budget": 0` in the model configuration. The loop guard removes repeated text and can end the answer: `MAYA_LOOP_GUARD=0`. FITQ builds of Qwen 4 convert the 16-bit dense layers to 8 bits: `MAYA_Q4_GPU_DENSE8=0`
+- **Proof** - `ready: ... context 1048576 tokens`; `/metrics` `cpu_experts` 0; one `KV_ALLOC` line per slot; no line `drafting: off`
+- **Levers** - one agent: drafting on or off → all experts on the cards → `--calibrate`. Many agents: `--parallel` with explicit drafting
+- **Quality** - no `--fast-prefill`, Turbo or `--experts N`; record `MAYA_LOOP_GUARD`
+- **Failures** - `unsupported GNU version`: `--host-compiler g++-12`
+
+### Strata
+
+- **Run here** - 0.1.44.1, 0.2.13: `--family`, `--model`, `--gpu`, `--context`, `--kv`, `--vision off`, `--dspark`, `--parallel 8`. Other flags: documented, not run here
+- **Support check** - the README, then `strata launch --plan --family <f> --model <m>`
+
+```bash
+strata launch --family <f> --model <pack> --context 1048576 --mtp on --vision off --gpu 1 --port 8080 --no-tui --yes
+```
+
+- **DeepSeek** - 0.2.41 runs 1214 only: leave out `--mtp` and `--dspark`, because DSpark is on by default. `--dspark on` was valid in 0.2.13 with 1017
+- **Many agents** - `--parallel $N`: DeepSeek up to 8. For Qwen 4 the command help says 16 and the model page 8: read the granted number in `INFO batch_slots=N`. Each slot has its own KV memory, which is mapped on demand for `.strata` files. Nano is fixed at one request: record the limit
+- **Wrong defaults** - context 131,072 on Nano; one request on Nano and DeepSeek, but a number fitted to the card on Qwen 4, so give `--parallel 1` for one agent; saved settings of an earlier start. From 1,024 output tokens the thinking ends early to keep a quarter for the answer: `"answer_room": false` in the run config of the model, not in the request. `max_tokens` is shortened to the free context: `--no-fit-max-tokens`. The Compact, Balanced and Ultra builds of Qwen 4 use a 4-bit n-gram table when host memory is short: `--ple q8`; the kquants builds and GSQ-RCO-IQ3_S: `--ple bf16`. On `.strata` packs of Nano `--kv` has no effect: read the KV format in the start log
+- **Proof** - `INFO ... vram_experts=A/B ... mtp=1` with A equal to B; `READY 1048576`; slots: `INFO batch_slots=N` on Qwen 4, `live.slots` in `/metrics`. The KV pool grows later: only a long prompt proves the context
+- **Levers** - one agent: drafting → all experts on the card. Many agents: `--parallel` → smaller KV
+- **Quality** - never use `--speed faster`, which removes an expert
+- **Failures** - WSL2 pins about 1 GB: keep every expert on the card. CUDA 13.2.0 and 13.2.1 compile sm_120 code wrongly
+
+### NInfer
+
+- **Documented, not run here** - every flag. The "NInfer 2026-12-03.2" of the 1017 recipe is NInfer-all
+- **Build** - source, preset `rtx5090-release`, CUDA 13.4
+- **Support check** - the model table of the README
+- **One agent** - `env $P6 ninfer-serve $MODEL --max-context 1048576 --kv-dtype fp8 --spec dflash2 --draft-tokens 7 --proposal-head full --max-pending-requests 64 --pending-timeout 3600`
+- **Many agents** - add `--max-concurrency $N --context-capacity auto`. `--max-context` is per request; `auto` makes one memory pool that all slots share
+- **Wrong defaults** - context 8,192, one request, no drafting; 16 waiting requests for at most 30 s. The n-gram table can go to host memory or disk: `--ple-placement device`. `top_k` is at most 20, and 0 also means 20: record it. On Qwen 4 with thinking off, omitted fields get presence penalty 1.5, temperature 0.7 and `top_p` 0.80: send them. The output limit is 8,192 tokens: send `max_tokens`
+- **Proof** - the start log prints every value with its source; `draft_n_accepted` in `timings`. Placement: `expert_host_bytes` 0 and `ple.placement` in `resources` of `/monitor/info`
+- **Levers** - DFlash2 → KV format; many agents: concurrency first. `--spec-length-policy fixed` against the default `adaptive`
+- **Quality** - experts use 4-bit activations
+
+### NInfer-all
+
+- **Run here** - 2026-12-03.2 and 2026-12-15.1 with DeepSeek: `--max-context`, `--max-concurrency`, `--expert-residency`, `--expert-host-mib`, `--spec dspark`, `--draft-tokens`, `--draft-experts`, `--cuda-graph`, `--kv-capacity`, `--tensor-parallel`. 2026-12-24.5 with Nano: `--kv-page-budget`, `--kv-dtype fp8`, `--spec mtp`, `--lookup-ngram`, `--thinking-answer-reserve`; start script in [Mistral 5 Nano](../models/mistral-5-nano.md). Other flags: documented, not run here
+- **Version** - Nano needs 2026-12-18.10 or later; `vendor/` holds 2026-12-15.1 and 2026-12-24.5
+- **Support check** - `./download-model.sh --list`, then a start with `--memory-plan`
+
+```bash
+env $P6 ninfer-serve $MODEL --max-context 1048576 --max-concurrency 1 --expert-residency device \
+  --max-pending-requests 64 --pending-timeout-ms 3600000 \
+  --request-log-jsonl logs/ninfer-requests.jsonl --host 127.0.0.1 --port 8080
+```
+
+- **Drafting** - DeepSeek and Qwen 4 add `--ngram-table <file>`; DeepSeek also adds `--spec dspark --draft-experts 0`. On Nano with one slot leave `--spec` out: the engine selects two drafts and a lookup. With two slots give `--spec mtp --draft-tokens 2`, because the engine does not draft there by default
+- **Many agents** - `--max-concurrency $N`. Each slot reserves the full context, also with `--kv-capacity`; `--kv-page-budget <MiB>` makes one shared pool; on Nano leave it out, see Wrong defaults. Seven slots of 1,048,576 fit with Nano. Leave DSpark out: it decodes one request at a time in at most 8 slots
+- **Wrong defaults** - context 8,192, one request, 16 waiting requests. CUDA graphs are off on WSL2 with experts in host memory: `--cuda-graph` gave +84 % here. On Nano two or more slots do not draft without `--spec`: 2 agents got 137.6 to 185.9 tok/s in total with 7 slots, and 310.1 with 2 slots and `--spec mtp --draft-tokens 2`. 32 slots with `--kv-page-budget 26240` gave one agent 75.3 tok/s, 7 slots without the pool 154.5: use fewer slots and no pool. `--thinking-answer-reserve` keeps 512 tokens for the answer: set it to 0. With `--spec`, `--ngram-draft-tokens` is 15 and copies repeated text: set it to 0, or use new prompts. Above 8 slots an answer that the pool cannot extend ends with `length`: `--no-kv-lease-growth`, and count the finish reasons. With experts in host memory only 32,768 positions of the Qwen 4 KV stay on the card: `--kv-resident all`. On WSL2 the host memory for experts is an estimate: give `--expert-host-mib`
+- **Proof** - `CUDA graphs ready`, `every expert on the GPU`, `n_ctx` in `/slots`, `accepted_tokens` in the request log, `n_busy_slots_per_decode` close to the level, `requests_deferred` 0
+- **Levers, one agent** - experts on the card → CUDA graphs → drafting → depth (best: 5 with experts on the card, 3 in host memory) → `--draft-experts 0` (+3.8 %) → with host experts, warm-up at levels 4 and 8 (+31.9 %). `--prefill-chunk` (default 1,024): 4096 for Qwen 4 with every expert on one card, 2048 for DeepSeek
+- **Levers, many agents** - `--max-concurrency` → drafting off → `--kv-page-budget`. On Nano: 2 slots with two drafts; more slots gave less in total at 2 agents, because only slots 0 and 1 have CUDA graphs; `--lookup-ngram 8` gave no gain
+- **Quality** - keep `--expert-route-bias`, `--expert-tail-skip`, `--experts-per-token` off. NVFP4 weights run with 4-bit activations, and prefill uses integer activations; control: `--nvfp4-w4a16 --no-prefill-a8`
+- **Published** - Nano, PRO 6000: 300.0 tok/s at 1 with two drafts (600 W); in another test 167.9 / 275.1 / 403.7 / 564.6 at 1 / 2 / 4 / 8 (power not stated)
+- **Failures** - HTTP 429 `server overloaded`: raise the pending limit. `--spec dspark verifies 1 to 5 drafts a round`: 5 is the maximum. Two cards with CUDA graphs stopped in expert delivery with HTTP 503: record it, do not repeat it. `expert delivery needs N MiB`: fewer slots or a smaller build
+
+### NInferno
+
+- **Documented, not run here** - every flag. It is derived from NInfer, with its own kernel routes
+- **Install** - the signed installer `tools/release/install.sh`, or a source build with CUDA 12.8, 13.2 or 13.4 and `-DCMAKE_CUDA_ARCHITECTURES=120a`
+- **Nano** - beta.3 does not support it. The code on `master` is not released
+- **Support check** - `env $P6 ninferno-serve <model> --quant <q> --max-context 1048576 --plan --no-load`
+
+```bash
+env $P6 ninferno-serve unsloth/Qwen4-35B-A3B-GGUF --quant UD-Q4_K_M --device 0 --max-context 1048576 --max-concurrency 1 \
+  --host-table device --request-log-jsonl logs/ninferno.jsonl --port 8080
+```
+
+- **Many agents** - `--max-concurrency $N --kv-capacity auto --max-pending-requests 64`, 8 slots at most: record the limit. `--max-context` is per request; all slots share one KV pool. When the pool is short, the request admitted last pauses
+- **Wrong defaults** - one request; context fitted to the free memory; 16 waiting requests; the n-gram table can go to host memory; thinking ends at three quarters of the output limit unless `--no-answer-room` or a thinking budget is given. An explicit `--spec` leaves out the measured load table: give `--spec-load` with it. `--ngram-draft-tokens auto` can add 15 copied tokens per round beside MTP: set it to 0, or use new prompts. Prompts are not read together: `--concurrent-prefill`. `--kv-capacity auto` can shrink the pool to one full context: read `plan | rung k of N`, or give the number
+- **Proof** - context and pool: start lines `plan | rung k of N`, `context |`, `capacity |`; drafting: `speculation | serves <config>` and `accepted_tokens` in the request log; slots: running and deferred requests in `/metrics` (`llamacpp:*`). Placement: this release has no expert offload; for the n-gram table no such output was found
+- **Levers** - one agent: `--spec auto` → `--spec mtp --draft-tokens 3 --lm-head-draft` → `--spec dflash2` → `--kv-dtype`. Many agents: `--max-concurrency` → `--spec-load` → `--kv-dtype`
+- **Quality** - control: `--activations exact --kv-dtype bf16`. KV is INT8 on Qwen 4. `--activations fast`, which the engine normally selects when the flag is absent, lowers activations to 8 bits, on NVFP4 to 4
+- **Published** - Qwen 4, RTX 5090 575 W, 32K context, MTP 3, at 1 / 4 / 8: UD-IQ3_XXS 535 / 1,039 / 1,328 tok/s, UD-Q4_K_M 505 / 992 / 1,235
+- **Failures** - HTTP 429 `server_overloaded`: raise `--max-pending-requests`. HTTP 503 `request_queue_timeout`: raise `--pending-timeout-ms`. `--spec auto` can turn drafting off when the pool is short: read the `speculation |` line
+
+### Flare
+
+- **Run here** - 0.7.11 with Nano on the PRO 6000: `--publisher-keys`, `--dangerously-approve-key`, `--dangerously-accept-publisher`, `--verify-weights`, `--deployment gb202-tp1`, `--max-concurrency` 1 and 32, both policies of this section, `--kv-cache-limit memory`, `--kv-cache-extend off`, `--no-advertise`; start script in [Mistral 5 Nano](../models/mistral-5-nano.md). Other flags and models: documented, not run here
+- **WSL2** - without help 0.7.11 stops at the start with `host CUDA address collision at 0xc0000000000`, 2 of 2 starts. The library `flare-va-guard.so` of the [Nano recipe](../models/mistral-5-nano.md) refuses one guard page, and 3 of 3 starts worked with it. No request hung and error 999 did not appear. The library does not change the booking library
+- **Booking** - the start script of the recipe passes no hub token, approved by the Star Colonel on 2026-12-25. The booking library stays loaded and does not ask the hub about the card. Book the card through the hub before the start; never bypass the booking check
+- **Trust** - a package holds executable kernels signed by its publisher. The Star Colonel approves each publisher
+- **Support check** - `env $P6 flare models search <name> --gpus 0`
+
+```bash
+env $P6 flare run <package> --revision <rev> --filename model.safetensors --deployment gb202-tp1 --gpus 0 \
+  --max-concurrency 1 --kv-cache-limit memory --kv-cache-extend off --scheduler-policy interactive --no-advertise --host 127.0.0.1 --port 8080
+```
+
+- **Context** - fixed by the package, 1,048,576 for Nano; there is no context flag
+- **Local package** - give the path of `model.safetensors` and `--publisher-keys <publisher.json>`: without this file the start is refused. The first start without a terminal also needs `--dangerously-approve-key <fingerprint> --dangerously-accept-publisher <namespace>`, only after the approval of the publisher. Leave out `--revision`, `--filename` and `--cache-dir`: they are refused. Weights are checked only with `--verify-weights`
+- **Many agents** - `--max-concurrency $N --scheduler-policy throughput`, at most 32; one shared pool
+- **Wrong defaults** - without `--max-concurrency` it lowers the number of requests. KV can go to host memory: `--kv-cache-extend off` in the launch prevents this. `--embedding-table-storage auto` can read the n-gram table from the disk: `ram`. Temperature 0 can be raised to the package minimum: read `flare.sampling_ranges` in `/v1/models`; the Nano package fixes temperature 1.0, `top_p` 1.0 and `min_p` 0.005, and answers a request with temperature 0 at 1.0 without a notice. `flare_sampling_parameter_clamped_total` counts these requests. Compare it with another engine at 1.0. 0.7.11 does not update itself, `main` does: on a later version set `[updates] auto = false` in `~/.config/flare/config.toml`
+- **Proof** - `/metrics`: `flare_speculative_drafts_total` rises (`flare_speculative_draft_tokens` is only the setting), `flare_host_kv_pages` 0, `flare_preemptions_total` 0; context in `/v1/models`; no `-pool` in the deployment name. Slots: `flare_active_requests` equal to the level and `flare_pending_requests` 0 during a run
+- **Levers** - one agent: package → `--mtp-draft-tokens` → policy. Many agents: `--max-concurrency` → drafting → policy
+- **Quality** - set by the package; read its card
+- **Measured here** - Nano, PRO 6000, temperature 1.0, server with 32 requests: 187.9 / 540.6 / 1,210.4 / 1,877.9 tok/s total at 1 / 4 / 16 / 32 agents
+- **Published** - Nano, 300 W Max-Q: 196.4 / 559.8 / 1,198.0 / 1,464.1 tok/s at 1 / 4 / 16 / 32
+
+### Seppia
+
+- **Documented, not run here** - every flag. Licence: free for personal use and below USD 1M revenue
+- **Support check** - the model table of the README, then `env $P6 seppia plan $MODEL`
+- **One agent** - `env $P6 seppia serve $MODEL --drafter mtp --quant dense=mxfp8,kv=int8 --ctx 1048576`
+- **Many agents** - add `--max-batch $N --multi-slot-spec on`; all slots share one pool of `--ctx` tokens
+- **Wrong defaults** - context 65,536; `--ctx auto` stops at 512,000; loop guard on (`--thinking-loop-guard off`); 512 tokens are kept for the answer when the request has no thinking budget (`--thinking-answer-reserve 0`); `--max-batch auto` gives up to 64 slots, so give `--max-batch 1` for one agent; experts that do not fit go to host memory (`--moe-host-budget off`); vision is loaded from 30 GiB of VRAM (`--no-vision`); without `--quant` the engine selects FP8 for the dense layers and the KV
+- **Proof** - `--strict-fastpath on` stops on a slow fallback; `seppia doctor`; `/metrics`. Placement, context, slots and draft acceptance: no such output found
+- **Levers** - one agent: drafter → KV format → `--draft-tokens`. Many agents: `--max-batch` → `--multi-slot-spec`
+- **Quality** - control: `--quant dense=bf16,kv=bf16`; keep `--lm-head-q6` off
+
+### lunatic-local
+
+- **Documented, not run here** - every flag
+- **Support check** - `lunatic-local catalog`, then `lunatic-local info $MODEL --ctx 1048576`
+- **One agent** - `env $P6 lunatic-local serve $MODEL --draft $DRAFT --ctx 1048576 --moe-stream off --port 8080`
+- **Many agents** - add `--slots $N`; `--ctx` is per slot, and each slot has its own KV memory. When the free VRAM is too small, the engine lowers the context of every slot: read `max_model_len`, then use fewer slots. Nano is fixed at one slot: record the limit
+- **Wrong defaults** - no drafter without `--draft`; context 2,048 for GGUF and 32,768 for a folder; one slot. A number that the program cannot read becomes the default without a message: write digits only and read `max_model_len`. On Nano leave `--draft` out: the drafter is in the checkpoint and on by default. `--moe-stream auto` can read experts from disk
+- **Proof** - context: `max_model_len` in `/v1/models`; `perf_qwen4_cuda --verify-parity`, on Nano `perf_nemochonk --verify-parity`. Placement, slots and draft acceptance: no such output found
+- **Levers** - one agent: drafter → weight format. Many agents: `--slots` → drafter
+- **Quality** - the KV format can change above 131,072 tokens: record it. A folder runs with MXFP8 dense layers and FP8 KV; control: `--bf16 --kv-bf16`, which on Qwen 4 leaves the routed experts in 4 or 8 bits
+
+### Eke Hive
+
+- **Run here** - commit 42696b1 with Nano on the PRO 6000, started natively without a container: `--max-ctx 1048576`, `--max-batch` 1, 6 and 8, `HIVE_ML5_TRUNK_MXFP8=2`, `HIVE_ML5_LM_HEAD_INT8=1`, `HIVE_ML5_DRAFT_HEAD_Q4=1`, `HIVE_ML5_MTP_BATCH_ROWS`, `HIVE_MTP_FIXED_K`, `HIVE_MTP_BATCH_FULL`; start script in [Mistral 5 Nano](../models/mistral-5-nano.md). `HIVE_MTP_BATCH_FULL=1` with `HIVE_MTP_FIXED_K=3` and `HIVE_ML5_MTP_BATCH_K=2` gave wrong answers with several agents: 50 and 45 of 60. `HIVE_ML5_MTP_BATCH_ROWS=32` gave 3.4 % more at 5 agents, inside the spread; `HIVE_MTP_FIXED_K=3` gave no gain with one agent. The start below is the form that ran. Other flags and models: documented, not run here
+- **Build** - `cmake -S engine -B engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build engine/build -j` with CUDA 13.0 and GCC 13. The server needs Python 3.10 with `requirements.txt` and CPU torch
+- **Host memory** - Nano 51 to 72 GiB, GLM about 385 GB, DeepSeek about 480 GB, or 295 GB with `HIVE_ENGRAM_SSD=1`. The memory is pinned and needs an unlimited `memlock`; the publisher does not test WSL2, and Nano ran here on it
+- **Support check** - `HIVE_MODEL=ml5-nano HIVE_CKPT=$MODEL HIVE_DRY_RUN=1 scripts/hive-start.sh` prints the settings without Docker and GPU
+- **One agent, Nano** - from the repository root; `$RUN` is a writable folder with a short path, because the socket name must stay below 108 characters
+
+```bash
+set -a; . config/ml5.env
+HIVE_MAX_BATCH=1 HIVE_ML5_TRUNK_MXFP8=2 HIVE_ML5_LM_HEAD_INT8=1 HIVE_ML5_DRAFT_HEAD_Q4=1 HIVE_HANJA_FILTER_DEFAULT=0
+set +a
+unset HIVE_ML5_TOKEN_MASK HIVE_ML5_TOKEN_CTX HIVE_ML5_TOKEN_MASK_KOR HIVE_ML5_TOKEN_MASK_GLUE HIVE_ML5_TOKEN_MASK_ENG
+env $P6 engine/build/hived_ml5 --ckpt $MODEL --sock $RUN/hive.sock --cache-state "" --cpu-threads 16 \
+  --max-ctx 1048576 --max-chunk 4096 --max-batch 1 --host-session-mb 65536 &
+CUDA_VISIBLE_DEVICES= python3 server/hive_server.py --ckpt $MODEL --sock $RUN/hive.sock --host 127.0.0.1 --port 8435
+```
+
+- **Other models** - the `.env` file of the model in `config/` with its daemon: `hived_qwen` for Qwen 4, `hived` for DeepSeek, `hived_glm` for GLM
+- **Many agents** - `HIVE_MAX_BATCH=$N` and `--max-batch $N`, at most 8 on Nano: the code lowers a larger value to 8 and further requests wait. Record the limit. Context is per request; all sessions share one KV pool in VRAM, and idle sessions move to host memory
+- **Wrong defaults** - dense layers in BF16 (`HIVE_ML5_TRUNK_MXFP8=0`); `HIVE_HANJA_FILTER_DEFAULT=1` changes token probabilities; the profile `ml5-nano` lowers the context to 131,072; paths in `ml5.env` are container paths; the prefix cache is on: send `POST /flush_cache` between runs; the reasoning effort `none` still thinks, the request log shows effort low. DeepSeek and GLM start with 262,144 context: `--max-ctx 1048576`. The token filter is also on for Qwen 4: `HIVE_HANJA_FILTER_DEFAULT=0`, and unset `HIVE_QWEN_TOKEN_MASK`, `HIVE_QWEN_TOKEN_CTX` and the `HIVE_QWEN_TOKEN_MASK_` variables. `HIVE_QWEN_DRAFT_VOCAB` is a container path: use `config/qwen4-draft-vocab-32k.bin` of the repository. `HIVE_SUFFIX_DRAFT_SAMPLED=1` makes repeated text faster on Nano and Qwen 4: set it to 0, or use new prompts
+- **Proof** - context and drafting: `[ml5] runtime: ... ctx 1048576 | mtp on (k=7, batch_k=3, batch_rows=<n>)`; slots: `batch_rows` in the response field `hive`, the number of requests that run together; placement: `[hived] cache fit: <n> slots`, 14,848 is every Nano expert, and `decode_cpu` 0 in the response field `hive`; acceptance: `mtp_accepted` in the same field
+- **Levers** - one agent: `HIVE_ML5_TRUNK_MXFP8=2` with the INT8 head → `HIVE_ML5_MTP_K`. Many agents: `--max-batch` → `HIVE_ML5_MTP_BATCH_K`
+- **Quality** - control: `HIVE_ML5_TRUNK_MXFP8=0 HIVE_ML5_LM_HEAD_INT8=0`. On DeepSeek and GLM `HIVE_CACHE_PRIOR` is on and changes the choice of experts. `HIVE_DECODE_DEFER=1` (DeepSeek) and `HIVE_GLM_DEFER=1` add some CPU experts one layer later; control: set it to 0 together with `HIVE_CACHE_PRIOR=0`. On DeepSeek `scripts/hive-start.sh` passes the approximation `--decoder-replay` in `HIVE_DAEMON_ARGS`: remove it for the control. Dense layers in 8 bits on Qwen 4: `HIVE_QWEN_DENSE8` and `HIVE_QWEN_DENSE8_HEAD`, control: set them to 0. KV in FP8 on GLM: `HIVE_GLM_KV_FP8`, control: 0 gives BF16
+- **Published** - Nano, PRO 6000 at 350 W: 295.3 / 420.0 / 596.6 / 820.9 tok/s at 1 / 2 / 4 / 8; no 300 W value. At 300 W and 1 / 4 / 8: DeepSeek 82.9 / 115.8 / 157.9, GLM 69.4 / 102.5 / 129.3
+- **Failures** - `free VRAM ... < needed`: free the card
+
+### siphon-engine
+
+- **Documented, not run here** - every flag, read in v0.3.0
+- **Version** - use v0.3.0 for Nano. `main` of 2026-12-24 removed the Nano engine, and no drafting for Nano was found there
+- **Install** - release archive `siphon-v0.3.0-x86_64-unknown-linux-gnu.tar.gz` (prebuilt executable code), or `pixi run cargo build --release -p siphon-cli`
+- **Support check** - `siphon inspect $MODEL`; for Qwen 4 also `siphon plan $MODEL` with the launch flags
+- **One agent, Nano** - `env $P6 siphon serve $MODEL --weights fp8 --context 1048576 --queue 64 --default-reasoning-effort high --port 8000`
+- **One agent, Qwen 4** - `env $P6 siphon serve $MODEL --weights nvfp4 --lm-head nvfp4 --kv fp8 --gdn-state fp16 --streams 1 --context 1048576 --queue 64 --default-reasoning-effort high --port 8000`
+- **Many agents** - Qwen 4: `--streams $N`, at most 128; `--context` is the maximum per stream, and all streams share one KV pool (without CUDA VMM support each stream reserves its own); `--kv fp8-host` puts it in host memory. Nano is fixed at one slot: record the limit
+- **Wrong defaults** - context 65,536 on Nano; one stream; 8 waiting requests; reasoning effort 0.9, which is high. On Qwen 4 the planner can lower the context or the number of streams; without `--context` it is 131,072, or 524,288 with KV in host memory; below 48 GiB of free host memory the n-gram table is read from the SSD (`--ple pinned`). On Nano every `--weights` value except `fp8` and `auto` loads BF16 without a message
+- **Proof** - Nano: `Mistral 5 CUDA engine ready: ... | mtp_depth=3 | weights=<n> GiB | context=1048576`; drafting: `draft_rounds` and `tokens_per_round` in `timings`; slots: metric `siphon:max_concurrent_streams`. Qwen 4: start line `loaded Qwen4 (...) (kv=..., streams=N, ...)` with `capacity C tokens` at one stream or `pooled T tokens across N streams (max C/stream, ...)` above one, and `max_model_len` in `/v1/models`. Placement, Qwen 4: no `offload=` in that line. Placement, Nano: no such output found; compare `weights=` with the VRAM in use
+- **Levers** - one agent: `--weights fp8` → `--prefill-chunk` (at most 512 on Nano); drafting is on by default. Many agents, Qwen 4: `--streams` → KV format → `--draft off`. Draft depth with several streams is 4, with KV in host memory 3: `SIPHON_BATCH_SPEC_K`
+- **Quality** - control: `--weights bf16`, on Qwen 4 `--weights bf16 --kv bf16 --gdn-state f32`; record `--prefill-attention`, whose default uses FP8 above 2,048 keys. Leave `--moe-top-k`, `--moe-prune`, `--accept-margin` and `--spec-beta` at their defaults: they change the output
+- **Published** - Nano, PRO 6000, power not stated: 189.6 to 248.9 tok/s, without drafting 157.6. No run at 1M. Qwen 4, RTX 5090 600 W: 503.2 at 1; 6,845 at 128 streams of 4,096 tokens
+- **Failures** - `prompt of N tokens exceeds CUDA context limit of M`: raise `--context`. A full queue refuses requests: raise `--queue`
+
+### tqLLM
+
+- **Documented, not run here** - every flag, read at tag `v3.7.0`
+- **Install** - `pip install tqllm==3.7.0` (a wheel with prebuilt executable code), driver 580 or newer
+- **Support check** - `tqllm doctor`, then `docs/SUPPORTED.md`. DeepSeek is experimental and has not passed the project's release check
+- **One agent, Nano** - `env $P6 tqserve --model $MODEL --context 1048576 --np 1 -fitl off --reasoning on --reasoning-effort high --port 8080` with the official folder, which holds the drafter. For `NemoChonk-Nano-95B-A7B-TQ_Compact.gguf` add `-md $DRAFT` with `NemoChonk-Nano-95B-A7B-TQ-MXFP4-MTP.gguf`
+- **One agent, Qwen 4** - the same command with `--drafter auto`
+- **Many agents** - Qwen 4: `--np $N --context <N × context>`; the slots divide `--context`. At most 16 slots with the automatic number of expert slots. Nano and DeepSeek are fixed at one slot: record the limit
+- **Wrong defaults** - context 2,048; one request; `-fitl on` can lower the KV format or the context; `--reasoning` off; port 8086; on Qwen 4 with one slot it downloads a DFlash2 drafter unless `--no-auto-draft` is given. KV older than 32,768 positions goes to host memory: `TQFN_KV_HOST=0`. The fit step moves experts, KV, embeddings and the output layer to host memory: `--moe-host-mb 0 --kv-host 0 --embed-host off --head-host off`. The automatic drafter and `--mtp` work with one slot only: give `-md` with the DFlash2 file for several. `--max-tokens` 32,768 is also the upper limit of a request: raise it. Set `--repeat-limit` (default 256) to 0. On Qwen 4 the efforts `high` and `max` become `xhigh`
+- **Proof** - placement: Nano `expert banks X..Y/512 slots` with X and Y 512, Qwen 4 `E experts, S slots/layer` with S equal to E; context: `context` and an empty `fit` in `/health`; slots: `/admin/slots`, only above one slot; drafting: `drafted` and `accepted` in `/api/monitor/v1/snapshot`
+- **Levers** - one agent: drafter → `--draft-max` 1 to 15 → on the official Nano folder `--dense-quant q8_0`, then `nvfp4`. Many agents, Qwen 4: `--np` → `--kv` with a format of `--list-kv`
+- **Quality** - keep `--exact on`. `--dense-quant nvfp4` changes the output most, `q8_0` least. No quality score of TQ_Compact was found
+- **Published** - Qwen 4 UD-IQ4_XS, RTX 5060 Ti 16 GB, power not stated: 128.1 tok/s; in 3.0.0 with DFlash2 on code 215.7. Nano on one Blackwell card: none. 1,048,576 context is not published as tested
+- **Failures** - `--np N does not fit: ... Largest that fits: --np M`: use M. `nemochonk: out of memory for MoE expert banks`: lower `--context`. After a Nano start the port opens only when all experts are loaded
+
+### RAD
+
+- **Documented, not run here** - every flag, read in v0.98.0
+- **Install** - `rad-0.98.0-linux-x86_64-cuda.tar.gz` (prebuilt executable code), or `bash kernels/cuda/build_rad_ops.sh && RAD_BACKEND=cuda cargo build --release --bin rad`
+- **Support check** - `docs/models.md`, then a start and the two probes: `rad info -m $MODEL` does not test the architecture. Nano is in the README and in the model list with the official checkpoint, but no test and no speed is published
+- **One agent, Qwen 4** - `env $P6 rad serve -m $MODEL --dflash2 $DRAFT --ctx 1048576 --max-seqs 1 --kv-cache f16 --port 6733` with the drafter `incoai/Qwen4-35B-A3B-DFlash2`
+- **One agent, Nano** - the same command without `--dflash2`. The prompt code of this version sends neither the reasoning effort nor a tool list to Nano: record it
+- **Many agents** - `env $P6 RAD_MULTI_FULL_CTX=1 rad serve ... --max-seqs $N`. Each slot has its own KV memory. Without the variable only the first slot has the full context at 1M. At most 8 slots when one full slot needs 4 GiB or more. The slot plan can count free host memory as VRAM: watch the VRAM at the start
+- **Wrong defaults** - context 8,192; 32 slots; thinking off without a launch flag, so the request must send `reasoning_effort`; `max_tokens` 4,096 and never above 16,384; the port listens on all addresses without a key: give `--api-key`. On Qwen 4 after 2,048 reasoning tokens, drafted steps use 12 experts per token when `max_tokens` is 1,024 or more: `RAD_THINK_TOPK=0`. The suffix drafter and the prefix cache are on: `RAD_SUFFIX_SPEC=0 RAD_PREFIX_CACHE=0`, or use new prompts. A model larger than the VRAM is read from the SSD: `RAD_SSD_STREAM=0`. Vision is loaded: `--no-vision`
+- **Proof** - slots and context: `rad target multi: want=<n> cap=<n> long_ctx=<n> short_ctx=<n>`, and `n_ctx` in `/props`; drafting: metric `rad_spec_accepted_tokens_total`; queue: `rad_requests_queued`. Placement: no such output found
+- **Levers** - one agent: DFlash2 → `--mtp` with `--mtp-depth` → `--prefill-chunk-size 2048`. Many agents: `--max-seqs` → `--kv-cache tq4`. From 3 active requests with one of 4,096 tokens or more the draft depth is 4: `RAD_MULTI_SPEC_LONG_K`
+- **Quality** - control: `--kv-cache f16 --no-spec`. `tq3` and `tq4` lose accuracy. Unquantized layers become 4 bits by default: use `--q8` or a finished quantized build
+- **Published** - Qwen 4 GSQ-RCO-IQ3_XXS, RTX 5080 16 GB, power not stated: 121.9 tok/s without drafting; with DFlash2 134.0 on prose, 162.1 on code. No value for many agents
+- **Failures** - HTTP 400 `prompt has N tokens which exceeds max_ctx M`: raise `--ctx`
+
+### FreeToken
+
+- **Run here** - nightly e0886ccfb: `--moe-strategy offload`, `--moe-cache-auto`, `--kv-reserve-tokens`, `--max-seq-len-override`, `--max-running-requests`. Other flags: documented, not run here
+- **Support check** - `docs/models.md`, then `scripts/checkpoint_diagnose/diagnose.py <folder>`
+- **One agent** - `ft serve --model $MODEL --gpu <UUID> --max-seq-len-override 1048576 --max-running-requests 1 --speculative-algorithm mtp --moe-strategy fused`
+- **NVFP4 experts** - 0.1.2 refused `fused`; 0.2.5 accepts it. `--moe-strategy offload --moe-cache-auto` kept all experts on the card here
+- **Many agents** - `--max-running-requests $N --cuda-graph-max-bs $N`. Context is per request; one shared KV pool
+- **Wrong defaults** - no drafting, 4 requests; the first request took 114 s. `--moe-cache-auto` reserves only 8,192 tokens of KV, and the context falls to the KV size: give `--kv-reserve-tokens 1048576`. `--moe-strategy auto` puts experts in host memory: give `fused` also for many agents. The n-gram table is read from the disk: `--ple-backend pinned`. `--memory-ratio 0.9` limits the KV pool: `--num-tokens 1048576`. The prefix cache is on: `--cache-type naive`. On models with image input the vision tower is built and takes VRAM: `--text-model-only`
+- **Proof** - placement: `--moe-collect-stats` logs the expert hit rate; KV pool: `/v1/cache/status`; drafting: `draft_n_accepted` with `--enable-timings-report`; `/metrics` returned 404. Context and slots: no such output found
+- **Levers** - one agent: drafting → expert cache. Many agents: requests → graph size → drafting
+- **Quality** - record the KV format in use. DeepSeek uses only the last 128 prompt tokens in 20 decoder layers: `--swa-decoder-replay exact`
+
+### kaiLLM
+
+- **Documented, not run here** - every flag. It is a vLLM plug-in: the vLLM section also applies
+- **Support check** - the model list of the README
+- **One agent, Qwen 4** - `env $P6 kaillm serve $MODEL --ple <n-gram file> --max-num-seqs 1 --max-model-len 1048576 --plan exact`
+- **One agent, Nano** - `kaillm serve` does not support it. Use Mistral's vLLM fork at commit `16916ca8d`; the publisher validated 262,144 tokens
+
+```bash
+env $P6 KAILLM_RUNTIME_FAMILY=mistral5 python -m vllm.entrypoints.cli.main serve $MODEL \
+  --tokenizer-mode mistral --config-format mistral --load-format mistral --max-num-seqs 1 --max-model-len 1048576 \
+  --reasoning-parser mistral --tool-call-parser mistral --enable-auto-tool-choice \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3}'
+```
+
+- **Many agents** - `--max-num-seqs $N --enable-prefix-caching`. Context is per request; one shared KV pool
+- **Wrong defaults** - context 8,192, 8 slots, no drafter above 8 slots. CUDA graphs cover only decoding: `KAILLM_QWEN4_FULL_GRAPHS=1`, `KAILLM_DEEPSEEK41_FULL_GRAPHS=1`. On Qwen 4 a step reads at most 2,048 prompt tokens: `--max-num-batched-tokens 8192`. `--spec-tokens` sets the draft depth
+- **Proof** - `kaillm doctor`, then the vLLM checks
+- **Levers** - drafter → file size → `--plan`; many agents: `--max-num-seqs` first
+- **Quality** - `--plan exact` is the control; other plans approximate
+- **Failures** - `unsupported GNU version`: set `NVCC_CCBIN`
+
+### Ignis
+
+- **Documented, not run here** - every flag. No Anthropic route was found
+- **Support check** - `ignis-server model list`
+- **One agent** - `env $P6 ignis-server --model-id qwen4-35b-a3b --profile rtxpro6000 --model-max-context 1048576 --model-idle-unload 0`; the profile sets the same context and MTP 7, but the engine can lower the context of the profile in steps of 65,536; it never lowers a context given with the flag
+- **Many agents** - the same launch: the profile sets 8 decode lanes, the maximum on this card. Record the limit. Context is per request; one shared KV pool
+- **Wrong defaults** - KV compressed 7.11 times; the loop guard restarts replies (`--model-loop-guard off`). Thinking ends after 32,768 tokens (`--model-thinking-budget off`); vision is in VRAM (`--vision-enabled off`); the prompt cache is on (`--reuse-prompt off`)
+- **Proof** - KV pool and weights: event `ignis.runtime.vram_plan`; context: `kv_pool_tokens` in that event; drafting: metric `ignis_speculative_accepted_tokens_total`; slots: no such output found; no warning `prefill_graphs_off`, `verify_graph_capture_incomplete` or `expert_cache_below_floor`
+- **Levers** - one agent: MTP against `dflash2`. Many agents: drafting off
+- **Quality** - the compressed KV needs the quality set. Control: `--model-kv-format bf16 --model-prefill-dense-activations bf16 --model-prefill-hc-activations bf16 --model-prefill-attention-pairs off`
+- **Failures** - error texts: the project's `troubleshooting.md`
+
+### FLYX
+
+- **Documented, not run here** - every flag
+- **Support check** - search `docs/models.md`
+- **One agent** - `env $P6 flyx serve $MODEL --shard <n-gram file> --drafter dflash2 --drafter-file $DRAFT --ctx 1048576 --sessions 1 --kv-method exact --queue 64`
+- **Many agents** - `--sessions $N` (default limit 8); one shared pool
+- **Wrong defaults** - KV spills to host memory (`--kv-ram auto`); `--kv-method auto` approximates long contexts. Qwen 4 requests are decoded together only with the weights on the card, `--ple gpu` or `host`, and MTP or no drafter; with DFlash2 they run one after the other. For many agents compare `--ple gpu --drafter mtp --width <N>` with `--no-spec`; at most 16 rows together. A waiting request ends after 600 s: `--queue-timeout 3600`. `--threads` 64 limits running and waiting requests: set 128. Prompt lookup and an 8 GB host cache are on: `--no-lookup --host-cache 0`
+- **Proof** - `/v1/telemetry`: `context`, `max_sessions`, `accepted`, and `memory` for the placement; `flyx run --rounds <file>` lists accepted drafts
+- **Levers** - one agent: drafter. Many agents: `--sessions`
+- **Quality** - keep `--accept-min-p` and `--accept-typical` off. Control: `--kv 16 --activations exact`; the defaults are FP8 KV and 4-bit activations for NVFP4 prompts
+
+### extensa
+
+- **Documented, not run here** - every flag, read in v0.8.1
+- **Install** - `extensa-v0.8.1-linux-x86_64-sm120a-blackwell.tar.gz` from the release page; needs glibc 2.38 and the CUDA 13 runtime libraries. Source build: `python3 configure.py --models=qwen4_moe && ninja`
+- **Support check** - the README at the release tag; of the four models only Qwen 4 in NVFP4
+
+```bash
+env $P6 ./extensa serve $MODEL --dflash $DRAFT --ctx 1048576 --kv-mode int8 --effort high --buffered-ple \
+  --prefix-cache-disk-mib 0 --port 8080
+```
+
+- **WSL2** - `--buffered-ple` is for file systems without `O_DIRECT`; its README names WSL2
+- **Many agents** - the same launch: there is no slot flag. One request runs with the full context and up to 64 wait: record the limit of one slot
+- **Wrong defaults** - context 16,384; no drafting without `--dflash`; effort `low`; temperature 0.7; port 8087; a prefix cache of 2,048 MiB on disk, so a repeated prompt is not a cold prefill. The suffix cache makes repeated text faster: `EXTENSA_SUFFIX_CACHE=0`
+- **Proof** - placement and KV: `[extensa] ready: ... vram_cache=A/B slots ... [KV=INT8] [DFlash2 ON]` with A at least B; context: `max_model_len` in `/v1/models`; drafting: `speculative.accepted` in `/metrics`. Slots: no such output found
+- **Levers** - one agent: `--dflash` → `--spec-window` 1 to 64 → `--kv-mode`. Many agents: none. `EXTENSA_DECODE_GRAPH=1` turns the CUDA graph for decoding on
+- **Quality** - keep `--spec-relaxed` off. `--kv-mode int4` needs the quality set. Dense layers are converted to FP8 and prefill uses 4-bit activations; control: `EXTENSA_DENSE_BF16=1 EXTENSA_PREFILL_FP4_TC=0`
+- **Published** - RTX 5060 Laptop 8 GB 115 W, v0.8.0, INT4 KV: 200.6 tok/s on chat, 155.9 at 470K context. No figure for a larger card
+- **Failures** - HTTP 503 `server request queue full`: more than 64 requests wait
+
+### qwengine
+
+- **Documented, not run here** - every flag, read in 2.3
+- **Build** - `cmake --preset release -DCMAKE_CUDA_COMPILER=<nvcc>`, then `cmake --build build -j`, with CUDA 13.4. `setup.sh` also downloads a model with altered weights: do not use it
+- **Support check** - the README at the release tag; of the four models only Qwen 4 in NVFP4
+
+```bash
+env $P6 build/apps/qwengine-serve --model-dir $MODEL --dflash-dir $DRAFT --ctx 1048576 --kv k8v8 --no-vision --port 8080
+```
+
+- **Context** - the publisher documents 262,144. The code accepts 1,048,576, but no test above 262,144 is published
+- **Many agents** - `--slots $N --max-active $N --max-batch 8 --max-pending 64 --pending-timeout-ms 3600000`; at most 16 slots, 8 decoded together: record the limit. `--ctx` is per slot; all slots share the free VRAM, and idle slots move to host memory
+- **Wrong defaults** - context 131,072; one slot; 8 waiting requests for 30 s; port 8002. The suffix cache makes repeated text faster: `QWENGINE_SUFFIX_CACHE=0` measures DFlash2 alone. `--branches` 16 keeps earlier prompts: set it to 0. A drafter in `<model>/dflash2` is loaded without a flag: `--spec none` for the run without drafting
+- **Proof** - context: `N slots at --ctx 1048576: X GiB free for KV growth`; slots: `enabled N VRAM-resident sequence slots`; drafting: `spec=A/D` in each `request ... done` line; queue: `waiting_requests` in `/health`. Placement: no such output found
+- **Levers** - one agent: `--spec dflash` against `--spec mtp` → `--dflash-full-head` → `--prefill-chunk`. Many agents: `--slots`, `--max-active` and `--max-batch` → `--kv k4v4 --idx-keys fp8`. `--prefill-share 0.5` for many agents
+- **Quality** - control: `--dense bf16 --kv bf16`. Keep `--spec-relaxed` and `--loop` off
+- **Published** - RTX 5090, power not stated: 405 tok/s without drafting; with DFlash2 on a coding turn 1,100; 1,445 to 2,432 in total at 4 to 8 requests
+- **Failures** - `one slot needs up to X GiB more state at full context`: lower `--ctx`. `batched decode disabled`: the slots do not decode together
+
+### imp
+
+- **Documented, not run here** - every flag, read in v0.82.0
+- **Install** - `imp-0.82.0-linux-x86_64.tar.gz` from the release page; it holds the CUDA libraries and needs only the driver
+- **Support check** - `docs/MODELS.md` at the release tag
+
+```bash
+env $P6 imp-0.82.0-linux-x86_64/bin/imp-server --model $MODEL --set runtime.max_seq_len=1048576 --max-batch 1 \
+  --set speculative.mtp_k=2 --set speculative.ngram=false --set runtime.no_vision=true --port 8080
+```
+
+- **DFlash2** - replace the `mtp_k` setting by `--set speculative.dspark_model=$DRAFT`
+- **Many agents** - `--max-batch $N --max-concurrent 64`. `max_seq_len` is per request; all requests share one KV pool. DFlash2 drafts for one request at a time
+- **Wrong defaults** - no drafting on Qwen 4 until `mtp_k` is given; KV is NVFP4; reasoning ends at half of the output (`--think-budget 0` turns this off) or at 32,768 tokens (`runtime.think_max_tokens`); above 90 % KV use the engine drops old context, and no switch was found. A request ends after 1,800 s, waiting time included: `--request-timeout 0`. The KV pool starts at 25 % and gives memory back after 120 s: `--set kv_cache.growable=false --set kv_cache.idle_release_s=0`. The prefix cache is on: `--set server.prefix_cache=false`. At temperature 0 the answer of Qwen 4 can depend on earlier requests: `--set runtime.deterministic=true`
+- **Proof** - context: `max_model_len` in `/v1/models` and `kv_capacity_tokens` in `/health`; KV on the card: `kv_pool_bandwidth_gbps` in `/health`, about 1,530 on the card and 237 in host memory; drafting: `imp_spec_mtp_accepted_total`; `imp_streaming_kv_auto_enables_total` must stay 0. Expert placement and slots: no such output found
+- **Levers** - one agent: `mtp_k` 2, then 3 → DFlash2 → `kv_cache.dtype`. Many agents: `--max-batch` → drafting off → `kv_cache.dtype`. MTP drafts are checked for at most 8 requests together: `speculative.mtp_batch_verify` and `speculative.mtp_history_slots`. One agent at a long context: `attention.qsa=true`, which allows one request only
+- **Quality** - control: `--set kv_cache.dtype=fp16`, and for the activations `gemm.nvfp4_smallm_a4=false`, `gemm.nvfp4_prompt_a16_attn=true`, `gemm.nvfp4_prompt_a16_moe=true`, `gemm.fp8_attn_proj=off` and `gemm.nvfp4_lm_head=off`, each with `--set`. A prompt of 1,047,991 tokens missed the needle because old context was dropped: keep the prompt below 90 % of the pool
+- **Published** - Qwen 4 NVFP4, RTX 5090 on WSL2, power limit not stated: 426.5 tok/s with MTP at 1; 940.5 / 1,824.0 at 8 / 32 with prompts of 37 tokens. 1,048,576 tokens on a 96 GB card: "not measured"
+- **Failures** - `/ready` answers 503 for 7 to 22 s after the start: wait. `/health` 503 `kv_pool_floored`: free card memory
+
+### chonk.cpp
+
+- **Documented, not run here** - every flag. It is a llama.cpp fork with its own expert cache
+- **Support check** - as llama.cpp, in its own source
+- **One agent** - `env $P6 chonk -m $MODEL -md $DRAFT -c 1048576 -np 1`; `--print-cmd` shows the full command
+- **Many agents** - `-np $N -c <N × context>`: the slots divide `-c`. The launcher refuses a drafter above 16 slots: remove `-md` there
+- **Wrong defaults** - without `-c` and `-np` a 96 GB card gets 65,536 context for 8 slots, 8,192 each; `--preset` is off, and a preset sets 65,536 or 131,072: always give `-c` and `-np`. From 131,072 context `-ub` is 1,024 and from 524,288 it is 512: `-ub 4096`. The draft depth falls to 2 at 2 to 10 slots and to 1 at 11 to 16. On Nano with one slot and temperature 0 n-gram drafting is added: `--spec-type draft-mtp`. `-cmoe` is added when the memory estimate does not fit: check `--print-cmd`. "Warm" figures of its README repeat one prompt
+- **Proof** - the `[chonk]` start banner, `/chonk_stats`, then the llama.cpp checks
+- **Levers** - expert cache, then as llama.cpp
+- **Quality** - keep `--moe-cache-bias` off. KV is always `q8_0`; control: take the command of `--print-cmd` and start `llama-server` with `-ctk f16 -ctv f16`. `--preset quality` turns only the exact prefill on: add `-c`
+
+### Perence
+
+- **Documented, not run here** - every flag, read in commit a2c1e65. The Nano server ignores unknown flags and a wrong `--context` value without a message. The Qwen 4 server stops on an unknown flag; it ignores a wrong value of `--context-profile` or `--l2-arena-mode`
+- **Build, Nano** - `(cd crates/NemoChunk-Nano-PB6000 && cargo build --release --features cuda)` from the repository root, where the program is then in `target/release`. `quickstart-pro6000.sh` also installs packages and downloads the model: do not use it
+- **Build, Qwen 4** - `cargo build --release --workspace --features cuda`, then `nvcc -O3 -gencode arch=compute_120a,code=sm_120a --use_fast_math -DQWEN4_WIDE_L2_SM120A -DQWEN4_ENABLE_PDL -cubin crates/perence-5090/kernels/qwen4_rtx5090_sm120a.cu -o target/qwen4_sm120a.cubin`
+- **Model file, Nano** - `PCIFIC/NemoChonk-Nano-5-NVFP4`; join the three parts of the `.ncbin` file with `cat`
+- **Support check** - Nano: the launch with `--plan` prints the memory plan without a start. Qwen 4: the README
+- **One agent, Nano** - `env $P6 ./target/release/nemochunk-nano-pb6000 --host 127.0.0.1 --port 8000 --ncbin $MODEL/nemochonk_nano_95b_nvfp4.ncbin --tekken $MODEL/tekken.json --context 1m --slots 1`
+- **One agent, Qwen 4** - `env $P6 ./target/release/perence-pro6000 --bind 127.0.0.1:8000 --model-dir $MODEL --cubin target/qwen4_sm120a.cubin --dflash2-dir $DRAFT --max-seq-len 1048576 --max-concurrent-slots 1 --l2-arena-mode ssm-only --power-mode full --no-vision`
+- **Many agents** - Nano `--slots $N`, Qwen 4 `--max-concurrent-slots $N`, at most 64. All slots share one KV pool; on Nano the pool always holds about 2.1 million tokens, whatever `--context` says. Nano drafts only while exactly one request is active
+- **Wrong defaults** - 64 slots; Nano listens on all network addresses. Qwen 4: context 262,144, no DFlash2 without `--dflash2-dir`, the planner halves the slots when memory is short, and `--power-mode auto` can limit the clock to 1,650 MHz with one request (`--power-mode full` prevents this). Nano limits `max_tokens` to 32,768 and keeps a prefix cache on the card: `--prefix-cache off`. Qwen 4 drafts with MTP only after `--enable-mtp --mtp-steps 3`
+- **Proof** - Nano: `max_context`, `max_concurrent_slots` and `mtp_enabled` in `/health`, `mtp_accept_hist` in `/metrics`, which does not grow with two or more active requests; placement: `live_gpu_loaded` true in `/health` and `weights_bytes` in `/metrics` equal to the weights of the file. Qwen 4: start line `[perence-pro6000] 96 GB VRAM plan ...: ctx=... slots=... kv_pages=...`, and `max_seq_len` and `max_concurrent_slots` in `/health`; drafting: in the log line `completed generation`, `mtp_accepted` with one request, `avg_emit` above 1 in `decode_stats` with several. Placement on Qwen 4: no such output found
+- **Levers** - one agent: drafting on against off (Nano `--no-mtp`). Many agents: slots
+- **Quality** - the Nano weights are converted to NVFP4 and no score against the original was found: the quality set decides. KV control: `--kv-dtype bf16` with one slot on Qwen 4. Nano has none: its KV is always FP8, and `--kv-bf16` changes only the memory plan. Qwen 4 runs with `--precision nvfp4-dense` and an NVFP4 output layer; control: `--precision stock --no-nvfp4-lm-head`. On Qwen 4 the experts use 4-bit activations when one step computes 9 or more tokens; control: `QWEN4_W4A4_PREFILL_MIN_B=0`
+- **Published** - RTX PRO 6000. Nano, power not stated: 258.1 tok/s prose, 295.5 to 311.3 HTML and JS, 793.0 in total at 12. Qwen 4, power not stated, repeated text: 388.2 at 1, 2,904.5 at 32, 4,081.2 at 64
+- **Failures** - `insufficient VRAM: need N bytes`: fewer slots or a smaller context
+
+### Rhyolite
+
+- **Documented, not run here** - every flag, read in commit c9d12b3. It is a Basalt fork for Qwen 4 with its own sampler and kernels
+- **Build** - `./kit/build.sh` with CUDA 13, CMake, Ninja, GCC 13 and Python 3.12. `--sampler protected` makes a build that changes the output: do not use it
+- **Support check** - the README; only Qwen 4. Model file: `Qwen4-35B-A3B-NVFP4.basalt` from `jesdga/Qwen4-35B-A3B-Basalt`
+- **One agent** - `bin/rhyolite serve $MODEL --gpu 1 --max-context 1048576 --kv int8 --max-running 1 --drafter dflash2 --port 8080`. `--gpu` takes nvidia-smi numbers, so leave `$P6` out. `kit/rhyolite-serve.sh` is set for 16 GB cards and one request
+- **Context** - the README states up to 512K, the model page up to 1,048,576. No published test above about 480K was found
+- **Many agents** - `--max-running $N`, at most 64; one shared KV pool. The engine starts with fewer slots when the card cannot hold them
+- **Wrong defaults** - context 8,192, one request, KV fp16. The n-gram table is read from the SSD: `--ple-io ram`. `--answer-room 0 --thinking-loop-tokens 0` turn off the two rules that end the thinking. Set `--prompt-cache` (default 6) to 0
+- **Proof** - context and slots: the start line `N slots: ... per slot (T tokens)` in the `engine.log` whose path the console prints, and `/slots`; placement: the start line `experts live in VRAM ... (100%)` in the same file, and `hit=` in the `done` log line; drafting: `acc=` in the `done` log line
+- **Levers** - one agent: drafter. Many agents: slots, then KV format
+- **Quality** - `--exp dense_nvfp4` changes the output; the start log then prints a warning. Prompt parts of 1,024 tokens or more use 4-bit activations, and no flag was found: record it
+- **Published** - RTX 5060 Ti 16 GB: 328.0 tok/s with exact output against 294.0 for its baseline; 358.3 with the protected sampler. Many agents, RTX 5090 at 400 W, structured output, 16,384 context: 1,059 / 2,398 / 3,386 / 5,581 at 1 / 4 / 8 / 32
+
+### Zako
+
+- **Documented, not run here** - every flag and field, read in commit 6e0a1f4
+- **Build** - `make -C engines/zako ARCH=sm_120a -j`, then `cargo build --manifest-path services/Cargo.toml --release -p zako-fe -p zako-worker`
+- **Model file** - pack the weights with `python engines/zako/tools/pack_q4km.py --gguf <first shard> --out <file>.q4iq`. Pack the drafter in a second call with `--dflash-dir $DRAFT --dflash-out <file>`. Keep the GGUF shard that holds the n-gram table in the folder of the `.q4iq` file: `zako-core` reads the table from it and stops with `Failed to open PLE GGUF` without it
+- **Support check** - `docs/05-models-and-formats.md`; of the four models only Qwen 4
+- **One agent** - write `pool.json` with one entry in `models`: `model_id` "qwen4-35b-a3b" (required), `engine` with the path of the `zako-core` program, `max_seq` 262144, `max_slots` 1, `lazy_load` false, `resident` true, `extra_args` ["--vram-budget", "95000"] and the paths `model`, `tokenizer` and `dflash` (the packed drafter file). Compare the field names with the documentation of the installed release. Then start both processes:
+
+```bash
+env $P6 ZAKO_ALLOW_OVERCAP_VRAM=1 services/target/release/zako-worker --pool-config pool.json --listen 127.0.0.1:8989 --allow-unauthenticated &
+services/target/release/zako-fe --listen 127.0.0.1:8990 --workers http://127.0.0.1:8989
+```
+
+- **Context** - the publisher's limit is 128K to 256K, so 1,048,576 is not possible: record a fallback result
+- **Many agents** - `max_slots` $N, at most 32. At 262,144 context the worker reduces the slots to about 8 without a message, because it estimates about 10 GiB per slot against `--max-memory-gib` (default 105). Start the worker with `--max-memory-gib 350` for 32 slots; the value is an estimate for admission, not an allocation. All slots share one paged KV pool: each slot can reach `max_seq`, the pool in VRAM holds `max_seq` tokens in total, and further pages come from host memory, which is slower. Drafting stops above 8 requests (`ZAKO_SPEC_MAX_BATCH`) and pauses when the mean number of accepted draft tokens is below 0.50 (`ZAKO_SPEC_MIN_ACCEPT`)
+- **Wrong defaults** - context 32,768; one slot; the model loads at the first request (`lazy_load` false prevents this) and unloads after 300 s without requests (`resident` true prevents this). The engine limits itself to 13,500 MiB on every sm_120 card of 12 GiB or more and puts the remaining experts in host memory: `--vram-budget` raises the limit, above 14,250 MiB only with `ZAKO_ALLOW_OVERCAP_VRAM=1`. Without `kv` in `pool.json` the KV format follows the context, BF16 to 65,536 and INT8 above: `"kv": "int8"`, control `"kv": "bf16"`. An answer without streaming ends after 120 s: `--upstream-timeout-secs 3600`. Requests with a user identity can be refused after 30 s of waiting or below a prefix hit rate of 0.30: `--session-queue-timeout-ms 3600000 --prefix-hit-rate-min 0`. Thinking ends at 65,536 tokens: `ZAKO_THINKING_TOKEN_BUDGET=0`. The prefix cache is on: `ZAKO_PREFIX_CACHE=0`. The n-gram table is read from the SSD when at most about 33.3 GiB of host memory is free: free more memory, or set `BW_PLE_ON_DEMAND=0`, which works only above about 25.5 GiB. A Q5_1 table is always read from the SSD: no flag found
+- **Proof** - context: `max_seq` in `models` of the worker's `/health` and in the start line `Ready! max_seq=`; slots: `max_slots` in `models` of `/health`; running requests: `active_requests` there; placement: start line `Experts resident: n/n`, both numbers equal; drafting: `spec_accept=` in the worker's request line
+- **Levers** - one agent: drafter. Many agents: `max_slots` below and above 8. `ZAKO_BATCH_CUDAGRAPH=1` for many agents
+- **Quality** - Q4_K_M or Q5_K_M weights: the quality set decides. Prefill in FP8: control `ZAKO_CORE_FP8_PREFILL=0`
+- **Published** - RTX 5070 Ti with experts partly in host memory (`zako-lamq14`), power not stated: 32.1 tok/s at 1, 57.1 at 4, 75.3 at 8. No sm_120 speed of `zako-core` was found
+
+### Phylotic
+
+- **Documented, not run here** - every flag, read in commit 7acd189. All published runs used Windows 11
+- **Build** - `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCUDA_ARCH=120a`, then `cmake --build build -j`, with CUDA 13.0 and CMake 3.24
+- **Model file** - the published packs come from models with refusals removed. Make your own. Qwen 4: `phylotic convert --hf-dir <folder> --out <file>.jane`, which leaves out the n-gram table; pack the table with `python tools/pack_ple_df11.py --input <safetensors with the table> --output <file>.bin --optc <file>.jane`. Nano: `python tools/pack_nemochonk_exl3_jane.py --ckpt-dir <EXL3 folder> --out <file>.jane` from an EXL3 checkpoint with the codebook `mul1` (`--dry-run` checks it), and the drafter with `python tools/pack_nemochonk_dflash2.py --ckpt-dir <DFlash2 folder> --out <file>.jane`
+- **Support check** - add `--check-request` to the launch
+- **One agent** - `env $P6 ./build/phylotic-server --model $MODEL --drafter $DRAFT --max-ctx 1048576 --max-slots 1 --kv-mode k8v8 --no-sam --port 8099`
+- **Qwen 4 adds** - `--ple-df11 <file>.bin` in both launches. Without it the engine uses zeros for the n-gram table, and no warning was found
+- **Many agents** - `--max-slots $N --queue-timeout 3600`, at most 64 slots, with `OPTC_BATCH_SPEC=1` in the environment. `--max-ctx` is the limit of one request. All slots share one KV pool, sized from the free VRAM to at most slots × `--max-ctx`. Qwen 4 starts with fewer slots when memory is short
+- **Wrong defaults** - context 16,384 on Qwen 4 with `--model` (524,288 with `--model-preset qwen4`) and 65,536 on Nano; without `OPTC_BATCH_SPEC=1` Nano drafts for one active request only and Qwen 4 for up to 3, with it both draft for up to 8 and never above 8; `--preset 1m` selects 4-bit KV; temperature 0.7; waiting requests end after 300 s; suffix drafting makes repeated text faster (`--no-sam` turns it off). Two rules end the thinking: `--answer-room 0 --thinking-loop-tokens 0`. Snapshots of earlier prompts are kept: `OPTC_NEMOCHONK_PREFIX_SNAP_MAX_MB=0`, `OPTC_QWEN4_COW_GDN_MAX_MB=0`
+- **Proof** - `GET /v1/telemetry`: context `max_ctx`, slots `effective_max_slots` and `active_slots`, KV `kv_mode`, drafting `batch_spec_accepted`, card memory `vram_used_mib`; `draft_n_accepted` in `timings`. Above one slot the start line `Continuous Batching: ON (max_slots=.., kv_pages=.. [.. tok], ... kv_mode=<n>` gives the granted slots and the pool. On Qwen 4 the `kv_mode` label also reads `K8V8 Lossless` with `--kv-mode bf16`: use the number in the start line. N-gram table of Qwen 4: start line `Attached Host-RAM PLE`; it is in host memory by design. Expert placement: no such output found
+- **Levers** - one agent: drafter, then `--sam`. Many agents: slots, then `--kv-mode`
+- **Quality** - control: `--kv-mode bf16`. `--prefill-idx-group` is 2, and only 1 is exact
+- **Published** - RTX 5090, power not stated: Qwen 4 643.0 tok/s on its quality set, 416.6 without drafting; Nano 550.1 and 424.6 with a 2.12-bit pack
+- **Failures** - HTTP 429: the queue is full, raise `--max-queue`. HTTP 503: a request waited too long, raise `--queue-timeout`
+
+### Lumenfold
+
+- **Documented, not run here** - every flag, from the README at commit 3e38b82
+- **Build** - `cmake -S csrc -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLUMENFOLD_CUDA_ARCHS=120a`, then `cmake --build build --target sinfer-serve sinfer_shared -j8`, with CUDA 13.0
+- **Model file** - `PYTHONPATH=. python3 -m lumenfold.serve.convert.qwen4exp.checkpoint --model <NVFP4 folder> --dflash-model $DRAFT --out <file>.lumenfold`
+- **Support check** - the model matrix of the README; of the four models Qwen 4 and GLM. GLM has its own converter, `python3 -m lumenfold.serve.convert.glm5_next.convert --gguf <first shard> --frontend <folder> --out <file>.lumenfold`, drafts with `--spec mtp --draft-tokens <1 to 5>` without `--spec-adaptive`, and needs `--host-moe-layers N|auto|all` when the file is larger than the card
+
+```bash
+env $P6 ./build/lumenfold-engine $MODEL --host 127.0.0.1 --port 5094 --control-port 5095 --no-ablation \
+  --max-model-len 1048576 --max-num-seqs auto --kv-cache-dtype fp8 --kv-capacity auto --elastic-kv \
+  --kv-admission ondemand --spec dflash --draft-tokens 7 --spec-adaptive --max-pending-requests 128 \
+  --pending-timeout-ms 3600000
+```
+
+- **Many agents** - the same launch: `--max-num-seqs auto` gives up to 128 slots. Each request can use the full context, and all share one KV pool
+- **Wrong defaults** - no drafting without `--spec`; a file that removes refusals is applied when the pack contains one (`--no-ablation` turns it off); a request that is not admitted within 30 s ends (`--pending-timeout-ms`). Repeated prompt parts are reused: `--no-prefix-reuse`. `--spec mtp` on GLM drafts for one active request: `--spec-max-lanes all`
+- **Proof** - `max_model_len`, `max_num_seqs`, `active_lanes` and `queued_requests` in `/v1/control/telemetry` on port 5095; drafting: `speculative=` in the log line `[req N] done`, or `drafted_tokens` and `accepted_tokens` with `--request-log-jsonl <file>`. Expert placement: no such output found
+- **Levers** - one agent: `--draft-tokens`. Many agents: `--kv-cache-dtype nvfp4`. DFlash drafts at most 7 tokens up to 32 requests, 3 up to 64 and none above: `--spec-max-lanes`, `LUMENFOLD_DFLASH_MAX_SPEC_TOKENS`
+- **Quality** - NVFP4 weights: the quality set decides. The default `--moe-route auto` changes the precision of the experts under load: BF16 activations below 64 columns per round, 4-bit activations from 64 columns, for example 8 requests with 8 columns each. Run the quality set at the winning level too. Control: `--moe-route w4a16` with `LUMENFOLD_QWEN4_PREFILL_A16=1 LUMENFOLD_QWEN4_DECODE_W8A8=0`, slower in wide rounds; `--moe-route marlin` uses BF16 activations at every width. KV control: `--kv-cache-dtype bf16`
+- **Published** - Qwen 4, RTX 5090, power not stated: 464.9 tok/s conversation, 390.2 prose, 1,023.3 JSON; in total 1,351.6 at 16, 1,923.5 at 32 and 2,159.7 at 64. No speed above 114,447 tokens of context
+
+### Gravel
+
+- **Documented, not run here** - every option, from the README and `docs/spec/settings.md`. This is `acvcmaster/gravel`; `reterret/gravel-engine` is another project
+- **Build** - `cargo build --release` with `nvcc` on the path. Model file: `acvcmaster/Qwen4-35B-A3B-Gravel`, 44.4 GiB with the drafter
+- **Support check** - `./target/release/gravel doctor --pack $MODEL`; only Qwen 4
+- **One agent** - `env $P6 ./target/release/gravel serve --pack $MODEL --gpu 0 --context 262144 --slots 1 --drafter dflash2 --gpu-experts 100% --ngram-table ram`
+- **Context** - the option accepts at most 262,144: record a fallback result
+- **Many agents** - `--slots $N` without `--drafter`, at most 8: record the limit. Drafting works only with one slot. Each slot has its own KV, 21.1 KB per token
+- **Wrong defaults** - context 32,768; one slot; no drafting; the n-gram table is read from the SSD. `--snapshots` keeps earlier prompts: set it to 0. Omitted request fields get effort high, temperature 1, `top_p` 0.95 and `top_k` 20: send them
+- **Proof** - `gravel doctor --settings` prints every setting and its source; a setting that cannot be met stops the start. `GET /metrics`: drafting `gravel_draft_accepted_tokens_total`, placement `gravel_tier_allocation_experts` and `gravel_expert_hits_total`, slots `gravel_slots_total`, context `gravel_kv_cells_total`
+- **Levers** - one agent: `--drafter dflash2` against `mtp` → `--dense int8`. Many agents: slots
+- **Quality** - the effect of `--dense int8` is not measured by the publisher; control: `--dense bf16`
+- **Published** - RTX 5070 with overclocked memory, experts partly in host memory, `--dense int8`, DFlash2: 162 tok/s prose, 171 code, 321 structured. No value for many agents
+
+### Refresh the register
+
+About 30 minutes. No single source lists every engine: do every step.
+
+1. **Model card** - its section on running the model, and the model tree for formats that only one engine reads
+2. **Catalogues** - https://better-engines.online/api/engines, https://better-engines.online/hardware/rtx-pro-6000-blackwell-max-q, https://llamaperf.com/gpu/rtx-pro-6000-blackwell, https://llamaperf.com/engine
+3. **GitHub topics** - `llm-inference`, `inference-engine`, `blackwell`, sorted by last update; for each topic open the first two pages of each language filter: C++, Rust, Python, Cuda. The pages change every day: a row does not go because its engine is no longer on them
+4. **Search** - `<model> inference engine RTX PRO 6000 tok/s`, then `<engine> <model> GitHub` for each unknown name
+5. **Every TEST and WATCH engine** - `releases.atom`, `commits.atom` and README; search for `sm_120`, `WSL`, `llama.cpp` and the model; check the WATCH event. Steps 2 to 4 do not return these engines, so open their pages directly:
+   - **TEST** - https://github.com/the-kaitchup/kaiLLM, https://github.com/kvcache-ai/ktransformers, https://github.com/PcificLtd/perence
+   - **WATCH** - https://github.com/ztxz16/fastllm, https://github.com/hadrian-labs/aether, https://github.com/modular/modular (MAX), https://github.com/InternLM/lmdeploy, https://github.com/microsoft/onnxruntime-genai, https://github.com/mgorshkov/tinycoder-inference, https://github.com/igorls/ninfer, https://github.com/itsthecsguy/loopy, https://github.com/Marco-Lu2508/fLLM, https://github.com/Rccrd12/mantissa, https://github.com/kacper-daftcode/vLLM-Moet, https://github.com/shykrox/sm120-engine, https://github.com/yasakani-dev/yasakani, https://github.com/selimsengil/ssdamn, https://github.com/siriwiz/wizza-engine, https://github.com/legendarylolo318-cloud/Icarus-engine, https://github.com/CanadaApollo6/M3TiS
+   - **SKIP** - https://unsloth.ai/docs/desktop, https://github.com/peonist-ai/halogen-flash-server, https://github.com/AlienTekOrigin/Pyroclast, https://github.com/DeeStiz/quench, https://github.com/YusenZhang0601/tllm, https://github.com/narwhal-inference/Narwhal, https://github.com/openvinotoolkit/openvino.genai, https://github.com/ductruongvu23/qwen-blackwell-engine, https://github.com/labastov/basalt-avx, https://github.com/Hexue3/hot-context, https://github.com/Jaykumar122/winInfer, https://github.com/shantanugoel/tenyak, https://github.com/Nevern1y/Basalt-Ampere-Next, https://github.com/FahadAlAlawi/Basalt-RTX40, https://github.com/JakeATX/llamAmpere, https://github.com/sangharshadhyeta/Strata-HotRod, https://github.com/kiriforge/strata-hrx-loom, https://github.com/SergiioB/xe-serve, https://github.com/nxtlvlyt/b-line, https://github.com/josehr983/asymarc-nano, https://github.com/urakozz/intel-arc-inference-server, https://github.com/G0ldd1/ruby-gfx906, https://github.com/SnowLLM/SnowLLM, https://github.com/Bullobis/hybrid-engine
+6. **Verdict** - open the repository before a verdict, then take the first line that applies:
+   - **No row** - it runs none of the four models, or it is neither an engine nor a serving program by the row rule of the engine table. Search the README of every repository from steps 2 to 4 for `NemoChonk`, `Mistral 5 Nano`, `Qwen4`, `Qwen 4`, `DeepSeek-V4.1` and `GLM-5.3-Flash`, then read each hit: a comparison table also names models. `qwen4exp` alone is no proof, because Qwen3.8-Flash-Next uses the same architecture name. For a program with a row that names no model, open its model list or source; a serving program without a model list runs the models of the engines that it uses. Remove a WATCH row that runs none of the four
+   - **SKIP** - a serving program, a copy of another engine without a real change, an inactive engine, or an engine written only for hardware or an operating system that this workstation does not have. A missing sm_120 build alone is WATCH
+   - **TEST** - own compute kernels, Linux without Docker, sm_120, at least one of Mistral 5 Nano, Qwen 4 35B-A3B, DeepSeek V4.1 Flash or GLM-5.3-Flash, and a published speed on one Blackwell card (sm_120)
+   - **WATCH** - one of these is missing or unproven; name the event that changes it
+7. **Update** - version, date, changed flags, new failures. After a run, move its flags to **Run here**
+
+## Verify
+
+A result counts only when every row has one line of evidence beside the CSV. The engine section names the line.
+
+| Property | Pass |
+|---|---|
+| Version and build | engine version or commit, build revision |
+| Context | the server reports the requested number |
+| Slots | the server runs at least the tested number of requests; none waits or is preempted |
+| Placement | every expert on the card, or the planned host share |
+| CUDA graphs | on, or off because the load ladder needed it (recorded) |
+| Drafting | acceptance above 0, or drafting off on purpose |
+| KV format | the planned format |
+| Precision | no approximate setting is on |
+| Warm state | round 1 is close to rounds 2 and 3 |
+
+Without a log line use an indirect check: VRAM before and after loading for placement, a near-1M prompt for context, level 2 against level 1 for slots, level 1 with drafting on against off for drafting.
+
+## Traps
+
+- **GPU booking library** - `/etc/ld.so.preload` loads `libgpubooking.so` into every process. The version before 2026-12-20 returned a private libcuda handle from `dlopen`, and CuTe-DSL kernels stopped in `cuda_dialect_init_library_once` with `cudaErrorUnknown` (999), seen on vLLM. Since the booking library of 2026-12-20 (`/usr/local/lib/gpubooking/libgpubooking.so`) vLLM 0.35.0rc1.dev648 serves the Qwen 4 FP8 build with the booking check active, 0 `cudaErrorUnknown` (2026-12-23). SGLang and TensorRT-LLM: not tested. Book the GPU through the hub and start without a forwarder; never bypass the booking check, never edit the preload file. If the error returns, report it to the hub owner
+- **Without CuTe-DSL** - the helper folder `no-cutedsl-cuda-quant` of the [Nano recipe](../models/mistral-5-nano.md) makes vLLM use kernels without CuTe-DSL. The Nano speeds of 2026-12-24 were measured with it, because error 999 was expected from the earlier records; no Nano log contains the error. One later start (2026-12-24 23:56, 12 slots) ran without the folder and with `b12x`: the log names `B12xMxfp8LinearKernel`, a prompt of 1,034,999 tokens was answered, and the log has no error 999. This is one start, not a proof for every CuTe-DSL kernel. The preload file named the booking library of 2026-12-20 on that day; the vLLM logs do not list loaded libraries. The folder does not change or bypass the booking library
+- **Forwarder** - not to be used again. The Qwen 4 measurements of December 2026 ran with an `LD_PRELOAD` library that exports only `dlopen` and bypasses the booking check (E01-H13). The booking library of 2026-12-20 makes it unnecessary for that vLLM version
+- **Docker** - the socket proxy refuses `--gpus all` with `HostConfig field is not allowed: DeviceRequests`, and device passthrough, privileged mode, host path mounts and other runtimes by name. Pulling images works
+- **Without Docker GPU access** - install natively. Two other routes: an exported image run through its own `ld-linux-x86-64.so.2` with `PYTHONNOUSERSITE=1` and the host driver libraries first (vLLM started, then failed with error 999 under the booking library before 2026-12-20; no repeat with the newer library is recorded), or a Linux Docker daemon with the NVIDIA runtime
+- **Two cards** - WSL2 has no transfer between cards. A second card adds memory; it adds speed only when it takes experts out of host memory
+- **Prefix cache damage** - driver 596.72 returned damaged cache state on vLLM (DEF-ENV-11): after a driver change compare one long answer with the cache on and off
+
+## Sources
+
+- Facts of 2026-12-24 with every URL: `tmp/workflows/engine-methodology-1224/facts/` and `tmp/workflows/engine-complete-1224/`
+- Row rule of 2026-12-25, with the removed rows and the repositories without a row: `tmp/workflows/mistral-5-nano/decisions-engines.md`, corrected in `decisions-fix.md` and `register-fix-3.md` of the same folder
+- Local readings: the recipes of [Qwen 4](../models/qwen4-35b-a3b.md), [DeepSeek 1017](../models/deepseek-v41-flash-1017.md), [DeepSeek 1214](../models/deepseek-v41-flash-1214.md), [GLM-5.3-Flash](../models/glm-53-flash.md) and [Qwen3.8-Flash-Next](../models/qwen38-flash-next.md)

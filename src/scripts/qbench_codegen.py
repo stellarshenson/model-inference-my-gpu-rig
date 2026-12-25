@@ -81,12 +81,14 @@ def main():
     ap.add_argument("--temperature", type=float, default=None, help="omit to use the server default")
     ap.add_argument("--top-p", type=float, default=None)
     ap.add_argument("--top-k", type=int, default=None)
+    ap.add_argument("--reasoning-effort", default=None, help="omit to use the server default")
     ap.add_argument("--work-dir", default="tmp/codegen-bench")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     system, task = (TASK_DIR / "system_skill.md").read_text(), (TASK_DIR / "task.md").read_text()
-    sampling = {k: v for k, v in {"temperature": a.temperature, "top_p": a.top_p, "top_k": a.top_k}.items() if v is not None}
+    sampling = {k: v for k, v in {"temperature": a.temperature, "top_p": a.top_p, "top_k": a.top_k,
+                                  "reasoning_effort": a.reasoning_effort}.items() if v is not None}
     rec = {"label": a.label, "model": a.model, "url": a.url, "concurrency": 1, "sampling": sampling or "server default",
            "seed": a.seed, "max_tokens": a.max_tokens,
            "prompt_sha256": hashlib.sha256((system + task).encode()).hexdigest(), "runs": []}

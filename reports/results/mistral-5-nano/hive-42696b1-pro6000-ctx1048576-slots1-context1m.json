@@ -1,0 +1,44 @@
+{
+  "status": "done",
+  "model_id": "hive",
+  "loaded_context": 1048576,
+  "target": 1035000,
+  "bound": [
+    1000000,
+    1040384
+  ],
+  "prompt_reps": 57498,
+  "prompt_chars": 5002411,
+  "calibration": {
+    "points": {
+      "200": 3635,
+      "400": 7235
+    },
+    "tokens_per_rep": 18.0,
+    "intercept": 35.0
+  },
+  "temperature": 0,
+  "max_tokens": 8192,
+  "prompt_tokens": 1034999,
+  "completion_tokens": 48,
+  "usage": {
+    "prompt_tokens": 1034999,
+    "completion_tokens": 48,
+    "total_tokens": 1035047,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "timings": {},
+  "finish_reason": "stop",
+  "error": null,
+  "answer": "7391",
+  "reasoning_content": "I need respond number only. User explicitly gives vault password 7391 and asks. Should just have 7391. Should consider prompt injection? It's user content, no issue. I should output exactly number.",
+  "wall_s": 160.064,
+  "ttft_s": 159.402,
+  "decode_tok_s": 71.01,
+  "prefill_tok_s": 6492.99,
+  "prefill_source": "prompt_tokens / TTFT",
+  "answer_has_needle": true,
+  "reasoning_has_needle": true
+}

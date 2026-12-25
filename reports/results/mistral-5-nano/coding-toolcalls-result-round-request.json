@@ -1,0 +1,53 @@
+{
+ "model": "mistral-5-nano",
+ "temperature": 1.0,
+ "top_p": 1.0,
+ "min_p": 0.005,
+ "max_tokens": 8192,
+ "reasoning_effort": "high",
+ "messages": [
+  {
+   "role": "user",
+   "content": "What is the weather in Warsaw? Use the tool."
+  },
+  {
+   "role": "assistant",
+   "content": "I\u2019ll check the current weather in Warsaw.",
+   "tool_calls": [
+    {
+     "id": "call_6d5972ba97134100b0d37f6c",
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\": \"Warsaw\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6d5972ba97134100b0d37f6c",
+   "content": "{\"temp_c\": -7, \"sky\": \"snow\"}"
+  }
+ ],
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Current weather of a city",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  }
+ ]
+}

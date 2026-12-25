@@ -32,7 +32,7 @@ Status: winner for many users and fastest near-1M prompt and prefill at the maxi
 
 ### Serve
 
-The project `.venv-serve` environment (the old `tmp/qwen4/venv` path is gone) with vllm `0.35.0rc1.dev648+gd27e3d87f`, torch `2.14.0+cu130`, transformers `5.27.1`, flashinfer `0.7.6.post1`, CUDA_HOME `/usr/local/cuda`, CPATH `$HOME/.cache/pyinc:/usr/local/cuda/include`, LIBRARY_PATH `/usr/local/cuda/lib64:/usr/local/cuda/lib64/stubs`, and the 43-line dlopen forwarder `tmp/workflows/qwen4-vllm-fix/shim/libgpu-noshim.so` (15584 bytes, sha256 `04a813a13d47bd849cf67df63d7a2fe4e6cfc135602386a05e652957cde05d91`) preloaded per process. The launch script is `tmp/workflows/qwen4-vllm-1m-1216/serve.sh`, with `--max-model-len 1048576`, `--kv-cache-dtype fp8`, `--attention-config.indexer_kv_dtype fp8` and the MTP 3 speculative config:
+The project `.venv-serve` environment (the old `tmp/qwen4/venv` path is gone) with vllm `0.35.0rc1.dev648+gd27e3d87f`, torch `2.14.0+cu130`, transformers `5.27.1`, flashinfer `0.7.6.post1`, CUDA_HOME `/usr/local/cuda`, CPATH `$HOME/.cache/pyinc:/usr/local/cuda/include`, LIBRARY_PATH `/usr/local/cuda/lib64:/usr/local/cuda/lib64/stubs`. The measurements below ran with a preloaded dlopen forwarder that bypassed the GPU booking check. Since the booking library of 2026-12-20 (`/usr/local/lib/gpubooking/libgpubooking.so`) the same nightly serves the FP8 build with the booking check active, 0 `cudaErrorUnknown` (2026-12-23). Book the GPU through the hub and start without `LD_PRELOAD`; never bypass the booking check. The launch script was `tmp/workflows/qwen4-vllm-1m-1216/serve.sh`, with `--max-model-len 1048576`, `--kv-cache-dtype fp8`, `--attention-config.indexer_kv_dtype fp8` and the MTP 3 speculative config:
 
 ```sh
 #!/bin/bash
@@ -45,7 +45,6 @@ if [ $# -gt 0 ] && [[ $1 =~ ^[0-9]+$ ]]; then
   shift
 fi
 exec env \
-  LD_PRELOAD=/home/lab/workspace/learning/projects/gpu-benchmark/tmp/workflows/qwen4-vllm-fix/shim/libgpu-noshim.so \
   CUDA_DEVICE_ORDER=PCI_BUS_ID \
   CUDA_VISIBLE_DEVICES=1 \
   CUDA_HOME=/usr/local/cuda \
@@ -74,7 +73,7 @@ exec env \
     "$@"
 ```
 
-- environment variables: `CUDA_DEVICE_ORDER=PCI_BUS_ID`, `CUDA_VISIBLE_DEVICES=1` (RTX PRO 6000, nvidia-smi index 1), `VLLM_WSL2_ENABLE_PIN_MEMORY=1`, `VLLM_USE_RUST_FRONTEND=1`, `VLLM_ENGINE_READY_TIMEOUT_S=3600`, `CC=gcc`, `CXX=g++`, plus `LD_PRELOAD` set to the forwarder
+- environment variables: `CUDA_DEVICE_ORDER=PCI_BUS_ID`, `CUDA_VISIBLE_DEVICES=1` (RTX PRO 6000, nvidia-smi index 1), `VLLM_WSL2_ENABLE_PIN_MEMORY=1`, `VLLM_USE_RUST_FRONTEND=1`, `VLLM_ENGINE_READY_TIMEOUT_S=3600`, `CC=gcc`, `CXX=g++`; the measured run also preloaded the forwarder, which is no longer needed
 - the model is `Qwen/Qwen4-35B-A3B-FP8` at revision `96ea0a8503cae69ab63ba4710bce595e50d2998e` (60,201,793,218 bytes, 55 files), copied from NAS `/mnt/nas-shared/models/Qwen--Qwen4-35B-A3B-FP8` to `models/Qwen4-35B-A3B-FP8` (sizes match; 0 missing, 0 extra, 0 mismatched)
 
 ### Measured
@@ -199,12 +198,12 @@ Saturation at 512 completion tokens, 32,768 context, three rounds per level, tem
 
 `/etc/ld.so.preload` loads `/usr/local/libgpubooking/libgpubooking.so` (the GPU booking shim) into every process. Its `dlopen` intercepts the basenames `libcuda.so` and `libcuda.so.1` and returns a private fake handle. `libcute_dsl_runtime.so` obtains `libcuda` by `dlopen` and resolves its driver entry points on that handle, so every CuTe-DSL kernel's first launch dies in `cuda_dialect_init_library_once` with `RuntimeError: Got Cuda Runtime Error: cudaErrorUnknown unknown error` (999). Without the forwarder this killed three pre-fix starts: the exact recipe flags died in the GDN prefill `chunk_gated_delta_rule_sm120`; the same flags plus `--gdn-prefill-backend triton` reached the decode warmup and died in the hyper-connection kernel `hc_down_silu`; `VLLM_BATCH_INVARIANT=1` was refused at startup with `not supported for GDN_ATTN`. With the forwarder the same nightly served on the first attempt, including at 1,048,576 context in this workflow.
 
-The forwarder is `tmp/workflows/qwen4-vllm-fix/shim/libgpu-noshim.so`, built from `libgpu-noshim.c` (43 lines). It exports only `dlopen` and forwards every call to the real libc `dlopen`, so the process tree receives genuine loader handles. `/proc/<pid>/maps` listed it in the server tree before the engine started, and `nm -D --defined-only` lists exactly one symbol, `dlopen`.
+The forwarder of these runs, not to be used again, was `tmp/workflows/qwen4-vllm-fix/shim/libgpu-noshim.so`, built from `libgpu-noshim.c` (43 lines). It exports only `dlopen` and forwards every call to the real libc `dlopen`, so the process tree receives genuine loader handles. `/proc/<pid>/maps` listed it in the server tree before the engine started, and `nm -D --defined-only` lists exactly one symbol, `dlopen`.
 
 ### Traps
 
-- The forwarder is per process: `LD_PRELOAD` reaches the server and every child it spawns, and it changes no file on disk. Export it for every new serve.
-- Never edit `/etc/ld.so.preload`. It is root-owned and its mtime stayed unchanged through the attempt; the booking system and other processes depend on it. Booking 52 is the Star Colonel's own live booking, and the forwarder bypasses the booking interception for this process tree only.
+- Since the booking library of 2026-12-20 (`/usr/local/lib/gpubooking/libgpubooking.so`) the same nightly serves the FP8 build with the booking check active, 0 `cudaErrorUnknown` (2026-12-23). Book the GPU through the hub and start without `LD_PRELOAD`; never bypass the booking check.
+- Never edit `/etc/ld.so.preload`. It is root-owned and its mtime stayed unchanged through the attempt; the booking system and other processes depend on it.
 - No namespace mask exists: the container lacks `CAP_SYS_ADMIN`; `unshare -m` returns EPERM and `bwrap` needs the same namespaces.
 - The environment needs the toolchain env: `CUDA_HOME=/usr/local/cuda`, `CPATH=$HOME/.cache/pyinc:/usr/local/cuda/include`, `LIBRARY_PATH=/usr/local/cuda/lib64:/usr/local/cuda/lib64/stubs`, `CC=gcc`, `CXX=g++`, `VLLM_WSL2_ENABLE_PIN_MEMORY=1`; without it FlashInfer's JIT cannot compile sm_120 kernels. The old `tmp/qwen4/venv` path is gone; the current environment is the project `.venv-serve`.
 - The launch line carries `--kv-cache-dtype fp8` and `--attention-config.indexer_kv_dtype fp8`; the MTP speculative config is `{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}`.
@@ -387,7 +386,7 @@ $LDSO --library-path "$LIBPATH" $PY $R/usr/local/bin/vllm serve models/Qwen4-35B
 ### Traps
 
 - The rootfs run is not a container: no runtime, no namespaces and no chroot, and the host driver libraries go first on the loader path. A launchable rootfs is not a serving engine.
-- The forwarder has not been tried on this route. If the image is retried, export `LD_PRELOAD` with `libgpu-noshim.so` on the rootfs loader line.
+- The forwarder has not been tried on this route. If the image is retried, start it with the booking check active.
 - The image run predates the shim diagnosis; its record stands as measured without the forwarder.
 
 ## Setup 5 - Project Maya v1.2.19, FITQ-4.0bpw, one RTX PRO 6000, 1,048,576 context

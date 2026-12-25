@@ -1,0 +1,49 @@
+{
+ "label": "vllm-pro6000-slots8-seed1",
+ "model": "mistral-5-nano",
+ "url": "http://127.0.0.1:8130",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8655,
+   "cached_prompt_tokens": null,
+   "ttft_s": 1.4013815889775287,
+   "prefill_tok_s": 6176.048028656372,
+   "completion_tokens": 16182,
+   "reasoning_tokens": 13882,
+   "finish_reason": "stop",
+   "decode_tok_s": 99.9313734018459,
+   "e2e_s": 163.3225025459833,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "tmp/workflows/mistral-5-nano/codegen/vllm-pro6000-slots8-seed1/run1"
+  }
+ ],
+ "decode_tok_s_median": 99.9313734018459
+}

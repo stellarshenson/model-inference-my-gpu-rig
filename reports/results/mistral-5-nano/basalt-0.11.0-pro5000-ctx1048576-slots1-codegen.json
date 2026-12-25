@@ -1,0 +1,113 @@
+{
+ "label": "basalt-0.11.0-pro5000-ctx1048576-slots1",
+ "model": "mistral-5-nano",
+ "url": "http://127.0.0.1:8120",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "reasoning_effort": "high"
+ },
+ "seed": 0,
+ "max_tokens": 16384,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8655,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 7.719888571999036,
+   "prefill_tok_s": 1121.1301716701878,
+   "completion_tokens": 14230,
+   "reasoning_tokens": 11962,
+   "finish_reason": "stop",
+   "decode_tok_s": 290.78072969251184,
+   "e2e_s": 56.653667695005424,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "tmp/workflows/mistral-5-nano/codegen/basalt-0.11.0-pro5000-ctx1048576-slots1/run1"
+  },
+  {
+   "prompt_tokens": 8655,
+   "cached_prompt_tokens": 8654,
+   "ttft_s": 0.07914119999622926,
+   "prefill_tok_s": 109361.49566107632,
+   "completion_tokens": 14230,
+   "reasoning_tokens": 11962,
+   "finish_reason": "stop",
+   "decode_tok_s": 268.17712442575964,
+   "e2e_s": 53.13735796799301,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "tmp/workflows/mistral-5-nano/codegen/basalt-0.11.0-pro5000-ctx1048576-slots1/run2"
+  },
+  {
+   "prompt_tokens": 8655,
+   "cached_prompt_tokens": 8654,
+   "ttft_s": 0.11511976999463513,
+   "prefill_tok_s": 75182.56855797526,
+   "completion_tokens": 14230,
+   "reasoning_tokens": 11962,
+   "finish_reason": "stop",
+   "decode_tok_s": 290.88460685322605,
+   "e2e_s": 49.03142425901024,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "tmp/workflows/mistral-5-nano/codegen/basalt-0.11.0-pro5000-ctx1048576-slots1/run3"
+  }
+ ],
+ "decode_tok_s_median": 290.78072969251184
+}

@@ -1,0 +1,52 @@
+{
+ "model": "mistral-5-nano",
+ "temperature": 1.0,
+ "top_p": 1.0,
+ "min_p": 0.005,
+ "max_tokens": 8192,
+ "reasoning_effort": "high",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Give me the current weather in Warsaw and the current local time in Tokyo. Call both tools in one reply."
+  }
+ ],
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Current weather of a city",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_time",
+    "description": "Current local time of a city",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  }
+ ]
+}

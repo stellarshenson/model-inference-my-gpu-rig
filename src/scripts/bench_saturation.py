@@ -51,8 +51,8 @@ CSV_FIELDS = ("level", "round", "request", "ttft_s", "total_s", "completion_toke
               "tok_per_s", "error")
 
 
-def one_request(base_url, model, prompt, max_tokens, timeout, api_key=None):
-    body = json.dumps({
+def one_request(base_url, model, prompt, max_tokens, timeout, api_key=None, reasoning_effort=None):
+    body = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "stream": True,
@@ -60,12 +60,14 @@ def one_request(base_url, model, prompt, max_tokens, timeout, api_key=None):
         "max_tokens": max_tokens,
         "ignore_eos": True,
         "stream_options": {"include_usage": True},
-    }).encode()
+    }
+    if reasoning_effort:
+        body["reasoning_effort"] = reasoning_effort
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     request = urllib.request.Request(
-        base_url.rstrip("/") + "/v1/chat/completions", data=body,
+        base_url.rstrip("/") + "/v1/chat/completions", data=json.dumps(body).encode(),
         headers=headers, method="POST")
     start = time.perf_counter()
     ttft = None
@@ -121,12 +123,13 @@ def one_request(base_url, model, prompt, max_tokens, timeout, api_key=None):
             "error": ""}
 
 
-def run_round(base_url, model, prompt, max_tokens, timeout, level, round_no, api_key=None):
+def run_round(base_url, model, prompt, max_tokens, timeout, level, round_no, api_key=None,
+              reasoning_effort=None):
     records = []
     lock = threading.Lock()
 
     def worker(index):
-        record = one_request(base_url, model, prompt, max_tokens, timeout, api_key)
+        record = one_request(base_url, model, prompt, max_tokens, timeout, api_key, reasoning_effort)
         record.update(level=level, round=round_no, request=index)
         with lock:
             records.append(record)
@@ -219,6 +222,7 @@ def main(argv=None):
     parser.add_argument("--md-out", required=True)
     parser.add_argument("--prompt", help="file with the user prompt; built-in prompt otherwise")
     parser.add_argument("--api-key-env", help="environment variable holding a bearer token")
+    parser.add_argument("--reasoning-effort", help="sent as reasoning_effort; omit to use the server default")
     args = parser.parse_args(argv)
 
     levels = sorted({int(part) for part in args.levels.split(",") if part.strip()})
@@ -249,7 +253,7 @@ def main(argv=None):
             aggregates = []
             for round_no in range(1, args.repeats + 1):
                 batch = run_round(args.base_url, args.model, prompt, args.max_tokens,
-                                  args.timeout, level, round_no, api_key)
+                                  args.timeout, level, round_no, api_key, args.reasoning_effort)
                 records += batch
                 aggregates.append(round_aggregate(batch))
                 for record in batch:

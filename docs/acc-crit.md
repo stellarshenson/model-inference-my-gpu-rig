@@ -1023,6 +1023,64 @@ Measurement methodology: the mandatory saturation ladder and peak, and per-model
   - log: 2026-12-16T19:45:42Z @cc added
   - log: 2026-12-16T21:47:08Z @cc amended text "docs/model-benchmarking-plan.md, the recipe template, recipes README and project CLAUDE.md require every speed measurement at the model's maximum supported context; the Qwen4 and DeepSeek Maya campaigns measure at 1,048,576 context or record the largest working context and failure, and a lower-context run is not a protocol result" -> "docs/model-benchmarking-plan.md, the recipe template, recipes README and project CLAUDE.md require every speed measurement at the model's maximum supported context with a load ladder: try 1,048,576 default, then tuning variants at that context, then fallback 786,432 (768k), 655,360 (640k), 524,288, 262,144, 131,072, recording every attempt outcome and exact error; full suite at the largest working context; lower-context run is a fallback, not a protocol result"; reason: Star Colonel ruled 768k and 640k acceptable fallbacks and required recording what works and what fails
   - log: 2026-12-16T22:44:41Z @cc closed
+- [x] `ACC-METH-163-ALLENG` **Every eligible engine is screened** - CRITICAL; docs/model-benchmarking-plan.md requires a screen of every TEST engine that supports the model and has a build that fits; an engine left out has a recorded reason
+  - evidence: plan stages 3 and 6: every TEST engine is eligible or left out with a listed reason; speed sets only the order; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read the screen stage; no rule ranks or excludes engines by preference
+  - log: 2026-12-24T12:31:23Z @cc added
+  - log: 2026-12-24T13:31:41Z @cc closed
+- [x] `ACC-METH-164-REFRESH` **Register refreshed per campaign** - HIGH; the survey stage starts with a refresh of the engine register
+  - evidence: plan stage 3 action 1 requires the register refresh; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read the first action of the survey stage in docs/model-benchmarking-plan.md
+  - log: 2026-12-24T12:31:23Z @cc added
+  - log: 2026-12-24T13:31:41Z @cc closed
+- [x] `ACC-METH-165-PROOF` **Result counts after proof** - CRITICAL; an engine result is accepted only after the register's checks of correct operation pass
+  - evidence: plan stage 6 exit check: a ladder without proof does not count; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read the exit check of the screen stage
+  - log: 2026-12-24T12:31:24Z @cc added
+  - log: 2026-12-24T13:31:41Z @cc closed
+- [x] `ACC-METH-166-TOOSLOW` **Low result is explained first** - HIGH; an engine far below its published speed or the bandwidth estimate is recorded as slow only after the cause is found
+  - evidence: plan stage 6 states the 70 percent limits and the action on a low result; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read the screen stage; the threshold and the action are stated
+  - log: 2026-12-24T12:31:24Z @cc added
+  - log: 2026-12-24T13:31:42Z @cc closed
+- [x] `ACC-METH-167-STAGES` **Every stage can be executed** - HIGH; each stage states input, actions, exit check, output file and the action on failure
+  - evidence: script check: five fields present in all 12 stages; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read each stage; five fields present
+  - log: 2026-12-24T12:31:24Z @cc added
+  - log: 2026-12-24T13:31:42Z @cc closed
+- [x] `ACC-METH-168-PROFILES` **Profiles tuned separately** - HIGH; single thread, multiagent and coding each have their own tuning run and winner
+  - evidence: plan stage 7: three separate runs, one per profile; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read the tuning stage; three separate runs
+  - log: 2026-12-24T12:31:24Z @cc added
+  - log: 2026-12-24T13:31:43Z @cc closed
+- [x] `ACC-METH-169-CONTROL` **Gain larger than control spread** - HIGH; a setting is kept only when its gain exceeds the spread of a control repeated at start and end of the batch
+  - evidence: plan stage 7 actions 2 and 4: control at start and end, gain above control spread; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read the acceptance rule in the tuning stage
+  - log: 2026-12-24T12:31:25Z @cc added
+  - log: 2026-12-24T13:31:43Z @cc closed
+- [x] `ACC-METH-170-COMBINED` **Kept settings confirmed together** - HIGH; the kept settings are measured together in one run before a winner is named
+  - evidence: plan stage 7 action 6 and exit check require the combined run; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read the exit check of the tuning stage
+  - log: 2026-12-24T12:31:25Z @cc added
+  - log: 2026-12-24T13:31:43Z @cc closed
+- [x] `ACC-METH-171-RETEST` **Events that reopen a model** - HIGH; docs/model-benchmarking-plan.md lists the events that reopen a finished model, each with its smallest re-test
+  - evidence: plan stage 12 table: engine release, engine, build and driver, each with its smallest re-test; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read the re-test stage; new engine release, engine, build and driver are listed
+  - log: 2026-12-24T12:31:25Z @cc added
+  - log: 2026-12-24T13:31:44Z @cc closed
+- [x] `ACC-METH-172-SYMPTOMS` **Fault table** - HIGH; docs/model-benchmarking-plan.md has a table from symptom to cause, check and action for slow, wrong, failing and unstable results
+  - evidence: plan fault table has rows for slow, wrong, failing and unstable results; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read the table; all four result types have a row
+  - log: 2026-12-24T12:31:25Z @cc added
+  - log: 2026-12-24T13:31:44Z @cc closed
+- [x] `ACC-METH-173-NOLOSS` **No earlier rule lost** - CRITICAL; every rule of the plan of 2026-12-06 is kept, moved to the register, or listed as changed with a reason
+  - evidence: independent check 2026-12-24: plan-before.md compared with plan and register; 163 rules: 112 kept, 17 moved, 34 changed with a reason; tmp/workflows/engine-complete-1224/verify-coldrun.md
+  - test: compare tmp/workflows/engine-methodology-1224/plan-before.md line by line with both documents
+  - log: 2026-12-24T12:31:26Z @cc added
+  - log: 2026-12-24T14:07:46Z @cc closed
+- [ ] `ACC-METH-174-COLDRUN` **A new agent can follow it** - HIGH; an agent with only docs/model-benchmarking-plan.md and the register can decide every next action, for a model that fits one card and for one larger than any card
+  - test: walk through both cases on paper; list each undecided step; the list is empty
+  - log: 2026-12-24T12:31:26Z @cc added
 
 ## Benchmarks and usage docs `DOCS`
 
@@ -1060,4 +1118,131 @@ README benchmark tables, decision usage page and media model benchmarks
   - test-tags: MANUAL
   - log: 2026-12-17T11:07:51Z @cc added
   - log: 2026-12-17T11:23:18Z @cc closed
+
+## Mistral 5 Nano `NANO`
+
+Benchmark campaign for Mistral 5 Nano on the RTX PRO 6000: engines, quantized builds, single thread, multiagent, coding
+
+- log: 2026-12-24T12:14:06Z @cc category created
+
+- [ ] `ACC-NANO-139-ENGINES` **Every candidate engine screened** - HIGH; every TEST engine in the register that supports Mistral 5 Nano has a measured result on the RTX PRO 6000, or a recorded load failure with its exact error
+  - test: compare the TEST rows of the engine register with the recipe; each has numbers or an error text
+  - log: 2026-12-24T12:14:06Z @cc added
+  - log: 2026-12-24T12:31:26Z @cc edited text "NInfer-all, Strata, Basalt, Maya, vLLM and llama.cpp each have a measured result, or a recorded load failure with its exact error, on the RTX PRO 6000" -> "HIGH; every TEST engine in the register that supports Mistral 5 Nano has a measured result on the RTX PRO 6000, or a recorded load failure with its exact error"; test "read the recipe; six engines, each with numbers or an error text" -> "compare the TEST rows of the engine register with the recipe; each has numbers or an error text"
+- [x] `ACC-NANO-140-CTX1M` **Measured at 1,048,576 context** - CRITICAL; every recipe speed row states 1,048,576 context, or the largest context that loaded with the failed attempts listed
+  - evidence: all recipe speeds at 1,048,576 context; server logs confirmed in the check of each run, wf_af2066fa-bdf SHIP
+  - test: read the context column of every speed row; compare with the server log of the run
+  - log: 2026-12-24T12:14:06Z @cc added
+  - log: 2026-12-24T21:50:58Z @cc closed
+- [ ] `ACC-NANO-141-LADDER` **Full ladder on every speed measurement** - CRITICAL; each setup has levels 1, 2, 4, 8, 16, 32 at 512 tokens, three rounds, 0 failed, with peak total, its level and half-rate point
+  - test: count 189 rows without error per ladder CSV in reports/results/mistral-5-nano
+  - log: 2026-12-24T12:14:07Z @cc added
+- [x] `ACC-NANO-142-SINGLE` **Single thread reaches 140 tok/s** - CRITICAL; the single thread winner has a level-1 mean of at least 140 tok/s at 512 tokens, three rounds
+  - evidence: Basalt 0.11.0, PRO 6000: 333.9 tok/s over 3 rounds, 330.4 over 10, recomputed from basalt-0.11.0-pro6000-ctx1048576-slots1-l1-512*.csv
+  - test: recompute the level-1 mean from the winner's CSV
+  - log: 2026-12-24T12:14:07Z @cc added
+  - log: 2026-12-24T21:50:58Z @cc closed
+- [x] `ACC-NANO-143-MULTI` **Multiagent winner by total tok/s** - CRITICAL; the winner has the highest total tok/s at a level where each agent keeps at least 70 tok/s
+  - evidence: Flare, 16 agents: 1,211.7 tok/s total, 19 of 19 rounds at 70 or more; second Basalt, 12 agents: 971.6 and 918.5; check-flare-pro6000.md SHIP, recomputed from flare-*.csv
+  - test: recompute total and per-agent means of every setup from the CSVs; compare with the recipe's winner
+  - log: 2026-12-24T12:14:07Z @cc added
+  - log: 2026-12-24T21:50:58Z @cc closed
+  - log: 2026-12-25T12:09:35Z @cc edited text "the winner has the highest total tok/s at a level where each agent keeps at least half of level-1 speed" -> "CRITICAL; the winner has the highest total tok/s at a level where each agent keeps at least 70 tok/s"; evidence "vLLM, 12 agents: 841.8 and 856.6 tok/s total; wf_744e584f-192 and wf_af2066fa-bdf SHIP, recomputed from decide-*.csv and final-*.csv" -> "Flare, 16 agents: 1,211.7 tok/s total, 19 of 19 rounds at 70 or more; second Basalt, 12 agents: 971.6 and 918.5; check-flare-pro6000.md SHIP, recomputed from flare-*.csv"
+  - log: 2026-12-25T12:09:36Z @cc half-speed rule replaced by 70 tok/s per agent for this model, decided by the user on 2026-12-25
+- [x] `ACC-NANO-144-FLOOR70` **At least 70 tok/s per agent** - HIGH; at the multiagent winner's level the per-agent mean is at least 70 tok/s
+  - evidence: Flare, 16 agents: 78.1 tok/s per agent, 19 of 19 rounds at 70 or more; 18 agents: 70.1, 11 of 18 rounds
+  - test: recompute the per-agent mean at the winner's level from its CSV
+  - log: 2026-12-24T12:14:07Z @cc added
+  - log: 2026-12-24T21:50:58Z @cc closed
+  - log: 2026-12-25T12:09:36Z @cc edited evidence "vLLM, 12 agents, 12 slots: 74.0 and 75.0 tok/s per agent; missed only on a 16-slot server at host load 32 to 102" -> "Flare, 16 agents: 78.1 tok/s per agent, 19 of 19 rounds at 70 or more; 18 agents: 70.1, 11 of 18 rounds"
+- [x] `ACC-NANO-145-NOQUEUE` **Queued requests do not count** - HIGH; the multiagent winner's server runs at least as many requests at once as its winning level
+  - evidence: Flare winner: server limit 32 requests, 16 agents, no waiting request in 1,762 samples
+  - test: compare the server's request limit in the start log with the winning level
+  - log: 2026-12-24T12:14:07Z @cc added
+  - log: 2026-12-24T21:50:58Z @cc closed
+  - log: 2026-12-25T12:09:36Z @cc edited evidence "vLLM winner: 12 slots, 12 agents, highest running count 12 in the server log" -> "Flare winner: server limit 32 requests, 16 agents, no waiting request in 1,762 samples"
+- [ ] `ACC-NANO-146-QUANTS` **Smaller builds compared with the original** - HIGH; each tested quantized build has speed, ladder and quality beside the original-bits build in the same engine
+  - test: read the recipe's build table; each candidate row names its control
+  - log: 2026-12-24T12:14:08Z @cc added
+- [x] `ACC-NANO-147-NODROP` **No quality drop in a recommended setup** - CRITICAL; each recommended setup scores at least 57 of 60 and at most 2 below the reference on src/scripts/quality_items.jsonl
+  - evidence: 60 of 60 for Flare (16 at once), Basalt (1, 16 and 32 slots) and vLLM (12 slots, FP8 drafter output layer)
+  - test: read the quality CSV of each recommended setup and of the reference
+  - log: 2026-12-24T12:14:08Z @cc added
+  - log: 2026-12-24T21:50:58Z @cc closed
+  - log: 2026-12-25T12:09:36Z @cc edited evidence "60 of 60 for Basalt (16 and 32 slots) and vLLM (12 slots, FP8 drafter output layer)" -> "60 of 60 for Flare (16 at once), Basalt (1, 16 and 32 slots) and vLLM (12 slots, FP8 drafter output layer)"
+- [ ] `ACC-NANO-148-NEAR1M` **Near-1M prompt answered** - HIGH; each recommended setup answers 7391 to a prompt of at least 1,000,000 tokens
+  - test: read the JSON written by src/scripts/run_context_1m.py
+  - log: 2026-12-24T12:14:08Z @cc added
+- [x] `ACC-NANO-149-TOOLCALLS` **Tool calls work** - HIGH; the coding setup returns valid calls for one tool, two tools in one reply, a tool-result round and a streamed call
+  - evidence: 5 of 5 on Basalt, 1 slot, PRO 6000: one tool, two tools in one reply, result round, streamed call, Anthropic route; replies coding-toolcalls-* in reports/results/mistral-5-nano, parsed again by a second agent
+  - test: send the four requests to the running server; parse every call
+  - log: 2026-12-24T12:14:08Z @cc added
+  - log: 2026-12-24T23:21:04Z @cc closed
+- [x] `ACC-NANO-150-CODING` **Coding task passed** - HIGH; the coding setup passes at least 7 of 8 runs of jupyterlab-hello-anim with DeepSeek Harness 0.1.5-rc.1
+  - evidence: 8 of 8 runs with reward 1 and 6 of 6 checks, median 162.6 s, Basalt, 1 slot, PRO 6000; reports/results/mistral-5-nano/coding-runs.jsonl, recounted by a second agent
+  - test: count runs with reward 1 in the eight result files
+  - log: 2026-12-24T12:14:08Z @cc added
+  - log: 2026-12-24T23:21:04Z @cc closed
+- [ ] `ACC-NANO-151-LAUNCHER` **Claude Code start script** - MEDIUM; one script starts Claude Code against the local Mistral 5 Nano server and completes a file edit
+  - test: run the script in an approved folder; ask for one edit; check the file
+  - log: 2026-12-24T12:14:08Z @cc added
+- [ ] `ACC-NANO-152-RECIPE` **Recipe written** - HIGH; docs/recipes/models/mistral-5-nano.md follows TEMPLATE.md and names a winner with its start command for single thread, multiagent and coding
+  - test: compare the headings with TEMPLATE.md; run each start command
+  - log: 2026-12-24T12:14:08Z @cc added
+- [x] `ACC-NANO-153-SOTA` **SOTA entry written** - HIGH; docs/quantized-inference-sota.md has a Mistral 5 Nano section and chooser rows whose numbers equal the recipe
+  - evidence: numbers of docs/quantized-inference-sota.md compared with the recipe, check-final-docs.md SHIP
+  - test: compare every Mistral 5 Nano number in the SOTA document with the recipe
+  - log: 2026-12-24T12:14:09Z @cc added
+  - log: 2026-12-24T21:50:59Z @cc closed
+- [x] `ACC-NANO-154-LICENSE` **License limit stated** - MEDIUM; the recipe states the license name, the 1 billion USD revenue limit and the exemption for internal testing
+  - evidence: recipe section Model, line License: name, USD 1 billion limit, internal testing exempt
+  - test: read the recipe's license line
+  - log: 2026-12-24T12:14:09Z @cc added
+  - log: 2026-12-24T21:50:59Z @cc closed
+- [ ] `ACC-NANO-175-PROOF` **Correct operation shown per engine** - CRITICAL; every screened engine has its log lines for experts on the GPU, context, slot count and drafting stored beside its result CSV
+  - test: open the proof file of each engine in reports/results/mistral-5-nano
+  - log: 2026-12-24T12:31:26Z @cc added
+
+## Inference engine register `ENGINE`
+
+The list of current inference engines and how to run each one correctly on this workstation
+
+- log: 2026-12-24T12:31:19Z @cc category created
+
+- [ ] `ACC-ENGINE-155-LIST` **Full set of current engines** - CRITICAL; docs/recipes/shared/inference-engines.md gives every engine found by the sweep one verdict, TEST, WATCH or SKIP, with a reason
+  - test: repeat the sweep in the register; every engine it finds has a row with a verdict and a reason
+  - log: 2026-12-24T12:31:19Z @cc added
+- [x] `ACC-ENGINE-156-VERSION` **Version and check date** - HIGH; every engine row states the latest release and the date it was checked
+  - evidence: independent check 2026-12-24: 45 TEST and WATCH rows, no empty version cell, one check date for all rows; tmp/workflows/engine-verify-1224/criteria.md
+  - test: read the table; no empty version or date cell
+  - log: 2026-12-24T12:31:20Z @cc added
+  - log: 2026-12-24T13:31:40Z @cc closed
+- [x] `ACC-ENGINE-157-SOLO` **Launch for one agent** - CRITICAL; every TEST engine has a launch command for maximum single thread speed, each flag with a source
+  - evidence: 35 TEST rows, 35 one-agent launches; flags of 19 engines found by script in the engine files, 23 SGLang flags at v1.0.1, the others in the source checks of 2026-12-24; not refuted by a second agent
+  - test: count TEST rows and single thread launch commands; the counts are equal; open the source of each flag
+  - log: 2026-12-24T12:31:21Z @cc added
+  - log: 2026-12-24T23:21:04Z @cc closed
+- [x] `ACC-ENGINE-158-MANY` **Launch for many agents** - CRITICAL; every TEST engine has a launch command for many agents that states request slots and how the slots share context memory
+  - evidence: 35 TEST rows and 35 sections, each with a many-agent launch or setting that states slots and how KV memory is shared; recounted by a second agent on 2026-12-25
+  - test: count TEST rows and many-agent launch commands; the counts are equal
+  - log: 2026-12-24T12:31:21Z @cc added
+  - log: 2026-12-24T23:43:50Z @cc closed
+- [ ] `ACC-ENGINE-159-DEFAULTS` **Defaults that spoil a benchmark** - CRITICAL; every TEST engine lists each default that makes a result too low or wrong, with the flag that corrects it
+  - test: compare the list with the engine's help text; no such default is missing
+  - log: 2026-12-24T12:31:21Z @cc added
+- [x] `ACC-ENGINE-160-CHECKS` **Checks of correct operation** - HIGH; every TEST engine names the log line or endpoint that proves experts on the GPU, context, slot count and active drafting
+  - evidence: 35 sections read: each names checks for placement, context, slots and drafting, says that no output was found, or refers to the vLLM or llama.cpp checks; not refuted by a second agent
+  - test: read each TEST section; four checks, or a note that the engine has no such output
+  - log: 2026-12-24T12:31:22Z @cc added
+  - log: 2026-12-24T23:21:05Z @cc closed
+- [x] `ACC-ENGINE-161-UNRUN` **Flags never run here are marked** - HIGH; every flag not yet run on this workstation carries the label documented, not run here
+  - evidence: independent check 2026-12-24: more than 10 unmarked flags each found in a recipe; tmp/workflows/engine-verify-1224/criteria.md
+  - test: pick 10 unmarked flags; find each in a recipe or log
+  - log: 2026-12-24T12:31:22Z @cc added
+  - log: 2026-12-24T13:31:40Z @cc closed
+- [x] `ACC-ENGINE-162-SWEEP` **Search for new engines is repeatable** - MEDIUM; the register lists the queries and pages that find new engines
+  - evidence: steps 2, 3 and 5 followed again on 2026-12-25: all 153 engine names of the table are returned; the 15 added links answer HTTP 200
+  - test: follow the list from the start; it returns the engines already in the table
+  - log: 2026-12-24T12:31:23Z @cc added
+  - log: 2026-12-24T23:43:50Z @cc closed
 

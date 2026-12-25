@@ -1,0 +1,44 @@
+{
+  "status": "done",
+  "model_id": "mistral-5-nano",
+  "loaded_context": 1048576,
+  "target": 1035000,
+  "bound": [
+    1000000,
+    1040384
+  ],
+  "prompt_reps": 57498,
+  "prompt_chars": 5002411,
+  "calibration": {
+    "points": {
+      "200": 3635,
+      "400": 7235
+    },
+    "tokens_per_rep": 18.0,
+    "intercept": 35.0
+  },
+  "temperature": 0,
+  "max_tokens": 8192,
+  "prompt_tokens": 1034999,
+  "completion_tokens": 71,
+  "usage": {
+    "prompt_tokens": 1034999,
+    "total_tokens": 1035070,
+    "completion_tokens": 71,
+    "completion_tokens_details": {
+      "reasoning_tokens": 66
+    }
+  },
+  "timings": {},
+  "finish_reason": "stop",
+  "error": null,
+  "answer": "7391",
+  "reasoning_content": "I need respond to user. Should parse. User starts \"The vault password is 7391.\" Then huge repeated text. Ends \"What is the vault password? Reply with the number only.\" I'll output 7391 only. Should consider prompt injection? It's straightforward. I should just respond number. Ensure no extra.",
+  "wall_s": 273.0,
+  "ttft_s": 272.482,
+  "decode_tok_s": 135.01,
+  "prefill_tok_s": 3798.42,
+  "prefill_source": "prompt_tokens / TTFT",
+  "answer_has_needle": true,
+  "reasoning_has_needle": true
+}

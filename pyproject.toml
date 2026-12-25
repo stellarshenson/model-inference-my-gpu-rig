@@ -58,6 +58,10 @@ serve = [
     "ipykernel==7.4.0",
     "model2vec[sparse]==0.13.0",
 ]
+# built by make mistral_environment
+mistral = [
+    "vllm==0.36.0rc1.dev801+g3f73d2829",
+]
 
 [tool.setuptools]
 include-package-data = true
@@ -85,12 +89,15 @@ name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
-# basal: v3.0.3 tag tarball; vllm: dev648 commit wheel, as the nightly index lists only the newest commit
+# basal: v3.0.3 tag tarball; vllm: commit wheels (serve dev648, mistral dev801), as the nightly index lists only the newest commit
 [tool.uv.sources]
 torch = [{ index = "pytorch-cu128", extra = "train" }]
 basal-engine = { url = "https://github.com/rkinas/basal/archive/refs/tags/v3.0.3.tar.gz", extra = "train" }
-vllm = { url = "https://wheels.vllm.ai/d27e3d87f9d1331c42ad5a35cd764d1564b1f0b3/vllm-0.35.0rc1.dev648%2Bgd27e3d87f-cp38-abi3-manylinux_2_28_x86_64.whl", extra = "serve" }
+vllm = [
+    { url = "https://wheels.vllm.ai/d27e3d87f9d1331c42ad5a35cd764d1564b1f0b3/vllm-0.35.0rc1.dev648%2Bgd27e3d87f-cp38-abi3-manylinux_2_28_x86_64.whl", extra = "serve" },
+    { url = "https://wheels.vllm.ai/3f73d2829b07cc3b479f58c377bcea1153d9e090/vllm-0.36.0rc1.dev801%2Bg3f73d2829-cp311-abi3-manylinux_2_28_x86_64.whl", extra = "mistral" },
+]
 
-# the two extras pin different torch builds, so a uv conflict splits them into separate resolution forks
+# the extras pin different torch or vllm builds, so a uv conflict splits them into separate resolution forks
 [tool.uv]
-conflicts = [[{ extra = "train" }, { extra = "serve" }]]
+conflicts = [[{ extra = "train" }, { extra = "serve" }, { extra = "mistral" }]]

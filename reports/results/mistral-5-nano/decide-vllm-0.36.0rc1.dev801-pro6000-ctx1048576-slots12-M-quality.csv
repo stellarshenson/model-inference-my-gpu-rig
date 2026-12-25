@@ -1,0 +1,61 @@
+id,kind,answer,got,correct,latency_s,prompt_tokens,completion_tokens,finish_reason
+q01,arithmetic,313,313,1,1.91,78,140,stop
+q09,arithmetic,271,271,1,7.38,111,400,stop
+q17,arithmetic,19200,19200,1,4.07,98,244,stop
+q25,conversion,3500,3500,1,2.55,103,151,stop
+q33,conversion,28,28,1,3.17,89,190,stop
+q41,code,3 3,3 3,1,3.92,116,299,stop
+q49,fact,W,W,1,1.2,75,77,stop
+q57,fact,366,366,1,1.77,81,148,stop
+q02,arithmetic,355,355,1,3.2,81,197,stop
+q10,arithmetic,750,750,1,2.53,114,116,stop
+q18,arithmetic,245,245,1,1.45,109,73,stop
+q26,conversion,5400,5400,1,2.97,92,169,stop
+q34,conversion,45,45,1,8.59,118,468,stop
+q42,code,13,13,1,4.49,112,318,stop
+q50,fact,Au,Au,1,0.94,71,69,stop
+q58,fact,6,6,1,1.91,92,152,stop
+q03,arithmetic,24,24,1,2.56,90,176,stop
+q11,arithmetic,475,475,1,3.15,138,164,stop
+q19,arithmetic,58,58,1,2.97,106,179,stop
+q27,conversion,2750,2750,1,2.56,97,166,stop
+q35,conversion,75%,75%,1,1.8,91,111,stop
+q43,code,"[0, 3, 6, 9]","[0, 3, 6, 9]",1,4.81,99,308,stop
+q51,fact,Na,Na,1,1.58,71,72,stop
+q59,fact,Carbon,Carbon,1,2.62,73,149,stop
+q04,arithmetic,210,210,1,3.57,130,200,stop
+q12,arithmetic,57,57,1,4.18,105,243,stop
+q20,arithmetic,16,16,1,3.83,120,213,stop
+q28,conversion,77,77,1,2.91,100,141,stop
+q36,conversion,25%,25%,1,2.69,76,171,stop
+q44,code,3 1 3.5,3 1 3.5,1,4.13,100,251,stop
+q52,fact,H,H,1,1.53,78,101,stop
+q60,fact,Shakespeare,Shakespeare,1,2.15,70,123,stop
+q05,arithmetic,355,355,1,5.72,131,319,stop
+q13,arithmetic,7310,7310,1,2.97,125,164,stop
+q21,arithmetic,420,420,1,3.61,130,227,stop
+q29,conversion,20,20,1,2.62,96,138,stop
+q37,code,30,30,1,5.55,112,359,stop
+q45,code,True 2,True 2,1,3.39,112,242,stop
+q53,fact,Paris,Paris,1,2.26,82,186,stop
+q06,arithmetic,4,4,1,4.02,127,226,stop
+q14,arithmetic,53,53,1,4.08,104,259,stop
+q22,arithmetic,24.75,24.75,1,2.74,125,192,stop
+q30,conversion,45.72,45.72,1,2.82,101,172,stop
+q38,code,"[1, 4, 1, 5, 3]","[1, 4, 1, 5, 3]",1,4.61,108,284,stop
+q46,code,2.50 1024,2.50 1024,1,5.93,98,429,stop
+q54,fact,Tokyo,Tokyo,1,1.44,74,110,stop
+q07,arithmetic,126,126,1,4.97,131,275,stop
+q15,arithmetic,230,230,1,4.7,104,249,stop
+q23,arithmetic,3600,3600,1,4.47,135,249,stop
+q31,conversion,4096,4096,1,2.58,87,146,stop
+q39,code,bd,bd,1,7.69,95,493,stop
+q47,code,7,7,1,5.74,112,688,stop
+q55,fact,Rome,Rome,1,0.57,83,61,stop
+q08,arithmetic,283,283,1,6.44,121,391,stop
+q16,arithmetic,138,138,1,2.86,109,186,stop
+q24,arithmetic,730,730,1,3.75,136,236,stop
+q32,conversion,36,36,1,3.28,84,167,stop
+q40,code,0:0|1:2|2:4,0:0|1:2|2:4,1,5.43,108,362,stop
+q48,code,15,15,1,2.44,114,195,stop
+q56,fact,Jupiter,Jupiter,1,1.49,68,107,stop

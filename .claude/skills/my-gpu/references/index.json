@@ -3,7 +3,7 @@
   {
    "kind": "skill",
    "name": "my-gpu",
-   "description": "GPU and CUDA quirks plus benchmarked fast-inference recipes for the WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries per-model SOTA lines and job routes (no global winner), benchmark tables, recipe copies and a finder for every model: DeepSeek V4.1 Flash-1017 and Flash-1214, Qwen 4 35B-A3B, Qwen3.8-Flash-Next, GLM-5.3-Flash, Jev-Style 2B v4 typed decisions, calibration refits and hallucination fine-tuning, FLUX 3 Klein, SeedVR2, LivePortrait, MiniMax H3, LTX-2.5, Nemotron 3.5 Transcribe, Fish Audio S2 Pro. Use when finding a recipe, a benchmark or a model for a purpose, choosing a decision model or serving stack, quantizing or checking quantized quality, serving MoE or models above 96 GB, typed decisions, CPU hallucination checks or fine-tuning, running Claude Code or an agent harness on a local model, serving media or voice models, or debugging CUDA ordering, Blackwell torch wheels, device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS storage, hangs and flaky downloads.",
+   "description": "GPU and CUDA quirks plus benchmarked fast-inference recipes for the WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries per-model SOTA and job routes, benchmark tables, recipe copies and a finder for every model: DeepSeek V4.1 Flash-1017 and Flash-1214, Qwen 4 35B-A3B, Mistral 5 Nano, Qwen3.8-Flash-Next, GLM-5.3-Flash, Jev-Style 2B v4 typed decisions, calibration refits and hallucination fine-tuning, FLUX 3 Klein, SeedVR2, LivePortrait, MiniMax H3, LTX-2.5, Nemotron 3.5 Transcribe, Fish Audio S2 Pro. Use when finding a recipe, a benchmark or a model for a purpose, choosing a decision model or inference engine, quantizing or checking quantized quality, serving MoE or models above 96 GB, typed decisions, CPU hallucination checks or fine-tuning, running Claude Code or an agent harness on a local model, serving media or voice models, or debugging CUDA ordering, Blackwell torch wheels, device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS storage, hangs and flaky downloads.",
    "path": "SKILL.md"
   },
   {
@@ -35,6 +35,12 @@
    "name": "glm-53-flash-experiments",
    "description": "GLM-5.3-Flash - the pair gate on the RTX PRO 6000 + PRO 5000",
    "path": "references/experiments/glm-53-flash-experiments.md"
+  },
+  {
+   "kind": "page",
+   "name": "mistral-5-nano-experiments",
+   "description": "Mistral 5 Nano - engine screen on one card",
+   "path": "references/experiments/mistral-5-nano-experiments.md"
   },
   {
    "kind": "page",
@@ -128,6 +134,12 @@
   },
   {
    "kind": "page",
+   "name": "mistral-5-nano",
+   "description": "Use when serving Mistral 5 Nano (mistralai/NemoChonk-Nano-95B-A7B-Preview, NemoChonk Nano, 95B-A7B mixture-of-experts, MXFP4) at 1,048,576 context for one agent at the highest speed (Basalt 0.11.0, one RTX PRO 6000), for several agents at once, 16 with at least 70 tok/s each (NVIDIA Flare 0.7.11, one RTX PRO 6000), or for coding work (Basalt, 1 slot); also holds Basalt with 16 slots, the second choice for several agents, vLLM nightly, the third, Basalt on the RTX PRO 5000, Eke Hive and NInfer-all.",
+   "path": "references/recipes/models/mistral-5-nano.md"
+  },
+  {
+   "kind": "page",
    "name": "mistral-large-instruct-2407",
    "description": "Use when a dense model larger than one card, beyond 96 GB, must serve one user split across two cards: Mistral-Large-Instruct-2407 (Mistral, 123B dense, Q6_K GGUF) on llama.cpp with an uneven layer split over the PRO 6000 and PRO 4000 pair, pooled capacity without GPU P2P.",
    "path": "references/recipes/models/mistral-large-instruct-2407.md"
@@ -197,6 +209,12 @@
    "name": "claude-code-launcher",
    "description": "Use when running Claude Code against a local model server that answers the Anthropic Messages API, writing one launcher script per local model that ends in exec claude, or pointing Claude Code at Strata or vLLM without a proxy; the launcher starts no server.",
    "path": "references/recipes/shared/claude-code-launcher.md"
+  },
+  {
+   "kind": "page",
+   "name": "inference-engines",
+   "description": "Use when choosing, launching, checking or tuning an inference engine on this WSL2 rig (vLLM, SGLang, TensorRT-LLM, llama.cpp, ik_llama.cpp, ExLlamaV3, KTransformers, Basalt, Maya, Strata, NInfer, NInferno, Flare, Eke Hive, siphon-engine, tqLLM, RAD, Barbatos, extensa, qwengine, imp, Perence, Rhyolite, Zako, Phylotic, Lumenfold, Gravel and others): verdict TEST, WATCH or SKIP, launches, wrong defaults, proof of correct operation, tuning levers, failures and the refresh of the register.",
+   "path": "references/recipes/shared/inference-engines.md"
   },
   {
    "kind": "page",

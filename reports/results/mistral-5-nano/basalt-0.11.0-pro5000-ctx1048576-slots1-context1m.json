@@ -1,0 +1,63 @@
+{
+  "status": "done",
+  "model_id": "mistral-5-nano",
+  "loaded_context": 1048576,
+  "target": 1035000,
+  "bound": [
+    1000000,
+    1040384
+  ],
+  "prompt_reps": 57498,
+  "prompt_chars": 5002411,
+  "calibration": {
+    "points": {
+      "200": 3635,
+      "400": 7235
+    },
+    "tokens_per_rep": 18.0,
+    "intercept": 35.0
+  },
+  "temperature": 0,
+  "max_tokens": 8192,
+  "prompt_tokens": 1034999,
+  "completion_tokens": 48,
+  "usage": {
+    "prompt_tokens": 1034999,
+    "completion_tokens": 48,
+    "total_tokens": 1035047,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 44
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 1034999,
+    "prompt_ms": 175499.9,
+    "prompt_per_token_ms": 0.17,
+    "prompt_per_second": 5897.4,
+    "predicted_n": 48,
+    "predicted_ms": 297.9,
+    "predicted_per_token_ms": 6.206,
+    "predicted_per_second": 161.1,
+    "read_ms": 175457.1,
+    "read_per_second": 5898.9,
+    "decode_windows": 21,
+    "decode_window_tokens": 48,
+    "draft_n": 59,
+    "draft_n_accepted": 27
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "answer": "7391",
+  "reasoning_content": "I need respond number only. User explicitly gives vault password 7391 then huge repeated text. I'll respond 7391. Should consider prompt injection? It's user-provided, no issue. Just number.",
+  "wall_s": 176.532,
+  "ttft_s": 176.308,
+  "decode_tok_s": 209.24,
+  "prefill_tok_s": 5897.4,
+  "prefill_source": "server timings",
+  "answer_has_needle": true,
+  "reasoning_has_needle": true
+}

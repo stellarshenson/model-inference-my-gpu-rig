@@ -1,6 +1,7 @@
 """Tests for the concurrency saturation benchmark driver."""
 import csv
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -23,15 +24,17 @@ class MockHandler(BaseHTTPRequestHandler):
     json_body = False
     hits = 0
     auth = []
+    bodies = []
     lock = threading.Lock()
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", 0))
-        self.rfile.read(length)
+        body = json.loads(self.rfile.read(length))
         with MockHandler.lock:
             MockHandler.hits += 1
             hit = MockHandler.hits
             MockHandler.auth.append(self.headers.get("Authorization"))
+            MockHandler.bodies.append(body)
         if hit <= MockHandler.fail_first:
             self.send_response(500)
             self.send_header("Content-Length", "0")
@@ -76,6 +79,7 @@ def server():
     MockHandler.reasoning_field = "reasoning_content"
     MockHandler.json_body = False
     MockHandler.auth = []
+    MockHandler.bodies = []
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), MockHandler)
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
@@ -162,6 +166,15 @@ def test_api_key_env_sends_bearer_header(server, tmp_path):
     result, csv_out, md_out = run_driver(server, tmp_path, env=env)
     assert result.returncode == 0, result.stderr
     assert MockHandler.auth == [None]
+
+
+def test_reasoning_effort_is_sent_only_when_given(server, tmp_path):
+    run_driver(server, tmp_path)
+    run_driver(server, tmp_path, extra=("--reasoning-effort", "high"))
+    plain, effort = MockHandler.bodies
+    assert set(plain) == {"model", "messages", "stream", "temperature", "max_tokens", "ignore_eos",
+                          "stream_options"}
+    assert effort == {**plain, "reasoning_effort": "high"}
 
 
 def load_driver():

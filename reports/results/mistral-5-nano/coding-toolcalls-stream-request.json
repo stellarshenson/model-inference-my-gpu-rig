@@ -1,0 +1,38 @@
+{
+ "model": "mistral-5-nano",
+ "temperature": 1.0,
+ "top_p": 1.0,
+ "min_p": 0.005,
+ "max_tokens": 8192,
+ "reasoning_effort": "high",
+ "messages": [
+  {
+   "role": "user",
+   "content": "What is the weather in Warsaw? Use the tool."
+  }
+ ],
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Current weather of a city",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  }
+ ],
+ "stream": true,
+ "stream_options": {
+  "include_usage": true
+ }
+}

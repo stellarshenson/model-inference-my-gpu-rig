@@ -15,6 +15,15 @@ Tables carried from the SOTA doc's Performance section, one per model or family;
 - [Qwen 4 35B-A3B Q4_K_M on llama.cpp, saturation](#qwen-4-35b-a3b-q4_k_m-on-llamacpp-saturation)
 - [Qwen 4 35B-A3B FITQ-4.0bpw on Project Maya, saturation](#qwen-4-35b-a3b-fitq-40bpw-on-project-maya-saturation)
 - [Qwen 4 35B-A3B single stream and near-1M prompt](#qwen-4-35b-a3b-single-stream-and-near-1m-prompt)
+- [Mistral 5 Nano, one agent](#mistral-5-nano-one-agent)
+- [Mistral 5 Nano, saturation ladders](#mistral-5-nano-saturation-ladders)
+- [Mistral 5 Nano, several agents near 70 tok/s](#mistral-5-nano-several-agents-near-70-toks)
+- [Mistral 5 Nano, Flare against Basalt at temperature 1.0](#mistral-5-nano-flare-against-basalt-at-temperature-10)
+- [Mistral 5 Nano, Basalt against vLLM at temperature 0](#mistral-5-nano-basalt-against-vllm-at-temperature-0)
+- [Mistral 5 Nano, near-1M prompt](#mistral-5-nano-near-1m-prompt)
+- [Mistral 5 Nano, quality](#mistral-5-nano-quality)
+- [Mistral 5 Nano, coding task](#mistral-5-nano-coding-task)
+- [Mistral 5 Nano, agent task and tool calls](#mistral-5-nano-agent-task-and-tool-calls)
 - [GLM-5.3-Flash](#glm-53-flash)
 - [DeepSeek V4.1 Flash-1017, single stream and aggregate](#deepseek-v41-flash-1017-single-stream-and-aggregate)
 - [DeepSeek V4.1 Flash-1017, maximum performance](#deepseek-v41-flash-1017-maximum-performance)
@@ -123,6 +132,167 @@ Qwen 4 35B-A3B single stream and near-1M prompt at the same 1,048,576 context (t
 | Setup 1 vLLM pip nightly FP8, MTP 3, booking-shim forwarder | 1,048,576 | 263.82 (241.16 / 275.31 / 275.00) | 257.25 (257.00 / 257.73 / 257.01) | n/a | 60/60 | 1,034,992 tokens answered 7391, wall 59.672 s, TTFT 59.566 s, 17,375.5 tok/s prefill, 246.04 tok/s decode | E02-H21 to E02-H24 |
 
 Setup 1 at 512 is 6.69% lower (0.9331x) than Setup 5's 282.74 at the same 1,048,576 context (E02-H22 Refuted (null) against its 269.92 Confirmed bar from the legacy 32,768-context reading and 240 refutation line). Setup 1 mean decode and TTFT mean are not measured on the 512 and 128 rows: `ttft_s` is empty on all 6 rows because at measurement time `src/scripts/bench_saturation.py` counted a first token only on `delta.content` or `delta.reasoning_content` while the Rust frontend streams reasoning deltas under `delta.reasoning`; fixed after the run in wf_d1ecf796-cc4 (`delta.reasoning` and `message.reasoning` accepted, regression test added), and the recorded CSVs were not rerun; wall throughput is the recorded measure; the near-1M prompt TTFT 59.566 s came from the prompt harness and is valid.
+
+## Mistral 5 Nano, one agent
+
+Mistral 5 Nano (E01 to E10, 2026-12-24 to 2026-12-25) was measured on five engines at a 1,048,576-token context and effort `high`. Flare always uses temperature 1.0. The other engines ran the speed, quality and near-1M tests at temperature 0, except where a table says 1.0. The rule for several agents is a mean of at least 70 tok/s for each agent. Host load is the 1-minute load average on 64 threads; other projects used the processor during all runs. Speeds measured at different host load are not a proven ranking. No request in the speed tables failed. Every number is copied from the recipe.
+
+One agent, 512 output tokens, one row for each engine, on the RTX PRO 6000:
+
+| engine | server | temperature | rounds | mean tok/s | range | host load | source |
+|---|---|---:|---:|---:|---:|---:|---|
+| Basalt 0.11.0 - winner | 1 slot | 0 | 10 | 330.4 | 308.6 to 363.5 | 38 | E06-H24 |
+| Eke Hive 42696b1 | 1 slot, `batch_rows` 32 | 0 | 35 | 261.5 | 229.2 to 316.0 | 16 to 95 | E07-H29 |
+| NInfer-all 2026-12-24.5 | 1 slot | 0 | 18 | 211.7 | 196.2 to 249.1 | 24 to 37 | E01-H5 |
+| Flare 0.7.11 | 1 request | 1.0 | 20 | 194.6 | 180.9 to 232.9 | 34 to 41 | E10-H40 |
+| vLLM nightly `0.36.0rc1.dev801` | 12 slots, MTP 3, drafter output layer in FP8 | 0 | 30 | 105.9 | 87.9 to 118.3 | 21 to 70 | E07-H31 |
+
+- On the RTX PRO 5000 only Basalt was measured: 1 slot, temperature 0, 282.1 tok/s (279.7 to 283.5, 3 rounds, host load 58 to 71)
+- vLLM with 1 slot had 85.4 tok/s (76.9 to 90.5, 3 rounds, host load 44 to 52), less than with 12 slots
+
+## Mistral 5 Nano, saturation ladders
+
+Mistral 5 Nano at 1,048,576 context; test conditions in [one agent](#mistral-5-nano-one-agent).
+
+Several agents, 512 output tokens, saturation ladders with the built-in prompt. Each cell gives total / per-agent tok/s, the mean of three rounds; the 7-slot row has two rounds:
+
+| engine, server | card | temperature | host load | 1 agent | 2 agents | 4 agents | 8 agents | 16 agents | 32 agents | levels with at least 70 tok/s per agent |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Flare, 32 requests | PRO 6000 | 1.0 | 27 to 32 | 187.9 / 187.9 | 301.5 / 152.4 | 540.6 / 136.6 | 837.1 / 107.2 | 1,210.4 / 77.7 | 1,877.9 / 60.3 | 1, 2, 4, 8, 16 |
+| Basalt, 32 slots | PRO 6000 | 0 | 26 to 37 | 302.7 / 302.7 | 289.7 / 145.4 | 492.4 / 123.2 | 736.1 / 92.2 | 1,169.5 / 73.2 | 1,289.8 / 40.4 | 1, 2, 4, 8, 16; 16 misses with the repeat rounds, 58.0 |
+| vLLM, 32 slots, MTP 3 | PRO 6000 | 0 | 36 to 40 | 93.0 / 93.0 | 165.1 / 84.5 | 323.7 / 82.2 | 575.0 / 74.3 | 908.8 / 59.2 | 1,323.9 / 43.0 | 1, 2, 4, 8 |
+| Eke Hive, 8 slots, `batch_rows` 8 | PRO 6000 | 0 | 169 to 186 | 202.1 / 202.1 | 307.3 / 159.8 | 428.8 / 109.8 | 677.2 / 85.5 | not possible | not possible | 1, 2, 4, 6, 8 |
+| NInfer-all, 7 slots, no drafting | PRO 6000 | 0 | 24 to 31 | 159.4 / 159.4 | 185.9 / 93.0 | 262.5 / 65.7 | not possible | not possible | not possible | 1, 2, 3 |
+| NInfer-all, 32 slots, shared pool, no drafting | PRO 6000 | 0 | 59 to 142 | 75.3 / 75.3 | 128.7 / 64.4 | 171.5 / 42.9 | 215.5 / 27.0 | 233.0 / 14.6 | 294.8 / 9.2 | 1 |
+| Basalt, 32 slots | PRO 5000 | 0 | 56 to 84 | 238.0 / 238.0 | 259.5 / 130.1 | 322.5 / 80.7 | 463.1 / 58.1 | 824.6 / 51.7 | 972.6 / 30.5 | 1, 2, 4 |
+
+- Eke Hive takes at most 8 agents. It was also measured at 6 agents: 540.4 / 91.6 tok/s
+- NInfer-all with 7 slots had 235.1 / 78.5 tok/s at 3 agents
+
+## Mistral 5 Nano, several agents near 70 tok/s
+
+Mistral 5 Nano at 1,048,576 context; test conditions in [one agent](#mistral-5-nano-one-agent).
+
+Several agents, 512 output tokens, repeats near the limit of 70 tok/s with the built-in prompt and three other prompts; the PRO 5000 row has one run of three rounds:
+
+| engine, server | card | temperature | agents | rounds | total tok/s | per agent tok/s | rounds at 70 or more | host load | source |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Flare, 32 requests - recommended | PRO 6000 | 1.0 | 16 | 19 | 1,211.7 (1,121.0 to 1,283.0) | 78.1 | 19 of 19 | 27 to 68 | E10-H41 |
+| Flare, 32 requests - highest passing total | PRO 6000 | 1.0 | 18 | 18 | 1,218.1 (936.6 to 1,303.9) | 70.1 | 11 of 18 | 27 to 68 | E10-H41 |
+| Flare, 32 requests - misses | PRO 6000 | 1.0 | 19 | 16 | 1,287.8 (1,226.1 to 1,359.6) | 69.8 | 8 of 16 | 27 to 68 | E10-H41 |
+| Basalt, 16 slots - second | PRO 6000 | 0 | 12 | 10 | 971.6 (894.8 to 1,079.6) | 81.1 | 10 of 10 | 29 to 43 | E06-H28 |
+| Basalt, 16 slots, second measurement | PRO 6000 | 0 | 12 | 20 | 918.5 (570.4 to 1,075.4) | 76.9 | 15 of 20 | 28 to 97 | E08-H35 |
+| Basalt, 16 slots | PRO 6000 | 0 | 10 | 20 | 880.7 (614.9 to 1,015.5) | 88.2 | 18 of 20 | 28 to 97 | E08-H34 |
+| Basalt, 16 slots - misses | PRO 6000 | 0 | 16 | 10 | 1,050.4 (975.0 to 1,116.5) | 65.8 | none, highest 69.9 | 29 to 37 | E06-H28 |
+| vLLM, 12 slots, MTP 3, drafter output layer in FP8 - third | PRO 6000 | 0 | 12 | 10 | 841.8 (781.3 to 968.5) | 74.0 | 9 of 10 | 25 to 70 | E07-H31 |
+| vLLM, the same setting, second measurement | PRO 6000 | 0 | 12 | 20 | 856.6 (782.6 to 983.0) | 75.0 | 19 of 20 | 15 to 63 | E08-H35 |
+| vLLM, the same setting | PRO 6000 | 0 | 10 | 30 | 729.8 (674.2 to 825.9) | 76.6 | 30 of 30 | 21 to 70 | E07-H31 |
+| Eke Hive, 6 slots, `batch_rows` 32 | PRO 6000 | 0 | 6 | 35 | 673.7 (634.6 to 739.2) | 116.1 | all, lowest 107.5 | 16 to 95 | E07-H29 |
+| NInfer-all, 2 slots, MTP 2 | PRO 6000 | 0 | 2 | 18 | 310.1 (278.6 to 345.1) | 155.4 | all, lowest 140.4 | 24 to 37 | E04-H18 |
+| Basalt, 16 slots | PRO 5000 | 0 | 8 | 3 | 641.9 (571.3 to 688.5) | 80.4 | 3 of 3 | 102 to 110 | E02-H10 |
+
+## Mistral 5 Nano, Flare against Basalt at temperature 1.0
+
+Mistral 5 Nano at 1,048,576 context; test conditions in [one agent](#mistral-5-nano-one-agent).
+
+Flare with 32 requests against Basalt with 16 slots, both at temperature 1.0, in alternating blocks on the RTX PRO 6000, 512 output tokens, host load 27 to 68 for Flare and 40 to 58 for Basalt (E10-H42 Confirmed). The Flare rows for 1 and 16 agents also contain the rounds of its ladder:
+
+| agents | Flare rounds | Flare total tok/s | Flare per agent | Basalt rounds | Basalt total tok/s | Basalt per agent |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 19 | 182.2 (149.0 to 197.0) | 182.2 | 8 | 256.6 (215.8 to 286.4) | 256.6 |
+| 12 | 8 | 984.2 (952.6 to 1,034.0) | 84.5 | 8 | 658.8 (586.8 to 713.6) | 57.5 |
+| 14 | 0 | not measured | not measured | 8 | 717.9 (685.0 to 791.4) | 53.7 |
+| 16 | 19 | 1,211.7 (1,121.0 to 1,283.0) | 78.1 | 8 | 756.1 (699.0 to 811.8) | 49.5 |
+
+- At 12 and at 16 agents Flare had more total, and the ranges do not overlap. With one agent Basalt had more speed
+
+## Mistral 5 Nano, Basalt against vLLM at temperature 0
+
+Mistral 5 Nano at 1,048,576 context; test conditions in [one agent](#mistral-5-nano-one-agent).
+
+Basalt with 16 slots against vLLM with 12 slots, both at temperature 0, in alternating blocks on the RTX PRO 6000, 512 output tokens (E08-H34 Confirmed at 10 agents, E08-H35 Refuted, null, at 12 agents). Blocks 3 and 4 had the same host load:
+
+| block, in order | host load | 10 agents, total tok/s | per agent | rounds at 70 or more | 12 agents, total tok/s | per agent | rounds at 70 or more |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1. Basalt, pass 1 | 89 falling to 47 | 969.7 (873.4 to 1,015.5) | 97.1 | 5 of 5 | 1,051.9 (1,009.5 to 1,075.4) | 88.0 | 5 of 5 |
+| 1. Basalt, pass 2 | 44 rising to 97 | 765.2 (614.9 to 927.9) | 76.7 | 3 of 5 | 640.8 (570.4 to 743.9) | 53.7 | 0 of 5 |
+| 2. vLLM | 63 falling to 15 | 742.7 (698.3 to 809.1) | 77.4 | 10 of 10 | 865.1 (782.6 to 983.0) | 75.4 | 9 of 10 |
+| 3. Basalt | 28 to 35 | 894.0 (829.7 to 995.1) | 89.6 | 10 of 10 | 990.7 (918.2 to 1,049.4) | 82.9 | 10 of 10 |
+| 4. vLLM | 26 to 33 | 738.8 (684.8 to 821.7) | 77.5 | 10 of 10 | 848.1 (794.2 to 946.2) | 74.5 | 10 of 10 |
+
+- In blocks 3 and 4 Basalt had more total. The order is proven at 10 agents and not at 12, where the ranges overlap
+
+## Mistral 5 Nano, near-1M prompt
+
+Mistral 5 Nano at 1,048,576 context; test conditions in [one agent](#mistral-5-nano-one-agent).
+
+Prompt of 1,034,999 tokens, alone on the server. Every engine answered `7391` correctly. The answers are too short for a decode rate. For Eke Hive and vLLM the prefill is the prompt tokens divided by the time to the first token:
+
+| engine, server | card | temperature | host load | first token | prefill | highest card memory |
+|---|---|---:|---:|---:|---:|---:|
+| Flare, 32 requests | PRO 6000 | 1.0 | 44 to 51 | 98.1 s | 10,589.6 tok/s | 96,594 MiB |
+| NInfer-all, 1 slot | PRO 6000 | 0 | not stated | 143.3 s | 7,229.7 tok/s | 66,648 MiB |
+| Basalt, 16 slots | PRO 6000 | 0 | 37 to 42 | 146.6 s | 7,103.5 tok/s | 62,528 MiB |
+| Eke Hive, 6 slots, `batch_rows` 32 | PRO 6000 | 0 | 34 to 37 | 147.7 s | 7,009 tok/s | 65,344 MiB |
+| Basalt, 1 slot | PRO 6000 | 0 | not stated | 148.1 s | 7,042 tok/s | 62,074 MiB |
+| Eke Hive, 1 slot | PRO 6000 | 0 | not stated | 159.4 s | 6,493 tok/s | 65,646 MiB |
+| vLLM, 12 slots, MTP 3, drafter output layer in FP8, `b12x` kernel | PRO 6000 | 0 | 34 to 50 | 265.1 s | 3,904 tok/s | 94,618 MiB |
+| vLLM, 1 slot, MTP 3 | PRO 6000 | 0 | not stated | 272.5 s | 3,798 tok/s | 94,906 MiB |
+| Basalt, 32 slots | PRO 5000 | 0 | 15 to 32 | 171.4 s | 6,063.2 tok/s | 62,479 MiB |
+| Basalt, 1 slot | PRO 5000 | 0 | not stated | 176.3 s | 5,897.4 tok/s | 63,949 MiB |
+
+## Mistral 5 Nano, quality
+
+Mistral 5 Nano at 1,048,576 context; test conditions in [one agent](#mistral-5-nano-one-agent).
+
+Quality on the fixed 60-item set. A score of 100 % cannot show a small difference between the setups:
+
+| engine, server | card | temperature | host load | questions at the same time | correct |
+|---|---|---:|---:|---:|---:|
+| Flare, 32 requests | PRO 6000 | 1.0 | 35 to 36 | 16 | 60 of 60 |
+| Basalt, 32 slots | PRO 6000 | 0 | not stated | 8 | 60 of 60 |
+| Basalt, 16 slots | PRO 6000 | 0 | 102 to 108 | 12 | 60 of 60 |
+| Basalt, 1 slot | PRO 5000 | 0 | not stated | 1 | 60 of 60 |
+| vLLM, 12 slots, MTP 3, drafter output layer in FP8 | PRO 6000 | 0 | not stated | 8 | 60 of 60 |
+| vLLM, 8 slots, MTP 3 | PRO 6000 | 0 | not stated | 8 | 60 of 60 |
+| Eke Hive, 6 slots, `batch_rows` 32, two servers | PRO 6000 | 0 | not stated | 6 | 60 of 60 and 60 of 60 |
+| Eke Hive, 8 slots, `batch_rows` 8 | PRO 6000 | 0 | not stated | 8 | 60 of 60 |
+| Eke Hive, 6 slots, forced drafting, two servers - not usable | PRO 6000 | 0 | not stated | 6 | 50 of 60 and 45 of 60 |
+| NInfer-all, 2 slots, MTP 2 | PRO 6000 | 0 | not stated | 2 | 60 of 60 |
+| NInfer-all, 7 slots, no drafting | PRO 6000 | 0 | not stated | 7 | 60 of 60 |
+
+## Mistral 5 Nano, coding task
+
+Mistral 5 Nano at 1,048,576 context; test conditions in [one agent](#mistral-5-nano-one-agent).
+
+Coding task `src/scripts/qbench_codegen.py`, temperature 1.0 for every engine. The output limit is 32,768 tokens, and 16,384 in the last two rows. The number of runs at the same time, the answer lengths and the host load differ, so the times are not a proven ranking:
+
+| engine, server | card | host load | runs | checks per run | decode tok/s | mean time per run |
+|---|---|---:|---|---|---|---:|
+| Basalt, 1 slot | PRO 6000 | 33 to 41 | 3, one after another | 5/5, 5/5, 5/5 | 361.1 / 363.3 / 365.7 | 39.8 s |
+| Flare, 32 requests | PRO 6000 | 35 to 47 | 3 together | 5/5, 5/5, 5/5 | 169.3 / 169.3 / 163.9 | 97.5 s |
+| Basalt, 2 slots | PRO 6000 | 36 to 47 | 2 together | 5/5, 5/5 | 154.0 / 157.7 | 102.9 s |
+| NInfer-all, 2 slots, MTP 2 | PRO 6000 | 23 to 33 | 2 together, then 1 | 5/5, 5/5, 5/5 | 145.2 / 158.8 / 223.8 | 121.8 s |
+| Eke Hive, 8 slots, `batch_rows` 32 | PRO 6000 | 172 to 184 | 3 together | 5/5, 5/5, 5/5 | 120.7 / 139.0 / 125.0 | 142.6 s |
+| Basalt, 32 slots | PRO 6000 | 53 to 81 | 3 together | 5/5, 5/5, 5/5 | 91.4 / 86.9 / 94.7 | 159.5 s |
+| vLLM, 12 slots, MTP 3, drafter output layer in FP8 | PRO 6000 | 14 to 33 | 3 together | 5/5, 5/5, 5/5 | 113.3 / 109.3 / 108.5 | 185.2 s |
+| vLLM, 8 slots, MTP 3 | PRO 6000 | 43 to 52 | 3 together | 5/5, 5/5, 5/5 | 99.9 / 104.0 / 101.8 | 185.9 s |
+| Basalt, 1 slot | PRO 5000 | not stated | 3, one after another, one seed | 5/5, 5/5, 5/5 | 290.8 / 268.2 / 290.9 | 52.9 s |
+| Eke Hive, 1 slot | PRO 6000 | 170 to 193 | 3, one after another | 0/5, 5/5, 0/5, all cut at the limit | 185.2 / 198.6 / 180.6 | no rank, answers cut |
+
+## Mistral 5 Nano, agent task and tool calls
+
+Mistral 5 Nano at 1,048,576 context; test conditions in [one agent](#mistral-5-nano-one-agent).
+
+Agent task and tool calls, Basalt with 1 slot on the RTX PRO 6000, temperature 1.0:
+
+| test | host load | passed | detail | source |
+|---|---:|---:|---|---|
+| Agent task `jupyterlab-hello-anim`, DeepSeek Harness 0.1.5-rc.1 | 26 to 60 | 8 of 8 runs | reward 1 and 6 of 6 checks in each run; median 162.6 s and mean 194.2 s per run (108.1 to 326.7); 245 requests; largest prompt 80,613 tokens | E09-H37 |
+| Tool calls | not stated | 5 of 5 tests | one tool, round with the tool result, two tools in one reply, one tool streamed, one tool on the Anthropic route | E09-H36 |
+
+- NInfer-all, Eke Hive, vLLM and Flare each returned one valid tool call and used its result on the OpenAI route. No other setup ran the agent task
+- "Not stated" means that the recipe gives no host load for that test
 
 ## GLM-5.3-Flash
 

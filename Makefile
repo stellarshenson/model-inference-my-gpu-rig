@@ -36,6 +36,7 @@ ENV_NAME = gpu-inference
 VENV_PATH = $(PROJECT_DIR)/.venv
 TRAIN_VENV_PATH = $(PROJECT_DIR)/.venv-train
 SERVE_VENV_PATH = $(PROJECT_DIR)/.venv-serve
+MISTRAL_VENV_PATH = $(PROJECT_DIR)/.venv-mistral
 CPU_VENV_PATH = $(PROJECT_DIR)/.venv-cpu
 VLLM_CPU_VENV_PATH = $(PROJECT_DIR)/.venv-vllm-cpu
 UV_OPTS =
@@ -156,6 +157,12 @@ serve_environment: preflight
 	uv $(UV_OPTS) pip install --python $(SERVE_VENV_PATH)/bin/python --no-deps defuser==0.0.35 device-smi==0.5.7 logbar==0.4.16 pypcre==0.6.6 tokenicer==0.0.30 cython==3.3.2 threadpoolctl==3.8.0 diskcache==5.6.3
 	uv $(UV_OPTS) pip install --python $(SERVE_VENV_PATH)/bin/python --no-deps cmake==4.5.1 scikit-build-core==1.1.2 pathspec==1.1.1 pyproject-metadata==0.12.1
 	PATH=$(SERVE_VENV_PATH)/bin:$$PATH uv $(UV_OPTS) pip install --python $(SERVE_VENV_PATH)/bin/python --no-deps --no-build-isolation llama-cpp-python==0.3.38
+
+## Create the Mistral 5 Nano serving environment (vLLM nightly)
+mistral_environment: preflight
+	@echo "$(MSG_PREFIX) creating Mistral 5 Nano serving environment at $(HIGHLIGHT_STYLE).venv-mistral$(NO_STYLE)"
+	@echo "$(MSG_PREFIX) syncing Mistral 5 Nano serving requirements"
+	UV_PROJECT_ENVIRONMENT=$(MISTRAL_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra mistral
 
 ## Create the ONNX Runtime CPU environment (input: requirements/cpu.in)
 cpu_environment: preflight

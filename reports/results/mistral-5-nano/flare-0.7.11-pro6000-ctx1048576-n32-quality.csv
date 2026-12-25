@@ -1,0 +1,61 @@
+id,kind,answer,got,correct,latency_s,prompt_tokens,completion_tokens,finish_reason
+q01,arithmetic,313,313,1,1.88,78,117,stop
+q17,arithmetic,19200,19200,1,1.19,98,89,stop
+q33,conversion,28,28,1,2.11,89,148,stop
+q49,fact,W,W,1,1.37,75,78,stop
+q02,arithmetic,355,355,1,2.14,81,138,stop
+q18,arithmetic,245,245,1,0.96,109,69,stop
+q34,conversion,45,45,1,7.19,118,604,stop
+q50,fact,Au,Au,1,0.61,71,72,stop
+q03,arithmetic,24,24,1,2.14,90,144,stop
+q19,arithmetic,58,58,1,1.82,106,152,stop
+q35,conversion,75%,75%,1,1.5,91,106,stop
+q51,fact,Na,Na,1,0.8,71,54,stop
+q04,arithmetic,210,210,1,3.96,130,255,stop
+q20,arithmetic,16,16,1,1.27,120,102,stop
+q36,conversion,25%,25%,1,2.78,76,219,stop
+q52,fact,H,H,1,1.1,78,93,stop
+q05,arithmetic,355,355,1,5.94,131,390,stop
+q21,arithmetic,420,420,1,1.48,130,126,stop
+q37,code,30,30,1,3.15,112,329,stop
+q53,fact,Paris,Paris,1,0.67,82,120,stop
+q06,arithmetic,4,4,1,3.47,127,240,stop
+q22,arithmetic,24.75,24.75,1,3.96,125,329,stop
+q38,code,"[1, 4, 1, 5, 3]","[1, 4, 1, 5, 3]",1,2.87,108,321,stop
+q54,fact,Tokyo,Tokyo,1,0.61,74,74,stop
+q07,arithmetic,126,126,1,2.7,131,173,stop
+q23,arithmetic,3600,3600,1,3.67,135,241,stop
+q39,code,bd,bd,1,2.24,95,190,stop
+q55,fact,Rome,Rome,1,1.21,83,106,stop
+q08,arithmetic,283,283,1,5.47,121,367,stop
+q24,arithmetic,730,730,1,1.5,136,114,stop
+q40,code,0:0|1:2|2:4,0:0|1:2|2:4,1,3.07,108,304,stop
+q56,fact,Jupiter,Jupiter,1,0.8,68,81,stop
+q09,arithmetic,271,271,1,4.03,111,222,stop
+q25,conversion,3500,3500,1,1.5,103,105,stop
+q41,code,3 3,3 3,1,3.37,116,298,stop
+q57,fact,366,366,1,1.5,81,137,stop
+q10,arithmetic,750,750,1,1.87,114,112,stop
+q26,conversion,5400,5400,1,2.65,92,167,stop
+q42,code,13,13,1,2.89,112,223,stop
+q58,fact,6,6,1,1.35,92,115,stop
+q11,arithmetic,475,475,1,2.08,138,130,stop
+q27,conversion,2750,2750,1,4.12,97,277,stop
+q43,code,"[0, 3, 6, 9]","[0, 3, 6, 9]",1,3.12,99,314,stop
+q59,fact,Carbon,Carbon,1,0.86,73,94,stop
+q12,arithmetic,57,57,1,1.7,105,111,stop
+q28,conversion,77,77,1,2.0,100,126,stop
+q44,code,3 1 3.5,3 1 3.5,1,4.11,100,313,stop
+q60,fact,Shakespeare,Shakespeare,1,1.57,70,142,stop
+q13,arithmetic,7310,7310,1,2.7,125,187,stop
+q29,conversion,20,20,1,1.82,96,125,stop
+q45,code,True 2,True 2,1,4.25,112,357,stop
+q14,arithmetic,53,53,1,3.96,104,283,stop
+q30,conversion,45.72,45.72,1,1.74,101,130,stop
+q46,code,2.50 1024,2.50 1024,1,2.1,98,178,stop
+q15,arithmetic,230,230,1,3.07,104,199,stop
+q31,conversion,4096,4096,1,1.46,87,105,stop
+q47,code,7,7,1,2.74,112,217,stop
+q16,arithmetic,138,138,1,2.44,109,154,stop
+q32,conversion,36,36,1,1.25,84,80,stop
+q48,code,15,15,1,2.85,114,204,stop
