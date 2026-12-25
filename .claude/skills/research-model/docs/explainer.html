@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>explainer - model tests</title>
+<style>
+  :root {
+    --bg:#f6f7f5; --fg:#171a1c; --muted:#5b6167; --card:#ffffff; --line:#d9dcd6;
+    --accent:#0f766e; --soft:rgba(15,118,110,0.10); --band:rgba(15,118,110,0.13);
+    --thumb:#c3c9c4; --plane:#e7eae5;
+    --v-in:#0e7490; --v-term:#b45309; --v-est:#0f766e; --v-dec:#15803d; --v-bad:#b91c1c;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121517; --fg:#e8eaec; --muted:#a3abb3; --card:#1b2024; --line:#2b333a;
+            --accent:#5eead4; --soft:rgba(94,234,212,0.12); --band:rgba(94,234,212,0.15);
+            --thumb:#39424a; --plane:#1f2529;
+            --v-in:#67e8f9; --v-term:#fbbf24; --v-est:#5eead4; --v-dec:#4ade80; --v-bad:#f87171; }
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html { scrollbar-color: var(--thumb) transparent; scrollbar-width: thin; }
+  ::-webkit-scrollbar { width:12px; height:12px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--thumb); border-radius:4px; corner-shape:squircle; border:3px solid var(--bg); }
+  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { position:relative; max-width:1040px; margin:0 auto; padding:36px 20px 80px; }
+  h1 { font-size:1.6rem; line-height:1.3; margin:0; text-wrap:pretty; }
+  h2 { font-size:1.25rem; line-height:1.35; margin:0 0 16px; max-width:46em; text-wrap:pretty; }
+  h2 span { color:var(--accent); }
+  p { margin:12px 0 0; max-width:42em; }
+  .sub { color:var(--muted); font-size:1rem; }
+  .step { background:var(--card); border:1px solid var(--line); border-radius:4px; corner-shape:squircle; padding:20px 22px; margin:20px 0; }
+  button { font:inherit; font-size:.9rem; padding:5px 12px; border-radius:4px; corner-shape:squircle; border:1px solid var(--line); background:var(--soft); color:var(--fg); cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  .ctrls { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-top:12px; font-variant-numeric:tabular-nums; }
+  svg { display:block; width:100%; height:auto; font-variant-numeric:tabular-nums; }
+  /* player() wraps each animated SVG in .anim and puts its pause/play button in the top-right corner */
+  .anim { position:relative; }
+  .pause { position:absolute; top:0; right:0; width:28px; height:28px; padding:0; display:grid; place-items:center; background:var(--card); }
+  .pause svg { width:12px; height:12px; fill:currentColor; }
+  .pause[aria-pressed=false] .i-play, .pause[aria-pressed=true] .i-pause { display:none; }
+  details.arith { margin-top:14px; }
+  details.arith summary { cursor:pointer; color:var(--muted); font-size:.95rem; }
+  details.arith summary:hover { color:var(--accent); }
+  table { border-collapse:collapse; margin-top:12px; font-size:.9rem; font-variant-numeric:tabular-nums; }
+  th, td { padding:4px 18px 4px 0; text-align:left; vertical-align:bottom; border-bottom:1px solid var(--line); }
+  td { white-space:nowrap; }
+  td:first-child:nth-last-child(2) { white-space:normal; }   /* a sentence beside its one number */
+  @media (max-width:600px) {
+    body { font-size:16px; }
+    main { padding:20px 12px 60px; }
+    h1 { font-size:1.3rem; }
+    h2 { font-size:1.1rem; }
+    .step { padding:14px 12px; }
+    th, td { padding-right:10px; }
+  }
+
+  /* comments */
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px; }
+  .pins { position:absolute; inset:0; pointer-events:none; z-index:30; }
+  .pin { position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; corner-shape:round;
+         background:#d32f2f; color:#fff; border:2px solid #fff; font:700 12px/1 system-ui; cursor:pointer;
+         pointer-events:auto; box-shadow:0 2px 6px rgba(0,0,0,.35);
+         display:grid; place-items:center; padding:0; box-sizing:border-box; }
+  .pin.pending { background:transparent; border:2px dashed #d32f2f; color:#d32f2f; box-shadow:none; pointer-events:none; }
+  .composer { position:absolute; z-index:40; width:290px; background:var(--card); border:1px solid var(--line);
+              border-radius:4px; corner-shape:squircle; padding:12px; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+  .composer .where { display:block; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+  .composer textarea { width:100%; min-height:70px; resize:vertical; font:inherit; font-size:13px; padding:8px;
+                       border-radius:4px; corner-shape:squircle; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+  .composer .row { display:flex; gap:8px; margin-top:8px; }
+  .composer .danger { margin-left:auto; color:var(--v-bad); }
+  .panel { position:fixed; right:0; top:0; bottom:0; z-index:60; width:340px; overflow:auto;
+           background:var(--card); border-left:1px solid var(--line); border-radius:4px; corner-shape:squircle; padding:16px 18px;
+           box-shadow:-4px 0 24px rgba(0,0,0,.25); }
+  .panel .phead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+  .panel .phead h4 { margin:0; font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; }
+  .panel ol { margin:0; padding-left:18px; font-size:.86rem; }
+  .panel li { margin:6px 0; }
+  .panel .where { display:block; color:var(--muted); font-size:.75rem; text-transform:uppercase; }
+  .sync { font-size:.8rem; color:var(--muted); }
+  .pin.flash { animation: pinflash .7s ease 2; }
+  @keyframes pinflash { 0%,100% { transform: scale(1); } 50% { transform: scale(1.4); } }
+  .panel li { cursor: pointer; }
+  .panel li:hover { color: var(--accent); }
+  button[aria-pressed=true]:not(.pause) { background:var(--accent); color:var(--card); border-color:var(--accent); }
+  #cardout { min-height:3em; align-content:center; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+  .tiles.five { grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); }
+  .tile { border:1px solid var(--line); border-radius:4px; corner-shape:squircle; padding:12px 14px; background:var(--bg); display:flex; flex-direction:column; }
+  .tile h3 { font-size:1rem; line-height:1.3; margin:0; } .tile p { margin:6px 0 0; font-size:.9rem; line-height:1.4; }
+  .tile .num { font-size:1.7rem; line-height:1.2; font-weight:700; color:var(--v-dec); }
+  .tile.open { border-style:dashed; background:none; } .tile.open .num { font-size:1.2rem; color:var(--muted); }
+  .tile .from { margin-top:auto; padding-top:8px; color:var(--muted); font-size:.85rem; }
+  .tile .found { margin-top:auto; padding-top:8px; color:var(--v-dec); font-weight:600; }
+  .tile .ic { width:34px; height:34px; margin-bottom:8px; fill:none; stroke:var(--accent); stroke-width:1.6; }
+  @media (min-width:960px) { .tiles { grid-template-columns:repeat(5,1fr); } .tile { padding:12px; } .tile .num { font-size:1.6rem; } .tile.open .num { font-size:1.15rem; } }
+  .group { font-size:1rem; margin:18px 0 10px; padding-left:10px; border-left:4px solid var(--v-dec); } .group.gone { border-color:var(--v-bad); }
+  code { font-size:.88em; overflow-wrap:anywhere; }
+  #agents { margin-top:22px; }
+  .gives { border-left:4px solid var(--v-dec); padding-left:12px; }
+  @media (max-width:600px) {
+        #cardout { min-height:6em; }
+  }
+</style>
+<main id="stage">
+  <header data-label="top">
+    <h1>How we find the fastest setup for an AI model</h1>
+    <p class="sub">On the same graphics card, the language model Mistral 5 Nano wrote 106 tokens (words or parts of words) per second with one program and 330 with another. We test such options for each model and write the best setups in a recipe, the tested instruction for running it.</p>
+    <div class="bar">
+      <button id="comments-toggle" type="button">Comments (0)</button>
+      <button id="copy" type="button">Copy comments</button>
+      <span class="sync" id="sync">starting</span>
+    </div>
+  </header>
+
+  <section class="step" data-label="overview">
+    <h2>Seven steps. We repeat steps 2 to 6 until every chosen option is tested.</h2>
+    <svg id="loop" role="img" aria-label="Seven steps in order: research, hypotheses, cards, agents, answer length, recipe, clean-up. Steps 3, 4 and 5 are the measurement. An arrow goes back from the recipe to the hypotheses."></svg>
+  </section>
+
+  <section class="step" data-label="1. research">
+    <h2><span>1.</span> Research: find the options on the internet</h2>
+    <div class="tiles five">
+      <div class="tile"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg><h3>Programs</h3><p>Software that runs the model, also called an engine</p><p class="found">5 tested: Basalt, Flare, Eke Hive, NInfer-all, vLLM</p></div>
+      <div class="tile"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><h3>Kernels</h3><p>Calculation code on the graphics card</p><p class="found">1 extra for vLLM: gain too small to prove</p></div>
+      <div class="tile"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M3 7h10M17 7h4M3 17h4M11 17h10"/><rect x="13" y="5" width="4" height="4" rx="1"/><rect x="7" y="15" width="4" height="4" rx="1"/></svg><h3>Settings</h3><p>For example, how many requests run at the same time</p><p class="found">1 to 32 requests tested</p></div>
+      <div class="tile"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="2" y="4" width="12" height="16" rx="2"/><rect x="17" y="12" width="5" height="8" rx="1"/></svg><h3>Smaller copies</h3><p>Less exact numbers, less memory. Also called quants</p><p class="found">None that our programs load and that could be faster</p></div>
+      <div class="tile"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h7.5V14"/></svg><h3>Changed models</h3><p>Made from the original, for example by more training</p><p class="found">None tested yet</p></div>
+    </div>
+    <p>The green lines show what we found for Mistral 5 Nano. Speeds that other people publish come from other cards. We use them only to decide what to test first.</p>
+    <p class="gives"><strong>Result:</strong> a list of options with version and size.</p>
+  </section>
+
+  <section class="step" data-label="2. hypotheses">
+    <h2><span>2.</span> Hypotheses: write down what we expect</h2>
+    <svg id="hyp" role="img" aria-label="Hypothesis E06-H24. Before the test: Basalt on the PRO 6000 reaches at least 140 tokens per second. Test: 330. Verdict: confirmed. All three are written in the hypothesis document docs/experiments/mistral-5-nano-experiments.md."></svg>
+    <p>Each model family has one hypothesis document in the project: <code>docs/experiments/&lt;model&gt;-experiments.md</code>. It grows: a new model of the family, a new graphics card or a new program adds new entries to it. We write it with the hypothesis skill of the datascience plugin, <code>/datascience:hypothesis</code>. A skill is a folder of instructions for AI agents. This one gives each hypothesis a number, such as E06-H24, and keeps every written verdict. A repeated test gets a new number.</p>
+    <p>If the recipe already has a best setup, the new option has to beat it. For Mistral 5 Nano we set the targets first, but wrote the 47 predictions after the tests. The next model gets its predictions first.</p>
+    <p class="gives"><strong>Result:</strong> one numbered prediction for each option, in a document that we use again.</p>
+  </section>
+
+  <section class="step" data-label="3. cards">
+    <h2><span>3.</span> Cards: choose graphics cards with enough memory</h2>
+    <svg id="cards" role="img" aria-label="Bars for the memory of the chosen graphics cards, against the 59 GB that the file of Mistral 5 Nano needs."></svg>
+    <div class="ctrls" id="cardbtns" role="group" aria-label="Choose graphics cards">
+      <button type="button" data-c="0" aria-pressed="true">PRO 6000</button>
+      <button type="button" data-c="1" aria-pressed="false">PRO 5000</button>
+      <button type="button" data-c="2" aria-pressed="false">PRO 4000</button>
+      <span id="cardout" style="flex:1 1 320px" aria-live="polite"></span>
+    </div>
+    <p>Press the buttons to choose cards. A large model can be divided between several cards. We start with room for the longest text that the model supports, here 1,048,576 tokens. If that does not fit, we use the longest text that fits.</p>
+    <p>The PRO 4000 is for decision models, which choose between given answers, and for some smaller image or video models. We do not combine it with the other cards.</p>
+    <p class="gives"><strong>Result:</strong> the cards to use, and the longest text that fits.</p>
+  </section>
+
+  <section class="step" data-label="4. agents">
+    <h2><span>4.</span> Agents: add agents until each one loses 50% of its speed</h2>
+    <svg id="curve" role="img" aria-label="Speed for each agent with the program Flare: 188 tokens per second with 1 agent, 152 with 2, 137 with 4, 107 with 8, 78 with 16 and 60 with 32. The 50% line is at 94. 8 agents are above it, 16 are below it."></svg>
+    <p>An agent is a program that uses the model for a task, for example to write code. Each agent that works at the same time is one thread. The 50% point is the largest tested number of agents at which each one keeps at least half of the speed of one agent alone. For Flare it is 8 agents.</p>
+    <svg id="agents" role="img" aria-label="Total speed of the program Flare with 1, 2, 4, 8, 16 and 32 agents: 188, 302, 541, 837, 1,212 and 1,878 tokens per second."></svg>
+    <p>The total speed still rises after the 50% point. For Mistral 5 Nano we used another limit: at least 70 tokens per second for each agent. The best number in the chart is then 16 agents. The total and the speed for each agent are measured separately.</p>
+    <p>For one agent, Basalt is faster than Flare: 330 against 188. We also check that the answers are correct and that an agent can write code with the model.</p>
+    <details class="arith"><summary>The measurements</summary>
+      <p>All on the PRO 6000. The chart shows Flare on a server for up to 32 requests. The value for 16 agents is the average of 19 rounds, the other values of 3 rounds. A Flare server for only one request gave a single agent 195. We also tested numbers between 16 and 32: with 18 agents each one had 70.1 tokens per second on average, but only 11 of 18 rounds reached 70, so the recipe recommends 16.</p>
+    </details>
+    <p class="gives"><strong>Result:</strong> the best setup for one agent, the best setup and number of agents for many, and the 50% point.</p>
+  </section>
+
+  <section class="step" data-label="5. answer length">
+    <h2><span>5.</span> Answer length: find the length with the highest speed</h2>
+    <svg id="lengths" role="img" aria-label="Speed of Basalt with one agent: 343 tokens per second with answers of 128 tokens and 334 with answers of 512 tokens. 256 and 768 tokens are not measured."></svg>
+    <p>From the next model on, we test all four lengths, then a length between the two fastest if they are neighbours. If 768 is the fastest, we test longer answers. For Mistral 5 Nano the best length is not known.</p>
+    <p>The chart shows the average of 3 rounds. The 330 in step 2 is the average of 10 later rounds with 512 tokens.</p>
+    <p class="gives"><strong>Result:</strong> the speed at each length, and the fastest length.</p>
+  </section>
+
+  <section class="step" data-label="6. recipe">
+    <h2><span>6.</span> Recipe: keep the best setup for each purpose</h2>
+    <svg id="sota" role="img" aria-label="Four tests in order, highest total speed with at least 70 tokens per second for each agent. Eke Hive 677: new best. Basalt 972: new best. vLLM 842: not better, recorded. Flare 1,212: new best."></svg>
+    <p>The best setup that we measured is the state of the art (SOTA) of this model. A better result replaces it. The other setups stay in the recipe, because they can suit another purpose. For example, Flare always chooses its words with some randomness. Basalt can work without it.</p>
+    <p class="gives"><strong>Result:</strong> <code>docs/recipes/models/&lt;model&gt;.md</code>, with the best setups, their start commands and the ten results below step 7. Later tests update the same file.</p>
+  </section>
+
+  <section class="step" data-label="7. clean-up">
+    <h2><span>7.</span> Clean-up: everything in its place, then remove the rest</h2>
+    <svg id="clean" role="img" aria-label="Three actions. The best model file, 59 GB, goes to the network storage. The other model files and raw test files are removed from the computer. The recipe goes into the skill that AI agents read."></svg>
+    <p>The next model needs the space, so no model file stays on our computer. Each program needs its own model file, and we store one file for each model. For Mistral 5 Nano this is the Basalt file: Basalt is the best for one agent and the second best for many. The recipe names the exact version of the Flare file, so we can download it again.</p>
+    <p>We copy the recipe into a skill, so that an AI agent can start the model in the tested way.</p>
+    <p class="gives"><strong>Result:</strong> a stored model file, free space, no temporary files and an updated skill.</p>
+  </section>
+
+  <section class="step" data-label="files">
+    <h2>Where the files are</h2>
+    <h3 class="group keep">Stays and is updated later</h3>
+    <div class="tiles">
+      <div class="tile"><h3>Hypotheses</h3><p><code>docs/experiments/</code></p><p>One document for each model family</p></div>
+      <div class="tile"><h3>Recipe</h3><p><code>docs/recipes/models/</code></p><p>One file for each model</p></div>
+      <div class="tile"><h3>Notebooks</h3><p><code>notebooks/&lt;category&gt;/</code></p><p>Experiments and analysis in cells</p></div>
+      <div class="tile"><h3>Code</h3><p><code>src/scripts/</code></p><p>Test programs and start scripts</p></div>
+      <div class="tile"><h3>Environment lists</h3><p><code>pyproject.toml, Makefile</code></p><p>The packages of each environment and the command that builds it</p></div>
+    </div>
+    <h3 class="group gone">Is removed at the end</h3>
+    <div class="tiles">
+      <div class="tile"><h3>Temporary files</h3><p><code>tmp/workflows/&lt;campaign&gt;/</code></p><p>Raw results, downloads and notes. A campaign is all the work on one model</p></div>
+      <div class="tile"><h3>Model files</h3><p><code>models/</code></p><p>The best one goes to the network storage first</p></div>
+      <div class="tile"><h3>Python environments</h3><p><code>.venv-&lt;name&gt;</code></p><p>Can be built again with one <code>make</code> command</p></div>
+      <div class="tile"><h3>Programs</h3><p><code>vendor/</code></p><p>Can be installed again with the commands in the recipe</p></div>
+      <div class="tile"><h3>Builds</h3><p><code>build/</code></p><p>Compiled output</p></div>
+    </div>
+    <p>Before we remove anything, a program checks that every file is in its place. Then we remove the second group, and the last step copies the recipe into the skill.</p>
+  </section>
+
+  <section class="step" data-label="results">
+    <h2>Ten results that we want for each model</h2>
+    <div class="tiles">
+      <div class="tile"><h3>One agent, one card</h3><p class="num">330</p><p>tokens per second, Basalt on the PRO 6000</p><p>PRO 5000: 282 with Basalt</p><p class="from">Step 3, 4</p></div>
+      <div class="tile"><h3>Many agents, one card</h3><p class="num">1,212</p><p>tokens per second in total, 16 agents, 78 for each, Flare on the PRO 6000</p><p>50% point of Flare: 8 agents, 837 in total<br>PRO 5000: 642 in total, 8 agents, 80 for each, Basalt</p><p class="from">Step 3, 4</p></div>
+      <div class="tile open"><h3>One agent, several cards</h3><p class="num">not measured</p><p>One card has enough memory. Several cards could be faster or slower</p><p class="from">Step 3, 4</p></div>
+      <div class="tile open"><h3>Many agents, several cards</h3><p class="num">not measured</p><p>One card has enough memory. Several cards could be faster or slower</p><p class="from">Step 3, 4</p></div>
+      <div class="tile open"><h3>Fastest answer length</h3><p class="num">not known</p><p>256 and 768 tokens are not measured</p><p class="from">Step 5</p></div>
+      <div class="tile"><h3>Longest text</h3><p class="num">1,048,576</p><p>tokens, the most that the model supports</p><p class="from">Step 3</p></div>
+      <div class="tile"><h3>Correct answers</h3><p class="num">60 of 60</p><p>test questions, Basalt and Flare</p><p>At least 57 are required. A fast setup with fewer correct answers cannot be the best</p><p class="from">Step 4</p></div>
+      <div class="tile"><h3>Writing code</h3><p class="num">8 of 8</p><p>attempts at a programming task solved by an agent, Basalt</p><p class="from">Step 4</p></div>
+      <div class="tile open"><h3>Smallest copy without loss of quality</h3><p class="num">not measured</p><p>No copy found that our programs can load and that could be faster</p><p class="from">Step 1, 4</p></div>
+      <div class="tile"><h3>Setups for other purposes</h3><p class="num">972</p><p>tokens per second in total, Basalt with 12 agents, for work without randomness</p><p class="from">Step 6</p></div>
+    </div>
+    <p>The values are from Mistral 5 Nano. If a result is missing, the recipe gives the reason.</p>
+  </section>
+
+
+  <section class="step" data-label="next model">
+    <h2>Next model</h2>
+    <p>The command <code>/research-model</code> with the instructions for the new model starts the same seven steps. When a new program, a new graphics card or a smaller copy of a tested model appears, we start again at step 1. The new results go into the same hypothesis document and the same recipe.</p>
+    <p>Mistral 5 Nano had two exceptions: we wrote the predictions after the tests, and we did not test all answer lengths. The test plan for our AI agents now requires predictions before the tests, and tests of all four lengths.</p>
+  </section>
+
+
+  <div class="pins" id="pins"></div>
+  <span class="pin pending" id="pending" hidden></span>
+  <div class="composer" id="composer" hidden>
+    <span class="where" id="c-where">the stage</span>
+    <textarea id="c-text" placeholder="Your question or comment on this part"></textarea>
+    <div class="row">
+      <button id="c-save" type="button">Save</button>
+      <button id="c-cancel" type="button">Cancel</button>
+      <button id="c-delete" type="button" class="danger" hidden>Delete</button>
+    </div>
+  </div>
+  <aside class="panel" id="panel" hidden>
+    <div class="phead"><h4>Comments <span id="count">(0)</span></h4><button id="panel-close" type="button">Close</button></div>
+    <ol id="list"></ol>
+  </aside>
+</main>
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+
+  function svgEl(tag, attrs, parent) {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  // a marker is a square, not a disc; rx stays at most a quarter of the side, since rx 4 turns a small square back into a disc
+  function square(cx, cy, r, attrs, parent) {
+    return svgEl('rect', {x: cx-r, y: cy-r, width: 2*r, height: 2*r, rx: Math.min(4, r/2), ...attrs}, parent);
+  }
+  // player(svg, name) gives one animated SVG its own pause/play icon button. Pause freezes the SVG's
+  // CSS, Web and SMIL animations and the player's clock; play resumes them; other SVGs keep running.
+  function player(svg, name) {
+    const box = document.createElement('div'), btn = document.createElement('button');
+    box.className = 'anim';
+    btn.type = 'button'; btn.className = 'pause';
+    btn.setAttribute('aria-controls', svg.id);
+    btn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path class="i-pause" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="i-play" d="M2 1l9 5-9 5z"/></svg>';
+    svg.before(box); box.append(svg, btn);   // before any animation starts: moving an SVG cancels its transitions
+    const p = { paused: false };
+    p.set = paused => {
+      p.paused = paused;
+      btn.setAttribute('aria-pressed', paused);
+      btn.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + name);
+      // touch only running or paused ones: play() on a finished animation restarts it;
+      // setting currentTime completes the pause now instead of one frame later
+      svg.getAnimations({subtree: true}).forEach(a => {
+        if (paused && a.playState === 'running') { a.pause(); a.currentTime = a.currentTime; }
+        else if (!paused && a.playState === 'paused') a.play();
+      });
+      if (paused) svg.pauseAnimations(); else svg.unpauseAnimations();
+    };
+    // calls step(ms since the last picture) for each picture while playing, so a paused drawing resumes where it
+    // stopped; at most 50 ms count, so a hidden tab does not skip ahead
+    p.run = step => {
+      let last = performance.now();
+      (function tick(now) {
+        if (!p.paused) step(Math.min(50, Math.max(0, now - last)));
+        last = now;
+        requestAnimationFrame(tick);
+      })(last);
+    };
+    btn.onclick = () => p.set(!p.paused);
+    p.set(false);
+    return p;
+  }
+  // part(t, from, ms): how much of a movement that starts at `from` and takes `ms` is done at time t, 0 to 1
+  const part = (t, from, ms) => Math.min(1, Math.max(0, (t - from) / ms));
+  const smooth = u => u * u * (3 - 2 * u);
+  const show = (e, on) => e.setAttribute('opacity', on);
+  const tint = (c, pct) => `color-mix(in srgb, var(${c}) ${pct}%, var(--card))`;
+
+  // scene() draws one SVG at its real width in CSS pixels and draws it again when that width changes.
+  // build(g) returns frame(t), which sets the whole picture for time t, so pause, resize and repeat need no other state.
+  // Without `ms` the drawing does not move and gets no button.
+  function scene(id, name, ms, build) {
+    const svg = $(id), s = {t: 0, player: ms && player(svg, name)};
+    let frame, width;
+    s.draw = () => {
+      width = Math.round(svg.getBoundingClientRect().width);
+      if (!width) return;                                        // not laid out yet: the observer below draws it
+      svg.textContent = '';
+      const narrow = width < 810, size = narrow ? Math.min(14, width / 25) : 17;   // 810: the labels beside the hole need it
+      const g = {
+        svg, W: width, narrow, size,
+        height: h => svg.setAttribute('viewBox', `0 0 ${width} ${h}`),
+        add: (tag, attrs) => svgEl(tag, attrs, svg),
+        line: (x1, y1, x2, y2, color = 'var(--fg)', w = 2) => svgEl('line', {x1, y1, x2, y2, stroke: color, 'stroke-width': w}, svg),
+        // several strings are several lines of one label
+        text: (x, y, str, attrs) => {
+          const e = svgEl('text', {x, y, 'font-size': size, fill: 'var(--fg)', 'text-anchor': 'middle', ...attrs}, svg);
+          [].concat(str).forEach((row, i) => svgEl('tspan', {x, dy: i ? size * 1.25 : 0}, e).textContent = row);
+          return e;
+        },
+        arrow: (x1, x2, y, color, both) => {
+          const e = svgEl('path', {fill: 'none', stroke: color, 'stroke-width': 2.5}, svg);
+          e.to = x => {
+            const h = Math.sign(x - x1) * Math.min(8, Math.abs(x - x1));
+            e.setAttribute('d', `M${x1} ${y}H${x}M${x-h} ${y-6}L${x} ${y}L${x-h} ${y+6}` + (both ? `M${x1+h} ${y-6}L${x1} ${y}L${x1+h} ${y+6}` : ''));
+          };
+          e.to(x2);
+          return e;
+        },
+      };
+      frame = build(g);
+      if (frame) frame(s.t);
+    };
+    s.draw();
+    new ResizeObserver(() => { if (Math.round(svg.getBoundingClientRect().width) !== width) s.draw(); }).observe(svg);
+    if (ms) s.player.run(dt => { s.t = (s.t + dt) % ms; if (frame) frame(s.t); });
+    return s;
+  }
+  const fmt = v => Math.round(v).toLocaleString('en-US');
+  const box = (g, x, y, w, h, color, pct = 18, extra) => g.add('rect', {x, y, width: w, height: h, rx: 4, fill: tint(color, pct), stroke: `var(${color})`, 'stroke-width': 1.5, ...extra});
+  const path = (g, d, color = 'var(--muted)') => g.add('path', {d, fill: 'none', stroke: color, 'stroke-width': 2});
+  const down = (x, y) => `M${x-6} ${y-7}L${x} ${y}L${x+6} ${y-7}`, right = (x, y) => `M${x-7} ${y-6}L${x} ${y}L${x-7} ${y+6}`, up = (x, y) => `M${x-6} ${y+7}L${x} ${y}L${x+6} ${y+7}`, left = (x, y) => `M${x+7} ${y-6}L${x} ${y}L${x+7} ${y+6}`;
+
+  // overview: seven steps and the way back from the recipe to the hypotheses
+  const STEPS = [['1', 'Research'], ['2', 'Hypotheses'], ['3', 'Cards'], ['4', 'Agents'], ['5', 'Answer length'], ['6', 'Recipe'], ['7', 'Clean-up']];
+  const kind = i => i > 1 && i < 5 ? '--v-in' : i === 5 ? '--v-dec' : '--muted';
+  scene('loop', '', 0, g => {
+    const {W, narrow, size} = g;
+    if (narrow) {
+      const h = 36, gap = 20, x = 8, w = W - 92, Y = i => 8 + i * (h + gap);
+      g.height(Y(6) + h + 8);
+      STEPS.forEach(([n, s], i) => {
+        box(g, x, Y(i), w, h, kind(i));
+        g.text(x + 14, Y(i) + 23, `${n}. ${s}`, {'text-anchor': 'start', 'font-weight': 700});
+        if (i > 1 && i < 5) g.text(x + w - 10, Y(i) + 23, 'measure', {'text-anchor': 'end'});
+        if (i < 6) path(g, `M${x + w/2} ${Y(i) + h}V${Y(i+1) - 2}` + down(x + w/2, Y(i+1) - 2));
+      });
+      const r = x + w, a = Y(5) + h/2, b = Y(1) + h/2;
+      path(g, `M${r} ${a}H${r + 22}V${b}H${r + 2}` + left(r + 2, b), 'var(--v-dec)');
+      g.text(r + 28, (a + b) / 2 - 4, ['next', 'option'], {'text-anchor': 'start'});
+      return;
+    }
+    const gap = 20, w = (W - 4 - 6 * gap) / 7, y = 44, h = 66, X = i => 2 + i * (w + gap);
+    g.height(y + h + 66);
+    g.text((X(2) + X(4) + w) / 2, 18, 'measure');
+    path(g, `M${X(2)} 36V28H${X(4) + w}V36`);
+    STEPS.forEach(([n, s], i) => {
+      box(g, X(i), y, w, h, kind(i));
+      g.text(X(i) + w/2, y + 27, n, {fill: 'var(--muted)'});
+      g.text(X(i) + w/2, y + 50, s, {'font-weight': 700, 'font-size': Math.min(size, w / 9)});
+      if (i < 6) path(g, `M${X(i) + w} ${y + h/2}H${X(i+1) - 2}` + right(X(i+1) - 2, y + h/2));
+    });
+    const a = X(5) + w/2, b = X(1) + w/2, low = y + h + 30;
+    path(g, `M${a} ${y + h}V${low}H${b}V${y + h + 3}` + up(b, y + h + 3), 'var(--v-dec)');
+    g.text((a + b) / 2, low + 23, 'test the next option against the recipe');
+  });
+
+  // 2. one hypothesis and the document that keeps it
+  scene('hyp', '', 0, g => {
+    const {W, narrow, size} = g, B = [[['Before the test', 'Basalt on the PRO 6000:', 'at least 140 tokens/s'], '--muted'], [['Test', 'measured:', '330 tokens/s'], '--v-in'], [['Verdict', '330 is above 140:', 'confirmed'], '--v-dec']];
+    const h = narrow ? 70 : 92, gap = narrow ? 24 : 40, w = narrow ? W - 8 : (W - 4 - 2 * gap) / 3, X = i => narrow ? 4 : 2 + i * (w + gap), Y = i => narrow ? 4 + i * (h + gap) : 4;
+    B.forEach(([rows, color], i) => {
+      box(g, X(i), Y(i), w, h, color);
+      g.text(X(i) + w/2, Y(i) + (narrow ? 20 : 27), rows[0], {'font-weight': 700});
+      g.text(X(i) + w/2, Y(i) + (narrow ? 40 : 53), rows.slice(1));
+      if (i < 2) path(g, narrow ? `M${W/2} ${Y(i) + h}V${Y(i+1) - 2}` + down(W/2, Y(i+1) - 2) : `M${X(i) + w} ${Y(i) + h/2}H${X(i+1) - 2}` + right(X(i+1) - 2, Y(i) + h/2));
+      if (!narrow) path(g, `M${X(i) + w/2} ${h + 4}V${h + 40}` + down(X(i) + w/2, h + 40), 'var(--accent)');
+    });
+    const y = narrow ? Y(2) + h + 26 : h + 42, dh = narrow ? 66 : 74;
+    if (narrow) path(g, `M${W/2} ${Y(2) + h}V${y - 2}` + down(W/2, y - 2), 'var(--accent)');
+    box(g, 2, y, W - 4, dh, '--accent', 12);
+    g.text(W/2, y + (narrow ? 26 : 30), 'Hypothesis document, entry E06-H24', {'font-weight': 700});
+    g.text(W/2, y + (narrow ? 48 : 56), 'docs/experiments/mistral-5-nano-experiments.md', {'font-family': 'ui-monospace, monospace', 'font-size': narrow ? Math.min(size, W / 29) : size * .92});
+    g.height(y + dh + 4);
+  });
+
+  // 3. memory of the chosen cards against the size of the model file
+  const CARDS = [['PRO 6000', 96, 330], ['PRO 5000', 72, 282], ['PRO 4000', 24, 0]], NEED = 59, chosen = [true, false, false];
+  const cards = scene('cards', '', 0, g => {
+    const {W, narrow} = g, pad = 6, X = v => pad + v / 168 * (W - 2 * pad), y = 46, h = 54;
+    g.height(y + h + 34);
+    g.add('rect', {x: X(0), y, width: X(168) - X(0), height: h, rx: 4, fill: 'none', stroke: 'var(--line)', 'stroke-dasharray': '4 4'});
+    let at = 0;
+    CARDS.forEach(([name, gb], i) => {
+      if (!chosen[i]) return;
+      box(g, X(at) + 1, y, X(gb) - X(0) - 2, h, '--v-in', 28);
+      // left of the line of the model file
+      g.text(X(at) + (narrow ? 5 : 12), y + 24, [narrow ? name.slice(4) : name, gb + ' GB'], {'font-weight': 700, 'text-anchor': 'start'});
+      at += gb;
+    });
+    g.line(X(NEED), y - 12, X(NEED), y + h + 8, 'var(--v-term)', 3);
+    g.text(X(NEED), y - 22, `model file: ${NEED} GB`, {'font-weight': 700});
+    g.text(X(0), y + h + 26, '0 GB', {'text-anchor': 'start'});
+    g.text(X(168), y + h + 26, 'both large cards: 168 GB', {'text-anchor': 'end'});
+  });
+  function readout() {
+    const on = CARDS.filter((c, i) => chosen[i]), sum = on.reduce((s, c) => s + c[1], 0);
+    $('cardout').textContent = !on.length ? 'Choose at least one card.'
+      : on.length > 1 ? `${sum} GB together: the model file fits. We did not measure this, because one card has enough memory.`
+      : sum < NEED ? `${sum} GB: the model file does not fit. This card is for smaller models.`
+      : `${sum} GB: the model file fits. We measured ${on[0][2]} tokens per second for one agent.`;
+  }
+  document.querySelectorAll('#cardbtns button').forEach(b => b.onclick = () => {
+    const c = +b.dataset.c;
+    chosen[c] = !chosen[c];
+    if (chosen[c]) (c === 2 ? [0, 1] : [2]).forEach(i => { chosen[i] = false; });   // the PRO 4000 is never combined
+    document.querySelectorAll('#cardbtns button').forEach(e => e.setAttribute('aria-pressed', chosen[e.dataset.c]));
+    cards.draw(); readout();
+  });
+  readout();
+
+  // vertical bars; an item without a value is drawn as an empty dashed place
+  function columns(id, items, max, axis, below) {
+    scene(id, '', 0, g => {
+      const {W, narrow, size} = g, n = items.length, top = 44, H = narrow ? 170 : 220, base = top + H, slot = (W - 8) / n, w = slot * (narrow ? .74 : .6);
+      g.height(base + (below && narrow ? 74 : 54));
+      g.text(4, 18, axis, {'text-anchor': 'start', fill: 'var(--muted)'});
+      items.forEach((it, i) => {
+        const c = 4 + slot * (i + .5), h = it.v ? it.v / max * H : H * .8;
+        if (it.v) { box(g, c - w/2, base - h, w, h, it.color, 38); g.text(c, base - h - 8, fmt(it.v), {'font-weight': 700}); }
+        else { g.add('rect', {x: c - w/2, y: base - h, width: w, height: h, rx: 4, fill: 'none', stroke: 'var(--muted)', 'stroke-dasharray': '5 5'}); g.text(c, base - h/2, ['not', 'measured'], {fill: 'var(--muted)', 'font-size': Math.min(size, w / 5.4)}); }
+        g.text(c, base + 22, it.name, {'font-weight': 700, 'font-size': narrow ? size * .92 : size});
+      });
+      g.line(4, base, W - 4, base);
+      if (below) g.text(4, base + 46, narrow ? below : below.join(' '), {'text-anchor': 'start', fill: 'var(--muted)'});
+      else g.text(W / 2, base + 46, 'length of the answer, in tokens', {fill: 'var(--muted)'});
+    });
+  }
+  // 4. Flare: speed for each agent, with the line at half of the speed of one agent
+  scene('curve', '', 0, g => {
+    const {W, narrow, size} = g, P = [[1, 187.9], [2, 152.4], [4, 136.6], [8, 107.2], [16, 78.1], [32, 60.3]], half = P[0][1] / 2;
+    const top = 48, H = narrow ? 170 : 220, base = top + H, slot = (W - 8) / P.length, X = i => 4 + slot * (i + .5), Y = v => base - v / 200 * H;
+    g.height(base + 54);
+    g.text(4, 18, narrow ? 'Flare: tokens per second for each agent' : 'Flare on the PRO 6000: tokens per second for each agent', {'text-anchor': 'start', fill: 'var(--muted)'});
+    g.add('line', {x1: 4, x2: W - 4, y1: Y(half), y2: Y(half), stroke: 'var(--v-term)', 'stroke-width': 2, 'stroke-dasharray': '6 5'});
+    g.text(W - 4, Y(half) - 9, narrow ? '50%: 94' : '50% of one agent: 94', {'text-anchor': 'end', 'font-weight': 700});
+    path(g, P.map(([, v], i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join(''), 'var(--v-in)');
+    P.forEach(([n, v], i) => {
+      const ok = v >= half;
+      g.add('rect', {x: X(i) - 5, y: Y(v) - 5, width: 10, height: 10, rx: 4, fill: `var(${ok ? '--v-dec' : '--v-bad'})`});
+      g.text(X(i), Y(v) + (ok ? -13 : 26), fmt(v), {'font-weight': 700});
+      g.text(X(i), base + 22, n === 1 ? '1 agent' : n, {'font-weight': 700, 'font-size': narrow ? size * .92 : size});
+    });
+    g.line(4, base, W - 4, base);
+    g.text(W / 2, base + 46, 'agents at the same time (threads)', {fill: 'var(--muted)'});
+  });
+  // Flare, total
+  columns('agents', [[1, 187.9, 187.9], [2, 301.5, 152.4], [4, 540.6, 136.6], [8, 837.1, 107.2], [16, 1211.7, 78.1], [32, 1877.9, 60.3]]
+    .map(([n, v, e]) => ({name: n === 1 ? '1 agent' : String(n), v, color: e >= 70 ? '--v-dec' : '--v-bad'})), 1900,
+    'Flare on the PRO 6000: total tokens per second', ['Green: at least 70 for each agent.', 'Red: below 70.']);
+  // 5. Basalt, one agent
+  columns('lengths', [{name: '128', v: 343.1, color: '--v-in'}, {name: '256'}, {name: '512', v: 333.9, color: '--v-in'}, {name: '768'}], 400, 'One agent, Basalt, PRO 6000: tokens per second');
+
+  // 6. the best total so far, test by test
+  scene('sota', '', 0, g => {
+    const {W, narrow} = g, T = [['Eke Hive', 677.2, 1], ['NInfer-all', 310.1, 0], ['Basalt', 971.6, 1], ['vLLM', 841.8, 0], ['Flare', 1211.7, 1]];
+    const row = narrow ? 62 : 48, y0 = 34, x0 = narrow ? 4 : 110, x1 = narrow ? W - 4 : W - 250, h = 30;
+    g.height(y0 + T.length * row + 4);
+    g.text(4, 18, narrow ? 'Many agents, PRO 6000: total tokens per second' : 'Many agents on the PRO 6000: total tokens per second, at least 70 for each agent', {'text-anchor': 'start', fill: 'var(--muted)'});
+    T.forEach(([name, v, win], i) => {
+      const y = y0 + i * row + (narrow ? 20 : 0), w = v / 1300 * (x1 - x0), say = win ? 'new best setup' : 'not the best, recorded';
+      box(g, x0, y, w, h, win ? '--v-dec' : '--muted', 38);
+      g.text(x0 + w - 8, y + 21, fmt(v), {'text-anchor': 'end', 'font-weight': 700});
+      if (narrow) { g.text(x0, y - 6, name, {'text-anchor': 'start', 'font-weight': 700}); g.text(W - 4, y - 6, say, {'text-anchor': 'end'}); }
+      else { g.text(4, y + 21, name, {'text-anchor': 'start', 'font-weight': 700}); g.text(x0 + w + 12, y + 21, say, {'text-anchor': 'start'}); }
+    });
+  });
+
+  // 7. where the files go
+  scene('clean', '', 0, g => {
+    const {W, narrow} = g, R = [[['Best model file,', '59 GB'], 'keep', ['Network storage', '(NAS)'], '--v-dec'],
+      [['Other model files,', 'raw test files'], 'remove', ['Deleted from', 'our computer'], '--v-bad'], [['Recipe'], 'copy', ['Skill for', 'AI agents'], '--v-dec']];
+    const w = narrow ? W * .39 : 250, h = 56, row = 72, x0 = narrow ? 2 : (W - 700) / 2, x1 = narrow ? W - w - 2 : x0 + 700 - w;
+    g.height(3 * row - 8);
+    R.forEach(([a, verb, b, color], i) => {
+      const y = 4 + i * row, mid = y + h/2;
+      const label = (x, rows) => g.text(x + w/2, mid + 5 - (rows.length - 1) * g.size * .625, rows, {'font-weight': 700, 'font-size': narrow ? g.size * .92 : g.size});
+      box(g, x0, y, w, h, '--muted'); label(x0, a);
+      box(g, x1, y, w, h, color); label(x1, b);
+      path(g, `M${x0 + w} ${mid}H${x1 - 2}` + right(x1 - 2, mid), `var(${color})`);
+      g.text((x0 + w + x1) / 2, mid - 8, verb);
+    });
+  });
+
+})();
+</script>
+
+<script>
+(function () {
+  var file = location.pathname.split('/').pop();
+  var KEY = 'explainer-comments-v1:' + file;
+  var STORE = 'comments?p=' + encodeURIComponent(file);
+  var stage = document.getElementById('stage');
+  var pins = document.getElementById('pins');
+  var composer = document.getElementById('composer');
+  var pending = document.getElementById('pending');
+  var where = document.getElementById('c-where');
+  var text = document.getElementById('c-text');
+  var listEl = document.getElementById('list');
+  var count = document.getElementById('count');
+  var panel = document.getElementById('panel');
+  var toggle = document.getElementById('comments-toggle');
+  var syncLine = document.getElementById('sync');
+  var comments = [], deleted = [], editing = null, at = null;
+
+  function load() {
+    try {
+      var data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      if (Array.isArray(data)) { comments = data; return; }
+      comments = data.comments || []; deleted = data.deleted || [];
+    } catch (e) { comments = []; deleted = []; }
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify({comments: comments, deleted: deleted})); }
+    catch (e) { setStatus('this browser blocks storage - press Copy comments'); }
+  }
+  function setStatus(s) {
+    syncLine.textContent = s;
+    syncLine.dataset.state = s.indexOf('saved') === 0 ? 'ok' : s.indexOf('stored') === 0 ? 'local' : 'busy';
+  }
+  function merge(server) {
+    var seen = {}, out = [];
+    server.forEach(function (c) { if (c && c.deleted && deleted.indexOf(c.id) === -1) deleted.push(c.id); });
+    deleted.sort();
+    comments.concat(server).forEach(function (c) {
+      if (!c || !c.id || seen[c.id] || deleted.indexOf(c.id) !== -1) return;
+      seen[c.id] = true; out.push(c);
+    });
+    return out;
+  }
+  // a deleted id travels as {id, deleted: true}, so the store keeps it deleted for every tab
+  function withDeleted(arr) { return arr.concat(deleted.map(function (id) { return {id: id, deleted: true}; })); }
+  function post(arr) {
+    return fetch(STORE, {method:'POST', credentials:'include', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withDeleted(arr)), cache:'no-store'})
+      .then(function (r) { if (!r.ok) throw new Error('post'); persist(); setStatus('saved to the project server'); })
+      .catch(function () { setStatus('stored in this browser only - press Copy comments'); });
+  }
+  function sync() {
+    setStatus('syncing...');
+    fetch(STORE, {credentials:'include', cache:'no-store'})
+      .then(function (r) { if (!r.ok) throw new Error('get'); return r.json(); })
+      .then(function (server) {
+        if (!Array.isArray(server)) throw new Error('shape');
+        var merged = merge(server); comments = merged; persist(); render();
+        if (JSON.stringify(withDeleted(merged)) !== JSON.stringify(server)) return post(merged);
+        setStatus('saved to the project server');
+      })
+      .catch(function () { setStatus('stored in this browser only - press Copy comments'); });
+  }
+  function renderPins() {
+    pins.textContent = '';
+    comments.forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pin'; b.style.left = c.x + '%'; b.style.top = c.y + '%';
+      b.textContent = String(i + 1); b.title = c.text;
+      b.addEventListener('pointerdown', function (ev) { startDrag(ev, c, b); });
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (justDragged) return;
+        openComposer({id: c.id, x: c.x, y: c.y, label: c.label, body: c.text});
+      });
+      pins.appendChild(b);
+    });
+  }
+  var drag = null, justDragged = false;
+  function startDrag(ev, c, el) {
+    if (ev.button !== undefined && ev.button !== 0) return;
+    ev.stopPropagation(); closeComposer();
+    var r = stage.getBoundingClientRect();
+    drag = {c: c, el: el, startX: ev.clientX, startY: ev.clientY, moved: false};
+    try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+    function move(e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      if (!drag.moved) return;
+      var x = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
+      var y = Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100));
+      drag.c.x = x; drag.c.y = y; el.style.left = x + '%'; el.style.top = y + '%';
+    }
+    function end() {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', end);
+      el.removeEventListener('pointercancel', end);
+      if (drag && drag.moved) {
+        justDragged = true; setTimeout(function () { justDragged = false; }, 120);
+        persist(); post(comments); render();
+      }
+      drag = null;
+    }
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+  function renderList() {
+    listEl.textContent = '';
+    count.textContent = '(' + comments.length + ')';
+    toggle.textContent = (panel.hidden ? 'Comments (' : 'Hide comments (') + comments.length + ')';
+    comments.forEach(function (c, i) {
+      var li = document.createElement('li');
+      var num = document.createElement('span');
+      num.className = 'where';
+      num.textContent = (i + 1) + ' · ' + c.label;
+      li.appendChild(num);
+      li.appendChild(document.createTextNode(c.text));
+      li.title = 'Show marker ' + (i + 1);
+      li.addEventListener('click', function () {
+        var pin = pins.querySelectorAll('.pin')[i];
+        if (!pin) return;
+        pin.scrollIntoView({block: 'center', behavior: 'smooth'});
+        pin.classList.remove('flash');
+        void pin.offsetWidth;
+        pin.classList.add('flash');
+        setTimeout(function () { pin.classList.remove('flash'); }, 1600);
+      });
+      listEl.appendChild(li);
+    });
+  }
+  function render() { renderPins(); renderList(); }
+  function openComposer(opts) {
+    editing = opts.id || null; at = {x: opts.x, y: opts.y};
+    where.textContent = opts.label; text.value = opts.body || '';
+    document.getElementById('c-delete').hidden = !editing;
+    composer.hidden = false;
+    if (!editing) {
+      pending.textContent = String(comments.length + 1);
+      pending.style.left = opts.x + '%'; pending.style.top = opts.y + '%'; pending.hidden = false;
+    } else { pending.hidden = true; }
+    var sw = stage.clientWidth, sh = stage.clientHeight, cw = composer.offsetWidth, ch = composer.offsetHeight;
+    var px = (opts.x / 100) * sw, py = (opts.y / 100) * sh;
+    // centre the composer under the pin, and above it when there is no room below
+    var left = px - cw / 2;
+    if (left < 8) left = 8;
+    if (left + cw > sw - 8) left = sw - 8 - cw;
+    var below = py + 26;
+    var top = (below + ch <= sh - 8) ? below : Math.max(8, py - 26 - ch);
+    composer.style.left = left + 'px'; composer.style.top = top + 'px';
+    composer.dataset.side = (top === below) ? 'below' : 'above';
+    text.focus();
+  }
+  function closeComposer() { composer.hidden = true; pending.hidden = true; editing = null; at = null; }
+  function uid() { return 'c' + Math.random().toString(36).slice(2, 9); }
+  function saveComment() {
+    var body = text.value.trim();
+    if (!body) { text.focus(); return; }
+    if (editing) { comments.forEach(function (c) { if (c.id === editing) c.text = body; }); }
+    else if (at) { comments.push({id: uid(), x: at.x, y: at.y, label: where.textContent, text: body, time: new Date().toISOString()}); }
+    persist(); post(comments); closeComposer(); render();
+  }
+  stage.addEventListener('click', function (e) {
+    var sel = window.getSelection();
+    if (sel && String(sel).trim().length > 0) return;   // a drag that selected text is not a comment click
+    if (e.target.closest('#composer, .pin, button, input, summary, label, a')) return;
+    if (!composer.hidden) { closeComposer(); return; }
+    var r = stage.getBoundingClientRect();
+    var x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
+    if (x < 0 || y < 0 || x > 100 || y > 100) return;
+    var holder = e.target.closest('[data-label]');
+    openComposer({x: x, y: y, label: holder ? holder.getAttribute('data-label') : 'the stage'});
+  });
+  document.getElementById('c-save').addEventListener('click', saveComment);
+  document.getElementById('c-cancel').addEventListener('click', closeComposer);
+  document.getElementById('c-delete').addEventListener('click', function () {
+    if (!editing) return;
+    comments = comments.filter(function (c) { return c.id !== editing; });
+    deleted.push(editing); persist(); post(comments); closeComposer(); render();
+  });
+  text.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeComposer(); });
+  toggle.addEventListener('click', function () { panel.hidden = !panel.hidden; renderList(); });
+  document.getElementById('panel-close').addEventListener('click', function () { panel.hidden = true; renderList(); });
+  document.getElementById('copy').addEventListener('click', function () {
+    var btn = this;
+    if (!comments.length) { btn.textContent = 'No comments yet'; setTimeout(function () { btn.textContent = 'Copy comments'; }, 1400); return; }
+    var t = 'Explainer comments\n' + comments.map(function (c, i) {
+      return (i + 1) + '. [' + c.label + '] ' + c.text + ' (at ' + Math.round(c.x) + '%, ' + Math.round(c.y) + '%)';
+    }).join('\n');
+    function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy comments'; }, 1400); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { window.prompt('Copy the comments', t); });
+    else window.prompt('Copy the comments', t);
+  });
+  load(); render(); sync();
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  // An open tab reloads itself when its own page file changes; the first answer is
+  // the baseline, and a focused text field postpones the reload so a draft survives.
+  var file = location.pathname.split('/').pop();
+  var base = null;
+  var stopped = false;
+  function poll() {
+    if (stopped || document.visibilityState !== 'visible') { return; }
+    var el = document.activeElement;
+    if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')) { return; }
+    fetch('__version?p=' + encodeURIComponent(file), { cache: 'no-store', credentials: 'include' })
+      .then(function (r) { if (!r.ok) { throw new Error('version'); } return r.json(); })
+      .then(function (data) {
+        if (typeof data.version !== 'string') { throw new Error('shape'); }
+        if (base === null) { base = data.version; return; }
+        if (data.version !== base) { stopped = true; location.reload(); }
+      })
+      .catch(function () { /* a probe failure never disturbs the page */ });
+  }
+  var timer = setInterval(poll, 2000);
+  window.addEventListener('pagehide', function () { stopped = true; clearInterval(timer); });
+  poll();
+})();
+</script>
+</html>

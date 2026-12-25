@@ -16,7 +16,7 @@ Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) 
 - **Model** - 95.2B parameters, 6.7B active per token, mixture-of-experts, experts in MXFP4, built-in drafter (MTP), 1,048,576 context
 - **One agent** - target 140 tok/s
 - **Several agents** - highest total speed at an agent count with a mean of at least 70 tok/s per agent. The Star Colonel decided this on 2026-12-25. The entries E01 to E08 were judged under the rule of 2026-12-24, which also asked for at least half of the one-agent speed of the same setup; "the rule in force" in these entries means that earlier rule. Their logs state the effect of the change
-- **Accept rule for a lever** - its gain over the control mean must be larger than the control spread, the highest minus the lowest control round (`docs/model-benchmarking-plan.md`, stage 7, accepted by the Star Colonel on 2026-12-25)
+- **Accept rule for a lever** - its gain over the control mean must be larger than the control spread, the highest minus the lowest control round (`.claude/skills/research-model/references/benchmarking-plan.md`, stage 7, accepted by the Star Colonel on 2026-12-25)
 - **Quality bar** - at least 57 of 60 questions correct
 - **Flare** - it always uses temperature 1.0. Its speeds are compared with Basalt at 1.0 (E10-H42); the ladders and repeats of all other entries are at temperature 0
 

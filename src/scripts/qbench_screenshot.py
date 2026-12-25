@@ -1,6 +1,6 @@
 """Galata screenshot of the JupyterLab extension an E30 agent trial built (spec: docs/experiments/e30-agentic-codegen-benchmark-spec.md).
 
-Installs the trial's verifier project copy into a JupyterLab 4.6 venv (hatch-jupyter-builder skips the npm build when
+Installs the trial's verifier project copy into .venv-galata, JupyterLab 4.6 from make galata_environment (hatch-jupyter-builder skips the npm build when
 the prebuilt labextension/static/style.js exists), runs the Galata test in codegen_task/galata and writes
 <trial>/screenshot.png. The test runs hello-anim:open, waits 6 s and captures the page; it fails when the command is
 missing or the page logs a console error, and the screenshot is taken either way.
@@ -8,12 +8,13 @@ The workstation runs inside JupyterHub: the test server gets private Jupyter con
 no JUPYTER*/JPY_* variables, so neither ~/.jupyter/jupyter_lab_config.py nor the hub credentials reach it.
 Usage: python src/scripts/qbench_screenshot.py <harbor trial dir> [--port 8890]
 """
-import argparse, json, os, shutil, subprocess
+import argparse, json, os, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = Path(__file__).resolve().parent / "codegen_task/galata"
-LAB = "jupyterlab>=4.6,<4.7"  # galata ~5.6.3 in package.json is tied to this JupyterLab minor
+VENV = ROOT / ".venv-galata"
+MISSING = f"{VENV} is missing: run make galata_environment"
 
 
 def run(cmd, log, **kw):
@@ -28,19 +29,18 @@ def take(trial_dir, port="8890", work=ROOT / "tmp/agent-bench/galata"):
     project = trial_dir / "verifier/project"
     if not (project / "package.json").is_file():
         return {"screenshot": None, "screenshot_test": "no project copy"}
-    venv, tests, shot = work / ".venv", work / "tests-run", trial_dir / "screenshot.png"
+    if not (VENV / "bin/python").exists():
+        return {"screenshot": None, "screenshot_test": MISSING}
+    tests, shot = work / "tests-run", trial_dir / "screenshot.png"
     with open(trial_dir / "screenshot.log", "w") as log:
-        if not (venv / "bin/python").exists():
-            run(["uv", "venv", venv, "--python", "3.12", "-q"], log)
-            run(["uv", "pip", "install", "--python", venv / "bin/python", "-q", LAB], log)
-        if run(["uv", "pip", "install", "--python", venv / "bin/python", "--no-cache",
+        if run(["uv", "pip", "install", "--python", VENV / "bin/python", "--no-cache",
                 "--reinstall-package", "jupyterlab_hello_anim", project], log):
             return {"screenshot": None, "screenshot_test": "extension install failed"}
         shutil.copytree(SOURCES, tests, dirs_exist_ok=True)
         env = {k: v for k, v in os.environ.items() if not k.startswith(("JUPYTER", "JPY_"))}
         for name in ("CONFIG", "DATA", "RUNTIME"):
             env[f"JUPYTER_{name}_DIR"] = str(work / f"jupyter-{name.lower()}")
-        env.update(PATH=f"{venv / 'bin'}:{env['PATH']}", JUPYTER_TEST_PORT=str(port), BENCH_SCREENSHOT=str(shot),
+        env.update(PATH=f"{VENV / 'bin'}:{env['PATH']}", JUPYTER_TEST_PORT=str(port), BENCH_SCREENSHOT=str(shot),
                    BENCH_TEST_RESULTS=str(trial_dir / "screenshot-test-results"))
         shot.unlink(missing_ok=True)
         if not (tests / "node_modules/@jupyterlab/galata").is_dir():
@@ -55,4 +55,7 @@ if __name__ == "__main__":
     ap.add_argument("trial_dir")
     ap.add_argument("--port", default="8890")
     a = ap.parse_args()
-    print(json.dumps(take(a.trial_dir, a.port)))
+    result = take(a.trial_dir, a.port)
+    print(json.dumps(result))
+    if result["screenshot_test"] == MISSING:
+        sys.exit(MISSING)

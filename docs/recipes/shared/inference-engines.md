@@ -5,7 +5,7 @@ description: "Use when choosing, launching, checking or tuning an inference engi
 
 # Inference engines (shared)
 
-Which inference engines to test on this workstation, how to start each one, and how to prove that it works correctly. The [benchmarking plan](../../model-benchmarking-plan.md) uses it for every model. Last refresh: 2026-12-24; steps 2 and 3 of the refresh were repeated on 2026-12-25.
+Which inference engines to test on this workstation, how to start each one, and how to prove that it works correctly. The [benchmarking plan](../../../.claude/skills/research-model/references/benchmarking-plan.md) uses it for every model. Last refresh: 2026-12-24; steps 2 and 3 of the refresh were repeated on 2026-12-25.
 
 ## Use when
 
@@ -198,7 +198,7 @@ A model larger than one card needs one of these placements. Entries marked * ran
 
 - **Run here** - 0.24.0 to 0.35.0rc1.dev648: `--max-model-len`, `--max-num-seqs`, `--gpu-memory-utilization`, FP8 KV, MTP 3, prefix caching, both parsers. 0.36.0rc1.dev801 with Nano, 1, 8, 12, 16 and 32 slots: the flags of **Nano adds**, MTP 2 and 3, `draft_lm_head_quantization` `fp8`; start script in [Mistral 5 Nano](../models/mistral-5-nano.md). `b12x` with Nano: three starts, with 12 and 16 slots, see Traps. Other flags: documented, not run here
 - **Before the start** - export the block of [Toolchain env](toolchain-env.md)
-- **Support check** - search the `architectures` value of `config.json` in `vllm/model_executor/models/registry.py` of the installed package. No match: use a newer nightly. `vendor/vllm` is stale
+- **Support check** - search the `architectures` value of `config.json` in `vllm/model_executor/models/registry.py` of the installed package. No match: use a newer nightly
 
 ```bash
 env $P6 VLLM_ENGINE_READY_TIMEOUT_S=3600 vllm serve $MODEL --max-model-len 1048576 --max-num-seqs 1 \
@@ -442,7 +442,7 @@ strata launch --family <f> --model <pack> --context 1048576 --mtp on --vision of
 ### NInfer-all
 
 - **Run here** - 2026-12-03.2 and 2026-12-15.1 with DeepSeek: `--max-context`, `--max-concurrency`, `--expert-residency`, `--expert-host-mib`, `--spec dspark`, `--draft-tokens`, `--draft-experts`, `--cuda-graph`, `--kv-capacity`, `--tensor-parallel`. 2026-12-24.5 with Nano: `--kv-page-budget`, `--kv-dtype fp8`, `--spec mtp`, `--lookup-ngram`, `--thinking-answer-reserve`; start script in [Mistral 5 Nano](../models/mistral-5-nano.md). Other flags: documented, not run here
-- **Version** - Nano needs 2026-12-18.10 or later; `vendor/` holds 2026-12-15.1 and 2026-12-24.5
+- **Version** - Nano needs 2026-12-18.10 or later; `vendor/` holds only 2026-12-15.1
 - **Support check** - `./download-model.sh --list`, then a start with `--memory-plan`
 
 ```bash
@@ -573,7 +573,7 @@ CUDA_VISIBLE_DEVICES= python3 server/hive_server.py --ckpt $MODEL --sock $RUN/hi
 ### tqLLM
 
 - **Documented, not run here** - every flag, read at tag `v3.7.0`
-- **Install** - `pip install tqllm==3.7.0` (a wheel with prebuilt executable code), driver 580 or newer
+- **Install** - `tqllm==3.7.0` from PyPI (a wheel with prebuilt executable code) in [its own extra and Make target](../../../.claude/skills/research-model/references/benchmarking-plan.md#where-the-files-are), driver 580 or newer
 - **Support check** - `tqllm doctor`, then `docs/SUPPORTED.md`. DeepSeek is experimental and has not passed the project's release check
 - **One agent, Nano** - `env $P6 tqserve --model $MODEL --context 1048576 --np 1 -fitl off --reasoning on --reasoning-effort high --port 8080` with the official folder, which holds the drafter. For `NemoChonk-Nano-95B-A7B-TQ_Compact.gguf` add `-md $DRAFT` with `NemoChonk-Nano-95B-A7B-TQ-MXFP4-MTP.gguf`
 - **One agent, Qwen 4** - the same command with `--drafter auto`
@@ -879,5 +879,5 @@ Without a log line use an indirect check: VRAM before and after loading for plac
 ## Sources
 
 - Facts of 2026-12-24 with every URL: `tmp/workflows/engine-methodology-1224/facts/` and `tmp/workflows/engine-complete-1224/`
-- Row rule of 2026-12-25, with the removed rows and the repositories without a row: `tmp/workflows/mistral-5-nano/decisions-engines.md`, corrected in `decisions-fix.md`, `register-fix-3.md` and `finish-engines.md` of the same folder; `finish-engines.md` has the complete list of the repositories without a row
+- Row rule of 2026-12-25: the sweeps of 2026-12-24 and 2026-12-25 covered 556 repositories from the engine API, the catalogue pages and the GitHub topic pages. The README files were searched by script for the names of the four models, and about 100 were read. The lists of the removed rows and of the repositories without a row were not kept
 - Local readings: the recipes of [Qwen 4](../models/qwen4-35b-a3b.md), [DeepSeek 1017](../models/deepseek-v41-flash-1017.md), [DeepSeek 1214](../models/deepseek-v41-flash-1214.md), [GLM-5.3-Flash](../models/glm-53-flash.md) and [Qwen3.8-Flash-Next](../models/qwen38-flash-next.md)

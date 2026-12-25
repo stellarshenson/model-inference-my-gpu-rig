@@ -13,7 +13,7 @@ The speech track of the gpu-benchmark project: which model runs each speech job 
 
 - **Track** - this is the speech track, separate from the language-model track in [`quantized-inference-experiments.md`](quantized-inference-experiments.md) and from the vision and video track
 - **Jobs** - streaming dictation of live English speech on the CPU, batch transcription of recordings on one GPU, and text to speech on one GPU
-- **Doctrine** - one hypothesis document per model; the speech track keeps its models together in this document, with one full hypothesis block per adopted model and job, under the same append-only discipline as the language-model log
+- **Doctrine** - one hypothesis document per model family; the speech track keeps its models together in this document, with one full hypothesis block per adopted model and job, under the same append-only discipline as the language-model log
 - **Core difficulty** - live dictation must stay within a 3 s caret bar without a GPU; the batch model must hold a 30B mixture of experts in bf16 on one 72 GB card; text-to-speech quality is judged by ear, and each candidate's licence constrains use
 - **Evidence status** - [M] measured on this rig, with the date where the source states it; [P] publisher, model-card or leaderboard figure, not re-measured here; [D] design decision with its build state; [I] inferred by the source, not measured
 - **Not tested** - the FP8 and NVFP4 Nemotron checkpoints, a PRO 6000 transcription run, the 10 text-to-speech candidates outside the measured set, and listening tests; every acoustic text-to-speech comparison is an energy and timing measurement

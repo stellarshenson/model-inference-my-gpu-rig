@@ -4,6 +4,7 @@ Lock the directory structure and the environment rules that the README,
 the Makefile, .gitignore and .claude/CLAUDE.md document.
 """
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -57,8 +58,13 @@ def test_makefile_targets_and_venv_paths():
     assert "serve_environment:" in text
     assert "cpu_environment:" in text
     assert "vllm_cpu_environment:" in text
+    assert "agent_environment:" in text
+    assert "galata_environment:" in text
+    assert "remove_extra_environment:" in text
     assert "TRAIN_VENV_PATH = $(PROJECT_DIR)/.venv-train" in text
     assert "SERVE_VENV_PATH = $(PROJECT_DIR)/.venv-serve" in text
+    assert "AGENT_VENV_PATH = $(PROJECT_DIR)/.venv-agent" in text
+    assert "GALATA_VENV_PATH = $(PROJECT_DIR)/.venv-galata" in text
     assert "CPU_VENV_PATH = $(PROJECT_DIR)/.venv-cpu" in text
     assert "VLLM_CPU_VENV_PATH = $(PROJECT_DIR)/.venv-vllm-cpu" in text
 
@@ -78,14 +84,23 @@ def test_gitignore_covers_every_venv():
     text = (PROJECT_ROOT / ".gitignore").read_text()
     assert ".venv-train/" in text
     assert ".venv-serve/" in text
+    assert ".venv-agent/" in text
+    assert ".venv-galata/" in text
     assert ".venv-cpu/" in text
     assert ".venv-vllm-cpu/" in text
 
 
-def test_readme_documents_project_structure():
-    """README carries the project structure and approach section."""
+def test_readme_names_every_top_level_folder():
+    """Every top-level folder in git has a row in the README section Project structure."""
     text = (PROJECT_ROOT / "README.md").read_text()
-    assert "## Project structure and approach" in text
+    section = text.split("\n## Project structure\n")[1].split("\n## ")[0]
+    listed = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True
+    ).stdout.split("\0")
+    folders = {name.split("/")[0] for name in listed if "/" in name}
+    assert folders
+    missing = sorted(folder for folder in folders if f"\n| `{folder}/" not in section)
+    assert not missing, f"folders without a row in README.md, Project structure: {missing}"
 
 
 def test_claude_md_holds_environment_rules():

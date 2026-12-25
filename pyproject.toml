@@ -62,6 +62,18 @@ serve = [
 mistral = [
     "vllm==0.36.0rc1.dev801+g3f73d2829",
 ]
+# built by make agent_environment; anthropic and tenacity are for the Meta-Harness artifact
+agent = [
+    "harbor==0.3.0",
+    "daytona==0.240.0",
+    "litellm==1.82.6",
+    "anthropic",
+    "tenacity",
+]
+# built by make galata_environment; galata ~5.6.3 in codegen_task/galata/package.json is tied to this JupyterLab minor
+galata = [
+    "jupyterlab>=4.6,<4.7",
+]
 
 [tool.setuptools]
 include-package-data = true
@@ -98,6 +110,6 @@ vllm = [
     { url = "https://wheels.vllm.ai/3f73d2829b07cc3b479f58c377bcea1153d9e090/vllm-0.36.0rc1.dev801%2Bg3f73d2829-cp311-abi3-manylinux_2_28_x86_64.whl", extra = "mistral" },
 ]
 
-# the extras pin different torch or vllm builds, so a uv conflict splits them into separate resolution forks
+# the extras pin different torch or vllm builds, agent needs older httpx and websockets, so a uv conflict splits them into separate resolution forks
 [tool.uv]
-conflicts = [[{ extra = "train" }, { extra = "serve" }, { extra = "mistral" }]]
+conflicts = [[{ extra = "train" }, { extra = "serve" }, { extra = "mistral" }, { extra = "agent" }]]

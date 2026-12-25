@@ -15,7 +15,7 @@ The agent is the **Meta-Harness Terminal-Bench 2.0 artifact** (`stanford-iris-la
 - **What Meta-Harness is** - a framework that searches over harness code around a fixed model (Lee et al. 2026, arXiv 2603.28052, `stanford-iris-lab/meta-harness`, MIT); the artifact is the harness that search produced
 - **Evidence** - 76.4% on Terminal-Bench 2.0 (89 tasks x 5 trials) with Claude Opus 4.6, per the artifact README
 - **Design** - Terminus-KIRA on Harbor's Terminus-2 agent: native tool calls, commands sent to a tmux session, and an environment snapshot (directory listing, languages, package managers, memory) injected into the first prompt to save exploratory turns
-- **Pins** - the artifact requires `litellm<1.82.7`; Harbor 0.3.0 (2026-03-30) accepts that, while Harbor 0.23.0 requires `litellm>=1.92.0`; both live in `tmp/agent-bench/.venv-mh`
+- **Pins** - the artifact requires `litellm<1.82.7`; Harbor 0.3.0 (2026-03-30) accepts that, while Harbor 0.23.0 requires `litellm>=1.92.0`; both are pinned in the extra `agent` of `pyproject.toml`, and `make agent_environment` installs them in `.venv-agent`
 - **Headless** - `harbor run` exits when the trial ends; turn and time budgets come from the agent kwargs and `task.toml`
 - **Harness change** - from 2026-09-13 23:40 the benchmark runs the artifact through [`harbor_metaharness_write.py`](../../src/scripts/harbor_metaharness_write.py) (`qbench_agent.py --agent metaharness-write`), a subclass that adds one tool, `write_file(path, content)`, which copies file content into the container with the environment's `upload_file` instead of typing it into the terminal; the write calls of a response run before its commands, a call without an absolute path or with arguments that are not valid JSON returns a warning, and the prompts, completion checklist and agent loop are otherwise the artifact's own; `--agent metaharness` still runs the unmodified artifact
 - **Request limits** - from 2026-09-14 11:15 the same subclass adds `max_tokens` (65,536, `qbench_agent.py --max-output`) and `presence_penalty` (1.0, `--presence-penalty`) to every agent request; the artifact sends neither, so a reply whose thinking degenerated into repeated tokens ran until the 900 s client timeout and was retried up to five times (trial of 2026-09-13 23:41: turn 17 took 105 minutes, 18 such requests took 195 of 238 request-minutes). A reply that reaches `max_tokens` ends with `finish_reason` `length`, which the artifact answers by asking for a shorter response; a second consecutive truncation raises `OutputLengthExceededError` out of the agent loop and ends the trial without a verifier run. Temperature, top-p and top-k stay at the checkpoint defaults, and the chat template's reasoning effort stays at its default `xhigh`, the highest value the template accepts
@@ -77,7 +77,7 @@ No public source was found for DreamMachine's use of Meta-Harness.
 - **Server** - deltas of vLLM `/metrics` counters across the trial: requests, prompt tokens, cached prompt tokens, generation tokens, prefill seconds, decode seconds; decode tok/s = generation tokens / decode seconds, prefill tok/s = uncached prompt tokens / prefill seconds; FreeToken has no `/metrics`, so the runner reads the request, prompt-token and generated-token totals from `/v1/stats`, which carries no cached-token or timing counters, and decode and prefill tok/s stay empty
 - **Agent** - input and output tokens and any exception, from Harbor's `result.json`
 - **Outcome** - verifier reward and each check from `reward.json`; wall time of the whole trial
-- **Screenshot** - after the trial, [`qbench_screenshot.py`](../../src/scripts/qbench_screenshot.py) installs the verifier's project copy into a JupyterLab 4.6 venv and runs the Galata test in [`codegen_task/galata`](../../src/scripts/codegen_task/galata/): it executes `hello-anim:open`, waits 6 s for the animation, captures the page, then passes only when the command is registered and the page logged no console error; the screenshot is taken whether the test passes or not, and it is evidence for a reviewer, not part of the reward. The test server runs with private Jupyter config, data and runtime directories and without `JUPYTER*`/`JPY_*` variables, because the workstation's JupyterHub session config would otherwise load into it
+- **Screenshot** - after the trial, [`qbench_screenshot.py`](../../src/scripts/qbench_screenshot.py) installs the verifier's project copy into `.venv-galata` (JupyterLab 4.6) and runs the Galata test in [`codegen_task/galata`](../../src/scripts/codegen_task/galata/): it executes `hello-anim:open`, waits 6 s for the animation, captures the page, then passes only when the command is registered and the page logged no console error; the screenshot is taken whether the test passes or not, and it is evidence for a reviewer, not part of the reward. The test server runs with private Jupyter config, data and runtime directories and without `JUPYTER*`/`JPY_*` variables, because the workstation's JupyterHub session config would otherwise load into it
 
 ## Pass criteria
 
@@ -88,14 +88,14 @@ No public source was found for DreamMachine's use of Meta-Harness.
 
 - `reports/results/e30/agent-<label>.json` (or `reports/results/codegen/agent-<label>.json` from `make bench_agent`) - one record per trial plus pass rate and median decode tok/s
 - `logs/e30-agent-<label>.log` - runner output; Harbor job logs, trajectories and verifier output under `tmp/agent-bench/jobs/`
-- `<trial dir>/screenshot.png`, `screenshot.log`, `screenshot-test-results/` - the Galata screenshot, its install and test output, and Playwright's failure context; the record's `screenshot` and `screenshot_test` fields point to them. The first run creates `tmp/agent-bench/galata/` (venv, galata packages, Chromium) and needs network access
+- `<trial dir>/screenshot.png`, `screenshot.log`, `screenshot-test-results/` - the Galata screenshot, its install and test output, and Playwright's failure context; the record's `screenshot` and `screenshot_test` fields point to them. `make galata_environment` creates `.venv-galata`; without it the record names this command and has no screenshot. The first run creates `tmp/agent-bench/galata/` (galata packages, Jupyter folders) and installs Chromium. Every run needs network access
 
 ## How to run
 
 ```bash
 # once: harness venv and artifact
-uv venv -p 3.12 tmp/agent-bench/.venv-mh
-VIRTUAL_ENV=tmp/agent-bench/.venv-mh uv pip install "harbor==0.3.0" "litellm<1.82.7" anthropic tenacity
+make agent_environment   # creates .venv-agent
+make galata_environment  # creates .venv-galata for the screenshot
 git clone https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact tmp/agent-bench/meta-harness-tbench2-artifact
 
 make bench_agent BENCH_URL=http://127.0.0.1:8011 BENCH_MODEL=qwen38-flash-next BENCH_LABEL=<label>
@@ -104,7 +104,7 @@ make bench_agent BENCH_URL=http://127.0.0.1:8011 BENCH_MODEL=qwen38-flash-next B
 mkdir -p tmp/agent-bench/dsh && cd tmp/agent-bench/dsh && echo '{"private":true}' > package.json \
   && npm install --ignore-scripts --save-exact @deepseek-ai/dsh@0.1.5-rc.1 \
   && tar czf dsh-0.1.5-rc.1-offline.tgz package.json package-lock.json node_modules && cd -
-tmp/agent-bench/.venv-mh/bin/python src/scripts/qbench_agent.py --url http://127.0.0.1:8011 --agent dsh \
+.venv-agent/bin/python src/scripts/qbench_agent.py --url http://127.0.0.1:8011 --agent dsh \
   --agent-url http://$WORKSTATION_ADDRESS:8011 --model qwen38-flash-next --label <label> --out reports/results/e30/agent-<label>.json
 ```
 

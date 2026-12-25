@@ -2,7 +2,7 @@
 
 2026-12-24, third version, changed on 2026-12-25 by the decisions about the rule for several agents and about Flare. Status: the campaign is closed since 2026-12-25 and the picks of the recipe are final. Only a new hypothesis that beats the setup of a pick changes that pick. The full screen was not approved and did not run. Five engines are measured, see the section "Reduced scope of 2026-12-24".
 
-The campaign finds the best way to run Mistral 5 Nano on this workstation: one agent at the highest speed, many agents at once, and coding work. It follows the stages of `docs/model-benchmarking-plan.md` and starts every engine as `docs/recipes/shared/inference-engines.md` (the engine register) states. This document states only what is specific to this model.
+The campaign finds the best way to run Mistral 5 Nano on this workstation: one agent at the highest speed, many agents at once, and coding work. It follows the stages of `.claude/skills/research-model/references/benchmarking-plan.md` and starts every engine as `docs/recipes/shared/inference-engines.md` (the engine register) states. This document states only what is specific to this model.
 
 The second version screened six engines and made others conditional. The Star Colonel ordered a full set of current engines, so this version screens every engine with the verdict TEST that supports the model, except Phylotic.
 

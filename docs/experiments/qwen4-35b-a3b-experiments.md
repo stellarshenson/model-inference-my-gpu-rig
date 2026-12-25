@@ -14,7 +14,7 @@ Qwen 4 35B-A3B is the next candidate for local serving on this rig, and the camp
 
 - **Model** - Qwen4-35B-A3B (revision c93e56b8): 56.8B total parameters, 3B active per token, 8 of 256 experts active; the official FP8 artifact Qwen4-35B-A3B-FP8 (revision 96ea0a85) is 60.2 GB
 - **Rig** - one WSL2 workstation with three Blackwell cards: RTX PRO 6000 Max-Q Workstation Edition 96 GB (93.87 GiB CUDA free), RTX PRO 5000 72 GB (69.65 GiB free), RTX PRO 4000 24 GB; every hypothesis in this document runs on one PRO 6000
-- **Doctrine** - one hypothesis document per model, from 2026-12-08: the probing ladder and its hypotheses run per model, so Qwen 4's hypotheses live in this document; the shared [`quantized-inference-experiments.md`](quantized-inference-experiments.md) keeps E01-E31 as the cross-model history
+- **Doctrine** - one hypothesis document per model from 2026-12-08, per model family from 2026-12-25: the probing ladder and its hypotheses run per model, so Qwen 4's hypotheses live in this document; the shared [`quantized-inference-experiments.md`](quantized-inference-experiments.md) keeps E01-E32 as the cross-model history
 - **Core difficulty** - the 35B-A3B MoE fits one card only at FP8 or below, the 20.48 GB n-gram table must move to host RAM, and quality must be judged against a bf16 reference that does not fit one card
 - **Not tested here** - multi-GPU placement, contexts above the registered window, training
 

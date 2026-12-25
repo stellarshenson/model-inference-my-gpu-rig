@@ -37,6 +37,8 @@ VENV_PATH = $(PROJECT_DIR)/.venv
 TRAIN_VENV_PATH = $(PROJECT_DIR)/.venv-train
 SERVE_VENV_PATH = $(PROJECT_DIR)/.venv-serve
 MISTRAL_VENV_PATH = $(PROJECT_DIR)/.venv-mistral
+AGENT_VENV_PATH = $(PROJECT_DIR)/.venv-agent
+GALATA_VENV_PATH = $(PROJECT_DIR)/.venv-galata
 CPU_VENV_PATH = $(PROJECT_DIR)/.venv-cpu
 VLLM_CPU_VENV_PATH = $(PROJECT_DIR)/.venv-vllm-cpu
 UV_OPTS =
@@ -164,6 +166,18 @@ mistral_environment: preflight
 	@echo "$(MSG_PREFIX) syncing Mistral 5 Nano serving requirements"
 	UV_PROJECT_ENVIRONMENT=$(MISTRAL_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra mistral
 
+## Create the agent benchmark environment (Harbor)
+agent_environment: preflight
+	@echo "$(MSG_PREFIX) creating agent benchmark environment at $(HIGHLIGHT_STYLE).venv-agent$(NO_STYLE)"
+	@echo "$(MSG_PREFIX) syncing agent benchmark requirements"
+	UV_PROJECT_ENVIRONMENT=$(AGENT_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra agent
+
+## Create the environment of the agent benchmark screenshot (JupyterLab)
+galata_environment: preflight
+	@echo "$(MSG_PREFIX) creating screenshot environment at $(HIGHLIGHT_STYLE).venv-galata$(NO_STYLE)"
+	@echo "$(MSG_PREFIX) syncing screenshot requirements"
+	UV_PROJECT_ENVIRONMENT=$(GALATA_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra galata
+
 ## Create the ONNX Runtime CPU environment (input: requirements/cpu.in)
 cpu_environment: preflight
 	@echo "$(MSG_PREFIX) creating CPU runtime environment at $(HIGHLIGHT_STYLE).venv-cpu$(NO_STYLE)"
@@ -187,6 +201,20 @@ remove_environment:
 	@-rm -rf ~/.local/share/jupyter/kernels/$(ENV_NAME) 2>/dev/null || true
 	@rm -rf $(PROJECT_DIR)/.venv
 	@echo "$(OK_STYLE)>>> Environment removed$(NO_STYLE)"
+
+## Move the environment .venv-<name> to the trash (ENV=<name>)
+remove_extra_environment:
+	@if [ -z "$(ENV)" ]; then \
+		echo "$(ERR_PREFIX) $(ERR_STYLE)ERROR: ENV is empty. Usage: make remove_extra_environment ENV=<name>$(NO_STYLE)"; \
+		exit 1; \
+	fi
+	@if [ ! -d "$(PROJECT_DIR)/.venv-$(ENV)" ]; then \
+		echo "$(ERR_PREFIX) $(ERR_STYLE)ERROR: .venv-$(ENV) does not exist$(NO_STYLE)"; \
+		exit 1; \
+	fi
+	trash-put "$(PROJECT_DIR)/.venv-$(ENV)"
+	@echo "$(OK_STYLE)>>> .venv-$(ENV) moved to the trash$(NO_STYLE)"
+
 ## Register Jupyter kernel for the environment
 register_environment:
 	@if [ ! -d "$(PROJECT_DIR)/.venv" ]; then \
@@ -247,7 +275,7 @@ bench_codegen:
 bench_agent:
 	@echo "$(MSG_PREFIX) agentic codegen benchmark $(BENCH_LABEL) at $(BENCH_URL)"
 	@mkdir -p reports/results/codegen
-	tmp/agent-bench/.venv-mh/bin/python src/scripts/qbench_agent.py --url $(BENCH_URL) --model $(BENCH_MODEL) \
+	$(AGENT_VENV_PATH)/bin/python src/scripts/qbench_agent.py --url $(BENCH_URL) --model $(BENCH_MODEL) \
 		--label $(BENCH_LABEL) --out reports/results/codegen/agent-$(BENCH_LABEL).json
 
 #################################################################################

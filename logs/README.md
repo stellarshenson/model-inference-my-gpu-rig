@@ -61,7 +61,7 @@ Progress and stdout/stderr logs from benchmark runs.
 - `e30-harbor-image-build.log` - E30 agentic benchmark task image `hb__jupyterlab-hello-anim`, built with the classic Docker builder
 - `e30-harbor-image-build-copier.log` - rebuild of the same task image with copier 9.18.2 and the JupyterLab extension template v4.6.5 added for offline scaffolding
 - `e30-harbor-oracle-copier.log` - Harbor oracle run of the copier-based reference solution (`solution/solve.sh`), which checks that the task passes offline
-- `e30-galata-env.log` - install of the JupyterLab 4.6 venv (`tmp/agent-bench/galata/.venv`) that the E30 Galata screenshot runs in, and of trial 4's extension into it; each trial's own screenshot run logs to `<trial dir>/screenshot.log`
+- `e30-galata-env.log` - install of the former JupyterLab 4.6 venv of the E30 Galata screenshot, and of trial 4's extension into it; each trial's own screenshot run logs to `<trial dir>/screenshot.log`
 - `nas-archive-<name>.log` - one model-folder copy to `/mnt/nas-shared/models/` with its read-back verify (scripts in `tmp/workflows/nas-archive-<name>*/`)
 - `nas-models-sync.log` - copy of the E30 checkpoints (NVFP4 and GGUF) from the Hugging Face cache to the NAS archive `/mnt/nas-shared/models/`, with a per-file size check after each copy
 - `e30-freetoken-install.log` - install of FreeToken nightly (wheels built from commit e0886ccfb, cu130 kernel cache) into `tmp/freetoken/.venv`, with the resolved torch stack and the `ft serve --help` flag list

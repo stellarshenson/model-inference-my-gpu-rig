@@ -345,11 +345,12 @@ GLM-5.3-Flash investigation after the DeepSeek V4.1 campaign
 
 - [x] `ACC-GLM-29-FLASH-STUDY` **GLM-5.3-Flash is investigated after DeepSeek V4.1 completes** - MEDIUM; After the DeepSeek V4.1 campaign closes, the GLM-5.3-Flash checkpoints that fit the pair (EXL3 3.05 bpw 116 GiB, unsloth UD-Q3_K_XL 137.4 GiB, Maya-L 145.6 GiB) are tried on this rig. The measured speed and quality against DeepSeek decide the served model.
   - evidence: docs/recipes/models/glm-53-flash.md records the carrier at 81.40 tok/s mean at 512 (128 mean 80.12, 60/60 fixed set) and every other measured setup; docs/experiments/glm-53-flash-experiments.md E01-H1 to E01-H17 carry the campaign; investigation complete under the campaign rule against arms that cannot change the verdict: the unsloth UD-Q3_K_XL candidate was never downloaded or served, predicted 53.9 tok/s central, below the 81.40 carrier; bar not met (DeepSeek V4.1 114.05 against the highest kept 81.40), carrier recorded, served model unchanged
-  - test: Run docs/model-benchmarking-plan.md on GLM-5.3-Flash after the DeepSeek criteria close; compare with the DeepSeek numbers
+  - test: Run .claude/skills/research-model/references/benchmarking-plan.md on GLM-5.3-Flash after the DeepSeek criteria close; compare with the DeepSeek numbers
   - test-tags: FUNCTIONAL, MANUAL
   - log: 2026-12-06T17:08:54Z @kj added
   - log: 2026-12-09T12:05:35Z @cc closed: GLM-5.3-Flash screen closed as a measured non-adoption
   - log: 2026-12-09T12:30:45Z @cc edited evidence "docs/recipes/models/glm-53-flash.md records the carrier at 81.40 tok/s mean at 512 (128 mean 80.12, 60/60 fixed set) and every other measured setup; docs/experiments/glm-53-flash-experiments.md E01-H1 to E01-H17 carry the campaign; investigation complete, bar not met (DeepSeek V4.1 114.05 against the best measured 81.40), carrier recorded, served model unchanged" -> "docs/recipes/models/glm-53-flash.md records the carrier at 81.40 tok/s mean at 512 (128 mean 80.12, 60/60 fixed set) and every other measured setup; docs/experiments/glm-53-flash-experiments.md E01-H1 to E01-H17 carry the campaign; investigation complete under the campaign rule against arms that cannot change the verdict: the unsloth UD-Q3_K_XL candidate was never downloaded or served, predicted 53.9 tok/s central, below the 81.40 carrier; bar not met (DeepSeek V4.1 114.05 against the highest kept 81.40), carrier recorded, served model unchanged"; reason: complete the closure evidence: qualify the maximum and record the untried unsloth candidate
+  - log: 2026-12-25T19:16:06Z @cc edited test "Run docs/model-benchmarking-plan.md on GLM-5.3-Flash after the DeepSeek criteria close; compare with the DeepSeek numbers" -> "Run .claude/skills/research-model/references/benchmarking-plan.md on GLM-5.3-Flash after the DeepSeek criteria close; compare with the DeepSeek numbers"
 
 ## Qwen 4 35B-A3B `QWEN`
 
@@ -505,11 +506,12 @@ The generic plan's post-inference post-processing step and the harness setup it 
 
 - [x] `ACC-LADR-42-STEP` **Numbered step** - HIGH; the generic plan has a numbered post-inference post-processing step after the performance protocol and before the decision and records step
   - evidence: read the section list: section 7 Post-inference post-processing and harness setup sits between section 5 Performance protocol and section 9 Decision and records; old sections 7-10 became 8-11 and no stale in-file numbering reference remains
-  - test: read the section list of docs/model-benchmarking-plan.md; assert the step exists between the performance and decision sections
+  - test: read the section list of .claude/skills/research-model/references/benchmarking-plan.md; assert the step exists between the performance and decision sections
   - test-tags: MANUAL
   - log: 2026-12-08T21:18:36Z @cc added
   - log: 2026-12-08T21:47:14Z @cc closed
   - log: 2026-12-08T22:06:14Z @cc edited evidence "read the section list: section 7 Post-inference post-processing and harness setup sits between section 5 Performance protocol and section 9 Decision and records; sections 6-11 renumbered and no in-file numbering references left" -> "read the section list: section 7 Post-inference post-processing and harness setup sits between section 5 Performance protocol and section 9 Decision and records; old sections 7-10 became 8-11 and no stale in-file numbering reference remains"
+  - log: 2026-12-25T19:16:06Z @cc edited test "read the section list of docs/model-benchmarking-plan.md; assert the step exists between the performance and decision sections" -> "read the section list of .claude/skills/research-model/references/benchmarking-plan.md; assert the step exists between the performance and decision sections"
 - [x] `ACC-LADR-43-STRIP` **Thinking strip lever** - HIGH; the step names prior-turn thinking removal from the request history as a lever and gives the control that does it: preserve_thinking false, the serving flag, or the harness setting, with the server default
   - evidence: read section 7: preserve_thinking=false per request and the --default-chat-template-kwargs server default are stated, the active tool loop keeps its reasoning, and the controls cite report 31 as verified-local
   - test: read the step; assert the lever, its control and the server default are stated with report 31 as the source
@@ -1006,10 +1008,11 @@ Measurement methodology: the mandatory saturation ladder and peak, and per-model
 
 - [x] `ACC-METH-126-SATPEAK` **Saturation ladder and peak mandatory for every measurement** - HIGH; docs/model-benchmarking-plan.md section 5, docs/recipes/TEMPLATE.md, docs/recipes/README.md and the project CLAUDE.md make the 512-token saturation ladder mandatory for every speed measurement, require the peak aggregate and half-rate point, and bench_saturation.py reports both in its markdown; make test green
   - evidence: wf_7dd6fe92-5a4 verify PASS; bench_saturation.py reports peak aggregate mean and half-rate point with delta.reasoning fix; make test 136 passed; ladder recorded for Qwen4, DeepSeek Maya-XS and NInfer
-  - test: read section 5 of docs/model-benchmarking-plan.md and the recipe template; run pytest tests/test_bench_saturation.py
+  - test: read the section Rules for every measurement of .claude/skills/research-model/references/benchmarking-plan.md and the recipe template; run pytest tests/test_bench_saturation.py
   - test-tags: UNIT, MANUAL
   - log: 2026-12-16T19:13:49Z @cc added
   - log: 2026-12-17T00:23:51Z @cc closed
+  - log: 2026-12-25T19:16:06Z @cc edited test "read section 5 of docs/model-benchmarking-plan.md and the recipe template; run pytest tests/test_bench_saturation.py" -> "read the section Rules for every measurement of .claude/skills/research-model/references/benchmarking-plan.md and the recipe template; run pytest tests/test_bench_saturation.py"
 - [x] `ACC-METH-127-SOTAPERMODEL` **SOTA recorded per model, not one global** - HIGH; docs/quantized-inference-sota.md is rewritten so each model carries its own SOTA best setup and numbers instead of one global ranking; the chooser routes by workload, export-as-skill, SKILL.md and benchmarks.md are regenerated, and index --check exits 0
   - evidence: docs/quantized-inference-sota.md per-model rewrite wf_1ab81623-aeb verify PASS; correction wf_227823fb-074 verify PASS; SKILL 236 lines per-model routes, 33 job labels, 17 benchmark tables; index --check exit 0; pytest 108 passed
   - test: read the per-model SOTA sections and SKILL.md routing; run python3 bin/my-gpu-skill index --check
@@ -1030,9 +1033,10 @@ Measurement methodology: the mandatory saturation ladder and peak, and per-model
   - log: 2026-12-24T13:31:41Z @cc closed
 - [x] `ACC-METH-164-REFRESH` **Register refreshed per campaign** - HIGH; the survey stage starts with a refresh of the engine register
   - evidence: plan stage 3 action 1 requires the register refresh; tmp/workflows/engine-verify-1224/criteria.md
-  - test: read the first action of the survey stage in docs/model-benchmarking-plan.md
+  - test: read the first action of the survey stage in .claude/skills/research-model/references/benchmarking-plan.md
   - log: 2026-12-24T12:31:23Z @cc added
   - log: 2026-12-24T13:31:41Z @cc closed
+  - log: 2026-12-25T19:16:07Z @cc edited test "read the first action of the survey stage in docs/model-benchmarking-plan.md" -> "read the first action of the survey stage in .claude/skills/research-model/references/benchmarking-plan.md"
 - [x] `ACC-METH-165-PROOF` **Result counts after proof** - CRITICAL; an engine result is accepted only after the register's checks of correct operation pass
   - evidence: plan stage 6 exit check: a ladder without proof does not count; tmp/workflows/engine-verify-1224/criteria.md
   - test: read the exit check of the screen stage

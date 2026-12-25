@@ -259,11 +259,10 @@ This section shows whether the setup for one coding agent can complete a whole t
 - **Settings** - effort `high`, top_p 1.0 and min_p 0.005 came from the server flags, because the harness sends none of them. The relay wrote temperature 1.0 into each request. Output limit 65,536 tokens
 - **No screenshots** - the screenshot step downloads software and was turned off with `UV_OFFLINE=1`. It is not part of the reward
 
-Install once. The versions are those of the measured runs:
+Install once. harbor, daytona, litellm and the DeepSeek Harness have the versions of the measured runs:
 
 ```bash
-uv venv -p 3.12 tmp/agent-bench/.venv-mh
-VIRTUAL_ENV=tmp/agent-bench/.venv-mh uv pip install harbor==0.3.0 daytona==0.240.0 litellm==1.82.6
+make agent_environment                # creates .venv-agent
 mkdir -p tmp/agent-bench/jobs tmp/agent-bench/dsh && cd tmp/agent-bench/dsh && echo '{"private":true}' > package.json
 npm install --ignore-scripts --save-exact @deepseek-ai/dsh@0.1.5-rc.1
 python3 ../../../src/scripts/dsh_headless_goal_patch.py .
@@ -298,7 +297,7 @@ FWD=$(docker inspect hb-nano-forwarder --format '{{(index .NetworkSettings.Netwo
 python3 -u src/scripts/openai_relay.py --listen "$HOST:8093" --upstream "$URL" --token-env RELAY_TOKEN --temperature 1.0 \
   --log logs/mistral-5-nano-coding-relay.jsonl >> logs/mistral-5-nano-coding-relay.log 2>&1 &
 sleep 1
-UV_OFFLINE=1 HARBOR_DOCKER_NETWORK=hb-nano-offline tmp/agent-bench/.venv-mh/bin/python src/scripts/qbench_agent.py --agent dsh \
+UV_OFFLINE=1 HARBOR_DOCKER_NETWORK=hb-nano-offline .venv-agent/bin/python src/scripts/qbench_agent.py --agent dsh \
   --url "$URL" --agent-url "http://$FWD:8093" --model mistral-5-nano --task tmp/agent-bench/nano-task \
   --agent-timeout 3600 --max-output 65536 --context 1048576 --temperature 1.0 \
   --label "mistral-5-nano-hello-anim-r$I" --out "$OUT/coding-hello-anim-r$I.json"
@@ -311,7 +310,7 @@ curl -s 'http://127.0.0.1:8110/metrics?format=prometheus' | grep '^basalt_genera
 ```
 
 - **Token counts** - the result file shows 0 requests and 0 tokens with Basalt, because `qbench_agent.py` reads the counter names of vLLM. Use the counter above. Without `?format=prometheus` Basalt answers in JSON
-- **State of these commands** - on 2026-12-25 the task copy and `agent-run.sh` ran once against a test server without a model: the harness reached the server and the script removed its network. The eight measured runs used an earlier script with the same settings. The `uv`, `npm` and image commands were not run in this form
+- **State of these commands** - on 2026-12-25 the task copy and `agent-run.sh` ran once against a test server without a model: the harness reached the server and the script removed its network. That run and the eight measured runs used a Python environment made by hand; some other packages in it had newer versions. The eight measured runs used an earlier script with the same settings. `make agent_environment` ran on 2026-12-25; no agent run has used `.venv-agent` yet. The `npm` and image commands were not run in this form
 
 ### Tool calls
 
@@ -1169,9 +1168,9 @@ None
 
 ### Smaller quantized builds
 
-No smaller build found on Hugging Face on 2026-12-24 both loads in the installed Basalt 0.11.0 or vLLM nightly and has a possible gain in speed or number of agents. Nothing was downloaded or started. One repository could not be read. The search covered builds for these two engines, the winners of the two profiles on that day.
+No smaller build found on Hugging Face on 2026-12-24 both loads in the measured Basalt 0.11.0 or vLLM nightly and has a possible gain in speed or number of agents. Nothing was downloaded or started. One repository could not be read. The search covered builds for these two engines, the winners of the two profiles on that day.
 
-Basalt 0.11.0 accepts only MXFP4 experts for this model. The installed vLLM accepts only MXFP4 experts, with the other layers in MXFP8 or BF16. The control for a smaller build is the build with the original bits in the same engine: the Basalt pack with 59.21 GB or the official checkpoint with 63.29 GB. The column Engine names the installed engine, Basalt or vLLM, whose control applies; the reason names another engine or a fork that the build needs. KL is the divergence from the source model, published by each author on different texts. A lower value is better.
+Basalt 0.11.0 accepts only MXFP4 experts for this model. The measured vLLM accepts only MXFP4 experts, with the other layers in MXFP8 or BF16. The control for a smaller build is the build with the original bits in the same engine: the Basalt pack with 59.21 GB or the official checkpoint with 63.29 GB. The column Engine names the measured engine, Basalt or vLLM, whose control applies; the reason names another engine or a fork that the build needs. KL is the divergence from the source model, published by each author on different texts. A lower value is better.
 
 | Build | Revision | Size | Engine | Reason why it was not measured |
 |---|---|---:|---|---|
@@ -1194,7 +1193,7 @@ Basalt 0.11.0 accepts only MXFP4 experts for this model. The installed vLLM acce
 | `ncls-p/NemoChonk-Nano-95B-A7B-Preview-Q8_0-BF16-MXFP4-Basalt` | `e34b39d36cef` | 55.89 GB | Basalt | Same MXFP4 experts; smaller only because the vision part is a separate file of 3.11 GiB |
 
 - **Largest possible gain** - the NVFP4-Spark build. It needs new engine code and was not measured
-- **Not smaller** - `Xylolabs/NemoChonk-Nano-95B-A7B-Preview-NVFP4`, the vLLM candidate of the design, has 65.62 GB, and the installed vLLM refuses its configuration
+- **Not smaller** - `Xylolabs/NemoChonk-Nano-95B-A7B-Preview-NVFP4`, the vLLM candidate of the design, has 65.62 GB, and the measured vLLM refuses its configuration
 
 ## Sources
 
@@ -1202,4 +1201,3 @@ Basalt 0.11.0 accepts only MXFP4 experts for this model. The installed vLLM acce
 - `reports/results/mistral-5-nano/` - the five `*-proof.txt` files, with the log lines that prove experts on the card, context, slots and drafting for each engine, and the five tool-call requests `coding-toolcalls-*-request.json`. The per-run files are in git at commit `b4b7389`; read one with `git show b4b7389:reports/results/mistral-5-nano/<file>`. Prefixes of the per-run files: `decide-` repeats of vLLM and Eke Hive, `final-` comparison of Basalt and vLLM, `coding-` tool calls, agent task and near-1M prompts on servers with several slots, `flare-` Flare, `flare-vs-basalt-` Basalt rounds at temperature 1.0, `many-basalt-` third measurement of Basalt with 16 slots, `vllm-b12x-` kernels of vLLM, `claude-session` Claude Code session
 - `docs/superpowers/specs/2026-12-24-mistral-5-nano-design.md` - targets, profile rules and the published speeds
 - [Inference engines (shared)](../shared/inference-engines.md) - published speeds and flags of each engine
-- `tmp/workflows/mistral-5-nano/` - measurement notes and their independent checks; not in git

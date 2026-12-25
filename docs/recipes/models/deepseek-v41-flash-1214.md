@@ -289,18 +289,18 @@ CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 $NI $M1214 --ngram-table $TB
   --cuda-graph --kv-capacity 262144 --kv-dtype bf16 --default-reasoning-effort high --host 127.0.0.1 --port 8080
 ```
 
-Kit, rebuilt 2026-12-15 by `tmp/workflows/deepseek-1214/kit.sh` (`logs/dsv41-1214-harness-kit.log`): harbor 0.3.0 with daytona 0.240.0 and litellm 1.82.6 in `tmp/agent-bench/.venv-mh`; DeepSeek Harness `@deepseek-ai/dsh` 0.1.5-rc.1 offline tarballs, stock and goal-round patched by `src/scripts/dsh_headless_goal_patch.py`; task image `hb__gpu-benchmark-jupyterlab-hello-anim` (node v22.24.0, JupyterLab 4.7.0 from the unpinned `jupyterlab>=4.4,<5`); internal network `hb-e31-offline`; offline oracle reward 1 with 6/6 checks in 74 s. Relay and forwarder:
+Kit, rebuilt 2026-12-15 by `tmp/workflows/deepseek-1214/kit.sh` (`logs/dsv41-1214-harness-kit.log`): harbor 0.3.0 with daytona 0.240.0 and litellm 1.82.6 in an environment made by hand, which is removed (for a new run, `make agent_environment` creates `.venv-agent`); DeepSeek Harness `@deepseek-ai/dsh` 0.1.5-rc.1 offline tarballs in `tmp/agent-bench/dsh`, stock and goal-round patched by `src/scripts/dsh_headless_goal_patch.py`; task image `hb__gpu-benchmark-jupyterlab-hello-anim` (node v22.24.0, JupyterLab 4.7.0 from the unpinned `jupyterlab>=4.4,<5`); internal network `hb-e31-offline`; offline oracle reward 1 with 6/6 checks in 74 s. Relay and forwarder:
 
 ```sh
 RELAY_TOKEN=$(cat tmp/workflows/e31-h145/relay.token) python3 -u src/scripts/openai_relay.py --listen $WORKSTATION_ADDRESS:8092 \
   --upstream http://127.0.0.1:8080 --token-env RELAY_TOKEN --log logs/dsv41-1214-relay-local.jsonl
 ```
 
-The forwarder container `hb-e31-forwarder` on `hb-e31-offline` passes ports 8091 and 8092 to the workstation address (`tmp/workflows/deepseek-1214/harness.sh`). One run (the campaign ran `tmp/workflows/deepseek-1214/run_harness_trial.sh <i>`, which writes under its record folder):
+The forwarder container `hb-e31-forwarder` on `hb-e31-offline` passes ports 8091 and 8092 to the workstation address (`tmp/workflows/deepseek-1214/harness.sh`). `make agent_environment` creates `.venv-agent` for the run command, and `make galata_environment` creates `.venv-galata` for the screenshot. One run (the campaign ran `tmp/workflows/deepseek-1214/run_harness_trial.sh <i>`, which writes under its record folder):
 
 ```sh
 RELAY_TOKEN=$(cat tmp/workflows/e31-h145/relay.token) HARBOR_DOCKER_NETWORK=hb-e31-offline \
-tmp/agent-bench/.venv-mh/bin/python src/scripts/qbench_agent.py --agent dsh --url http://127.0.0.1:8080 \
+.venv-agent/bin/python src/scripts/qbench_agent.py --agent dsh --url http://127.0.0.1:8080 \
   --agent-url http://$FWD:8092 --model deepseek-flash --task src/scripts/codegen_task/harbor/jupyterlab-hello-anim \
   --agent-timeout 3600 --max-output 65536 --context 262144 --label dsv41-1214-hello-anim-r<i> \
   --out agent-dsv41-1214-hello-anim-r<i>.json
@@ -552,7 +552,7 @@ The Setup 5 line with the cut build (`$M1214C`, Setup 6) and `--expert-residency
 
 ```sh
 RELAY_TOKEN=$(cat tmp/workflows/e31-h145/relay.token) HARBOR_DOCKER_NETWORK=hb-e31-offline \
-tmp/agent-bench/.venv-mh/bin/python src/scripts/qbench_agent.py --agent dsh --url http://127.0.0.1:8080 \
+.venv-agent/bin/python src/scripts/qbench_agent.py --agent dsh --url http://127.0.0.1:8080 \
   --agent-url http://$FWD:8092 --model deepseek-flash --task src/scripts/codegen_task/harbor/jupyterlab-hello-anim \
   --agent-timeout 3600 --max-output 65536 --context 262144 --label dsv41-1214c-hello-anim-r<i> \
   --out agent-dsv41-1214c-hello-anim-r<i>.json

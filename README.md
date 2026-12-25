@@ -4,6 +4,11 @@
 
 The measured best setup for serving transformer models on one WSL2 workstation with three Blackwell cards, recorded as one recipe per model.
 
+- [Headline results](#headline-results) - the measured numbers of every model
+- [Project structure](#project-structure) - every folder, what belongs there, what creates it and what removes it
+- [Choosing and running a model](#choosing-and-running-a-model)
+- [How a model is researched](#how-a-model-is-researched) - the skill `/research-model`
+
 ## The rig
 
 - Three cards, pinned with `CUDA_DEVICE_ORDER=PCI_BUS_ID` so CUDA indices match nvidia-smi
@@ -13,27 +18,6 @@ The measured best setup for serving transformer models on one WSL2 workstation w
 - Host - Threadripper PRO 7975WX, 503 GiB RAM, driver 621.14, WSL2
 - One GPU experiment runs at a time, gated on CUDA free memory read from `cudaMemGetInfo` in a fresh process; nvidia-smi free memory is untrusted under WSL2 and never gates a run
 - Model weights are archived on the NAS share `/mnt/nas-shared/models/` and served from host RAM or local NVMe, never from the share
-
-## Project structure and approach
-
-The project follows the copier data-science layout. Every Python environment is a uv environment created by a Make target at the project root: `.venv` by `make create_environment`, `.venv-train` by `make train_environment`, `.venv-serve` by `make serve_environment`, `.venv-mistral` by `make mistral_environment`, `.venv-cpu` by `make cpu_environment` and `.venv-vllm-cpu` by `make vllm_cpu_environment`. The three GPU ML environments are built from the pyproject extras `train`, `serve` and `mistral` by `uv sync`, all resolved from the single `uv.lock`; `requirements/train.txt`, `requirements/serve.txt` and `requirements/mistral.txt` hold the exact recorded freezes and are no longer the build input. Model weights are copied from the NAS share into `models/` and never into the home directory. Campaign scripts and checkpoints live under `tmp/workflows/<name>/` and logs under `logs/`.
-
-The `serve` extra pins vllm 0.35.0rc1.dev648+gd27e3d87f from its commit wheel URL, the build the recorded campaign used. The nightly index no longer lists that commit, but the wheel URL still serves it; `requirements/serve.txt` and the recipe keep the recorded dev648 stack.
-
-- `models/` - model weights for serving and training, copied from the NAS share `/mnt/nas-shared/models/`; weights are never kept in the home directory
-- `data/external/` - downloaded and prepared datasets, gitignored apart from `.gitkeep`, fetched by the dataset scripts
-- `.venv` - project environment for the `gpu_inference` package and the dev tools, created by `make create_environment` and installed by `make requirements`
-- `.venv-train` - training stack from the pyproject extra `train` (torch 2.11.0+cu128, basal-engine 3.0.3), created and synced by `make train_environment`; `requirements/train.txt` holds the recorded freeze
-- `.venv-serve` - serving stack from the pyproject extra `serve` (vLLM 0.35.0rc1.dev648, jev-style 0.6.3, decider-ai 1.10.0), created and synced by `make serve_environment`; `requirements/serve.txt` holds the recorded freeze
-- `.venv-mistral` - vLLM nightly 0.36.0rc1.dev801 for Mistral 5 Nano from the pyproject extra `mistral`, created and synced by `make mistral_environment`; `requirements/mistral.txt` holds the recorded freeze
-- `.venv-cpu` - ONNX Runtime CPU stack (onnxruntime, the ONNX export toolchain, torch CPU, jev-style 0.6.3), created by `make cpu_environment` from `requirements/cpu.in`; `requirements/cpu.txt` holds the recorded freeze
-- `.venv-vllm-cpu` - vLLM built from source with `VLLM_TARGET_DEVICE=cpu`, created by `make vllm_cpu_environment` through `src/scripts/build_vllm_cpu.sh`; `requirements/vllm-cpu.txt` holds the recorded freeze
-- `tmp/workflows/` - workflow scripts, checkpoints and run artifacts, gitignored; no Make target
-- `logs/` - run logs, gitignored, written by the benchmark and workflow runs
-- `docs/` - recipes, experiments and usage documents
-- `reports/` - campaign reports and measured JSON results
-- `src/` - the `gpu_inference` package and the benchmark scripts under `src/scripts/`
-- `tests/` - the pytest suite, run by `make test` in `.venv`
 
 ## Headline results
 
@@ -109,6 +93,94 @@ One row per model, grouped by type. The job, the setup and every measured number
 | Fish Audio S2 Pro | Text to speech | One fixed voice request per sentence; 11 GB and gated; Fish Audio Research License for research and non-commercial use | Chosen by ear from an 18-render trial; WER 0.0-0.4%, own-voice ECAPA similarity 0.782, real-time factor 2.55, peak 18.4 GiB | [experiments](docs/experiments/speech-experiments.md) |
 | Ming-3.0-TTS 0.5B | Text to speech, MIT control | MIT, 0.5B parameters | WER 0.019 and 0.009, ECAPA similarity 0.773 and 0.757, 3.0 GiB peak, real-time factor 1.81-1.97 uncontended | [experiments](docs/experiments/speech-experiments.md) |
 
+## Project structure
+
+This section is the one reference for folders: what belongs in each one, how its files are named, whether git keeps it, what creates it and what removes it. When a campaign creates, updates and removes its products is in the [benchmarking plan](.claude/skills/research-model/references/benchmarking-plan.md#where-the-files-are).
+
+```text
+gpu-benchmark/
+├── README.md  Makefile  pyproject.toml  uv.lock  LICENSE
+├── .agents/         journal
+├── .claude/         agent instructions, commands and skills
+├── .images_model_inference_my_gpu_rig/
+├── configs/         benchmark configurations
+├── data/            external/  interim/  processed/  raw/
+├── docs/            experiments/  recipes/  usage/  superpowers/
+├── notebooks/       one folder for each category
+├── references/      articles and papers
+├── reports/         research/  results/  figures/
+├── requirements/    recorded package versions
+├── src/             gpu_inference/  scripts/
+├── tests/
+│
+│   not kept in git:
+├── .venv/  .venv-<name>/
+├── build/  vendor/  compiled output and engines
+├── logs/            job logs
+├── models/          model weights
+└── tmp/             agent-bench/  workflows/<campaign>/
+```
+
+"Stays" means that no command and no clean-up removes the folder.
+
+| Folder | What belongs there, and the file names | In git | Created by | Removed by |
+|---|---|---|---|---|
+| `.agents/` | `JOURNAL.md`, the project journal; `.claude/JOURNAL.md` is a link to it | yes | journal plugin | stays |
+| `.claude/` | `CLAUDE.md`, the rules for every agent session; `RECOVERY-STATE.md`, the state for a restart | yes | by hand; skill `brace` for the state | stays |
+| `.claude/commands/` | project commands, `<command>.md` | yes | by hand | stays |
+| `.claude/skills/my-gpu/` | the exported skill, see [Skill export](#skill-export) | yes | `/export-as-skill` | stays |
+| `.claude/skills/research-model/` | the skill `/research-model` with its plan, scripts and explainer page | yes | by hand | stays |
+| `.images_model_inference_my_gpu_rig/` | the picture at the top of this page and its draft | yes | by hand | stays |
+| `configs/` | configurations; the lists for `run_matrix.py` are named by card or round, such as `P6.json` ([index](configs/README.md)) | yes | by hand, or `src/scripts/generate_configs.py` | stays |
+| `data/external/` | downloaded datasets, `<dataset>/` | only `.gitkeep` | the commands in the recipe or hypothesis document | `trash-put` |
+| `data/raw/` | original data that is not a download | only `.gitkeep` | by hand | `trash-put` |
+| `data/interim/`, `data/processed/` | data made here: intermediate steps, final datasets | only `.gitkeep` | the program that makes the data | `trash-put` |
+| `docs/` | [the cross-model document](docs/quantized-inference-sota.md), acceptance criteria `acc-crit.md`, defects `defects.md` and the list of their hand edits `pm-hand-edits.md` | yes | by hand; `pm-tools` for criteria and defects | stays |
+| `docs/experiments/` | hypothesis documents, `<model>-experiments.md`, one for each model family; also topic logs, the older cross-model log, specifications and proposals ([index](docs/experiments/README.md)) | yes | skill `datascience:hypothesis` | stays |
+| `docs/recipes/models/` | recipes, `<model>.md`, one for each model, in the format of [TEMPLATE.md](docs/recipes/TEMPLATE.md) ([index](docs/recipes/README.md)) | yes | stage 11 of a campaign | stays |
+| `docs/recipes/shared/` | parts that serve several models, `<topic>.md`, such as the [engine register](docs/recipes/shared/inference-engines.md) | yes | by hand | stays |
+| `docs/usage/` | operation guides, `<topic>.md` | yes | by hand | stays |
+| `docs/superpowers/specs/` | design documents, `<date>-<topic>-design.md` | yes | skill `superpowers:brainstorming` | stays |
+| `notebooks/<category>/` | analysis and experiments that run in cells, `NN-kj-<topic>.ipynb`; never directly in `notebooks/` ([index](notebooks/README.md)) | yes | skill `datascience:notebook-standards` | stays |
+| `references/` | collected articles and papers, `[article] <title>`, `[paper] <title>` and `[research] <title>` ([index](references/README.md)) | yes | by hand | stays |
+| `references/papers/` | cited papers and articles, `[paper] <topic>, <year>.pdf` and `[article] <topic>, <year>.pdf`, and their summaries, `[paper digest] <topic>.md` and `[article digest] <topic>.md` | yes | skill `datascience:papers` | stays |
+| `reports/research/<model>/` | numbered campaign reports, `NN-<topic>-<date>.md`; also folders for topics that cover several models | yes | stage 11 of a campaign | stays |
+| `reports/results/` | measured JSON of campaigns before `/research-model`, one file for each configuration ([index](reports/results/README.md)); results of the two benchmark targets in `codegen/` | yes | older campaigns; `make bench_codegen`, `make bench_agent` | stays |
+| `reports/figures/` | figures of kept documents | yes | the notebook or program that draws them | stays |
+| `requirements/` | recorded package versions of an environment, `<name>.txt`; `cpu.in` is an input file | yes | by hand from the environment | stays |
+| `src/gpu_inference/` | the Python package of the project | yes | by hand | stays |
+| `src/scripts/` | measurement programs and start scripts that are used again ([index](src/scripts/README.md)); `codegen_task/` is the fixed coding task | yes | by hand | stays |
+| `tests/` | tests, `test_<subject>.py`, run by `make test` | yes | by hand | stays |
+| `.venv/` | the package `gpu_inference` and the development tools | no | `make create_environment`, then `make requirements` | `make remove_environment` |
+| `.venv-train/` | training: torch 2.11.0+cu128, basal-engine 3.0.3 | no | `make train_environment` | `make remove_extra_environment ENV=train` |
+| `.venv-serve/` | serving: vLLM 0.35.0rc1.dev648+gd27e3d87f, jev-style 0.6.3, decider-ai 1.10.0 | no | `make serve_environment` | `make remove_extra_environment ENV=serve` |
+| `.venv-mistral/` | serving of Mistral 5 Nano: vLLM nightly 0.36.0rc1.dev801 | no | `make mistral_environment` | `make remove_extra_environment ENV=mistral` |
+| `.venv-agent/` | agent benchmark: Harbor 0.3.0 | no | `make agent_environment` | `make remove_extra_environment ENV=agent` |
+| `.venv-galata/` | screenshot of the agent benchmark: JupyterLab 4.6.7 | no | `make galata_environment` | `make remove_extra_environment ENV=galata` |
+| `.venv-cpu/` | ONNX Runtime on the CPU, the ONNX export tools, torch CPU, jev-style 0.6.3 | no | `make cpu_environment` | `make remove_extra_environment ENV=cpu` |
+| `.venv-vllm-cpu/` | vLLM built from source with `VLLM_TARGET_DEVICE=cpu` | no | `make vllm_cpu_environment` | `make remove_extra_environment ENV=vllm-cpu` |
+| `build/<name>/` | compiled output outside `vendor/`; `vllm-cpu-src/` and `vllm-cpu-numa-link/` belong to `.venv-vllm-cpu` | no | the commands in the recipe, `make vllm_cpu_environment`, `make build` | `trash-put`; `make clean` deletes all of `build/` |
+| `vendor/<engine>-<version>/` | engines that are no Python package, and engine sources; folders without a version are older than this name rule | no | the commands in the recipe | `trash-put` |
+| `models/` | model weights for the current work, `<org>--<name>/` or the name in the recipe | only `.gitkeep` | copy from the NAS, or the download command in the recipe | `trash-put` after the approval of the Star Colonel |
+| `/mnt/nas-shared/models/<org>--<name>/` | the long-term store of model weights, outside the project | no | copy from `models/` | stays |
+| container images, outside the project | images of a campaign, named `hb__<task>` or by the campaign | no | the build command in the recipe | `docker rmi` after the approval of the Star Colonel |
+| `logs/` | logs of long jobs, `<job>.log` ([index](logs/README.md)) | no; some older logs are | every long job | stays |
+| `tmp/workflows/<campaign>/` | stage files, workflow scripts, checkpoints, downloads and scratch copies of one campaign; raw CSV and JSON in `results/`; `<campaign>` is `<model>-<MMDD>` | no | every stage of a campaign | `trash-put` as the last removal of the close |
+| `tmp/agent-bench/` | agent benchmark kit: harness, task copies, test packages of the screenshot | no | the commands in the [E30 specification](docs/experiments/e30-agentic-codegen-benchmark-spec.md) | `trash-put` when no campaign uses it |
+| `tmp/<topic>/` | every other temporary file; never in `/tmp`, the home directory or beside the sources | no | the program or agent that needs it | `trash-put` |
+| `dist/`, `src/gpu_inference.egg-info/`, `__pycache__/`, `.pytest_cache/` | output of the package build and of Python tools | no | `make build`, `make install`, `make test` | `make clean` |
+| `.ruff_cache/` | cache of the code checker | no | `make lint`, `make format` | `trash-put` |
+| `~/.cache/conda/envs/cudabuild/`, `~/.cache/pyinc/` | compiler and headers for vLLM and Triton, outside the project | no | the commands in the [toolchain recipe](docs/recipes/shared/toolchain-env.md) | stays |
+
+- **Environments** - `.venv-train`, `.venv-serve`, `.venv-mistral`, `.venv-agent` and `.venv-galata` each come from the extra with the same name in `pyproject.toml`. `uv sync` installs it with the versions of `uv.lock`. `make serve_environment` then adds packages with `uv pip`, with the versions in the `Makefile`. `qbench_screenshot.py` installs the extension under test into `.venv-galata`
+- **CPU environments** - `.venv-cpu` and `.venv-vllm-cpu` are older than this rule. Their inputs are `requirements/cpu.in` and `src/scripts/build_vllm_cpu.sh`
+- **New environment** - it needs an extra, a target `<name>_environment` and a line in `.gitignore`
+- **Recorded versions** - the `.txt` files in `requirements/` are records. No Make target installs from them
+- **vLLM in `.venv-serve`** - the extra `serve` installs the wheel of the recorded campaign from its commit address. The nightly index no longer lists this commit
+- **`make clean`** - `make install` and `make build` run it too. Each of the three deletes `build/` without the trash, also the vLLM sources in it
+- **`make remove_environment`** - it deletes `.venv` without the trash
+- **Older recipes** - some still name places that new work must not use: environments in `~/venvs/`; engines in `~/src/`, `~/strata-dsv41/`, `~/images/`, `tmp/` and `logs/<job>/src/`; model files in `~/.cache/strata-data/` and `~/.cache/huggingface/hub/`. Examples are the [llama.cpp build](docs/recipes/shared/llamacpp-build.md) and [Qwen3.8-Flash-Next](docs/recipes/models/qwen38-flash-next.md)
+
 ## Choosing and running a model
 
 - Read the job column in the Headline results tables above and compare the measured numbers in the rows for that job.
@@ -120,32 +192,17 @@ One row per model, grouped by type. The job, the setup and every measured number
 - [docs/recipes/README.md](docs/recipes/README.md) is the recipe index and old-id map r0-r15.
 - Every number in the Headline results tables is traceable: it is copied exactly from the model's recipe Pick table, the SOTA chooser or the experiment evidence named in its Source column, and each source records the measured run, CSV, checkpoint or report behind it.
 
-## Method
+## How a model is researched
 
-- Every hypothesis is pre-registered with its prediction and acceptance bar before the first trial
-- Every hypothesis gets a recorded verdict
-- The verdict is recorded before the recipe changes; a win replaces the winner, a loss goes under "Tested, no gain"
-- One hypothesis document per model under `docs/experiments/`, named `<model>-experiments.md`
-- A new model follows the probing ladder in [docs/model-benchmarking-plan.md](docs/model-benchmarking-plan.md): fit arithmetic and checkpoint shortlist, load gate and exact-answer probes, one decisive reading, levers in order of measured value, the saturation sweep, quality, then agentic tests
-- Every number is traced to a CSV, a checkpoint, a numbered report under `reports/research/` or the measured run recorded in the experiment log
-- 150 hypotheses are registered across 32 rounds, E01-E32
-- [docs/experiments/quantized-inference-experiments.md](docs/experiments/quantized-inference-experiments.md) is the legacy cross-model log and holds 150 hypotheses across E01-E32
+`/research-model <detailed instructions>` runs one campaign for one model, from the brief to the clean-up. The [skill](.claude/skills/research-model/SKILL.md) follows the [benchmarking plan](.claude/skills/research-model/references/benchmarking-plan.md). The campaign creates or updates these documents:
 
-## Layout
+- **Hypothesis document** in [docs/experiments/](docs/experiments/README.md) - one for each model family. Each hypothesis is registered with its prediction and acceptance bar before its first run. Its verdict is recorded before the recipe changes
+- **Recipe** in [docs/recipes/models/](docs/recipes/README.md) - one for each model, with the winners, every other measured setup and the start commands
+- **[Cross-model document](docs/quantized-inference-sota.md)** - the numbers of all recipes side by side
+- **[Engine register](docs/recipes/shared/inference-engines.md)** - the known engines, their flags and failures
+- **Report** in [reports/research/](reports/README.md) - scope, protocol, results and limitations of the campaign
 
-- `notebooks/` - experiment notebooks grouped by category: `quantized-inference/`, `agentic-codegen/`, `skill-search/`; indexed in `notebooks/README.md`
-- `docs/recipes/models/` - one recipe per model, 19 files, every one in the format of `docs/recipes/TEMPLATE.md`
-- `docs/recipes/shared/` - the parts that serve several models: toolchain env, llama.cpp build, Claude Code launcher, speculative decoding
-- `docs/recipes/README.md` - the recipe index and the old-id map r0-r15
-- [docs/quantized-inference-sota.md](docs/quantized-inference-sota.md) - the cross-model document: the chooser, the rules by regime, the mechanism and the performance tables
-- `docs/usage/` - usage documents: `decision-models.md` chooses and operates the decision models
-- `docs/experiments/` - per-model hypothesis documents and the legacy cross-model log
-- `reports/research/` - numbered campaign reports; `reports/research/model-choices/` - dated 2026-12-11 snapshots of the benchmark-by-type and best-model-now reports, superseded by the Headline results tables and `docs/quantized-inference-sota.md`
-- `reports/results/` - measured JSON, one file per config
-- `src/scripts/` - the benchmark harness: `bench_saturation.py`, the `qbench_*.py` workers, `run_matrix.py`, `qbench_openai_stream.py`, `qbench_codegen.py`
-- `logs/` - run logs
-- `configs/` - matrix config lists, one per round
-- `.claude/skills/my-gpu/` - the exported skill
+Every number is traced to a CSV, a checkpoint, a numbered report or the measured run in the hypothesis document. The [older cross-model log](docs/experiments/quantized-inference-experiments.md) holds 150 hypotheses across E01-E32.
 
 ## Skill export
 
