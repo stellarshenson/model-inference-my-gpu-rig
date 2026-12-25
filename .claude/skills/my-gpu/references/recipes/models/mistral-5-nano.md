@@ -262,7 +262,7 @@ This section shows whether the setup for one coding agent can complete a whole t
 Install once. harbor, daytona, litellm and the DeepSeek Harness have the versions of the measured runs:
 
 ```bash
-make agent_environment                # creates .venv-agent
+make create_environment && make requirements   # installs Harbor in .venv
 mkdir -p tmp/agent-bench/jobs tmp/agent-bench/dsh && cd tmp/agent-bench/dsh && echo '{"private":true}' > package.json
 npm install --ignore-scripts --save-exact @deepseek-ai/dsh@0.1.5-rc.1
 python3 ../../../src/scripts/dsh_headless_goal_patch.py .
@@ -297,7 +297,7 @@ FWD=$(docker inspect hb-nano-forwarder --format '{{(index .NetworkSettings.Netwo
 python3 -u src/scripts/openai_relay.py --listen "$HOST:8093" --upstream "$URL" --token-env RELAY_TOKEN --temperature 1.0 \
   --log logs/mistral-5-nano-coding-relay.jsonl >> logs/mistral-5-nano-coding-relay.log 2>&1 &
 sleep 1
-UV_OFFLINE=1 HARBOR_DOCKER_NETWORK=hb-nano-offline .venv-agent/bin/python src/scripts/qbench_agent.py --agent dsh \
+UV_OFFLINE=1 HARBOR_DOCKER_NETWORK=hb-nano-offline .venv/bin/python src/scripts/qbench_agent.py --agent dsh \
   --url "$URL" --agent-url "http://$FWD:8093" --model mistral-5-nano --task tmp/agent-bench/nano-task \
   --agent-timeout 3600 --max-output 65536 --context 1048576 --temperature 1.0 \
   --label "mistral-5-nano-hello-anim-r$I" --out "$OUT/coding-hello-anim-r$I.json"
@@ -310,7 +310,7 @@ curl -s 'http://127.0.0.1:8110/metrics?format=prometheus' | grep '^basalt_genera
 ```
 
 - **Token counts** - the result file shows 0 requests and 0 tokens with Basalt, because `qbench_agent.py` reads the counter names of vLLM. Use the counter above. Without `?format=prometheus` Basalt answers in JSON
-- **State of these commands** - on 2026-12-25 the task copy and `agent-run.sh` ran once against a test server without a model: the harness reached the server and the script removed its network. That run and the eight measured runs used a Python environment made by hand; some other packages in it had newer versions. The eight measured runs used an earlier script with the same settings. `make agent_environment` ran on 2026-12-25; no agent run has used `.venv-agent` yet. The `npm` and image commands were not run in this form
+- **State of these commands** - on 2026-12-25 the task copy and `agent-run.sh` ran once against a test server without a model: the harness reached the server and the script removed its network. That run and the eight measured runs used a Python environment made by hand; some other packages in it had newer versions. The eight measured runs used an earlier script with the same settings. `make requirements` installed Harbor in `.venv` on 2026-12-25; no agent run has used it yet. The `npm` and image commands were not run in this form
 
 ### Tool calls
 

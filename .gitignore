@@ -166,8 +166,6 @@ celerybeat.pid
 .venv-train/
 .venv-serve/
 .venv-mistral/
-.venv-agent/
-.venv-galata/
 .venv-cpu/
 .venv-vllm-cpu/
 .nodeenv

@@ -64,6 +64,7 @@ The plan stages run in number order.
 - Web research is allowed, because `/research-model` orders it
 - Run one server at a time on each card
 - If the survey of stage 3 is not finished, a reading is only a screen. It names no winner
+- Use an existing environment first. Only a version conflict gets a new `.venv-<name>`. Write each new environment, `vendor/` and `build/` folder into `created.md` of the campaign at once
 - Before the runs are finished, the numbers of an environment made by hand are a smoke test and do not enter the recipe. Make the extra and the Make target first
 - At the close, with all runs finished, these numbers stay if the check "Environment made by hand" of the plan passes
 - Never bypass the GPU booking

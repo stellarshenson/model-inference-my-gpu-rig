@@ -37,11 +37,11 @@ VENV_PATH = $(PROJECT_DIR)/.venv
 TRAIN_VENV_PATH = $(PROJECT_DIR)/.venv-train
 SERVE_VENV_PATH = $(PROJECT_DIR)/.venv-serve
 MISTRAL_VENV_PATH = $(PROJECT_DIR)/.venv-mistral
-AGENT_VENV_PATH = $(PROJECT_DIR)/.venv-agent
-GALATA_VENV_PATH = $(PROJECT_DIR)/.venv-galata
 CPU_VENV_PATH = $(PROJECT_DIR)/.venv-cpu
 VLLM_CPU_VENV_PATH = $(PROJECT_DIR)/.venv-vllm-cpu
 UV_OPTS =
+# .venv holds every tool: development, the agent benchmark (Harbor) and its screenshot (JupyterLab)
+TOOL_EXTRAS = --extra dev --extra agent --extra galata
 
 #################################################################################
 # COMMANDS                                                                      #
@@ -50,12 +50,12 @@ UV_OPTS =
 .PHONY: requirements
 requirements:
 	@echo "$(MSG_PREFIX) installing requirements with uv"
-	uv $(UV_OPTS) sync --python $(PROJECT_DIR)/.venv --extra dev
+	uv $(UV_OPTS) sync --python $(PROJECT_DIR)/.venv $(TOOL_EXTRAS)
 ## Upgrade Python dependencies to latest versions
 .PHONY: upgrade
 upgrade:
 	@echo "$(MSG_PREFIX) upgrading packages with uv"
-	uv $(UV_OPTS) sync --python $(PROJECT_DIR)/.venv --extra dev --upgrade
+	uv $(UV_OPTS) sync --python $(PROJECT_DIR)/.venv $(TOOL_EXTRAS) --upgrade
 
 ## Delete all compiled Python files
 clean:
@@ -132,7 +132,7 @@ create_environment: preflight
 		echo "$(MSG_PREFIX) Windows: $(HIGHLIGHT_STYLE).\\\.venv\\\Scripts\\\activate$(NO_STYLE)"; \
 		echo "$(MSG_PREFIX) Unix/macOS: $(HIGHLIGHT_STYLE)source ./.venv/bin/activate$(NO_STYLE)"; \
 		echo "$(MSG_PREFIX) installing dependencies"; \
-		uv $(UV_OPTS) pip install -q --python $(PROJECT_DIR)/.venv -e ".[dev]"; \
+		uv $(UV_OPTS) sync -q --python $(PROJECT_DIR)/.venv $(TOOL_EXTRAS) || exit 1; \
 		if command -v nb_venv_kernels >/dev/null 2>&1; then \
 			echo "$(MSG_PREFIX) registering Jupyter kernel for $(HIGHLIGHT_STYLE)$(ENV_NAME)$(NO_STYLE)"; \
 			nb_venv_kernels register --name $(ENV_NAME) $(PROJECT_DIR)/.venv >/dev/null 2>&1; \
@@ -165,18 +165,6 @@ mistral_environment: preflight
 	@echo "$(MSG_PREFIX) creating Mistral 5 Nano serving environment at $(HIGHLIGHT_STYLE).venv-mistral$(NO_STYLE)"
 	@echo "$(MSG_PREFIX) syncing Mistral 5 Nano serving requirements"
 	UV_PROJECT_ENVIRONMENT=$(MISTRAL_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra mistral
-
-## Create the agent benchmark environment (Harbor)
-agent_environment: preflight
-	@echo "$(MSG_PREFIX) creating agent benchmark environment at $(HIGHLIGHT_STYLE).venv-agent$(NO_STYLE)"
-	@echo "$(MSG_PREFIX) syncing agent benchmark requirements"
-	UV_PROJECT_ENVIRONMENT=$(AGENT_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra agent
-
-## Create the environment of the agent benchmark screenshot (JupyterLab)
-galata_environment: preflight
-	@echo "$(MSG_PREFIX) creating screenshot environment at $(HIGHLIGHT_STYLE).venv-galata$(NO_STYLE)"
-	@echo "$(MSG_PREFIX) syncing screenshot requirements"
-	UV_PROJECT_ENVIRONMENT=$(GALATA_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra galata
 
 ## Create the ONNX Runtime CPU environment (input: requirements/cpu.in)
 cpu_environment: preflight
@@ -275,7 +263,7 @@ bench_codegen:
 bench_agent:
 	@echo "$(MSG_PREFIX) agentic codegen benchmark $(BENCH_LABEL) at $(BENCH_URL)"
 	@mkdir -p reports/results/codegen
-	$(AGENT_VENV_PATH)/bin/python src/scripts/qbench_agent.py --url $(BENCH_URL) --model $(BENCH_MODEL) \
+	$(VENV_PATH)/bin/python src/scripts/qbench_agent.py --url $(BENCH_URL) --model $(BENCH_MODEL) \
 		--label $(BENCH_LABEL) --out reports/results/codegen/agent-$(BENCH_LABEL).json
 
 #################################################################################

@@ -102,14 +102,14 @@ def main():
     ap.add_argument("--context", type=int, default=262144)
     ap.add_argument("--max-output", type=int, default=65536, help="max_tokens of every agent request (metaharness-write, dsh)")
     ap.add_argument("--presence-penalty", type=float, default=1.0, help="presence_penalty of every agent request (metaharness-write)")
-    ap.add_argument("--harbor", default=str(ROOT / ".venv-agent/bin/harbor"))
+    ap.add_argument("--harbor", default=str(ROOT / ".venv/bin/harbor"))
     ap.add_argument("--agent-dir", default=str(ROOT / "tmp/agent-bench/meta-harness-tbench2-artifact"))
     ap.add_argument("--environment", default="harbor_docker_api_env:DockerApiEnvironment")
     ap.add_argument("--jobs-dir", default=str(ROOT / "tmp/agent-bench/jobs"))
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     Path(a.jobs_dir).mkdir(parents=True, exist_ok=True)
-    if not (VENV / "bin/python").exists():
+    if not (VENV / "bin/jupyter-lab").exists():
         print(f"no screenshots in this run: {MISSING}", flush=True)
 
     rec = {"label": a.label, "model": a.model, "url": a.url, "agent": AGENTS[a.agent], "task": a.task,

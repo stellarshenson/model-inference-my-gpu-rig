@@ -12,11 +12,6 @@ import re
 import subprocess
 import sys
 
-# older than the rule "no environment in vendor/"
-OLD_ENVIRONMENTS = {
-    "vendor/eke-hive/.venv",
-    "vendor/basalt-0.11.0/basalt-v0.11.0-linux-x64/.venv",
-}
 # root entries that need no row in README.md; .git is a file in a worktree
 ROOT_FILES = {
     *("README.md", "Makefile", "pyproject.toml", "uv.lock", "LICENSE", ".gitignore"),
@@ -57,6 +52,15 @@ def products(text):
     )
 
 
+def record(campaign):
+    """Products in created.md of a campaign folder, and its lines that name none at the start."""
+    file = campaign / "created.md"
+    lines = file.read_text().splitlines() if file.is_file() else []
+    place = r"- `((?:\.venv-\w[\w-]*|(?:vendor|build)/\w[\w@.+-]*))/?`"
+    found = {line: re.match(place, line) for line in lines if line.strip() and line[0] != "#"}
+    return {m[1] for m in found.values() if m}, [line for line, m in found.items() if not m]
+
+
 def environments_below(folder):
     """Python environments below a folder. It follows no links and does not search in an environment."""
     found = set()
@@ -68,19 +72,16 @@ def environments_below(folder):
     return found
 
 
-def root_entries_without_row():
-    """Entries of the project root, ignored by git or not, that README.md does not place."""
+def readme_rows():
+    """First path parts that the folder table of README.md names."""
     readme = Path("README.md").read_text() if Path("README.md").is_file() else ""
     section = readme.partition("\n## Project structure\n")[2].partition("\n## ")[0]
     cells = re.findall(r"^\| ([^|]*) \|", section, re.MULTILINE)
-    rows = {path.split("/")[0] for cell in cells for path in re.findall(r"`([^`]+)`", cell)}
-    return sorted(
-        p.name + "/" * p.is_dir() for p in Path().iterdir() if p.name not in rows | ROOT_FILES
-    )
+    return {path.split("/")[0] for cell in cells for path in re.findall(r"`([^`]+)`", cell)}
 
 
-def on_disk(slug, text):
-    """Products of the recipe with the other recipes that name them, and products of no recipe."""
+def on_disk(slug, own):
+    """Own products with the other recipes that name them, and products of no recipe or record."""
     others = {
         p.stem: products(p.read_text())
         for p in Path("docs/recipes").glob("*/*.md")
@@ -88,12 +89,12 @@ def on_disk(slug, text):
     }
     used = {
         path: [stem for stem, theirs in sorted(others.items()) if path in theirs]
-        for path in sorted(products(text))
+        for path in sorted(own)
         if Path(path).exists()
     }
     found = {str(p) for root in ("models", "vendor", "build") for p in Path(root).glob("[!.]*")}
     found |= {str(p) for p in Path().glob(".venv-*")}
-    return used, sorted(found - products(text).union(*others.values()))
+    return used, sorted(found - own.union(*others.values()))
 
 
 def main():
@@ -184,6 +185,23 @@ def main():
         "add the file; put the folder of another project in front of its path",
     )
 
+    created, unread = record(campaign)
+    recorded = (campaign / "created.md").is_file()
+    if args.closed and not campaign.exists():
+        print(f"NOTE  record {campaign}/created.md: the folder is removed, so it cannot be read")
+    else:
+        report(
+            f"record {campaign}/created.md",
+            [] if recorded else ["missing"],
+            "write one line for each environment, vendor/ and build/ folder of this campaign",
+            "WARN",
+        )
+    report(
+        f"lines of {campaign}/created.md",
+        unread,
+        "write: - `<path>` - reason - date - size; path is .venv-<name>, vendor/<name> or build/<name>",
+    )
+
     makefile = Path("Makefile").read_text() if Path("Makefile").is_file() else ""
     environments = {p for p in products(text) if p.startswith(".venv-")} | {
         str(p) for p in Path().glob(".venv-*")
@@ -207,19 +225,13 @@ def main():
     }
     report(
         "environments in vendor/, in the campaign folder, or in tmp/ and named by the recipe",
-        sorted(inside - OLD_ENVIRONMENTS | ours),
+        sorted(inside | ours),
         "make it an extra with a Make target",
     )
     report(
         "other environments in tmp/",
         sorted(temporary - ours),
         "make it an extra with a Make target, or remove it if this campaign made it",
-        "WARN",
-    )
-    report(
-        "older exceptions in vendor/",
-        sorted(inside & OLD_ENVIRONMENTS),
-        "allowed, because it is older than the rule",
         "WARN",
     )
 
@@ -236,13 +248,27 @@ def main():
         sorted(str(n) for n in notebooks if len(n.parts) != 2 or str(n) not in listing),
         "move it to a category and add its line",
     )
+    rows = readme_rows()
     report(
         "files and folders in the project root without a row in README.md",
-        root_entries_without_row(),
+        sorted(
+            p.name + "/" * p.is_dir()
+            for p in Path().iterdir()
+            if p.name not in rows | ROOT_FILES and not p.name.startswith(".venv-")
+        ),
         "move it to its place in README.md, Project structure, or add its row",
     )
+    known = rows.union(
+        *(record(p)[0] for p in Path("tmp/workflows").glob("*/")),
+        *(products(p.read_text()) for p in Path("docs/recipes").glob("*/*.md")),
+    )
+    report(
+        ".venv-<name> in no created.md, recipe or README.md row",
+        sorted(str(p) for p in Path().glob(".venv-*") if p.name not in known),
+        "add its line to created.md of the campaign that made it, or remove it",
+    )
 
-    used, unnamed = on_disk(args.slug, text)
+    used, unnamed = on_disk(args.slug, products(text) | created)
     # no local weights stay after a close, also when another recipe names the build
     stays = {p for p, users in used.items() if users and not p.startswith("models/")}
     report(

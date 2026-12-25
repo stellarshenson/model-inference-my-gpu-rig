@@ -37,6 +37,7 @@ FILES = {
     "vendor/engine-1/bin": "",
     "models/a--nano/w.bin": "",
     "tmp/workflows/nano-1/brief.md": "",
+    "tmp/workflows/nano-1/created.md": "# Created\n\n- `.venv-eng/` - vLLM pin differs from `.venv-shared` - 2026-12-25 - 9 GB\n",
     # stand-in for the real CLI: the words BROKEN and OPEN in the document select the bad answers
     "bin/hypothesis-tools": "#!/bin/sh\nfor f; do :; done\n"
     'if [ "$1" = check ]; then ! grep BROKEN "$f"; exit; fi\n'
@@ -96,6 +97,46 @@ def test_closed_project(project):
     done = check(project, "--closed")
     assert done.returncode == 0, done.stdout + done.stderr
     assert "Removal list" not in done.stdout and "WARN" not in done.stdout
+    assert "NOTE  record tmp/workflows/nano-1/created.md: the folder is removed" in done.stdout
+
+
+def test_record_of_the_campaign(project):
+    record = "tmp/workflows/nano-1/created.md"
+    write(project, "vendor/loser-2/x", "")
+    write(project, "build/lost/x", "")
+    write(
+        project,
+        "tmp/workflows/nano-1/created.md",
+        FILES[record] + "- `vendor/loser-2` - `build/lost` - d - 1 GB\n",
+    )
+    done = check(project)
+    assert done.returncode == 0, done.stdout
+    assert "trash-put vendor/loser-2\n" in done.stdout
+    assert (
+        "trash-put build/lost  no recipe names it" in done.stdout
+    )  # a path in the reason is not a product
+    done = check(project, "--closed")
+    assert (
+        done.returncode == 1
+        and "models/a--nano, vendor/engine-1, vendor/loser-2, tmp" in done.stdout
+    )
+    write(project, "docs/recipes/models/other.md", "`.venv-shared` `vendor/loser-2`\n")
+    assert "stays  vendor/loser-2  also used by other" in check(project).stdout
+    assert "vendor/engine-1, tmp/workflows/nano-1 →" in check(project, "--closed").stdout
+    (project / record).unlink()
+    done = check(project)
+    assert done.returncode == 0 and f"WARN  record {record}: missing →" in done.stdout
+
+
+def test_environment_must_be_recorded_somewhere(project):
+    write(project, ".venv-new/pyvenv.cfg", "")
+    write(project, "Makefile", FILES["Makefile"] + "new_environment:\n")
+    line = "FAIL  .venv-<name> in no created.md, recipe or README.md row: .venv-new →"
+    done = check(project)
+    assert done.returncode == 1 and line in done.stdout, done.stdout
+    write(project, "tmp/workflows/other-1/created.md", "- `.venv-new` - pin - 2026-12-25 - 1 GB\n")
+    done = check(project)
+    assert done.returncode == 0, done.stdout
 
 
 def test_products_of_no_recipe_are_shown(project):
@@ -154,7 +195,8 @@ def test_build_of_two_recipes_goes_in_both_modes(project):
         ("llama.log", "", "without a row in README.md: llama.log →"),
         ("venv/pyvenv.cfg", "", "without a row in README.md: venv/ →"),
         ("stray/a.txt", "", "without a row in README.md: stray/ →"),
-        ("README.md", "", "without a row in README.md: .venv-eng/, .venv-shared/, bin/"),
+        ("README.md", "", "without a row in README.md: bin/, docs/"),
+        ("tmp/workflows/nano-1/created.md", "vendor/x, 1 GB\n", "created.md: vendor/x, 1 GB →"),
     ],
 )
 def test_each_fault_fails(project, path, text, line):
@@ -181,12 +223,9 @@ def test_family_document(project):
 def test_warnings_do_not_fail(project):
     write(project, "docs/log.md", "tmp/workflows/nano-1/a.csv\n")
     write(project, "docs/other.md", "tmp/workflows/nano-1-old\n")
-    write(project, RECIPE, FILES[RECIPE] + "`vendor/eke-hive`")
-    write(project, "vendor/eke-hive/.venv/pyvenv.cfg", "")
     done = check(project)
     assert done.returncode == 0, done.stdout
     assert "in other documents: docs/log.md →" in done.stdout
-    assert "WARN  older exceptions in vendor/: vendor/eke-hive/.venv" in done.stdout
 
 
 def test_closed_fails_while_products_remain(project):

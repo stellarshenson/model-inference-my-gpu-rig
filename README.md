@@ -151,12 +151,10 @@ gpu-benchmark/
 | `src/gpu_inference/` | the Python package of the project | yes | by hand | stays |
 | `src/scripts/` | measurement programs and start scripts that are used again ([index](src/scripts/README.md)); `codegen_task/` is the fixed coding task | yes | by hand | stays |
 | `tests/` | tests, `test_<subject>.py`, run by `make test` | yes | by hand | stays |
-| `.venv/` | the package `gpu_inference` and the development tools | no | `make create_environment`, then `make requirements` | `make remove_environment` |
+| `.venv/` | the one environment for all tools: the package `gpu_inference`, development and tests, the agent benchmark with Harbor 0.3.0, its screenshot with JupyterLab 4.6.7 | no | `make create_environment`, then `make requirements` | `make remove_environment` |
 | `.venv-train/` | training: torch 2.11.0+cu128, basal-engine 3.0.3 | no | `make train_environment` | `make remove_extra_environment ENV=train` |
 | `.venv-serve/` | serving: vLLM 0.35.0rc1.dev648+gd27e3d87f, jev-style 0.6.3, decider-ai 1.10.0 | no | `make serve_environment` | `make remove_extra_environment ENV=serve` |
 | `.venv-mistral/` | serving of Mistral 5 Nano: vLLM nightly 0.36.0rc1.dev801 | no | `make mistral_environment` | `make remove_extra_environment ENV=mistral` |
-| `.venv-agent/` | agent benchmark: Harbor 0.3.0 | no | `make agent_environment` | `make remove_extra_environment ENV=agent` |
-| `.venv-galata/` | screenshot of the agent benchmark: JupyterLab 4.6.7 | no | `make galata_environment` | `make remove_extra_environment ENV=galata` |
 | `.venv-cpu/` | ONNX Runtime on the CPU, the ONNX export tools, torch CPU, jev-style 0.6.3 | no | `make cpu_environment` | `make remove_extra_environment ENV=cpu` |
 | `.venv-vllm-cpu/` | vLLM built from source with `VLLM_TARGET_DEVICE=cpu` | no | `make vllm_cpu_environment` | `make remove_extra_environment ENV=vllm-cpu` |
 | `build/<name>/` | compiled output outside `vendor/`; `vllm-cpu-src/` and `vllm-cpu-numa-link/` belong to `.venv-vllm-cpu` | no | the commands in the recipe, `make vllm_cpu_environment`, `make build` | `trash-put`; `make clean` deletes all of `build/` |
@@ -172,9 +170,10 @@ gpu-benchmark/
 | `.ruff_cache/` | cache of the code checker | no | `make lint`, `make format` | `trash-put` |
 | `~/.cache/conda/envs/cudabuild/`, `~/.cache/pyinc/` | compiler and headers for vLLM and Triton, outside the project | no | the commands in the [toolchain recipe](docs/recipes/shared/toolchain-env.md) | stays |
 
-- **Environments** - `.venv-train`, `.venv-serve`, `.venv-mistral`, `.venv-agent` and `.venv-galata` each come from the extra with the same name in `pyproject.toml`. `uv sync` installs it with the versions of `uv.lock`. `make serve_environment` then adds packages with `uv pip`, with the versions in the `Makefile`. `qbench_screenshot.py` installs the extension under test into `.venv-galata`
+- **`.venv`** - it comes from the extras `dev`, `agent` and `galata` in `pyproject.toml`, with the versions of `uv.lock`. `make requirements` adds missing packages. `qbench_screenshot.py` installs the extension under test into a temporary folder in `tmp/agent-bench/galata/`, never into `.venv`
+- **Other environments** - `.venv-train`, `.venv-serve` and `.venv-mistral` each come from the extra with the same name in `pyproject.toml`. `uv sync` installs it with the versions of `uv.lock`. `make serve_environment` then adds packages with `uv pip`, with the versions in the `Makefile`.
 - **CPU environments** - `.venv-cpu` and `.venv-vllm-cpu` are older than this rule. Their inputs are `requirements/cpu.in` and `src/scripts/build_vllm_cpu.sh`
-- **New environment** - it needs an extra, a target `<name>_environment` and a line in `.gitignore`
+- **New environment** - only when a version conflict prevents the use of an existing one. It needs an extra, a target `<name>_environment`, a line in `.gitignore` and a line in `tmp/workflows/<campaign>/created.md`
 - **Recorded versions** - the `.txt` files in `requirements/` are records. No Make target installs from them
 - **vLLM in `.venv-serve`** - the extra `serve` installs the wheel of the recorded campaign from its commit address. The nightly index no longer lists this commit
 - **`make clean`** - `make install` and `make build` run it too. Each of the three deletes `build/` without the trash, also the vLLM sources in it

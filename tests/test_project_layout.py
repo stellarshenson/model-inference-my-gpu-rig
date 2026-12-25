@@ -58,13 +58,11 @@ def test_makefile_targets_and_venv_paths():
     assert "serve_environment:" in text
     assert "cpu_environment:" in text
     assert "vllm_cpu_environment:" in text
-    assert "agent_environment:" in text
-    assert "galata_environment:" in text
+    assert "TOOL_EXTRAS = --extra dev --extra agent --extra galata" in text
+    assert "$(VENV_PATH)/bin/python src/scripts/qbench_agent.py" in text
     assert "remove_extra_environment:" in text
     assert "TRAIN_VENV_PATH = $(PROJECT_DIR)/.venv-train" in text
     assert "SERVE_VENV_PATH = $(PROJECT_DIR)/.venv-serve" in text
-    assert "AGENT_VENV_PATH = $(PROJECT_DIR)/.venv-agent" in text
-    assert "GALATA_VENV_PATH = $(PROJECT_DIR)/.venv-galata" in text
     assert "CPU_VENV_PATH = $(PROJECT_DIR)/.venv-cpu" in text
     assert "VLLM_CPU_VENV_PATH = $(PROJECT_DIR)/.venv-vllm-cpu" in text
 
@@ -84,8 +82,6 @@ def test_gitignore_covers_every_venv():
     text = (PROJECT_ROOT / ".gitignore").read_text()
     assert ".venv-train/" in text
     assert ".venv-serve/" in text
-    assert ".venv-agent/" in text
-    assert ".venv-galata/" in text
     assert ".venv-cpu/" in text
     assert ".venv-vllm-cpu/" in text
 

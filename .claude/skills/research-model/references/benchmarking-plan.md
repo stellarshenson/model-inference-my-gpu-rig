@@ -59,7 +59,7 @@ Every product has one place, one way to create it and one way to remove it, so t
 | Programs `src/scripts/`, configurations `configs/`, tests `tests/` | the stage that needs them first | when they change | stay |
 | Datasets, `data/` | the stage that needs them first | when the source changes | stay |
 | Model weights, `models/` | stage 5 | stage 8 | the one best build goes to the NAS; then no local weights, also when another recipe names the build, after the approval |
-| Python environments, `.venv-<name>` | stage 5 | never for a campaign: a new version gets its own extra and target | removed; an environment that another recipe also uses stays |
+| Python environments, `.venv-<name>` | stage 5, only after a version conflict | only with new packages that change no pinned version; `.venv-serve` never | removed; an environment that another recipe also uses stays |
 | Engines and sources, `vendor/` | stage 5 | a new version gets a new folder | removed; a folder that another recipe also uses stays |
 | Compiled output, `build/<name>/` | stage 5 | with each build | removed |
 | Container images | the stage that needs them first | with each build | removed, after the approval that model weights also need |
@@ -74,14 +74,18 @@ Every product has one place, one way to create it and one way to remove it, so t
 - **Recorded text** - never rewrite it
 - **Earlier verdicts** - they are the starting point. Test a refuted option again only when the reason of the refutation changed
 - **Content of a recipe** - the final numbers, and everything needed to build and start the setup again
-- **New engine as a Python package, or a new version of one that a recipe names** - give it its own extra and its own target `<name>_environment`. Never run `uv venv` or `pip install` by hand, and put no environment in `tmp/`, `vendor/` or the home directory
+- **Existing environment first** - an engine or tool that is a Python package goes into an existing environment in two cases, because each new environment needs disk space (Star Colonel, 2026-12-25):
+  1. The environment already has the packages
+  2. The new packages resolve without a change of any pinned version there. Add them to the extra of that environment in `pyproject.toml` and run `uv lock --dry-run`. The output may have only `Add` lines. Then run the Make target of the environment
+- **New environment** - only for a version conflict: `uv lock --dry-run` fails or shows an `Update` or `Remove` line. Take the packages out of the existing extra. Give them their own extra and their own target `<name>_environment`. Never run `uv venv` or `pip install` by hand, and put no environment in `tmp/`, `vendor/` or the home directory
+- **Record of created products** - each environment, each engine folder in `vendor/` and each folder in `build/` that the campaign creates gets one line in `tmp/workflows/<campaign>/created.md`, at the moment of its creation: ``- `<path>` - <reason> - <date> - <size>``. For an environment the reason names the package and the two versions that conflict. `du -sh <path>` gives the size. `check_places.py` puts these paths on the removal list
 - **Environment made by hand** - this check is for the close, when the finished runs used such an environment:
   1. Make the extra and the target, and create the new environment with the target
   2. Compare `uv pip freeze` of both environments
   3. Run level 1 of the winner in the new environment
   4. Same package versions and a speed inside the range of the earlier rounds: the numbers stay, and the recipe names the new environment
   5. Otherwise measure the winner again
-- **`.venv-serve`** - never change it or the extra `serve` for a campaign
+- **`.venv-serve`** - never change it or the extra `serve` for a campaign. Use it only when it already has the packages
 - **Extra and target** - they stay in git while a recipe names the setup, so that the environment can be built again
 - **Ready for removal** - before the close, everything worth keeping is in the recipe, the hypothesis document, the report, `src/scripts/` or `notebooks/`
 - **Kept documents** - none names a `tmp/` path of the campaign as its source or needs one to run; its commands may create new `tmp/` folders. A script or input file that it names is in `src/scripts/`, a configuration in `configs/`. Quote a proof line of a log in the recipe or the report
@@ -197,9 +201,10 @@ Measured here: bandwidth on the PRO 6000 (E12-H34, E24-H80), 2.15 on one model (
   2. Check `/mnt/nas-shared/models/<org>--<name>/` and its sidecar. When the revision is there, copy it to `models/`. Download only what the archive lacks
   3. Pass tokens in the environment, never as an argument. Plain HTTP was faster than Xet (8-9 MB/s)
   4. Use the NAS only through `/mnt/nas-shared` and never SSH. Only the one best build is archived, in stage 11. A NAS write uses space in `/home` until about three minutes after it ends; a copy tool must wait for both sides
-  5. Install each engine at its place in [Project structure](../../../../README.md#project-structure)
+  5. Install each engine at its place in [Project structure](../../../../README.md#project-structure). For a Python package use an existing environment first. Only a version conflict gets a new extra and a new `.venv-<name>`. The rule is in [Where the files are](#where-the-files-are)
+  6. Write the line of each new environment, `vendor/` folder and `build/` folder into `created.md` at once
 - **Exit check** - size and checksum of each downloaded file match the publisher, and weights are served from `models/` on the local disk
-- **File** - `builds.md` with revision, size, checksum, path
+- **File** - `builds.md` with revision, size, checksum, path; `created.md` with path, reason, date, size
 - **On failure** - download stops: resume it. NAS read slow: 1.3 to 13 MB/s were measured. Disk full: as in stage 2
 
 ## Stage 6 - Engine screen (one day for a few engines)
@@ -281,7 +286,7 @@ Quality decides before speed. Never recommend a build on speed or bit width alon
   5. Name the harness and its history policy with every number: the harness changes a score more than a model version does
 - **Exit check** - the pass rate reaches the bar with these settings, never with engine or client defaults
 - **File** - `coding.md`, and the bar with its task set in the hypothesis document
-- **On failure** - tool calls arrive as text: check the parser. Pass rate low: read the transcripts, repair the settings, repeat all runs. Bar still missed: take the next setup of the coding ranking to stage 7. When `.venv-agent` (Harbor), `.venv-galata` (screenshot) or `tmp/agent-bench/` is missing, create it first with the commands under "How to run" in the [E30 specification](../../../../docs/experiments/e30-agentic-codegen-benchmark-spec.md)
+- **On failure** - tool calls arrive as text: check the parser. Pass rate low: read the transcripts, repair the settings, repeat all runs. Bar still missed: take the next setup of the coding ranking to stage 7. When `.venv` has no Harbor or no JupyterLab (screenshot), or `tmp/agent-bench/` is missing, create it first with the commands under "How to run" in the [E30 specification](../../../../docs/experiments/e30-agentic-codegen-benchmark-spec.md)
 
 One task is not a benchmark: run a second task before a general statement about coding or token use. Ask before a test that needs a real Claude Code client, name its folder, and delete its session folder afterwards.
 
@@ -314,9 +319,9 @@ A Claude Code style harness uses the vLLM Anthropic route with the server-wide s
 | 1. Records | actions 1 to 7 | the trace of action 7 has no open number | - |
 | 2. Servers | stop every server | the ports are closed and `src/scripts/gpu_holders.sh` shows no process of this campaign | - |
 | 3. Place check | `python3 .claude/skills/research-model/scripts/check_places.py <campaign> <model>`, for a family document with `--family-doc <file>` | exit code 0. Do what each FAIL line says, then run it again. A WARN does not stop the close; when another document needs a file of the campaign folder, write the fact into that document | - |
-| 4. Removal list | take the removal list of step 3. Of the lines "no recipe names it" keep only the products of this campaign. Add the container images of the campaign from `docker images` | each product has its path, size and command | the Star Colonel, once for the whole list. When the winners use different builds, ask in the same message which one to archive |
+| 4. Removal list | take the removal list of step 3. The products in `created.md` are on it. Of the lines "no recipe names it" keep only the products of this campaign. Add the container images of the campaign from `docker images` | each product has its path, size and command | the Star Colonel, once for the whole list. When the winners use different builds, ask in the same message which one to archive |
 | 5. Archive | copy the best build to `/mnt/nas-shared/models/<org>--<name>/` and write this path into the recipe | the checksums are equal | given in step 4 |
-| 6. Removal | the commands of the list: local weights, environments, engines and `build/` folders, `tmp/agent-bench/`, images with `docker rmi`, and last `trash-put tmp/workflows/<campaign>` | no path of the list exists | given in step 4 |
+| 6. Removal | the commands of the list: local weights, environments, engines and `build/` folders, `tmp/agent-bench/`, images with `docker rmi`, and last `trash-put tmp/workflows/<campaign>` | no path of the list exists. Run the command of step 7 also before the last removal, because it reads `created.md` in the campaign folder: its line "removal of the campaign products" names only this folder | given in step 4 |
 | 7. Place check | the command of step 3 with `--closed` | exit code 0, and the line "products that no recipe names" shows no product of this campaign | - |
 | 8. Export | `/export-as-skill`, only after step 7 has passed | `diff -r docs/recipes .claude/skills/my-gpu/references/recipes -x .ipynb_checkpoints` shows no difference | - |
 | 9. Journal | the journal plugin | the entry names the recipe and the freed disk | - |
