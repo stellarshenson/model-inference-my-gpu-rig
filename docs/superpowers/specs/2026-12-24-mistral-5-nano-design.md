@@ -186,7 +186,7 @@ Chained workflows with scripts and checkpoints under `tmp/workflows/mistral-5-na
 - `docs/experiments/mistral-5-nano-experiments.md`: one hypothesis per engine, setting and build
 - `docs/acc-crit.md`: category `NANO`
 - README tables, `my-gpu` skill export, journal
-- Result CSVs in `reports/results/mistral-5-nano/` and reusable scripts in `src/scripts/`, because `tmp/` is not tracked by git and was lost once
+- Result CSVs in `reports/results/mistral-5-nano/` (removed on 2026-12-25, in git at commit `b4b7389`) and reusable scripts in `src/scripts/`, because `tmp/` is not tracked by git and was lost once
 - Commits and pushes only on the Star Colonel's word
 
 If nothing reaches 140 tok/s, or no setup passes above one agent, the recipe says so with the best number. The target is not lowered.

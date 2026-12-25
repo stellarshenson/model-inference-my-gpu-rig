@@ -1,3 +1,4 @@
+The raw sources were not kept with this file; the copied lines are the record. The CSV files and the *-context1m.json file named here are readable at commit b4b7389 with git show b4b7389:<path>; the engine logs, *-running.txt and *-metrics.txt files are not.
 Proof of correct operation: Flare 0.7.11
 Model Mistral 5 Nano (mistralai/NemoChonk-Nano-95B-A7B-Preview), RTX PRO 6000, written 2026-12-25.
 Each entry gives the property, the source file with its line number, and below it the copied line. Colour codes are removed and the project folder reads <project>. Files in logs/ and *.log files are not in git. The *-running.txt and *-metrics.txt files cited below are raw files and are also not in git.

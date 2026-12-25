@@ -140,19 +140,21 @@ This section compares the two engines in alternating blocks, to show which one i
 - **Basalt pack** - `jesdga/Mistral-5-Nano-Basalt`, revision `3a5683425369909fd2b9cb48fb8793567c6e156b`, 59,214,119,810 bytes, sha256 `a4112e8130f4ac34979a4e3b41ef93327786e5cb85a8ccc64d8a25a653fcc200`. Local path `models/jesdga--Mistral-5-Nano-Basalt`
 - **NInfer build** - `WaveCut/NemoChonk-Nano-95B-A7B-Preview-MXFP4-NInfer-all`, revision `42599cd29695a7633f5e2bbd416a6aac703db790`, 61,109,582,336 bytes, sha256 `338618b4d8ea0ba27971d6a056d34973370f1146a64d50aefc6ea2430c1f4792`. Local path `models/WaveCut--NemoChonk-Nano-95B-A7B-Preview-MXFP4-NInfer-all`
 - **Flare package** - `eidonix/NemoChonk-Nano-95B-A7B-Preview-FLARE`, branch `gb202`, commit `3b75ad26eac84766e3d10f6cd7741be177f50682`, 159 files, 64,211,576,051 bytes. It holds the weights, kernels and graphs, signed by `eidonix`. Same license as the model. Local path `models/eidonix--NemoChonk-Nano-95B-A7B-Preview-FLARE`
-- **NAS** - all four builds are archived in `/mnt/nas-shared/models/`, with the same folder names as the local paths: the first three since 2026-12-24, the Flare package since 2026-12-25. The Flare copy has 158 files, without `.gitattributes`. It was compared with the local files: the size and the first and last 64 MiB of every file, and 136 random 4 MiB blocks. All were equal. The rest of the large files was not read back
+- **Storage** - the builds are not in `models/` any more. The NAS keeps one build, the Basalt pack, in `/mnt/nas-shared/models/jesdga--Mistral-5-Nano-Basalt`: winner for one agent and coding, second for several agents, measured at temperature 0 and 1.0 (decided on 2026-12-25). The official checkpoint, the NInfer build and the Flare package are no longer on the NAS; download them from Hugging Face at the pinned revision. Basalt and Flare both stay state of the art, each for its workload. The local paths above are the folders that the commands below fill
 - **Reasoning** - the model always reasons; the effort is `low`, `high` or `max`. Every measurement here uses `high`
 - **Sampling** - the publisher recommends temperature 1.0, top_p 1.0, min_p 0.005
 - **License** - Mistral 5 Ecosystem Open-Weight License. An organisation above USD 1 billion yearly revenue and a model-as-a-service business need a separate agreement; internal testing is exempt
 - **Published quality** - Artificial Analysis Intelligence Index v5.0.2 35.6 and Coding Agent Index v2.1 31.1, both at effort `max` (model card). Not measured here
 
-Copy the folder from the NAS on a machine without these files. Download only when the archive is not available:
+Copy Basalt from the NAS. Download the other builds; the Flare revision is the pinned commit of branch `gb202`:
 
 ```bash
+cp -r /mnt/nas-shared/models/jesdga--Mistral-5-Nano-Basalt models/
 hf download mistralai/NemoChonk-Nano-95B-A7B-Preview --revision 001e8a39c5a0559a4da5683056bcc5547f0a2a18 --local-dir models/mistralai--NemoChonk-Nano-95B-A7B-Preview
-hf download jesdga/Mistral-5-Nano-Basalt --revision 3a5683425369909fd2b9cb48fb8793567c6e156b --local-dir models/jesdga--Mistral-5-Nano-Basalt
 hf download WaveCut/NemoChonk-Nano-95B-A7B-Preview-MXFP4-NInfer-all --revision 42599cd29695a7633f5e2bbd416a6aac703db790 --local-dir models/WaveCut--NemoChonk-Nano-95B-A7B-Preview-MXFP4-NInfer-all
 hf download eidonix/NemoChonk-Nano-95B-A7B-Preview-FLARE --revision 3b75ad26eac84766e3d10f6cd7741be177f50682 --local-dir models/eidonix--NemoChonk-Nano-95B-A7B-Preview-FLARE
+# Basalt without the NAS
+hf download jesdga/Mistral-5-Nano-Basalt --revision 3a5683425369909fd2b9cb48fb8793567c6e156b --local-dir models/jesdga--Mistral-5-Nano-Basalt
 ```
 
 ### Quality
@@ -304,7 +306,7 @@ UV_OFFLINE=1 HARBOR_DOCKER_NETWORK=hb-nano-offline tmp/agent-bench/.venv-mh/bin/
 
 ```bash
 ./basalt-serve.sh 1                  # in another terminal; wait for "loaded": true
-./agent-run.sh 9                     # runs 1 to 8 exist; read "reward" and "verifier" in the result file
+./agent-run.sh 9                     # runs 1 to 8 are in git at commit b4b7389; read "reward" and "verifier" in the result file
 curl -s 'http://127.0.0.1:8110/metrics?format=prometheus' | grep '^basalt_generation_tokens_total'   # before and after a run
 ```
 
@@ -374,6 +376,7 @@ KEY=none .venv/bin/python src/scripts/run_quality.py --base-url $U/v1 --model $M
 For speeds at temperature 1.0 make a copy of the speed script that sends 1.0, top_p 1.0 and min_p 0.005, and run it with the same options:
 
 ```bash
+mkdir -p tmp
 sed 's/"temperature": 0,/"temperature": 1.0, "top_p": 1.0, "min_p": 0.005,/' src/scripts/bench_saturation.py > tmp/bench_t1.py
 curl -s -X POST http://127.0.0.1:8150/v1/cache/reset     # Flare only: empties the prefix cache, done before each result file
 .venv/bin/python tmp/bench_t1.py --base-url http://127.0.0.1:8150 --model NemoChonk-Nano-95B-A7B-Preview --reasoning-effort high --levels 1,2,4,8,16,32 --max-tokens 512 --repeats 3 --csv-out $R/$T-ladder-512.csv --md-out $R/$T-ladder-512.md
@@ -1196,7 +1199,7 @@ Basalt 0.11.0 accepts only MXFP4 experts for this model. The installed vLLM acce
 ## Sources
 
 - [`docs/experiments/mistral-5-nano-experiments.md`](../../experiments/mistral-5-nano-experiments.md) - E01-H1 to E11-H47
-- `reports/results/mistral-5-nano/` - CSV, summary, telemetry, quality, near-1M and coding files of every run. The repeats of vLLM and Eke Hive have the prefix `decide-`, the comparison of Basalt and vLLM has the prefix `final-`, the tool calls, the agent task and the near-1M prompts on servers with several slots have the prefix `coding-`. The Flare files have the prefix `flare-`, and the Basalt rounds at temperature 1.0 the prefix `flare-vs-basalt-`. The third measurement of Basalt with 16 slots has the prefix `many-basalt-`, the kernels of vLLM `vllm-b12x-`, the Claude Code session `claude-session`. The log lines that prove experts on the card, context, slots and drafting are in the files `*-proof.txt`, and for Eke Hive in `hive-42696b1-proof.txt` and `*-health.json`
+- `reports/results/mistral-5-nano/` - the five `*-proof.txt` files, with the log lines that prove experts on the card, context, slots and drafting for each engine, and the five tool-call requests `coding-toolcalls-*-request.json`. The per-run files are in git at commit `b4b7389`; read one with `git show b4b7389:reports/results/mistral-5-nano/<file>`. Prefixes of the per-run files: `decide-` repeats of vLLM and Eke Hive, `final-` comparison of Basalt and vLLM, `coding-` tool calls, agent task and near-1M prompts on servers with several slots, `flare-` Flare, `flare-vs-basalt-` Basalt rounds at temperature 1.0, `many-basalt-` third measurement of Basalt with 16 slots, `vllm-b12x-` kernels of vLLM, `claude-session` Claude Code session
 - `docs/superpowers/specs/2026-12-24-mistral-5-nano-design.md` - targets, profile rules and the published speeds
 - [Inference engines (shared)](../shared/inference-engines.md) - published speeds and flags of each engine
 - `tmp/workflows/mistral-5-nano/` - measurement notes and their independent checks; not in git

@@ -1,5 +1,0 @@
-PASS one tool: ('tool_calls', [('get_weather', {'city': 'Warsaw'})])
-PASS tool-result round: ('stop', 'It’s currently **-7°C (19°F) with snow** in Warsaw. ❄️')
-PASS two tools in one reply: ('tool_calls', [('get_weather', {'city': 'Warsaw'}), ('get_time', {'city': 'Tokyo'})])
-PASS streamed call: ('tool_calls', 'get_weather', '{"city": "Warsaw"}', '2 call deltas')
-PASS Anthropic route: ('tool_use', [('get_weather', {'city': 'Warsaw'})])

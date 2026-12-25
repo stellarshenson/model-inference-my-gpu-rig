@@ -26,7 +26,7 @@ Each stage leaves one file in `tmp/workflows/<campaign>/`. Earlier campaigns too
 - **Record per trial** - launch command, ready time, VRAM per card, placement lines, draft acceptance, host load at start and end, prefix cache warm or cold, every error, CSV names
 - **Failed trial** - a load error, a failed probe, an out-of-memory error or failed requests end the trial. Repeat the same command once at most, then record the error text. Each other step of the load ladder is a new trial
 - **Refusals** - an error that names a limit: record the text and stay inside it
-- **Files** - a runner that a recipe names lives in `src/scripts/`. Result CSVs live in `reports/results/<model>/`, logs in `logs/`. Git ignores `tmp/`
+- **Files** - a runner that a recipe names lives in `src/scripts/`. Result CSVs live in `reports/results/<model>/`, logs in `logs/`. Git ignores `tmp/`. When a campaign closes, the final numbers are in the recipe, the raw per-run files leave the folder, and only the proof files and the inputs that a recipe command reads stay
 - **Restart** - save each result before the next step, make each step safe to repeat, keep the workflow script with its arguments, and write the run id and resume command in the journal at launch
 
 ## Stage 1 - Campaign brief (one hour)

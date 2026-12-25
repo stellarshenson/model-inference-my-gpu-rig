@@ -27,7 +27,7 @@ Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) 
 - **Request** - `src/scripts/bench_saturation.py`, 512 output tokens, temperature 0, in E10 temperature 1.0, effort `high`, one discarded warm-up; no request of a reported ladder failed
 - **Prompts** - the built-in prompt of the script, and the three other prompts below, sent with `--prompt`
 - **Numbers** - total and per agent are means of the rounds; ranges are the lowest and highest round
-- **Files** - `reports/results/mistral-5-nano/`; engine logs `logs/mistral-5-nano-*.log`, not in git
+- **Files** - the per-run files named in this log were removed from `reports/results/mistral-5-nano/` on 2026-12-25 and are in git at commit `b4b7389`; read one with `git show b4b7389:reports/results/mistral-5-nano/<file>`. The folder keeps the proof files and the tool-call requests. Engine logs `logs/mistral-5-nano-*.log`, not in git
 
 ### Other prompts
 
@@ -361,7 +361,7 @@ Experiments log for Mistral 5 Nano (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) 
 - **Mechanism** - less work for drafts that are not accepted
 - **Prediction** - not recorded before the run
 - **Acceptance bar** - highest total at an agent count where each agent keeps at least half of the one-agent speed and at least 70 tok/s (design)
-- **Result** - PRO 6000, host load 47 to 61: 1 agent 83.7; 8 agents 545.1 / 71.4; 9: 577.5 / 66.3; 10: 608.9 / 63.4; 12: 703.2 / 60.9 tok/s. Control: 9 agents 586.5 / 68.0. The slot count changed together with the draft count, so the effect of the draft count is not isolated. Files: `reports/results/mistral-5-nano/vllm-0.36.0rc1.dev801-pro6000-ctx1048576-slots12-*`
+- **Result** - PRO 6000, host load 47 to 61: 1 agent 83.7; 8 agents 545.1 / 71.4; 9: 577.5 / 66.3; 10: 608.9 / 63.4; 12: 703.2 / 60.9 tok/s. Control: 9 agents 586.5 / 68.0. The slot count changed together with the draft count, so the effect of the draft count is not isolated. Files: `reports/results/mistral-5-nano/vllm-0.36.0rc1.dev801-pro6000-ctx1048576-ab-slots12mtp2-*`
 - **Verdict** - Refuted (null); 9 agents 66.3 tok/s each, below 70
 - **Log**
   - log: 2026-12-24 @cc - registered

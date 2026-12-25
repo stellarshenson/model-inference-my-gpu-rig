@@ -1135,6 +1135,7 @@ Benchmark campaign for Mistral 5 Nano on the RTX PRO 6000: engines, quantized bu
   - log: 2026-12-25T12:47:02Z @cc edited text "every TEST engine in the register that supports Mistral 5 Nano has a measured result on the RTX PRO 6000, or a recorded load failure with its exact error" -> "HIGH; the top engines for this model (Basalt, Flare, vLLM, NInfer-all, Eke Hive) each have a measured result on the RTX PRO 6000, and the recipe names every other TEST engine that supports Mistral 5 Nano as not measured"; test "compare the TEST rows of the engine register with the recipe; each has numbers or an error text" -> "compare the TEST rows of the engine register with the recipe; each has numbers or stands under Not measured or blocked"
   - log: 2026-12-25T12:47:03Z @cc scope limited to the top engines, decided by the user on 2026-12-25
   - log: 2026-12-25T14:25:08Z @cc closed
+  - log: 2026-12-25T17:27:35Z @cc per-run files removed from the folder, readable at commit b4b7389
 - [x] `ACC-NANO-140-CTX1M` **Measured at 1,048,576 context** - CRITICAL; every recipe speed row states 1,048,576 context, or the largest context that loaded with the failed attempts listed
   - evidence: all recipe speeds at 1,048,576 context; server logs confirmed in the check of each run, wf_af2066fa-bdf SHIP
   - test: read the context column of every speed row; compare with the server log of the run
@@ -1146,11 +1147,13 @@ Benchmark campaign for Mistral 5 Nano on the RTX PRO 6000: engines, quantized bu
   - log: 2026-12-24T12:14:07Z @cc added
   - log: 2026-12-25T15:09:27Z @cc edited text "each setup has levels 1, 2, 4, 8, 16, 32 at 512 tokens, three rounds, 0 failed, with peak total, its level and half-rate point" -> "each setup has the levels 1, 2, 4, 8, 16, 32 up to its engine's own request limit, at 512 tokens, three rounds, 0 failed, with peak total, its level and half-rate point; the recipe names a limit below 32"; test "count 189 rows without error per ladder CSV in reports/results/mistral-5-nano" -> "count the rows without error per ladder CSV in reports/results/mistral-5-nano against that limit"; reason: accepted by the Star Colonel on 2026-12-25: each engine is tested up to its own request limit
   - log: 2026-12-25T15:09:52Z @cc closed
+  - log: 2026-12-25T17:27:35Z @cc per-run files removed from the folder, readable at commit b4b7389
 - [x] `ACC-NANO-142-SINGLE` **Single thread reaches 140 tok/s** - CRITICAL; the single thread winner has a level-1 mean of at least 140 tok/s at 512 tokens, three rounds
   - evidence: Basalt 0.11.0, PRO 6000: 333.9 tok/s over 3 rounds, 330.4 over 10, recomputed from basalt-0.11.0-pro6000-ctx1048576-slots1-l1-512*.csv
   - test: recompute the level-1 mean from the winner's CSV
   - log: 2026-12-24T12:14:07Z @cc added
   - log: 2026-12-24T21:50:58Z @cc closed
+  - log: 2026-12-25T17:27:36Z @cc per-run files removed from the folder, readable at commit b4b7389
 - [x] `ACC-NANO-143-MULTI` **Multiagent winner by total tok/s** - CRITICAL; the winner has the highest total tok/s at a level where each agent keeps at least 70 tok/s
   - evidence: Flare, 16 agents: 1,211.7 tok/s total, 19 of 19 rounds at 70 or more; second Basalt, 12 agents: 971.6 and 918.5; check-flare-pro6000.md SHIP, recomputed from flare-*.csv
   - test: recompute total and per-agent means of every setup from the CSVs; compare with the recipe's winner
@@ -1158,12 +1161,14 @@ Benchmark campaign for Mistral 5 Nano on the RTX PRO 6000: engines, quantized bu
   - log: 2026-12-24T21:50:58Z @cc closed
   - log: 2026-12-25T12:09:35Z @cc edited text "the winner has the highest total tok/s at a level where each agent keeps at least half of level-1 speed" -> "CRITICAL; the winner has the highest total tok/s at a level where each agent keeps at least 70 tok/s"; evidence "vLLM, 12 agents: 841.8 and 856.6 tok/s total; wf_744e584f-192 and wf_af2066fa-bdf SHIP, recomputed from decide-*.csv and final-*.csv" -> "Flare, 16 agents: 1,211.7 tok/s total, 19 of 19 rounds at 70 or more; second Basalt, 12 agents: 971.6 and 918.5; check-flare-pro6000.md SHIP, recomputed from flare-*.csv"
   - log: 2026-12-25T12:09:36Z @cc half-speed rule replaced by 70 tok/s per agent for this model, decided by the user on 2026-12-25
+  - log: 2026-12-25T17:27:36Z @cc per-run files removed from the folder, readable at commit b4b7389
 - [x] `ACC-NANO-144-FLOOR70` **At least 70 tok/s per agent** - HIGH; at the multiagent winner's level the per-agent mean is at least 70 tok/s
   - evidence: Flare, 16 agents: 78.1 tok/s per agent, 19 of 19 rounds at 70 or more; 18 agents: 70.1, 11 of 18 rounds
   - test: recompute the per-agent mean at the winner's level from its CSV
   - log: 2026-12-24T12:14:07Z @cc added
   - log: 2026-12-24T21:50:58Z @cc closed
   - log: 2026-12-25T12:09:36Z @cc edited evidence "vLLM, 12 agents, 12 slots: 74.0 and 75.0 tok/s per agent; missed only on a 16-slot server at host load 32 to 102" -> "Flare, 16 agents: 78.1 tok/s per agent, 19 of 19 rounds at 70 or more; 18 agents: 70.1, 11 of 18 rounds"
+  - log: 2026-12-25T17:32:49Z @cc per-run files removed from the folder, readable at commit b4b7389
 - [x] `ACC-NANO-145-NOQUEUE` **Queued requests do not count** - HIGH; the multiagent winner's server runs at least as many requests at once as its winning level
   - evidence: Flare winner: server limit 32 requests, 16 agents, no waiting request in 1,762 samples
   - test: compare the server's request limit in the start log with the winning level
@@ -1184,26 +1189,31 @@ Benchmark campaign for Mistral 5 Nano on the RTX PRO 6000: engines, quantized bu
   - log: 2026-12-24T12:14:08Z @cc added
   - log: 2026-12-24T21:50:58Z @cc closed
   - log: 2026-12-25T12:09:36Z @cc edited evidence "60 of 60 for Basalt (16 and 32 slots) and vLLM (12 slots, FP8 drafter output layer)" -> "60 of 60 for Flare (16 at once), Basalt (1, 16 and 32 slots) and vLLM (12 slots, FP8 drafter output layer)"
+  - log: 2026-12-25T17:32:49Z @cc per-run files removed from the folder, readable at commit b4b7389
 - [x] `ACC-NANO-148-NEAR1M` **Near-1M prompt answered** - HIGH; each recommended setup answers 7391 to a prompt of at least 1,000,000 tokens
   - evidence: Answer 7391 to 1,034,999 tokens in *context1m.json for each setup of the Pick table: Basalt 1 and 16 slots on both cards, Flare 32 requests, vLLM 12 slots with flashinfer_cutlass, Eke Hive 6 slots
   - test: read the JSON written by src/scripts/run_context_1m.py
   - log: 2026-12-24T12:14:08Z @cc added
   - log: 2026-12-25T14:25:09Z @cc closed
+  - log: 2026-12-25T17:27:37Z @cc per-run files removed from the folder, readable at commit b4b7389
 - [x] `ACC-NANO-149-TOOLCALLS` **Tool calls work** - HIGH; the coding setup returns valid calls for one tool, two tools in one reply, a tool-result round and a streamed call
   - evidence: 5 of 5 on Basalt, 1 slot, PRO 6000: one tool, two tools in one reply, result round, streamed call, Anthropic route; replies coding-toolcalls-* in reports/results/mistral-5-nano, parsed again by a second agent
   - test: send the four requests to the running server; parse every call
   - log: 2026-12-24T12:14:08Z @cc added
   - log: 2026-12-24T23:21:04Z @cc closed
+  - log: 2026-12-25T17:27:37Z @cc per-run files removed from the folder, readable at commit b4b7389
 - [x] `ACC-NANO-150-CODING` **Coding task passed** - HIGH; the coding setup passes at least 7 of 8 runs of jupyterlab-hello-anim with DeepSeek Harness 0.1.5-rc.1
   - evidence: 8 of 8 runs with reward 1 and 6 of 6 checks, median 162.6 s, Basalt, 1 slot, PRO 6000; reports/results/mistral-5-nano/coding-runs.jsonl, recounted by a second agent
   - test: count runs with reward 1 in the eight result files
   - log: 2026-12-24T12:14:08Z @cc added
   - log: 2026-12-24T23:21:04Z @cc closed
+  - log: 2026-12-25T17:27:38Z @cc per-run files removed from the folder, readable at commit b4b7389
 - [x] `ACC-NANO-151-LAUNCHER` **Claude Code start script** - MEDIUM; one script starts Claude Code against the local Mistral 5 Nano server and completes a file edit
   - evidence: one Claude Code session through src/scripts/claude-mistral-5-nano.sh on Basalt corrected average.py (7.5 before, 5.0 after), 3 requests in the server log; claude-session.json
   - test: run the script in an approved folder; ask for one edit; check the file
   - log: 2026-12-24T12:14:08Z @cc added
   - log: 2026-12-25T12:10:51Z @cc closed
+  - log: 2026-12-25T17:27:38Z @cc per-run files removed from the folder, readable at commit b4b7389
 - [x] `ACC-NANO-152-RECIPE` **Recipe written** - HIGH; docs/recipes/models/mistral-5-nano.md follows TEMPLATE.md and names a winner with its start command for single thread, multiagent and coding
   - evidence: All TEMPLATE.md headings present in order. basalt-serve.sh 1 (one agent, coding) and flare-serve.sh 32 (several agents) ran on 2026-12-25 and answered 391: logs/mistral-5-nano-recipe-commands.log. The scripts run are identical to the recipe text. PRO 5000 commands not run in this form
   - test: compare the headings with TEMPLATE.md; run each start command
@@ -1224,6 +1234,7 @@ Benchmark campaign for Mistral 5 Nano on the RTX PRO 6000: engines, quantized bu
   - test: open the proof file of each engine in reports/results/mistral-5-nano
   - log: 2026-12-24T12:31:26Z @cc added
   - log: 2026-12-25T14:25:09Z @cc closed
+  - log: 2026-12-25T17:32:49Z @cc per-run files removed from the folder, readable at commit b4b7389
 
 ## Inference engine register `ENGINE`
 

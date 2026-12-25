@@ -1,4 +1,0 @@
-level,round,request,ttft_s,total_s,completion_tokens,tok_per_s,error
-3,1,0,0.272,3.836,512,133.46,
-3,1,1,0.271,3.836,512,133.48,
-3,1,2,0.27,3.834,512,133.54,
