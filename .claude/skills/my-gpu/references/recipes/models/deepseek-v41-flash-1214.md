@@ -61,7 +61,7 @@ The 1,048,576 rows are the protocol results; the 32,768-context rows are legacy 
   - `TBL1214` = `models/dsv41-1214/engram/DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL-ninfer-v3.ninfer`
   - `B` = `python3 -B src/scripts/bench_saturation.py --base-url http://127.0.0.1:8080 --model deepseek-v4.1-flash-1214 --repeats 3`
 - **License** - MIT (model card front matter and LICENSE of both repositories)
-- **Published quality** - Atomic Chat measured its GGUF with llama.cpp against the release (native MXFP4 experts, BF16 dense weights): perplexity 2.854 against 2.515 and 85.2% top-1 agreement on neutral text, 2.093 against 1.896 and 90.3% on code, 12 windows of 4,096 tokens (build model card lines 78-81); publisher's figures, not measured here
+- **Published quality** - Atomic Chat measured its GGUF with llama.cpp against the release (native MXFP4 experts, BF16 dense weights): perplexity 2.854 against 2.515 and 85.2% top-1 agreement on neutral text, 2.093 against 1.896 and 90.3% on code, 12 windows of 4,096 tokens (build model card lines 78-81); publisher's figures, not measured here. Artificial Analysis page read 2026-12-27 (Intelligence Index v5.1.1, effort max): 40 (high 37), with AA-Briefcase v1.1 1632, AutomationBench-AA v1.5 75.8%, Terminal-Bench 4.1 55.6%, Terminal-Bench-Science 0.1 41.4%, FrontierCode-AA 2.0 28.4%, FrontierPhysics 3.1%, GDP.pdf v1.1 38.8%, HLE-Diamond 33.1%, MLCR-AA 32.2%, CritPt v2 Hard Subset 42.0%, AA-Omniscience v1.1 accuracy 38.77% and non-hallucination rate 35.82%, output speed 213 tok/s (hardware not named).
 
 Install the engine:
 

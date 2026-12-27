@@ -144,7 +144,7 @@ This section compares the two engines in alternating blocks, to show which one i
 - **Reasoning** - the model always reasons; the effort is `low`, `high` or `max`. Every measurement here uses `high`
 - **Sampling** - the publisher recommends temperature 1.0, top_p 1.0, min_p 0.005
 - **License** - Mistral 5 Ecosystem Open-Weight License. An organisation above USD 1 billion yearly revenue and a model-as-a-service business need a separate agreement; internal testing is exempt
-- **Published quality** - Artificial Analysis Intelligence Index v5.0.2 35.6 and Coding Agent Index v2.1 31.1, both at effort `max` (model card). Not measured here
+- **Published quality** - Artificial Analysis Intelligence Index v5.0.2 35.6 and Coding Agent Index v2.1 31.1, both at effort `max` (model card). Not measured here. Artificial Analysis page read 2026-12-27 (Intelligence Index v5.1.1, effort max): 34, with AA-Briefcase v1.1 1590, AutomationBench-AA v1.5 75.2%, Terminal-Bench 4.1 33.8%, Terminal-Bench-Science 0.1 19.0%, FrontierCode-AA 2.0 28.2%, FrontierPhysics 2.9%, GDP.pdf v1.1 45.6%, HLE-Diamond 24.6%, MMMU-Pro 78%, CritPt v2 Hard Subset 40.0%, AA-Omniscience v1.1 accuracy 19.67% and non-hallucination rate 82.37%, output speed 291 tok/s (hardware not named).
 
 Copy Basalt from the NAS. Download the other builds; the Flare revision is the pinned commit of branch `gb202`:
 

@@ -9,6 +9,7 @@ Tables carried from the SOTA doc's Performance section, one per model or family;
 
 ## Contents
 
+- [Public benchmarks (external)](#public-benchmarks-external)
 - [mmBERT-base encoder, b32 s256](#mmbert-base-encoder-b32-s256)
 - [Decoder cross-stack, Qwen2.5-0.5B, 7B and 72B](#decoder-cross-stack-qwen25-05b-7b-and-72b)
 - [Qwen 4 35B-A3B FP8 on vLLM, saturation](#qwen-4-35b-a3b-fp8-on-vllm-saturation)
@@ -48,6 +49,27 @@ Tables carried from the SOTA doc's Performance section, one per model or family;
 - [Quantized specialists](#quantized-specialists)
 - [Smallest working CPU build of jevstyle-sharp](#smallest-working-cpu-build-of-jevstyle-sharp)
 - [Basal quantization round](#basal-quantization-round)
+
+## Public benchmarks (external)
+
+Third-party and publisher benchmarks for the model sizes this rig runs (not the Max, Pro or Flash siblings), read 2026-12-27. External context, never measured here: full-precision public numbers from Artificial Analysis model pages (Artificial Analysis Intelligence Index v5.1.1, each at the effort named; index versions are not mixed) and from publisher model cards; this rig's quantized builds and measured speeds are in the recipes and the sections above. A dash means the source shows no score.
+
+| Model (size this rig runs) | AA Intelligence Index v5.1.1 (effort) | Agentic and terminal work | Knowledge and reasoning | Multimodal | Non-hallucination rate | Output tok/s |
+|---|---|---:|---:|---:|---:|---:|
+| DeepSeek V4.1 Flash 1214 (763B MoE, 16B active) | 40 (max; 37 high) | Terminal-Bench 4.1 55.6%, TB-Science 41.4%, FrontierCode-AA 2.0 28.4%, AutomationBench-AA v1.5 75.8%, AA-Briefcase 1632 | HLE-Diamond 33.1%, MLCR-AA 32.2%, FrontierPhysics 3.1% | - | 35.82% (accuracy 38.77%) | 213 |
+| Mistral 5 Nano (95.2B MoE, 6.7B active) | 34 (max) | Terminal-Bench 4.1 33.8%, TB-Science 19.0%, FrontierCode-AA 2.0 28.2%, AutomationBench-AA v1.5 75.2%, AA-Briefcase 1590 | HLE-Diamond 24.6%, CritPt v2 Hard Subset 40.0%, FrontierPhysics 2.9% | MMMU-Pro 78% | 82.37% (accuracy 19.67%) | 291 |
+| Muse Glimmer 1.5 30B (29.6B dense) | 31 (xhigh) | Terminal-Bench 4.1 34.8%, TB-Science 18.1%, FrontierCode-AA 2.0 26.2%, AutomationBench-AA v1.5 54.7%, AA-Briefcase 1543 | HLE-Diamond 24.7%, CritPt v2 Hard Subset 38.5%, MLCR-AA 23.3%, FrontierPhysics 1.5% | MMMU-Pro 80% | 66.08% (accuracy 20.90%) | 110 |
+| DeepSeek V4.1 Flash 1017 (763B MoE, 16B active) | 31 (max) | Terminal-Bench 4.1 32.3%, Terminal-Bench 4.0 33.8%, TB-Science 13.8%, FrontierCode-AA 2.0 28.2%, AutomationBench-AA v1.5 73.5%, AA-Briefcase 1570 | HLE 43.3%, HLE-Diamond 25.3%, AA-LCR v1.1 82.7%, SciCode 55.9%, CritPt v2 Hard Subset 25.0%, GDPval-AA v2.1 1746 | MMMU-Pro 81% | 35.93% (accuracy 39.60%) | 252 |
+| GLM-5.3-Flash (321B MoE, 16.7-18B active) | 26 (max) | Terminal-Bench 4.1 32.8%, Terminal-Bench 2.1 84.3%, TB-Science 4.8%, FrontierCode-AA 2.0 17.2%, AutomationBench-AA v1.5 54.0%, AA-Briefcase 1443 | GPQA Diamond 91.2%, HLE 39.9%, HLE-Diamond 18.2%, SciCode 51.6%, GDPval-AA v2.1 1655 | - | 61.65% (accuracy 28.20%) | 60 |
+| Qwen 4 35B-A3B (35B + 20B n-gram, 3B active) | 24 (xhigh) | Terminal-Bench 4.1 21.7%, TB-Science 5.2%, FrontierCode-AA 2.0 16.1%, AutomationBench-AA v1.5 49.1%, AA-Briefcase 1489 | HLE-Diamond 11.1%, CritPt v2 Hard Subset 13.5%, MLCR-AA 5.6%, FrontierPhysics 2.0% | MMMU-Pro 76% | 79.56% (accuracy 18.93%) | 94 |
+| Qwen3.8-Flash-Next (125B + 51B n-gram, 6B active) | not scored on v5.1.1 (28 on v5.0.2) | Terminal-Bench 4.1 24.2%, Terminal-Bench 2.1 86.1%, TB-Science 7.1%, FrontierCode-AA 2.0 27.1%, AutomationBench-AA v1.5 54.8%, AA-Briefcase 1560 | GPQA Diamond 92.3%, HLE 38.0%, HLE-Diamond 16.3%, SciCode 50.6%, AA-LCR v1.1 79.7% | MMMU-Pro 79% | 53.23% (accuracy 23.53%) | 89 |
+
+- **Agentic and terminal work** - DeepSeek V4.1 Flash 1214 leads Terminal-Bench 4.1 at 55.6% and Terminal-Bench-Science 0.1 at 41.4% (index 40); DeepSeek V4.1 Flash 1017 leads HLE 43.3% and AA-LCR v1.1 82.7%; GLM-5.3-Flash's vendor table claims Terminal-Bench 2.1 84.3, DeepSWE v1.1 63.4, NL2Repo 56.3 and Toolathlon Verified 78.4; Qwen3.8-Flash-Next's card claims DeepSWE 1.1 58.7, SWE-bench Pro 62.5, SWE-bench Multilingual 81.0 and LiveCodeBench v6 91.9
+- **Reasoning, science and knowledge** - Qwen3.8-Flash-Next GPQA Diamond 92.3%; GLM-5.3-Flash GPQA Diamond 91.2% and HLE 39.9%; DeepSeek V4.1 Flash 1017 HLE 43.3% and SciCode 55.9%; DeepSeek V4.1 Flash 1214 HLE-Diamond 33.1% and MLCR-AA 32.2%
+- **Vision and multimodal** - MMMU-Pro: DeepSeek V4.1 Flash 1017 81%, Muse Glimmer 1.5 30B 80%, Qwen3.8-Flash-Next 79%, Mistral 5 Nano 78%, Qwen 4 35B-A3B 76%; Qwen3.8-Flash-Next card: OSWorld 2.0 19.4 / 52.3, AndroidWorld 84.5, RealWorldQA 88.5, MathVision 90.6 / 95.7, LVBench 76.6
+- **Low hallucination (AA-Omniscience v1.1 non-hallucination rate)** - Mistral 5 Nano 82.37%, Qwen 4 35B-A3B 79.56%, Muse Glimmer 1.5 30B 66.08%, GLM-5.3-Flash 61.65%, Qwen3.8-Flash-Next 53.23%, DeepSeek V4.1 Flash 1017 35.93% and 1214 35.82%
+- **Provider output speed (hardware not named)** - Mistral 5 Nano 291 tok/s, DeepSeek V4.1 Flash 1017 252, 1214 213, Muse Glimmer 1.5 30B 110, Qwen 4 35B-A3B 94, Qwen3.8-Flash-Next 89, GLM-5.3-Flash 60
+- **Small models and cards** - Muse Glimmer 1.5 30B (29.6B dense) scores 31 with MMMU-Pro 80% and Terminal-Bench 4.1 34.8%; Qwen 4 35B-A3B (3B active) scores 24 with 79.56% non-hallucination and 94 tok/s; the Qwen 4 35B-A3B card's benchmark section is an image with no numeric text; Qwen3.8-Flash-Next has no v5.1.1 index score (v5.0.2 snapshot: 28)
 
 ## mmBERT-base encoder, b32 s256
 
