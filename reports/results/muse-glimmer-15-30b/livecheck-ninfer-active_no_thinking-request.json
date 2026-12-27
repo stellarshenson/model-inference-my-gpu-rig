@@ -1,0 +1,55 @@
+{
+ "model": "muse-glimmer-1.5-30b",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a helpful coding assistant."
+  },
+  {
+   "role": "user",
+   "content": "What is the weather in Warsaw? Use the get_weather tool."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_weather_1",
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\": \"Warsaw\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_weather_1",
+   "name": "get_weather",
+   "content": "12 C, light rain"
+  }
+ ],
+ "max_tokens": 64,
+ "temperature": 0,
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Current weather of a city",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  }
+ ]
+}

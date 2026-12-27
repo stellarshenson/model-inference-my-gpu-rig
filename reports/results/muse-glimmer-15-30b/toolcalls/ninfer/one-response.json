@@ -1,0 +1,55 @@
+{
+ "choices": [
+  {
+   "finish_reason": "tool_calls",
+   "index": 0,
+   "logprobs": null,
+   "message": {
+    "content": null,
+    "reasoning_content": "We need to answer: What is weather in Warsaw? Use get_weather tool.\n\nWe have tool defined: get_weather, description Current weather of a city, parameters city string required.\n\nWe need to invoke it. Emit tool call.\n\nProbably need format: to=get_weather recipient.\n\nWe must follow instruction: invoke function by writing a \"<atem:function_calls>\" block.\n\nExamples given.\n\nSo do:\n\nto=commentary<|message|>Checking the current weather in Warsaw.",
+    "refusal": null,
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "function": {
+       "arguments": "{\"city\":\"Warsaw\"}",
+       "name": "get_weather"
+      },
+      "id": "call_f9a6b713f4de08f5",
+      "type": "function"
+     }
+    ]
+   }
+  }
+ ],
+ "created": 1798371308,
+ "id": "chatcmpl-c91c57fd43ceb30e",
+ "id_slot": 0,
+ "model": "muse-glimmer-1.5-30b",
+ "object": "chat.completion",
+ "session_digest": "333616c19fb66947",
+ "timings": {
+  "cache_n": 0,
+  "draft_n": 294,
+  "draft_n_accepted": 97,
+  "predicted_ms": 694.862228,
+  "predicted_n": 140,
+  "predicted_per_second": 200.0396544795352,
+  "predicted_per_token_ms": 4.999008834532374,
+  "prompt_ms": 308.197,
+  "prompt_n": 673,
+  "prompt_per_second": 2183.6682381723376,
+  "prompt_per_token_ms": 0.4579450222882615
+ },
+ "usage": {
+  "completion_tokens": 140,
+  "completion_tokens_details": {
+   "reasoning_tokens": 91
+  },
+  "prompt_tokens": 673,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "total_tokens": 813
+ }
+}

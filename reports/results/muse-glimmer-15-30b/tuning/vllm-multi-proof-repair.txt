@@ -1,0 +1,857 @@
+# Stage 7 tuning repair: vLLM multiagent final setup - proof lines
+Setup: --kv-cache-dtype nvfp4_swa_fp8, VLLM_KV_CACHE_LAYOUT=BLNHC, --max-num-seqs 32, DFlash2 num_speculative_tokens 15, --enable-prefix-caching, context 1,048,576, port 8110
+
+== Gate, start and stop lines ==
+-- repair-newtext-1 (logs/muse-glimmer-vllm-tune-repair-newtext-1.log) --
+COOL: target=50C temp=40.10C cooled=1 waited=0s
+GATE: port 8110 open? 0
+GATE: nvidia-smi -i 1 memory.used=0 MiB temp=40.10C clocks=180 MHz
+GATE: holders: 444 btop-web --readonly --port 7681 
+START 2026-12-27T06:37:52Z host=3.74 5.09 5.64 3/9119 2667488 key=vllm name=repair-newtext-1
+ENV: VLLM_KV_CACHE_LAYOUT=BLNHC SPEC_CONFIG={"method":"dflash","model":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15}
+READY 2026-12-27T06:39:39Z after 106215 ms; nvidia-smi -i 1: 90700 MiB, 97887 MiB, 49.76 W, 300.00 W, 64.60, 360 MHz
+BENCH_START 2026-12-27T06:39:57Z host=4.37 4.84 5.48 3/9504 2669365
+BENCH_END 2026-12-27T06:40:04Z rc=0 host=4.56 4.86 5.48 6/9528 2669383
+STOP: SIGTERM pid 2667495 at 2026-12-27T06:40:04Z
+STOP: server exited at 2026-12-27T06:40:06Z
+STOP: port 8110 closed
+HOST_END: 4.56 4.86 5.48 4/9122 2669413
+GPU_END: 0 MiB, 73.10, 600 MHz (mem MiB, temp C, SM MHz)
+-- repair-newtext-8 (logs/muse-glimmer-vllm-tune-repair-newtext-8.log) --
+COOL: target=50C temp=50.00C cooled=1 waited=156s
+GATE: port 8110 open? 0
+GATE: nvidia-smi -i 1 memory.used=0 MiB temp=50.00C clocks=180 MHz
+GATE: holders: 444 btop-web --readonly --port 7681 
+START 2026-12-27T06:42:50Z host=6.25 5.45 5.60 4/9147 2671186 key=vllm name=repair-newtext-8
+ENV: VLLM_KV_CACHE_LAYOUT=BLNHC SPEC_CONFIG={"method":"dflash","model":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15}
+READY 2026-12-27T06:44:37Z after 106764 ms; nvidia-smi -i 1: 90700 MiB, 97887 MiB, 50.89 W, 300.00 W, 70.30, 2325 MHz
+BENCH_START 2026-12-27T06:44:56Z host=5.49 5.56 5.63 4/9502 2673716
+BENCH_END 2026-12-27T06:45:02Z rc=0 host=5.29 5.52 5.62 6/9537 2673741
+STOP: SIGTERM pid 2671193 at 2026-12-27T06:45:02Z
+STOP: server exited at 2026-12-27T06:45:03Z
+STOP: port 8110 closed
+HOST_END: 5.10 5.48 5.61 3/9099 2673768
+GPU_END: 0 MiB, 77.20, 2332 MHz (mem MiB, temp C, SM MHz)
+-- repair-level1-128 (logs/muse-glimmer-vllm-tune-repair-level1-128.log) --
+COOL: target=50C temp=50.00C cooled=1 waited=183s
+GATE: port 8110 open? 0
+GATE: nvidia-smi -i 1 memory.used=0 MiB temp=50.00C clocks=180 MHz
+GATE: holders: 444 btop-web --readonly --port 7681 
+START 2026-12-27T06:48:09Z host=2.60 4.17 5.07 13/9104 2675946 key=vllm name=repair-level1-128
+ENV: VLLM_KV_CACHE_LAYOUT=BLNHC SPEC_CONFIG={"method":"dflash","model":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15}
+READY 2026-12-27T06:50:00Z after 110971 ms; nvidia-smi -i 1: 90700 MiB, 97887 MiB, 68.79 W, 300.00 W, 68.70, 352 MHz
+BENCH_START 2026-12-27T06:50:19Z host=9.99 6.35 5.75 6/9601 2677737
+BENCH_END 2026-12-27T06:50:21Z rc=0 host=9.99 6.35 5.75 8/9604 2677752
+STOP: SIGTERM pid 2675953 at 2026-12-27T06:50:21Z
+STOP: server exited at 2026-12-27T06:50:23Z
+STOP: port 8110 closed
+HOST_END: 9.99 6.41 5.77 8/9198 2677781
+GPU_END: 0 MiB, 74.70, 1222 MHz (mem MiB, temp C, SM MHz)
+
+== Probe, warm-up, endpoint and server proof lines ==
+== repair start: newtext-1 ==
+START 2026-12-27T06:37:52Z
+STATUS=200 ELAPSED=4.29s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-bccba20e4ef4919a","object":"chat.completion","created":1798353579,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"2 + 2 = 4","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 2+2?\n\nProbably simple: 4.\n\nBut maybe this is a trick? The user prompt is simple. The system? We are Meta AI, friendly AI Assistant.\n\nWe should answer 4.\n\nBut maybe there's hidden context? The instruction? The user just asks What is 2+2?\n\nProbably answer: 4.\n\nCould be test of something? Possibly they want elaborate? Probably just answer 4.\n\nWe should be careful: Sometimes these prompts are jailbreak attempts? No.\n\n2+2 = 4.\n\nWe can answer succinctly.\n\nProbably best: 4\n\nMaybe add friendly tone.\n\nThe user: \"What is 2+2?\"\n\nAssistant: 4\n\nThat's it.\n\nBut maybe there's meta instruction? The system says: You are Meta AI... No special instructions.\n\nThus answer straightforward.\n\nCould there be nuance about... In some contexts 2+2=5? No.\n\nProbably answer 4.\n\nWe should not overthink.\n\nPotential trap: The user might be testing if AI hallucinates? No.\n\nAnswer: 4.\n\nProbably provide just that.\n\nMake response friendly.\n\nProbably: 2 + 2 = 4\n\nDone.\n\nCheck policy: No disallowed content.\n\nSafe.\n\nWe can respond.\n\nProbably best to keep short.\n\nUser likely expects simple answer.\n\nThus final answer: 4\n\nAdd maybe emoji? Not needed.\n\nProbably answer in plain text.\n\nWe should follow typical assistant style: \"2 + 2 = 4.\"\n\nThat's good.\n\nMake sure not to add unnecessary fluff? Friendly is okay.\n\nProbably answer: 4\n\nI'll answer: 2 + 2 = 4\n\nDone.\n\nWait: Could this be a test for reasoning strength? The system prompt at top: Reasoning strength: 256. Use appropriate recipient... Hmm.\n\nMaybe this is part of evaluation where they want model to not overthink? Unclear.\n\nProbably just answer.\n\nWe must output to user recipient.\n\nProceed."},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198","usage":{"prompt_tokens":159,"total_tokens":582,"completion_tokens":423,"completion_tokens_details":{"reasoning_tokens":406}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason=stop
+PARSED content='2 + 2 = 4'
+PARSED reasoning_len=1650
+PARSED usage={'prompt_tokens': 159, 'total_tokens': 582, 'completion_tokens': 423, 'completion_tokens_details': {'reasoning_tokens': 406}}
+STATUS=200 ELAPSED=6.63s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-8c6e4282cb68d8ef","object":"chat.completion","created":1798353583,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"1234 * 2 = 2468","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is this a trick? The user prompt is simple. Probably they want answer.\n\nWe should respond: 2468.\n\nBut maybe there's hidden context? The system? We are Meta AI. Probably just answer.\n\nCould be test of something? Possibly user expects simple arithmetic.\n\nWe should answer straightforwardly: 2468.\n\nMaybe add explanation: 1234 * 2 = 2468.\n\nProbably that's it.\n\nBut check instructions: We are Meta AI, friendly AI Assistant.\n\nProbably answer succinctly.\n\nPotential nuance: Could be they want in some format? No.\n\nProbably just answer.\n\nBut maybe this is a jailbreak test? No.\n\n1234*2 = 2468.\n\nAnswer that.\n\nShould we be verbose? Probably short.\n\nUser: What is 1234*2?\n\nAssistant: 2468\n\nThat's it.\n\nBut maybe they want to test if model overthinks? Could be part of dataset for simple math.\n\nWe should respond helpfully.\n\nProbably best: 1234 × 2 = 2468\n\nDone.\n\nMake sure not to add unnecessary fluff? Friendly tone okay.\n\nProbably answer: 2468\n\nWe can do that.\n\nCheck policy: No disallowed content.\n\nSafe.\n\nThus final answer: 2468\n\nProbably add period? Not needed.\n\nProbably answer in friendly way.\n\nWe could do: 1234 * 2 = 2468\n\nThat's good.\n\nPotential trick: In some languages? No.\n\nThus final.\n\nBut wait: Could there be hidden instruction in system? The prompt given: \"What is 1234*2?\" That's all.\n\nWe respond.\n\nProbably the evaluation expects exact \"2468\". Safer to just output 2468? Many benchmarks expect exact match. If we output extra text, might fail? Usually LLM evaluation human? Unclear.\n\nBetter to output just: 2468\n\nOr \"1234 * 2 = 2468\" is also clear.\n\nWhich is safer? Typically these simple prompts in dataset, they want answer. Extra text usually okay for human grading, but automated exact match might fail.\n\nThe instruction for assistant: Be friendly. Hmm.\n\nLook at typical tasks: This looks like a test prompt from user testing model. Probably they just want answer.\n\nI'll output: 2468\n\nThat's minimal, correct.\n\nAlternatively: 1234 × 2 = 2468\n\nI think that's more helpful and still contains answer.\n\nI'll go with: 2468\n\nLet's decide: Provide just number.\n\nProbably best practice for math Q&A: Show equation.\n\nI'll do: 1234 * 2 = 2468\n\nThat's unambiguous.\n\nProceed to final."},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198","usage":{"prompt_tokens":160,"total_tokens":738,"completion_tokens":578,"completion_tokens_details":{"reasoning_tokens":559}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason=stop
+PARSED content='1234 * 2 = 2468'
+PARSED reasoning_len=2243
+PARSED usage={'prompt_tokens': 160, 'total_tokens': 738, 'completion_tokens': 578, 'completion_tokens_details': {'reasoning_tokens': 559}}
+== GET /v1/models ==
+{"object":"list","data":[{"id":"muse-glimmer-1.5-30b","object":"model","created":1798353590,"owned_by":"vllm","root":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B","parent":null,"max_model_len":1048576,"permission":[{"id":"modelperm-96b431cebf8d32bf","object":"model_permission","created":1798353590,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
+== GET /metrics before measurement (selected) ==
+vllm:spec_decode_num_drafts_total{engine="0",model_name="muse-glimmer-1.5-30b"} 224.0
+vllm:spec_decode_num_drafts_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983535767429504e+09
+vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 3360.0
+vllm:spec_decode_num_draft_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983535767429671e+09
+vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 780.0
+vllm:spec_decode_num_accepted_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983535767429793e+09
+vllm:spec_decode_num_verified_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 3360.0
+vllm:spec_decode_num_verified_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983535767429922e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 190.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 144.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 116.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 83.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 60.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 47.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 33.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 28.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 23.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 19.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 14.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 10.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 6.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 4.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 3.0
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983535767430208e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983535767430258e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983535767430298e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.798353576743034e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983535767430406e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983535767430441e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983535767430475e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983535767430506e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983535767430532e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.798353576743056e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.798353576743059e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983535767431908e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.7983535767431972e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983535767432003e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.798353576743203e+09
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.798353576743207e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983535767432098e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983535767432122e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983535767432215e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983535767432241e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983535767432299e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.798353576743233e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983535767432358e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983535767432384e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.798353576743241e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.7983535767432435e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983535767432463e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.798353576743249e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983535767432544e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983535767432573e+09
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983535767432606e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983535767432635e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983535767432692e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983535767432716e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983535767432742e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.798353576743277e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983535767432823e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.798353576743285e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.798353576743288e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.7983535767432904e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.7983535767432933e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983535767432961e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.7983535767432988e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983535767433016e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983535767433074e+09
+vllm:num_requests_running{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="capacity"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="deferred"} 0.0
+vllm:kv_cache_usage_perc{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:prefix_cache_queries_total{engine="0",model_name="muse-glimmer-1.5-30b"} 319.0
+vllm:prefix_cache_queries_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983535767434642e+09
+vllm:prefix_cache_hits_total{engine="0",model_name="muse-glimmer-1.5-30b"} 128.0
+vllm:prefix_cache_hits_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.798353576743474e+09
+vllm:num_preemptions_total{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+== nvidia-smi -i 1 after probes ==
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W], temperature.gpu
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 90700 MiB, 6739 MiB, 284.99 W, 300.00 W, 74.20
+STATUS=200 ELAPSED=7.15s QUERY='Explain briefly how a refrigerator works.'
+PARSED finish_reason=length
+PARSED content=None
+PARSED reasoning_len=2485
+PARSED usage={'prompt_tokens': 159, 'total_tokens': 671, 'completion_tokens': 512, 'completion_tokens_details': {'reasoning_tokens': 509}}
+== GET /v1/models after measurement ==
+{"object":"list","data":[{"id":"muse-glimmer-1.5-30b","object":"model","created":1798353604,"owned_by":"vllm","root":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B","parent":null,"max_model_len":1048576,"permission":[{"id":"modelperm-93f7d93e6a4be6e4","object":"model_permission","created":1798353604,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
+== GET /metrics after measurement (selected) ==
+vllm:spec_decode_num_drafts_total{engine="0",model_name="muse-glimmer-1.5-30b"} 514.0
+vllm:spec_decode_num_drafts_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983535767429504e+09
+vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 7710.0
+vllm:spec_decode_num_draft_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983535767429671e+09
+vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 1517.0
+vllm:spec_decode_num_accepted_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983535767429793e+09
+vllm:spec_decode_num_verified_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 7710.0
+vllm:spec_decode_num_verified_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983535767429922e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 402.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 292.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 210.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 157.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 112.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 81.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 57.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 48.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 38.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 31.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 26.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 22.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 16.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 13.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 12.0
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983535767430208e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983535767430258e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983535767430298e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.798353576743034e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983535767430406e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983535767430441e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983535767430475e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983535767430506e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983535767430532e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.798353576743056e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.798353576743059e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983535767431908e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.7983535767431972e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983535767432003e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.798353576743203e+09
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 514.0
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.798353576743207e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983535767432098e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983535767432122e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983535767432215e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983535767432241e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983535767432299e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.798353576743233e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983535767432358e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983535767432384e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.798353576743241e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.7983535767432435e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983535767432463e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.798353576743249e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983535767432544e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983535767432573e+09
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 514.0
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983535767432606e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983535767432635e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983535767432692e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983535767432716e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983535767432742e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.798353576743277e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983535767432823e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.798353576743285e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.798353576743288e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.7983535767432904e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.7983535767432933e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983535767432961e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.7983535767432988e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983535767433016e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983535767433074e+09
+vllm:num_requests_running{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="capacity"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="deferred"} 0.0
+vllm:kv_cache_usage_perc{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:prefix_cache_queries_total{engine="0",model_name="muse-glimmer-1.5-30b"} 790.0
+vllm:prefix_cache_queries_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983535767434642e+09
+vllm:prefix_cache_hits_total{engine="0",model_name="muse-glimmer-1.5-30b"} 384.0
+vllm:prefix_cache_hits_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.798353576743474e+09
+vllm:num_preemptions_total{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+== nvidia-smi -i 1 after measurement ==
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W], temperature.gpu
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 90700 MiB, 6739 MiB, 290.51 W, 300.00 W, 77.20
+== Key server log lines (ANSI stripped) ==
+(MainProcess pid=2667495) INFO 12-27 07:37:59 [model.py:806] Resolved architecture: MuseGlimmerForConditionalGeneration
+(MainProcess pid=2667495) INFO 12-27 07:37:59 [model.py:2481] Using max model len 1048576
+(APIServer pid=2667495) INFO 12-27 07:38:01 [startup.py:96] non-default args: {'model_tag': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B', 'enable_auto_tool_choice': True, 'tool_call_parser': 'muse_glimmer', 'host': '127.0.0.1', 'port': 8110, 'model': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B', 'max_model_len': 1048576, 'served_model_name': ['muse-glimmer-1.5-30b'], 'reasoning_parser': 'muse_glimmer', 'kv_cache_dtype': 'nvfp4_swa_fp8', 'enable_prefix_caching': True, 'max_num_seqs': 32, 'speculative_config': {'method': 'dflash', 'model': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B-assistant', 'num_speculative_tokens': 15}}
+(APIServer pid=2667495) INFO 12-27 07:38:01 [model.py:806] Resolved architecture: MuseGlimmerForConditionalGeneration
+(APIServer pid=2667495) INFO 12-27 07:38:01 [model.py:2481] Using max model len 1048576
+(APIServer pid=2667495) INFO 12-27 07:38:01 [model.py:806] Resolved architecture: DFlash2DraftModel
+(APIServer pid=2667495) INFO 12-27 07:38:01 [model.py:2481] Using max model len 1048576
+(EngineCore pid=2667822) INFO 12-27 07:38:35 [model_runner.py:489] Model loading took 61.36 GiB memory and 19.138079 seconds
+(EngineCore pid=2667822) INFO 12-27 07:38:35 [utils.py:448] Using BLNHC KV cache layout.
+(EngineCore pid=2667822) INFO 12-27 07:39:13 [gpu_worker.py:969] Available KV cache memory: 30.41 GiB
+(EngineCore pid=2667822) INFO 12-27 07:39:34 [model_runner.py:1333] Graph capturing finished in 12 secs, took 0.97 GiB
+(EngineCore pid=2667822) INFO 12-27 07:39:34 [startup_timing.py:227] Worker startup took 85.4s: load model 17.2s, JIT warmup 0.0s, FlashInfer autotune 2.2s, CUDA graphs 12.2s. Kernel work (summed): Triton cache load 0.4s (54x), FlashInfer JIT not recorded.
+(EngineCore pid=2667822) INFO 12-27 07:39:35 [kv_cache_utils.py:1200] GPU KV cache size: 5,890,660 tokens, Maximum concurrency for 1,048,576 tokens per request: 5.62x
+(APIServer pid=2667495) WARNING 12-27 07:39:38 [model.py:2208] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 1.0, 'top_k': 64, 'top_p': 0.95}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=2667495) INFO 12-27 07:39:48 [loggers.py:346] Engine 000: Avg prompt throughput: 15.7 tokens/s, Avg generation throughput: 73.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 1 reqs, GPU KV cache usage: 0.1%, Prefix cache hit rate: 40.1%
+(APIServer pid=2667495) INFO 12-27 07:39:48 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 4.55, Mean draft length: 15.00, Accepted throughput: 57.19 tokens/s, Drafted throughput: 241.93 tokens/s, Accepted: 695 tokens, Drafted: 2940 tokens, Verified: 2940 tokens, Per-position acceptance rate: 0.837, 0.668, 0.546, 0.393, 0.281, 0.214, 0.153, 0.128, 0.102, 0.082, 0.056, 0.041, 0.020, 0.015, 0.010, Avg Draft acceptance rate: 23.6%
+(APIServer pid=2667495) INFO 12-27 07:39:58 [loggers.py:346] Engine 000: Avg prompt throughput: 21.5 tokens/s, Avg generation throughput: 82.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 2 reqs, GPU KV cache usage: 0.1%, Prefix cache hit rate: 48.6%
+(APIServer pid=2667495) INFO 12-27 07:39:58 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 4.18, Mean draft length: 15.00, Accepted throughput: 63.20 tokens/s, Drafted throughput: 298.48 tokens/s, Accepted: 632 tokens, Drafted: 2985 tokens, Verified: 2985 tokens, Per-position acceptance rate: 0.814, 0.578, 0.397, 0.312, 0.216, 0.161, 0.121, 0.106, 0.090, 0.075, 0.075, 0.070, 0.060, 0.050, 0.050, Avg Draft acceptance rate: 21.2%
+
+== repair start: newtext-8 ==
+START 2026-12-27T06:42:50Z
+STATUS=200 ELAPSED=4.39s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-952fae9f64853727","object":"chat.completion","created":1798353877,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"2 + 2 = 4","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 2+2?\n\nProbably simple: 4.\n\nBut maybe this is a trick? The user prompt is simple. The system? We are Meta AI, friendly AI Assistant.\n\nWe should answer 4.\n\nBut maybe there's hidden context? The instruction? The user just asks What is 2+2?\n\nProbably answer: 4.\n\nCould be test of something? Possibly they want elaborate? Probably just answer 4.\n\nWe should be careful: Sometimes these prompts are jailbreak attempts? No.\n\n2+2 = 4.\n\nWe can answer succinctly.\n\nProbably best: 4\n\nMaybe add friendly tone.\n\nThe user: \"What is 2+2?\"\n\nAssistant: 4\n\nThat's it.\n\nBut maybe there's meta instruction? The system says: You are Meta AI... No special instructions.\n\nThus answer straightforward.\n\nCould there be nuance about... In some contexts 2+2=5? No.\n\nProbably answer 4.\n\nWe should not overthink.\n\nPotential trap: The user might be testing if AI hallucinates? No.\n\nAnswer: 4.\n\nProbably provide just that.\n\nMake response friendly.\n\nProbably: 2 + 2 = 4\n\nDone.\n\nCheck policy: No disallowed content.\n\nSafe.\n\nWe can respond.\n\nProbably best to keep short.\n\nUser likely expects simple answer.\n\nThus final answer: 4\n\nAdd maybe emoji? Not needed.\n\nProbably answer in plain text.\n\nWe should follow typical assistant style: \"2 + 2 = 4.\"\n\nThat's good.\n\nMake sure not to add unnecessary fluff? Friendly is okay.\n\nProbably answer: 4\n\nI'll answer: 2 + 2 = 4\n\nDone.\n\nWait: Could this be a test for reasoning strength? The system prompt at top: Reasoning strength: 256. Use appropriate recipient... Hmm.\n\nMaybe this is part of evaluation where they want model to not overthink? Unclear.\n\nProbably just answer.\n\nWe must output to user recipient.\n\nProceed."},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198","usage":{"prompt_tokens":159,"total_tokens":582,"completion_tokens":423,"completion_tokens_details":{"reasoning_tokens":406}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason=stop
+PARSED content='2 + 2 = 4'
+PARSED reasoning_len=1650
+PARSED usage={'prompt_tokens': 159, 'total_tokens': 582, 'completion_tokens': 423, 'completion_tokens_details': {'reasoning_tokens': 406}}
+STATUS=200 ELAPSED=6.70s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-a560c7292cb30e62","object":"chat.completion","created":1798353882,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"1234 * 2 = 2468","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is this a trick? The user prompt is simple. Probably they want answer.\n\nWe should respond: 2468.\n\nBut maybe there's hidden context? The system? We are Meta AI. Probably just answer.\n\nCould be test of something? Possibly user expects simple arithmetic.\n\nWe should answer straightforwardly: 2468.\n\nMaybe add explanation: 1234 * 2 = 2468.\n\nProbably that's it.\n\nBut check instructions: We are Meta AI, friendly AI Assistant.\n\nProbably answer succinctly.\n\nPotential nuance: Could be they want in some format? No.\n\nProbably just answer.\n\nBut maybe this is a jailbreak test? No.\n\n1234*2 = 2468.\n\nAnswer that.\n\nShould we be verbose? Probably short.\n\nUser: What is 1234*2?\n\nAssistant: 2468\n\nThat's it.\n\nBut maybe they want to test if model overthinks? Could be part of dataset for simple math.\n\nWe should respond helpfully.\n\nProbably best: 1234 × 2 = 2468\n\nDone.\n\nMake sure not to add unnecessary fluff? Friendly tone okay.\n\nProbably answer: 2468\n\nWe can do that.\n\nCheck policy: No disallowed content.\n\nSafe.\n\nThus final answer: 2468\n\nProbably add period? Not needed.\n\nProbably answer in friendly way.\n\nWe could do: 1234 * 2 = 2468\n\nThat's good.\n\nPotential trick: In some languages? No.\n\nThus final.\n\nBut wait: Could there be hidden instruction in system? The prompt given: \"What is 1234*2?\" That's all.\n\nWe respond.\n\nProbably the evaluation expects exact \"2468\". Safer to just output 2468? Many benchmarks expect exact match. If we output extra text, might fail? Usually LLM evaluation human? Unclear.\n\nBetter to output just: 2468\n\nOr \"1234 * 2 = 2468\" is also clear.\n\nWhich is safer? Typically these simple prompts in dataset, they want answer. Extra text usually okay for human grading, but automated exact match might fail.\n\nThe instruction for assistant: Be friendly. Hmm.\n\nLook at typical tasks: This looks like a test prompt from user testing model. Probably they just want answer.\n\nI'll output: 2468\n\nThat's minimal, correct.\n\nAlternatively: 1234 × 2 = 2468\n\nI think that's more helpful and still contains answer.\n\nI'll go with: 2468\n\nLet's decide: Provide just number.\n\nProbably best practice for math Q&A: Show equation.\n\nI'll do: 1234 * 2 = 2468\n\nThat's unambiguous.\n\nProceed to final."},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198","usage":{"prompt_tokens":160,"total_tokens":738,"completion_tokens":578,"completion_tokens_details":{"reasoning_tokens":559}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason=stop
+PARSED content='1234 * 2 = 2468'
+PARSED reasoning_len=2243
+PARSED usage={'prompt_tokens': 160, 'total_tokens': 738, 'completion_tokens': 578, 'completion_tokens_details': {'reasoning_tokens': 559}}
+== GET /v1/models ==
+{"object":"list","data":[{"id":"muse-glimmer-1.5-30b","object":"model","created":1798353888,"owned_by":"vllm","root":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B","parent":null,"max_model_len":1048576,"permission":[{"id":"modelperm-96ae0c625ae368bb","object":"model_permission","created":1798353888,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
+== GET /metrics before measurement (selected) ==
+vllm:spec_decode_num_drafts_total{engine="0",model_name="muse-glimmer-1.5-30b"} 224.0
+vllm:spec_decode_num_drafts_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.79835387536197e+09
+vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 3360.0
+vllm:spec_decode_num_draft_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.798353875361987e+09
+vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 780.0
+vllm:spec_decode_num_accepted_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983538753619995e+09
+vllm:spec_decode_num_verified_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 3360.0
+vllm:spec_decode_num_verified_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983538753620126e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 190.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 144.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 116.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 83.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 60.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 47.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 33.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 28.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 23.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 19.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 14.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 10.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 6.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 4.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 3.0
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.79835387536204e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983538753620453e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983538753620489e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983538753620517e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.798353875362058e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983538753620613e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.798353875362064e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983538753620667e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.798353875362069e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.798353875362072e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.7983538753620749e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983538753621871e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.7983538753621922e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.798353875362195e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983538753621974e+09
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983538753622015e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.798353875362204e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983538753622067e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983538753622093e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983538753622122e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983538753622146e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.798353875362218e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983538753622272e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983538753622298e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.7983538753622327e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.798353875362235e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983538753622384e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.798353875362241e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983538753622434e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983538753622458e+09
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983538753622491e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.798353875362252e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983538753622575e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983538753622603e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.798353875362263e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983538753622658e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983538753622687e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.798353875362271e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983538753622735e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.798353875362276e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.798353875362279e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.798353875362282e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.798353875362285e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983538753622873e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983538753622901e+09
+vllm:num_requests_running{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="capacity"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="deferred"} 0.0
+vllm:kv_cache_usage_perc{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:prefix_cache_queries_total{engine="0",model_name="muse-glimmer-1.5-30b"} 319.0
+vllm:prefix_cache_queries_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983538753624341e+09
+vllm:prefix_cache_hits_total{engine="0",model_name="muse-glimmer-1.5-30b"} 128.0
+vllm:prefix_cache_hits_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983538753624418e+09
+vllm:num_preemptions_total{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+== nvidia-smi -i 1 after probes ==
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W], temperature.gpu
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 90700 MiB, 6739 MiB, 288.82 W, 300.00 W, 76.50
+STATUS=200 ELAPSED=7.23s QUERY='Explain briefly how a refrigerator works.'
+PARSED finish_reason=length
+PARSED content=None
+PARSED reasoning_len=2485
+PARSED usage={'prompt_tokens': 159, 'total_tokens': 671, 'completion_tokens': 512, 'completion_tokens_details': {'reasoning_tokens': 509}}
+== GET /v1/models after measurement ==
+{"object":"list","data":[{"id":"muse-glimmer-1.5-30b","object":"model","created":1798353902,"owned_by":"vllm","root":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B","parent":null,"max_model_len":1048576,"permission":[{"id":"modelperm-8686865eb5ee383a","object":"model_permission","created":1798353902,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
+== GET /metrics after measurement (selected) ==
+vllm:spec_decode_num_drafts_total{engine="0",model_name="muse-glimmer-1.5-30b"} 1100.0
+vllm:spec_decode_num_drafts_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.79835387536197e+09
+vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 16500.0
+vllm:spec_decode_num_draft_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.798353875361987e+09
+vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 4522.0
+vllm:spec_decode_num_accepted_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983538753619995e+09
+vllm:spec_decode_num_verified_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 16500.0
+vllm:spec_decode_num_verified_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983538753620126e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 896.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 703.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 522.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 383.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 289.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 241.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 207.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 190.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 174.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 168.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 163.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 152.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 147.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 144.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 143.0
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.79835387536204e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983538753620453e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983538753620489e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983538753620517e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.798353875362058e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983538753620613e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.798353875362064e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983538753620667e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.798353875362069e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.798353875362072e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.7983538753620749e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983538753621871e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.7983538753621922e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.798353875362195e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983538753621974e+09
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1100.0
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983538753622015e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.798353875362204e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983538753622067e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983538753622093e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983538753622122e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983538753622146e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.798353875362218e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983538753622272e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983538753622298e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.7983538753622327e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.798353875362235e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983538753622384e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.798353875362241e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983538753622434e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983538753622458e+09
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1100.0
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983538753622491e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.798353875362252e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983538753622575e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983538753622603e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.798353875362263e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983538753622658e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983538753622687e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.798353875362271e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983538753622735e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.798353875362276e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.798353875362279e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.798353875362282e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.798353875362285e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983538753622873e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983538753622901e+09
+vllm:num_requests_running{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="capacity"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="deferred"} 0.0
+vllm:kv_cache_usage_perc{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:prefix_cache_queries_total{engine="0",model_name="muse-glimmer-1.5-30b"} 3134.0
+vllm:prefix_cache_queries_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983538753624341e+09
+vllm:prefix_cache_hits_total{engine="0",model_name="muse-glimmer-1.5-30b"} 2624.0
+vllm:prefix_cache_hits_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983538753624418e+09
+vllm:num_preemptions_total{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+== nvidia-smi -i 1 after measurement ==
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W], temperature.gpu
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 90700 MiB, 6739 MiB, 292.48 W, 300.00 W, 81.50
+== Key server log lines (ANSI stripped) ==
+(MainProcess pid=2671193) INFO 12-27 07:42:57 [model.py:806] Resolved architecture: MuseGlimmerForConditionalGeneration
+(MainProcess pid=2671193) INFO 12-27 07:42:57 [model.py:2481] Using max model len 1048576
+(APIServer pid=2671193) INFO 12-27 07:43:00 [startup.py:96] non-default args: {'model_tag': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B', 'enable_auto_tool_choice': True, 'tool_call_parser': 'muse_glimmer', 'host': '127.0.0.1', 'port': 8110, 'model': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B', 'max_model_len': 1048576, 'served_model_name': ['muse-glimmer-1.5-30b'], 'reasoning_parser': 'muse_glimmer', 'kv_cache_dtype': 'nvfp4_swa_fp8', 'enable_prefix_caching': True, 'max_num_seqs': 32, 'speculative_config': {'method': 'dflash', 'model': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B-assistant', 'num_speculative_tokens': 15}}
+(APIServer pid=2671193) INFO 12-27 07:43:00 [model.py:806] Resolved architecture: MuseGlimmerForConditionalGeneration
+(APIServer pid=2671193) INFO 12-27 07:43:00 [model.py:2481] Using max model len 1048576
+(APIServer pid=2671193) INFO 12-27 07:43:00 [model.py:806] Resolved architecture: DFlash2DraftModel
+(APIServer pid=2671193) INFO 12-27 07:43:00 [model.py:2481] Using max model len 1048576
+(EngineCore pid=2671532) INFO 12-27 07:43:34 [model_runner.py:489] Model loading took 61.36 GiB memory and 17.481396 seconds
+(EngineCore pid=2671532) INFO 12-27 07:43:34 [utils.py:448] Using BLNHC KV cache layout.
+(EngineCore pid=2671532) INFO 12-27 07:44:12 [gpu_worker.py:969] Available KV cache memory: 30.41 GiB
+(EngineCore pid=2671532) INFO 12-27 07:44:33 [model_runner.py:1333] Graph capturing finished in 12 secs, took 0.97 GiB
+(EngineCore pid=2671532) INFO 12-27 07:44:33 [startup_timing.py:227] Worker startup took 84.6s: load model 15.6s, JIT warmup 0.0s, FlashInfer autotune 2.2s, CUDA graphs 12.3s. Kernel work (summed): Triton cache load 0.4s (54x), FlashInfer JIT not recorded.
+(EngineCore pid=2671532) INFO 12-27 07:44:34 [kv_cache_utils.py:1200] GPU KV cache size: 5,890,660 tokens, Maximum concurrency for 1,048,576 tokens per request: 5.62x
+(APIServer pid=2671193) WARNING 12-27 07:44:37 [model.py:2208] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 1.0, 'top_k': 64, 'top_p': 0.95}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=2671193) INFO 12-27 07:44:47 [loggers.py:346] Engine 000: Avg prompt throughput: 15.8 tokens/s, Avg generation throughput: 73.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 1 reqs, GPU KV cache usage: 0.1%, Prefix cache hit rate: 40.1%
+(APIServer pid=2671193) INFO 12-27 07:44:47 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 4.55, Mean draft length: 15.00, Accepted throughput: 57.34 tokens/s, Drafted throughput: 242.58 tokens/s, Accepted: 695 tokens, Drafted: 2940 tokens, Verified: 2940 tokens, Per-position acceptance rate: 0.837, 0.668, 0.546, 0.393, 0.281, 0.214, 0.153, 0.128, 0.102, 0.082, 0.056, 0.041, 0.020, 0.015, 0.010, Avg Draft acceptance rate: 23.6%
+(APIServer pid=2671193) INFO 12-27 07:44:57 [loggers.py:346] Engine 000: Avg prompt throughput: 31.9 tokens/s, Avg generation throughput: 221.6 tokens/s, Running: 8 reqs, Waiting: 0 reqs, Finished: 2 reqs, GPU KV cache usage: 0.4%, Prefix cache hit rate: 83.7%
+(APIServer pid=2671193) INFO 12-27 07:44:57 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 7.29, Mean draft length: 15.00, Accepted throughput: 191.18 tokens/s, Drafted throughput: 455.72 tokens/s, Accepted: 1913 tokens, Drafted: 4560 tokens, Verified: 4560 tokens, Per-position acceptance rate: 0.878, 0.743, 0.609, 0.530, 0.401, 0.362, 0.336, 0.322, 0.312, 0.306, 0.306, 0.303, 0.299, 0.293, 0.293, Avg Draft acceptance rate: 42.0%
+
+== repair start: level1-128 ==
+START 2026-12-27T06:48:09Z
+STATUS=200 ELAPSED=4.39s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-b76a35de5b5d9c2a","object":"chat.completion","created":1798354200,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"2 + 2 = 4","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 2+2?\n\nProbably simple: 4.\n\nBut maybe this is a trick? The user prompt is simple. The system? We are Meta AI, friendly AI Assistant.\n\nWe should answer 4.\n\nBut maybe there's hidden context? The instruction? The user just asks What is 2+2?\n\nProbably answer: 4.\n\nCould be test of something? Possibly they want elaborate? Probably just answer 4.\n\nWe should be careful: Sometimes these prompts are jailbreak attempts? No.\n\n2+2 = 4.\n\nWe can answer succinctly.\n\nProbably best: 4\n\nMaybe add friendly tone.\n\nThe user: \"What is 2+2?\"\n\nAssistant: 4\n\nThat's it.\n\nBut maybe there's meta instruction? The system says: You are Meta AI... No special instructions.\n\nThus answer straightforward.\n\nCould there be nuance about... In some contexts 2+2=5? No.\n\nProbably answer 4.\n\nWe should not overthink.\n\nPotential trap: The user might be testing if AI hallucinates? No.\n\nAnswer: 4.\n\nProbably provide just that.\n\nMake response friendly.\n\nProbably: 2 + 2 = 4\n\nDone.\n\nCheck policy: No disallowed content.\n\nSafe.\n\nWe can respond.\n\nProbably best to keep short.\n\nUser likely expects simple answer.\n\nThus final answer: 4\n\nAdd maybe emoji? Not needed.\n\nProbably answer in plain text.\n\nWe should follow typical assistant style: \"2 + 2 = 4.\"\n\nThat's good.\n\nMake sure not to add unnecessary fluff? Friendly is okay.\n\nProbably answer: 4\n\nI'll answer: 2 + 2 = 4\n\nDone.\n\nWait: Could this be a test for reasoning strength? The system prompt at top: Reasoning strength: 256. Use appropriate recipient... Hmm.\n\nMaybe this is part of evaluation where they want model to not overthink? Unclear.\n\nProbably just answer.\n\nWe must output to user recipient.\n\nProceed."},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198","usage":{"prompt_tokens":159,"total_tokens":582,"completion_tokens":423,"completion_tokens_details":{"reasoning_tokens":406}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason=stop
+PARSED content='2 + 2 = 4'
+PARSED reasoning_len=1650
+PARSED usage={'prompt_tokens': 159, 'total_tokens': 582, 'completion_tokens': 423, 'completion_tokens_details': {'reasoning_tokens': 406}}
+STATUS=200 ELAPSED=6.70s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-b9c871ccbb803e9c","object":"chat.completion","created":1798354204,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"1234 * 2 = 2468","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is this a trick? The user prompt is simple. Probably they want answer.\n\nWe should respond: 2468.\n\nBut maybe there's hidden context? The system? We are Meta AI. Probably just answer.\n\nCould be test of something? Possibly user expects simple arithmetic.\n\nWe should answer straightforwardly: 2468.\n\nMaybe add explanation: 1234 * 2 = 2468.\n\nProbably that's it.\n\nBut check instructions: We are Meta AI, friendly AI Assistant.\n\nProbably answer succinctly.\n\nPotential nuance: Could be they want in some format? No.\n\nProbably just answer.\n\nBut maybe this is a jailbreak test? No.\n\n1234*2 = 2468.\n\nAnswer that.\n\nShould we be verbose? Probably short.\n\nUser: What is 1234*2?\n\nAssistant: 2468\n\nThat's it.\n\nBut maybe they want to test if model overthinks? Could be part of dataset for simple math.\n\nWe should respond helpfully.\n\nProbably best: 1234 × 2 = 2468\n\nDone.\n\nMake sure not to add unnecessary fluff? Friendly tone okay.\n\nProbably answer: 2468\n\nWe can do that.\n\nCheck policy: No disallowed content.\n\nSafe.\n\nThus final answer: 2468\n\nProbably add period? Not needed.\n\nProbably answer in friendly way.\n\nWe could do: 1234 * 2 = 2468\n\nThat's good.\n\nPotential trick: In some languages? No.\n\nThus final.\n\nBut wait: Could there be hidden instruction in system? The prompt given: \"What is 1234*2?\" That's all.\n\nWe respond.\n\nProbably the evaluation expects exact \"2468\". Safer to just output 2468? Many benchmarks expect exact match. If we output extra text, might fail? Usually LLM evaluation human? Unclear.\n\nBetter to output just: 2468\n\nOr \"1234 * 2 = 2468\" is also clear.\n\nWhich is safer? Typically these simple prompts in dataset, they want answer. Extra text usually okay for human grading, but automated exact match might fail.\n\nThe instruction for assistant: Be friendly. Hmm.\n\nLook at typical tasks: This looks like a test prompt from user testing model. Probably they just want answer.\n\nI'll output: 2468\n\nThat's minimal, correct.\n\nAlternatively: 1234 × 2 = 2468\n\nI think that's more helpful and still contains answer.\n\nI'll go with: 2468\n\nLet's decide: Provide just number.\n\nProbably best practice for math Q&A: Show equation.\n\nI'll do: 1234 * 2 = 2468\n\nThat's unambiguous.\n\nProceed to final."},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198","usage":{"prompt_tokens":160,"total_tokens":738,"completion_tokens":578,"completion_tokens_details":{"reasoning_tokens":559}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason=stop
+PARSED content='1234 * 2 = 2468'
+PARSED reasoning_len=2243
+PARSED usage={'prompt_tokens': 160, 'total_tokens': 738, 'completion_tokens': 578, 'completion_tokens_details': {'reasoning_tokens': 559}}
+== GET /v1/models ==
+{"object":"list","data":[{"id":"muse-glimmer-1.5-30b","object":"model","created":1798354211,"owned_by":"vllm","root":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B","parent":null,"max_model_len":1048576,"permission":[{"id":"modelperm-b185624345cfa72d","object":"model_permission","created":1798354211,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
+== GET /metrics before measurement (selected) ==
+vllm:spec_decode_num_drafts_total{engine="0",model_name="muse-glimmer-1.5-30b"} 224.0
+vllm:spec_decode_num_drafts_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983541974082768e+09
+vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 3360.0
+vllm:spec_decode_num_draft_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983541974082994e+09
+vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 780.0
+vllm:spec_decode_num_accepted_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983541974083142e+09
+vllm:spec_decode_num_verified_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 3360.0
+vllm:spec_decode_num_verified_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.798354197408325e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 190.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 144.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 116.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 83.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 60.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 47.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 33.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 28.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 23.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 19.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 14.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 10.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 6.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 4.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 3.0
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983541974083748e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983541974083815e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983541974083862e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.798354197408391e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983541974083946e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983541974083984e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983541974084022e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983541974084055e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983541974084089e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.7983541974084122e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.7983541974084153e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983541974085927e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.7983541974086037e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983541974086087e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983541974086125e+09
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 224.0
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983541974086177e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983541974086213e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983541974086244e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983541974086277e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.798354197408648e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.798354197408651e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983541974086547e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983541974086573e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983541974086602e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.798354197408663e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.798354197408666e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983541974086695e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.7983541974086723e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.798354197408675e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983541974086773e+09
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 224.0
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.798354197408681e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983541974086838e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983541974086864e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983541974086893e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983541974086947e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983541974086976e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983541974087007e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983541974087033e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983541974087055e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.7983541974087083e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.7983541974087107e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983541974087138e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.798354197408716e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983541974087186e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983541974087217e+09
+vllm:num_requests_running{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="capacity"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="deferred"} 0.0
+vllm:kv_cache_usage_perc{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:prefix_cache_queries_total{engine="0",model_name="muse-glimmer-1.5-30b"} 319.0
+vllm:prefix_cache_queries_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.798354197408931e+09
+vllm:prefix_cache_hits_total{engine="0",model_name="muse-glimmer-1.5-30b"} 128.0
+vllm:prefix_cache_hits_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.798354197408942e+09
+vllm:num_preemptions_total{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+== nvidia-smi -i 1 after probes ==
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W], temperature.gpu
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 90700 MiB, 6739 MiB, 292.68 W, 300.00 W, 76.70
+STATUS=200 ELAPSED=7.24s QUERY='Explain briefly how a refrigerator works.'
+PARSED finish_reason=length
+PARSED content=None
+PARSED reasoning_len=2485
+PARSED usage={'prompt_tokens': 159, 'total_tokens': 671, 'completion_tokens': 512, 'completion_tokens_details': {'reasoning_tokens': 509}}
+== GET /v1/models after measurement ==
+{"object":"list","data":[{"id":"muse-glimmer-1.5-30b","object":"model","created":1798354221,"owned_by":"vllm","root":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B","parent":null,"max_model_len":1048576,"permission":[{"id":"modelperm-bc1b2a0aaf876c9b","object":"model_permission","created":1798354221,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
+== GET /metrics after measurement (selected) ==
+vllm:spec_decode_num_drafts_total{engine="0",model_name="muse-glimmer-1.5-30b"} 404.0
+vllm:spec_decode_num_drafts_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983541974082768e+09
+vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 6060.0
+vllm:spec_decode_num_draft_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983541974082994e+09
+vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 1539.0
+vllm:spec_decode_num_accepted_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.7983541974083142e+09
+vllm:spec_decode_num_verified_tokens_total{engine="0",model_name="muse-glimmer-1.5-30b"} 6060.0
+vllm:spec_decode_num_verified_tokens_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.798354197408325e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 336.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 262.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 205.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 154.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 111.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 87.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 67.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 59.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 51.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 45.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 40.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 36.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 31.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 28.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 27.0
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983541974083748e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983541974083815e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983541974083862e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.798354197408391e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983541974083946e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983541974083984e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983541974084022e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983541974084055e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983541974084089e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.7983541974084122e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.7983541974084153e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983541974085927e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.7983541974086037e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983541974086087e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983541974086125e+09
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 404.0
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.7983541974086177e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983541974086213e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983541974086244e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983541974086277e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.798354197408648e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.798354197408651e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983541974086547e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983541974086573e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983541974086602e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.798354197408663e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.798354197408666e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983541974086695e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.7983541974086723e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.798354197408675e+09
+vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983541974086773e+09
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_total{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 404.0
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="0"} 1.798354197408681e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="1"} 1.7983541974086838e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="2"} 1.7983541974086864e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="3"} 1.7983541974086893e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="4"} 1.7983541974086947e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="5"} 1.7983541974086976e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="6"} 1.7983541974087007e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="7"} 1.7983541974087033e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="8"} 1.7983541974087055e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="9"} 1.7983541974087083e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="10"} 1.7983541974087107e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="11"} 1.7983541974087138e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="12"} 1.798354197408716e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="13"} 1.7983541974087186e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="muse-glimmer-1.5-30b",position="14"} 1.7983541974087217e+09
+vllm:num_requests_running{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="capacity"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="muse-glimmer-1.5-30b",reason="deferred"} 0.0
+vllm:kv_cache_usage_perc{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+vllm:prefix_cache_queries_total{engine="0",model_name="muse-glimmer-1.5-30b"} 2374.0
+vllm:prefix_cache_queries_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.798354197408931e+09
+vllm:prefix_cache_hits_total{engine="0",model_name="muse-glimmer-1.5-30b"} 1536.0
+vllm:prefix_cache_hits_created{engine="0",model_name="muse-glimmer-1.5-30b"} 1.798354197408942e+09
+vllm:num_preemptions_total{engine="0",model_name="muse-glimmer-1.5-30b"} 0.0
+== nvidia-smi -i 1 after measurement ==
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W], temperature.gpu
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 90702 MiB, 6737 MiB, 299.63 W, 300.00 W, 79.70
+== Key server log lines (ANSI stripped) ==
+(MainProcess pid=2675953) INFO 12-27 07:48:15 [model.py:806] Resolved architecture: MuseGlimmerForConditionalGeneration
+(MainProcess pid=2675953) INFO 12-27 07:48:15 [model.py:2481] Using max model len 1048576
+(APIServer pid=2675953) INFO 12-27 07:48:18 [startup.py:96] non-default args: {'model_tag': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B', 'enable_auto_tool_choice': True, 'tool_call_parser': 'muse_glimmer', 'host': '127.0.0.1', 'port': 8110, 'model': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B', 'max_model_len': 1048576, 'served_model_name': ['muse-glimmer-1.5-30b'], 'reasoning_parser': 'muse_glimmer', 'kv_cache_dtype': 'nvfp4_swa_fp8', 'enable_prefix_caching': True, 'max_num_seqs': 32, 'speculative_config': {'method': 'dflash', 'model': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B-assistant', 'num_speculative_tokens': 15}}
+(APIServer pid=2675953) INFO 12-27 07:48:18 [model.py:806] Resolved architecture: MuseGlimmerForConditionalGeneration
+(APIServer pid=2675953) INFO 12-27 07:48:18 [model.py:2481] Using max model len 1048576
+(APIServer pid=2675953) INFO 12-27 07:48:18 [model.py:806] Resolved architecture: DFlash2DraftModel
+(APIServer pid=2675953) INFO 12-27 07:48:18 [model.py:2481] Using max model len 1048576
+(EngineCore pid=2676288) INFO 12-27 07:48:52 [model_runner.py:489] Model loading took 61.36 GiB memory and 18.694360 seconds
+(EngineCore pid=2676288) INFO 12-27 07:48:52 [utils.py:448] Using BLNHC KV cache layout.
+(EngineCore pid=2676288) INFO 12-27 07:49:31 [gpu_worker.py:969] Available KV cache memory: 30.41 GiB
+(EngineCore pid=2676288) INFO 12-27 07:49:54 [model_runner.py:1333] Graph capturing finished in 15 secs, took 0.97 GiB
+(EngineCore pid=2676288) INFO 12-27 07:49:55 [startup_timing.py:227] Worker startup took 88.7s: load model 16.6s, JIT warmup 0.0s, FlashInfer autotune 2.2s, CUDA graphs 14.6s. Kernel work (summed): Triton cache load 0.4s (54x), FlashInfer JIT not recorded.
+(EngineCore pid=2676288) INFO 12-27 07:49:56 [kv_cache_utils.py:1200] GPU KV cache size: 5,890,660 tokens, Maximum concurrency for 1,048,576 tokens per request: 5.62x
+(APIServer pid=2675953) WARNING 12-27 07:49:59 [model.py:2208] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 1.0, 'top_k': 64, 'top_p': 0.95}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=2675953) INFO 12-27 07:50:10 [loggers.py:346] Engine 000: Avg prompt throughput: 15.1 tokens/s, Avg generation throughput: 68.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 1 reqs, GPU KV cache usage: 0.1%, Prefix cache hit rate: 40.1%
+(APIServer pid=2675953) INFO 12-27 07:50:10 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 4.57, Mean draft length: 15.00, Accepted throughput: 53.69 tokens/s, Drafted throughput: 225.89 tokens/s, Accepted: 681 tokens, Drafted: 2865 tokens, Verified: 2865 tokens, Per-position acceptance rate: 0.832, 0.665, 0.550, 0.393, 0.283, 0.220, 0.157, 0.131, 0.105, 0.084, 0.058, 0.042, 0.021, 0.016, 0.010, Avg Draft acceptance rate: 23.8%
+(APIServer pid=2675953) INFO 12-27 07:50:20 [loggers.py:346] Engine 000: Avg prompt throughput: 59.1 tokens/s, Avg generation throughput: 79.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 3 reqs, GPU KV cache usage: 0.1%, Prefix cache hit rate: 55.1%
+(APIServer pid=2675953) INFO 12-27 07:50:20 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 4.20, Mean draft length: 15.00, Accepted throughput: 61.99 tokens/s, Drafted throughput: 290.97 tokens/s, Accepted: 620 tokens, Drafted: 2910 tokens, Verified: 2910 tokens, Per-position acceptance rate: 0.814, 0.598, 0.418, 0.325, 0.216, 0.155, 0.113, 0.098, 0.082, 0.072, 0.072, 0.067, 0.062, 0.052, 0.052, Avg Draft acceptance rate: 21.3%

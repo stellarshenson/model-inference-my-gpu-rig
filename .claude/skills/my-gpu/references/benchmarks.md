@@ -24,6 +24,14 @@ Tables carried from the SOTA doc's Performance section, one per model or family;
 - [Mistral 5 Nano, quality](#mistral-5-nano-quality)
 - [Mistral 5 Nano, coding task](#mistral-5-nano-coding-task)
 - [Mistral 5 Nano, agent task and tool calls](#mistral-5-nano-agent-task-and-tool-calls)
+- [Muse Glimmer 1.5 30B, one agent](#muse-glimmer-15-30b-one-agent)
+- [Muse Glimmer 1.5 30B, saturation ladders](#muse-glimmer-15-30b-saturation-ladders)
+- [Muse Glimmer 1.5 30B, answer length](#muse-glimmer-15-30b-answer-length)
+- [Muse Glimmer 1.5 30B, near-1M prompt](#muse-glimmer-15-30b-near-1m-prompt)
+- [Muse Glimmer 1.5 30B, quality](#muse-glimmer-15-30b-quality)
+- [Muse Glimmer 1.5 30B, coding task](#muse-glimmer-15-30b-coding-task)
+- [Muse Glimmer 1.5 30B, agent task and tool calls](#muse-glimmer-15-30b-agent-task-and-tool-calls)
+- [Muse Glimmer 1.5 30B, RTX PRO 5000 and RTX PRO 4000](#muse-glimmer-15-30b-rtx-pro-5000-and-rtx-pro-4000)
 - [GLM-5.3-Flash](#glm-53-flash)
 - [DeepSeek V4.1 Flash-1017, single stream and aggregate](#deepseek-v41-flash-1017-single-stream-and-aggregate)
 - [DeepSeek V4.1 Flash-1017, maximum performance](#deepseek-v41-flash-1017-maximum-performance)
@@ -306,6 +314,166 @@ Agent task and tool calls, Basalt with 1 slot on the RTX PRO 6000, temperature 1
 
 - NInfer-all, Eke Hive, vLLM and Flare each returned one valid tool call and used its result on the OpenAI route. No other setup ran the agent task
 - "Not stated" means that the recipe gives no host load for that test
+
+## Muse Glimmer 1.5 30B, one agent
+
+Muse Glimmer 1.5 30B (E01, 2026-12-26 to 2026-12-27) was measured on five engines at the maximum 1,048,576-token context and effort `high`. Flare clamps every request to fixed temperature 1.0; the other engines ran the speed, quality and near-1M tests at temperature 0. The rule for several agents is the brief's: the highest total tok/s at a level where each agent keeps at least half its level-1 per-request speed and at least 50 tok/s per agent. Coding runs used the publisher sampling temperature 1.0, top_p 0.95, top_k 64. Host load is the 1-minute load average on 64 threads and ranged 2.96 to 16.39 across the trials; other projects used the processor during all runs. Every accepted server start was cooled (56 C for NInfer-all, 50 C for Basalt coding, vLLM batches after batch 1 and long prompts) because GPU temperature is a measured confound on the 300 W card. No request in the speed tables failed. Every number is copied from the recipe.
+
+One agent, 512 output tokens, mean of three rounds unless noted:
+
+| engine, server, build | card | context | mean tok/s | range | source |
+|---|---|---:|---:|---:|---|
+| NInfer-all 2026-12-26.16, 1 slot, 15 drafts (tuned) - winner | PRO 6000 | 1,048,576 | 644.8 | 602.1 to 669.3 | E01-H4 |
+| Basalt 0.11.0, MXFP8 8-bit pack, 1 slot, `--kv int8 --spec 16` (screen) | PRO 6000 | 1,048,576 | 402.0 | 387.3 to 410.3 | E01-H2 |
+| Basalt 0.11.0, MXFP8 8-bit pack, 1 slot, tuned confirmed | PRO 6000 | 1,048,576 | 420.1 | 400.6 to 439.2 | E01-H2 |
+| vLLM 0.36.0rc1.dev801, BF16 + BF16 drafter, 1 slot (screen) | PRO 6000 | 1,048,576 | 255.5 | 225.4 to 270.8 | E01-H3 |
+| NInfer-all 2026-12-26.16, WaveCut NVFP4, 1 slot, 7 drafts (screen) | PRO 6000 | 1,048,576 | 418.7 | 390.4 to 433.3 | E01-H4 |
+| NInfer-all 2026-12-26.16, IQ3_XXS, 1 slot, 15 drafts | PRO 6000 | 1,048,576 | 463.9 | 416.7 to 498.7 | stage 8 |
+| llama.cpp b13721, BF16 GGUF, 1 slot | PRO 6000 | 1,048,576 | 202.6 | 175.7 to 218.1 | E01-H5 |
+| Flare 0.7.11, EXL3 6.0 bpw, 1 request, fallback | PRO 6000 | 262,144 | 438.3 | 368.7 to 473.5 | E01-H1 |
+| NInfer-all 2026-12-26.16, 1 slot, 15 drafts | PRO 5000 | 1,048,576 | 594.2 | 550.5 to 618.0 | stage 6 action 6 |
+| Basalt 0.11.0, STQ-2.50bpw-Attn3.00, 1 slot, `--kv nvfp4` | PRO 4000 | 1,048,576 | 340.5 | 295.9 to 387.1 | E01-H14 |
+
+- vLLM NVFP4's level 1 on its 32-slot multiagent ladder is 661.5 tok/s (640.6 to 700.7); the build was tested as the multiagent profile's smaller build and its one-agent launch was not measured, so the one-agent pick stays NInfer-all 644.8
+- Fresh-prompt checks: NInfer-all tuned 371.32 on its own fresh prompt (-42.4 %) and 736.33 on the cooled common prompt (+14.2 %); Basalt tuned 296.97 on its own prompt (-29.3 %) and 380.86 on the common prompt (-9.3 %); the own-prompt readings are more than 10 % below the ladder mean, so ranking uses them
+- RTX PRO 5000 NInfer-all: highest total 617.6 at level 2, half-rate point level 4, fresh prompt 257.9, level 1 at 128 tokens 571.9
+- RTX PRO 4000 Basalt STQ: peak 389.2 at level 4, half-rate point level 4, fresh level 1 139.89, level 1 at 128 tokens 265.90, 9,727 MiB VRAM free at ready
+
+## Muse Glimmer 1.5 30B, saturation ladders
+
+Muse Glimmer 1.5 30B at 1,048,576 context; test conditions in [one agent](#muse-glimmer-15-30b-one-agent).
+
+Several agents, 512 output tokens, saturation ladders with the built-in prompt. Each cell gives total / per-agent tok/s, the mean of three rounds, 0 failed of 189:
+
+| engine, server | card | context | 1 agent | 2 agents | 4 agents | 8 agents | 16 agents | 32 agents |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| vLLM NVFP4, 32 slots, tuned - winner | PRO 6000 | 1,048,576 | 661.5 / 661.5 | 1,289.3 / 655.0 | 2,031.1 / 542.3 | 2,928.2 / 391.3 | 3,937.2 / 261.9 | 4,547.0 / 151.4 |
+| vLLM BF16, 32 slots, tuned `nvfp4_swa_fp8` KV | PRO 6000 | 1,048,576 | 271.1 / 271.1 | 498.7 / 251.7 | 927.7 / 243.8 | 1,635.2 / 205.3 | 2,148.6 / 134.7 | 2,104.3 / 66.4 |
+| NInfer-all NVFP4, 32 slots, drafting off | PRO 6000 | 1,048,576 | 74.4 / 74.4 | 140.4 / 70.2 | 276.3 / 69.1 | 498.0 / 62.3 | 1,007.0 / 63.1 | 1,495.8 / 46.9 |
+| Basalt MXFP8, 32 slots, `--kv int8` | PRO 6000 | 1,048,576 | 401.2 / 401.2 | 480.3 / 240.2 | 387.1 / 97.3 | 420.0 / 54.4 | 513.2 / 32.1 | 649.5 / 20.3 |
+| llama.cpp b13721 BF16, 32 slots | PRO 6000 | 1,048,576 | 208.1 / 208.1 | 386.2 / 193.9 | 521.5 / 133.0 | 697.6 / 89.0 | 760.5 / 48.6 | 714.4 / 23.1 |
+| Flare EXL3 6.0 bpw, 32 slots, fallback, fixed 1.0 | PRO 6000 | 262,144 | 424.1 / 424.1 | 800.5 / 400.4 | 1,195.4 / 299.9 | 1,498.7 / 193.6 | 1,492.7 / 97.8 | 1,500.8 / 49.0 |
+| vLLM NVFP4, 32 slots, tuned | PRO 5000 | 1,048,576 | 620.4 / 620.4 | 1,122.4 / 579.0 | 1,942.5 / 511.1 | 2,668.4 / 350.1 | 3,735.6 / 239.6 | 4,029.8 / 131.5 |
+
+- vLLM NVFP4 PRO 6000: passing levels 1, 2, 4, 8; winner level 8, 2,928.2 total and 391.3 per agent (59.2 % of level 1), half-rate point level 8 (threshold 330.8); levels 16 and 32 have higher totals and are excluded only by the half-speed rule: 3,937.2 total / 261.9 per agent and 4,547.0 total / 151.4 per agent, both above the 50 tok/s floor; peak total 4,547.0 at level 32. RTX PRO 5000: winner level 8, 2,668.4 total and 350.1 per agent (56.4 %), levels 16 and 32 3,735.6 / 239.6 and 4,029.8 / 131.5, excluded only by the half-speed rule
+- vLLM BF16 tuned control: level 8 1,635.2 total and 205.3 per agent (+102.66 tok/s over its 1,532.57 control), level 16 2,148.6 total / 134.7 per agent (misses the 135.5 threshold by 0.8), level 32 2,104.3 total / 66.4 per agent
+- NInfer-all 32 slots: drafting off because a block drafter runs at most 8 requests at once; highest passing level 16, 1,007.0 total and 63.1 per agent; level 32 1,495.8 total but 46.9 per agent is below the 50 tok/s floor
+- Basalt MXFP8: highest passing level 2, 480.3 total and 240.2 per agent; peak 649.5 at level 32; drafting drops from 16 running slots
+- llama.cpp: highest passing level 4, 521.5 total and 133.0 per agent; highest total 760.5 at level 16 with 48.6 per agent, below the 50 tok/s floor; level 32 714.4 total and 23.1 per agent
+- Flare fallback at 262,144: highest passing level 4, 1,195.4 total and 299.9 per agent; level 32 1,500.8 total with 49.0 per agent, below the 50 tok/s floor
+- Fresh-prompt checks: vLLM NVFP4 level 8 1,067.8 total and 145.53 per request (still passing, 61.0 % of fresh level-1 238.6); vLLM BF16 tuned level 8 718.0 total and 89.83 per request; NInfer-all, Basalt, llama.cpp and Flare have no multiagent fresh-prompt reading beyond their screen ladders
+
+## Muse Glimmer 1.5 30B, answer length
+
+Muse Glimmer 1.5 30B at 1,048,576 context; test conditions in [one agent](#muse-glimmer-15-30b-one-agent).
+
+Answer length, built-in prompt, three rounds per length, cooled before each length:
+
+| output tokens | NInfer-all NVFP4 single-thread winner, mean tok/s | lowest | highest | vLLM NVFP4 multiagent winner, mean total tok/s | lowest | highest |
+|---:|---:|---:|---:|---:|---:|---:|
+| 128 | 667.7 | 516.2 | 761.0 | 2,440.2 | 2,288.6 | 2,524.6 |
+| 192 | 740.5 | 607.4 | 808.2 | not measured | - | - |
+| 256 | 778.7 | 668.9 | 835.7 | 3,077.0 | 2,931.8 | 3,173.5 |
+| 384 | not measured | - | - | 3,521.9 | 3,466.2 | 3,570.0 |
+| 512 | 606.6 | 573.9 | 627.4 | 2,954.4 | 2,759.9 | 3,057.2 |
+| 768 | 383.2 | 375.4 | 387.6 | 2,117.7 | 2,015.0 | 2,284.6 |
+
+- Single-thread winner NInfer-all NVFP4: no proven difference, fastest mean 256 tokens at 778.7, next 192 at 740.5, lead 38.2 smaller than the 166.9 spread of 256's rounds; 0 stopped early; the 512-token answer-length mean 606.6 is below the ladder 644.8
+- Multiagent winner vLLM NVFP4 at level 8, `--max-num-seqs 32`: fastest 384 tokens at 3,521.9 total, next 256 at 3,077.0, lead 444.9 larger than the 103.8 spread of 384's rounds; 0 stopped early; the 512-token mean 2,954.4 is +0.9 % above the ladder level-8 mean 2,928.2
+- vLLM BF16 tuned control at level 8: fastest 512 tokens at 1,731.7 total (next 384 at 1,683.1, lead 48.6 larger than the 9.9 spread), then 1,550.0 at 768, 1,579.8 at 256 and 1,195.9 at 128
+
+## Muse Glimmer 1.5 30B, near-1M prompt
+
+Muse Glimmer 1.5 30B at 1,048,576 context; test conditions in [one agent](#muse-glimmer-15-30b-one-agent).
+
+Prompt of 1,034,992 tokens, alone on the server. Every setup named answered `7391` correctly; the answers are too short for a decode rate on their own, so the times are reported:
+
+| setup | card | completion tokens | first token | wall | decode tok/s | prefill tok/s |
+|---|---|---:|---:|---:|---:|---:|
+| NInfer-all NVFP4, draft 15 (single-thread winner) | PRO 6000 | 643 | 1,059.439 s | 1,091.315 s | 20.14 | 971.41 (server timings) |
+| NInfer-all NVFP4, draft 7 (coding winner) | PRO 6000 | 687 | 1,064.032 s | 1,091.282 s | 25.17 | 967.1 (server timings) |
+| vLLM BF16 tuned (multiagent control) | PRO 6000 | 327 | 757.982 s | 763.731 s | 56.71 | 1,365.46 (prompt tokens / TTFT) |
+| vLLM NVFP4 tuned (multiagent winner) | PRO 6000 | 338 | 622.265 s | 625.874 s | 93.37 | 1,663.27 |
+| NInfer-all IQ3_XXS, draft 15 | PRO 6000 | 580 | 1,234.327 s | 1,263.868 s | 19.6 | 833.7 (server timings) |
+| Basalt STQ-2.50bpw-Attn3.00, `--kv nvfp4` | PRO 4000 | 474 | 1,681.596 s | 1,708.335 s | 17.69 | 615.8 (server timings) |
+
+- Context 1,048,576 loaded at the first valid attempt by vLLM, Basalt, NInfer-all and llama.cpp on both one-agent and many-agents launches; Flare loaded 262,144 only and was refused 1,048,576 at export (`ignition export: error: unrecognized arguments: --context 1048576`)
+- The two NInfer-all winners share one build and differ only in the draft window; their first-token times differ by 4.6 s and prefill by 0.4 %
+- Not measured: near-1M prompt on the PRO 5000, on Basalt MXFP8 and on llama.cpp
+
+## Muse Glimmer 1.5 30B, quality
+
+Muse Glimmer 1.5 30B at 1,048,576 context; test conditions in [one agent](#muse-glimmer-15-30b-one-agent).
+
+Quality on the fixed 60-item set. Every measured build and the BF16 reference score 60 of 60 = 100.0 %, difference 0 against the allowed 2 of 60; the set cannot separate them:
+
+| setup | build | card | correct | completion tokens |
+|---|---|---|---:|---|
+| vLLM 0.36.0rc1.dev801, BF16 reference | Meta BF16 + BF16 drafter | PRO 6000 | 60 of 60 | 280 to 1,010 |
+| Basalt 0.11.0 | MXFP8 8-bit pack | PRO 6000 | 60 of 60 | 258 to 1,442 |
+| NInfer-all 2026-12-26.16 | WaveCut NVFP4 | PRO 6000 | 60 of 60 | 254 to 1,160 (28,560 in total) |
+| llama.cpp b13721 | Meta BF16 GGUF | PRO 6000 | 60 of 60 | 254 to 939 |
+| Flare 0.7.11, fixed temperature 1.0 | EXL3 6.0 bpw + QAT NVFP4 assistant | PRO 6000 | 60 of 60 | 242 to 1,604 |
+| vLLM 0.36.0rc1.dev801 | Meta NVFP4 + NVFP4 assistant | PRO 6000 | 60 of 60 | 292 to 1,011 |
+| NInfer-all 2026-12-26.16 | GSQ-RCO IQ3_XXS | PRO 6000 | 60 of 60 | 279 to 1,000 |
+| Basalt 0.11.0 | STQ-2.50bpw-Attn3.00, `--kv nvfp4` | PRO 4000 | 60 of 60 | 231 to 892 |
+
+## Muse Glimmer 1.5 30B, coding task
+
+Muse Glimmer 1.5 30B at 1,048,576 context; test conditions in [one agent](#muse-glimmer-15-30b-one-agent).
+
+Coding task `src/scripts/qbench_codegen.py`, temperature 1.0, top_p 0.95, top_k 64, seed 1, output limit 32,768. The screen ran on 2026-12-26 and the tuning on 2026-12-27; the chat template's current date changed the sampled answers between the two days, so tuning comparisons are same-day and the screen times set engine scope only:
+
+| setup | runs | checks per run | completion tokens | decode tok/s | e2e per run | mean e2e |
+|---|---|---|---:|---|---|---:|
+| NInfer-all NVFP4, 7 drafts - winner, confirmed 2026-12-27 | 3 one after another | 5/5 each | 7,707 each | 206.0 / 199.7 / 196.6 | 38.61 / 38.63 / 39.24 s | 38.83 s |
+| Basalt MXFP8, `--kv fp16` - runner-up, 2026-12-27 | 3 one after another | 5/5 each | 8,310 each | 160.0 / 154.0 / 152.0 | 53.92 / 54.13 / 54.77 s | 54.28 s |
+| NInfer-all NVFP4, 7 drafts, screen | 3 one after another | 5/5 each | 14,599 each | 175.5 / 174.5 / 175.0 | 84.6 / 83.7 / 83.4 s | 83.9 s |
+| Basalt MXFP8, `--kv int8`, screen | 3 one after another | 5/5 each | 10,408 each | 141.2 / 140.1 / 141.0 | 76.0 / 74.4 / 73.9 s | 74.8 s |
+| Flare EXL3 6.0 bpw, screen, fallback 262,144 | 3 one after another | 5/5 each | 8,786 each | 180.4 / 179.1 / 178.6 | 51.68 / 49.09 / 49.22 s | 50.0 s |
+| vLLM BF16, screen | 3 one after another | 5/5 each | 9,309 / 9,041 / 9,041 | 86.8 / 73.7 / 73.8 | 109.4 / 122.9 / 122.7 s | 118.3 s |
+| llama.cpp b13721 BF16, screen | 3 one after another | 5/5 each | 13,035 / 10,053 / 10,053 | 71.7 / 69.9 / 70.0 | 185.0 / 144.7 / 144.1 s | 157.9 s |
+| NInfer-all IQ3_XXS, 7 drafts, 2026-12-27 | 3 one after another | 5/5 each | 9,680 each | 155.6 / 150.9 / 150.8 | 64.85 / 64.21 / 64.24 s | 64.43 s |
+| vLLM NVFP4, tuned | not measured | - | - | - | - | - |
+
+- Long-prompt wait of 64,144 tokens sent twice: NInfer-all NVFP4 draft-7 cold first token 10.42 s (prefill 6.19k tok/s) and warm 0.07 s; Basalt MXFP8 `--kv fp16 --spec 16` cold 15.90 s (4,067 tok/s) and warm 0.15 s
+- NInfer-all IQ3_XXS against the NVFP4 control: 64.43 against 38.83 s (+25.61 s, +65.9 %), decode median 150.86 against 199.71 tok/s, completion 9,680 against 7,707 tokens; not kept
+
+## Muse Glimmer 1.5 30B, agent task and tool calls
+
+Muse Glimmer 1.5 30B at 1,048,576 context; test conditions in [one agent](#muse-glimmer-15-30b-one-agent).
+
+Agent task and tool calls, 2026-12-27, context 262,144, effort `high`, temperature 1.0, max output 65,536 tokens per request, DeepSeek Harness 0.1.5-rc.1 (headless profile with the goal-round patch):
+
+| test | card | passed | detail | source |
+|---|---|---|---|---|
+| Agent task `jupyterlab-hello-anim`, NInfer-all NVFP4 draft-7 | PRO 6000 | 8 of 8 runs | reward 1 and 6 of 6 checks each; 162.7 to 222.8 s per run; 450 requests, all HTTP 200; 133,881 generated tokens; 177.67 tok/s overall; 532 tool calls; largest prompt 87,583 tokens | E01-H13 |
+| Agent task `jupyterlab-hello-anim`, vLLM BF16 reference | PRO 6000 | 8 of 8 runs | reward 1 and 6 of 6 checks each; 204.3 to 259.0 s per run; 413 requests, all HTTP 200; 110,229 generated tokens; decode median 108.18 tok/s | E01-H13 |
+| Tool calls, both engines | PRO 6000 | 4 of 4 tests each | one tool, two tools in one reply, round with the tool result, streamed call on the OpenAI route; the Anthropic route was not tested | E01-H13 |
+
+- The agent task passes 8 of 8 on both builds, above the bar 7 of 8; difference against the BF16 reference 0.00. One task repeated, so it does not separate the builds
+- Settings: NInfer `--default-reasoning-effort high`, vLLM `--default-chat-template-kwargs '{"reasoning_effort":"high","preserve_thinking":false}'`; the campaign chat template (copy at `configs/muse-glimmer-chat-template.jinja`, sha256 `cf102f6fe9809416ee74122bb592ac3372c2a1c431aba21b1650a68084dea118`) strips earlier thinking and keeps the active tool loop; NInfer native `--preserve-thinking` alone does not strip. NInfer `/metrics` exposes `llamacpp:*` counters, so `qbench_agent.py` reports 0 requests and tokens for NInfer; its counts are from the relay and request logs
+
+## Muse Glimmer 1.5 30B, RTX PRO 5000 and RTX PRO 4000
+
+Muse Glimmer 1.5 30B at 1,048,576 context; test conditions in [one agent](#muse-glimmer-15-30b-one-agent).
+
+Other measured setups, the RTX PRO 5000 and the RTX PRO 4000:
+
+| result | setup | measured |
+|---|---|---|
+| PRO 5000 single thread | NInfer-all NVFP4, 15 drafts, 1 slot | 594.2 tok/s mean at 512 tokens (550.5 to 618.0); 35,811 MiB at ready |
+| PRO 5000 several agents | vLLM NVFP4, tuned, 32 slots | level 8 2,668.4 total / 350.1 per agent; peak 4,029.8 at level 32; KV 10,615,079 tokens (10.12x); 65,749 MiB at ready |
+| PRO 4000 small build (E01-H14 Confirmed) | Basalt 0.11.0, STQ-2.50bpw-Attn3.00, 13.306 GB, `--kv nvfp4`, 1 slot | 340.5 tok/s (295.9 to 387.1); highest total 389.2 at level 4; half-rate point level 4; 60/60; `7391`; 9,727 MiB VRAM free; not kept as a replacement for MXFP8 on the PRO 6000 |
+| Not recommended | NInfer-all 2026-12-26.16, GSQ-RCO IQ3_XXS, 16.247 GB (3.00 bpw) | 463.9 one agent (-28.1 %); coding 64.43 s (+65.9 %); 60/60; `7391`; 33,110 MiB at ready |
+| Fallback only | Flare 0.7.11, EXL3 6.0 bpw, 262,144 context | 438.3 one agent; 1,195.4 total / 299.9 per agent at level 4; 60/60; coding 50.0 s |
+| Screened only | llama.cpp b13721, BF16 GGUF | 202.6 one agent; 521.5 total / 133.0 per agent at level 4; 60/60; coding 157.9 s |
+
+- The PRO 5000 first NInfer-all start took 213,994 ms for route calibration and the second 5,637 ms; the vLLM NVFP4 PRO 5000 starts took 156,830 and 107,246 ms; the PRO 6000 vLLM NVFP4 start took 327.169 s (first-use FlashInfer JIT)
+- Three NInfer-all single-thread batches were discarded (controls 5.87 %, 6.22 % and 6.42 % apart, GPU temperature rise) and the first vLLM many-agents batch 2 run (6.64 % apart); their files are not used in any verdict. Basalt `--kv nvfp4` was unstable at 512 tokens (306.32, 173.75, 187.53) and is a clear loss
+- Every setup runs at the maximum context: no fallback context or memory tuning was needed for vLLM, Basalt, NInfer-all or llama.cpp; Flare is the only fallback result
+
+Recipe: [Muse Glimmer 1.5 30B](recipes/models/muse-glimmer-15-30b.md), Setups 1 to 8.
 
 ## GLM-5.3-Flash
 

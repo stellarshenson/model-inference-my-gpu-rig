@@ -1,0 +1,114 @@
+{
+ "label": "ninfer-all-tune-coding-control-after-confirm",
+ "model": "muse-glimmer-1.5-30b",
+ "url": "http://127.0.0.1:8113",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 1.205316325998865,
+   "prefill_tok_s": 7250.378852006215,
+   "completion_tokens": 7707,
+   "reasoning_tokens": 5210,
+   "finish_reason": "stop",
+   "decode_tok_s": 205.7302518907371,
+   "e2e_s": 38.66213139903266,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-tune-coding-control-after-confirm/run1"
+  },
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.046490039967466146,
+   "prefill_tok_s": 187975.74719478787,
+   "completion_tokens": 7707,
+   "reasoning_tokens": 5210,
+   "finish_reason": "stop",
+   "decode_tok_s": 199.44044000440363,
+   "e2e_s": 38.684591719997115,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-tune-coding-control-after-confirm/run2"
+  },
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.04121281497646123,
+   "prefill_tok_s": 212045.6951312667,
+   "completion_tokens": 7707,
+   "reasoning_tokens": 5210,
+   "finish_reason": "stop",
+   "decode_tok_s": 196.1949953798986,
+   "e2e_s": 39.31846341496566,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-tune-coding-control-after-confirm/run3"
+  }
+ ],
+ "decode_tok_s_median": 199.44044000440363
+}

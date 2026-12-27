@@ -1,0 +1,24 @@
+{
+ "model": "muse-glimmer-1.5-30b",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a helpful coding assistant."
+  },
+  {
+   "role": "user",
+   "content": "Name the capital of France."
+  },
+  {
+   "role": "assistant",
+   "reasoning": "EARLIER-THINK-MARKER: the user asked for the capital of France, which is Paris.",
+   "content": "Paris."
+  },
+  {
+   "role": "user",
+   "content": "What is 2+2?"
+  }
+ ],
+ "max_tokens": 64,
+ "temperature": 0
+}

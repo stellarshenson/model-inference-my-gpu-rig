@@ -1,0 +1,48 @@
+{
+ "model": "muse-glimmer-1.5-30b",
+ "max_tokens": 65536,
+ "messages": [
+  {
+   "role": "user",
+   "content": "What is the weather in Warsaw and the current time in Tokyo? Use the get_weather and get_time tools."
+  }
+ ],
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Current weather of a city",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_time",
+    "description": "Current local time of a city",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  }
+ ]
+}

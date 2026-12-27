@@ -1,0 +1,61 @@
+id,kind,answer,got,correct,latency_s,prompt_tokens,completion_tokens,finish_reason
+q01,arithmetic,313,313,1,1.21,212,306,stop
+q02,arithmetic,355,355,1,1.22,216,312,stop
+q03,arithmetic,24,24,1,1.88,223,505,stop
+q04,arithmetic,210,210,1,1.44,265,425,stop
+q05,arithmetic,355,355,1,2.65,266,767,stop
+q06,arithmetic,4,4,1,1.47,262,437,stop
+q07,arithmetic,126,126,1,1.47,264,476,stop
+q08,arithmetic,283,283,1,2.65,256,717,stop
+q09,arithmetic,271,271,1,4.78,245,1160,stop
+q10,arithmetic,750,750,1,1.71,249,492,stop
+q11,arithmetic,475,475,1,1.67,273,546,stop
+q12,arithmetic,57,57,1,1.44,240,427,stop
+q13,arithmetic,7310,7310,1,1.38,260,420,stop
+q14,arithmetic,53,53,1,1.32,238,390,stop
+q15,arithmetic,230,230,1,1.36,239,405,stop
+q16,arithmetic,138,138,1,1.21,244,350,stop
+q17,arithmetic,19200,19200,1,1.34,233,408,stop
+q18,arithmetic,245,245,1,2.04,244,541,stop
+q19,arithmetic,58,58,1,1.31,241,364,stop
+q20,arithmetic,16,16,1,1.4,255,430,stop
+q21,arithmetic,420,420,1,1.6,265,468,stop
+q22,arithmetic,24.75,24.75,1,1.2,258,393,stop
+q23,arithmetic,3600,3600,1,1.73,270,485,stop
+q24,arithmetic,730,730,1,1.81,269,527,stop
+q25,conversion,3500,3500,1,1.34,238,399,stop
+q26,conversion,5400,5400,1,1.52,227,418,stop
+q27,conversion,2750,2750,1,1.89,232,480,stop
+q28,conversion,77,77,1,1.25,234,364,stop
+q29,conversion,20,20,1,1.25,230,362,stop
+q30,conversion,45.72,45.72,1,1.73,234,474,stop
+q31,conversion,4096,4096,1,1.62,222,471,stop
+q32,conversion,36,36,1,1.99,219,520,stop
+q33,conversion,28,28,1,1.75,224,430,stop
+q34,conversion,45,45,1,3.13,252,746,stop
+q35,conversion,75%,75%,1,1.14,227,305,stop
+q36,conversion,25%,25%,1,1.48,212,387,stop
+q37,code,30,30,1,1.82,247,472,stop
+q38,code,"[1, 4, 1, 5, 3]","[1, 4, 1, 5, 3]",1,3.28,243,831,stop
+q39,code,bd,bd,1,2.1,230,522,stop
+q40,code,0:0|1:2|2:4,0:0|1:2|2:4,1,2.24,242,601,stop
+q41,code,3 3,3 3,1,2.87,251,739,stop
+q42,code,13,13,1,1.76,247,517,stop
+q43,code,"[0, 3, 6, 9]","[0, 3, 6, 9]",1,2.25,234,623,stop
+q44,code,3 1 3.5,3 1 3.5,1,2.02,235,564,stop
+q45,code,True 2,True 2,1,2.69,247,650,stop
+q46,code,2.50 1024,2.50 1024,1,2.13,233,532,stop
+q47,code,7,7,1,2.71,246,653,stop
+q48,code,15,15,1,1.83,248,501,stop
+q49,fact,W,W,1,1.55,210,321,stop
+q50,fact,Au,Au,1,1.12,206,254,stop
+q51,fact,Na,Na,1,1.05,206,275,stop
+q52,fact,H,H,1,2.79,211,539,stop
+q53,fact,Paris,Paris,1,1.1,217,282,stop
+q54,fact,Tokyo,Tokyo,1,1.27,209,329,stop
+q55,fact,Rome,Rome,1,1.01,218,297,stop
+q56,fact,Jupiter,Jupiter,1,1.13,203,325,stop
+q57,fact,366,366,1,1.94,215,514,stop
+q58,fact,6,6,1,1.35,225,393,stop
+q59,fact,Carbon,carbon,1,1.55,208,329,stop
+q60,fact,Shakespeare,Shakespeare,1,1.68,205,390,stop

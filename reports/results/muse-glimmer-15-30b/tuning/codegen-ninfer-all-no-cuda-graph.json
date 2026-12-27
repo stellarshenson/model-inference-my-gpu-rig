@@ -1,0 +1,114 @@
+{
+ "label": "ninfer-all-tune-no-cuda-graph",
+ "model": "muse-glimmer-1.5-30b",
+ "url": "http://127.0.0.1:8113",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 1.209210719971452,
+   "prefill_tok_s": 7227.028222348474,
+   "completion_tokens": 7707,
+   "reasoning_tokens": 5210,
+   "finish_reason": "stop",
+   "decode_tok_s": 195.77203625511774,
+   "e2e_s": 40.57131854398176,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-tune-no-cuda-graph/run1"
+  },
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.046609352983068675,
+   "prefill_tok_s": 187494.55722276453,
+   "completion_tokens": 7707,
+   "reasoning_tokens": 5210,
+   "finish_reason": "stop",
+   "decode_tok_s": 190.0277605090866,
+   "e2e_s": 40.598579124954995,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-tune-no-cuda-graph/run2"
+  },
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.04188739898381755,
+   "prefill_tok_s": 208630.76275937204,
+   "completion_tokens": 7707,
+   "reasoning_tokens": 5210,
+   "finish_reason": "stop",
+   "decode_tok_s": 187.64013455310786,
+   "e2e_s": 41.1098605080042,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-tune-no-cuda-graph/run3"
+  }
+ ],
+ "decode_tok_s_median": 190.0277605090866
+}

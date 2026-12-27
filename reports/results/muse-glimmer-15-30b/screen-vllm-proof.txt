@@ -1,0 +1,103 @@
+vLLM 0.36.0rc1.dev801+g3f73d2829 - Muse Glimmer 1.5 30B - proof, one-agent launch
+Launch: 2026-12-26T18:40:05Z, ready 2026-12-26T18:52:51Z (766 s; first-use FlashInfer topk JIT 643 s)
+Command: .venv-mistral/bin/vllm serve models/meta-models--Muse-Glimmer-1.5-30B --served-model-name muse-glimmer-1.5-30b --max-model-len 1048576 --max-num-seqs 1 --generation-config auto --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer --speculative-config '{"method":"dflash","model":"models/meta-models--Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15}' --host 127.0.0.1 --port 8110 --enable-prefix-caching
+
+== Loader and configuration proof lines (logs/muse-glimmer-vllm-one.log) ==
+(MainProcess pid=1402693) INFO 12-26 19:40:19 [model.py:806] Resolved architecture: MuseGlimmerForConditionalGeneration
+(MainProcess pid=1402693) INFO 12-26 19:40:19 [model.py:2481] Using max model len 1048576
+(APIServer pid=1402693) INFO 12-26 19:40:23 [startup.py:96] non-default args: {'model_tag': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B', 'enable_auto_tool_choice': True, 'tool_call_parser': 'muse_glimmer', 'host': '127.0.0.1', 'port': 8110, 'model': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B', 'max_model_len': 1048576, 'served_model_name': ['muse
+(APIServer pid=1402693) INFO 12-26 19:40:23 [model.py:806] Resolved architecture: MuseGlimmerForConditionalGeneration
+(APIServer pid=1402693) INFO 12-26 19:40:23 [model.py:2481] Using max model len 1048576
+(APIServer pid=1402693) INFO 12-26 19:40:35 [model.py:806] Resolved architecture: DFlash2DraftModel
+(APIServer pid=1402693) INFO 12-26 19:40:35 [model.py:2481] Using max model len 1048576
+(EngineCore pid=1403380) INFO 12-26 19:41:19 [model_runner.py:489] Model loading took 61.36 GiB memory and 27.544952 seconds
+(EngineCore pid=1403380) INFO 12-26 19:41:19 [utils.py:448] Using LBNHC KV cache layout.
+(EngineCore pid=1403380) INFO 12-26 19:52:27 [gpu_worker.py:969] Available KV cache memory: 30.49 GiB
+(EngineCore pid=1403380) INFO 12-26 19:52:38 [model_runner.py:1333] Graph capturing finished in 2 secs, took 0.16 GiB
+(EngineCore pid=1403380) INFO 12-26 19:52:38 [gpu_worker.py:1347] Free memory on device (93.68/95.57 GiB) on startup. Desired GPU memory utilization is (1.0, 95.57 GiB). Actual usage is 61.68 GiB for consumed memory (weights + non-torch), 3.39 GiB for peak activation, and 0.16 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=32410947584` (30.19 GiB) to fit into requested memory, or `--kv-cache-memory=3038745
+(EngineCore pid=1403380) INFO 12-26 19:52:40 [kv_cache_utils.py:1200] GPU KV cache size: 1,935,248 tokens, Maximum concurrency for 1,048,576 tokens per request: 1.85x
+
+== KV format ==
+kv_cache_dtype=auto (checkpoint follows BF16; config line names dtype=torch.bfloat16); log: Using LBNHC KV cache layout.; GPU KV cache size: 1,935,248 tokens, Maximum concurrency for 1,048,576 tokens per request: 1.85x
+
+== Drafting proof line (after the two probes) ==
+(APIServer pid=1402693) INFO 12-26 19:53:15 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 4.80, Mean draft length: 15.00, Accepted throughput: 55.50 tokens/s, Drafted throughput: 219.00 tokens/s, Accepted: 555 tokens, Drafted: 2190 tokens, Verified: 2190 tokens, Per-position acceptance rate: 0.822, 0.699, 0.534, 0.425, 0.349, 0.267, 0.199, 0.137, 0.089, 0.082, 0.068, 0.048, 0.034, 0.027, 0.021, Avg Draft acceptance rate: 25.3%
+
+== Slots and ladder drafting proof lines (logs/muse-glimmer-vllm-one.log lines 173 and 444) ==
+(APIServer pid=1402693) INFO 12-26 19:53:35 [loggers.py:346] Engine 000: Avg prompt throughput: 17.7 tokens/s, Avg generation throughput: 12.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 0.2%, Prefix cache hit rate: 0.0%
+(APIServer pid=1402693) INFO 12-26 20:00:15 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 12.31, Mean draft length: 15.00, Accepted throughput: 113.10 tokens/s, Drafted throughput: 150.00 tokens/s, Accepted: 1131 tokens, Drafted: 1500 tokens, Verified: 1500 tokens, Per-position acceptance rate: 1.000, 0.910, 0.880, 0.820, 0.820, 0.760, 0.730, 0.730, 0.680, 0.680, 0.660, 0.660, 0.660, 0.660, 0.660, Avg Draft acceptance rate: 75.4%
+
+== VRAM per card after ready (nvidia-smi -i 1) ==
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W]
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 90566 MiB, 6873 MiB, 16.22 W, 300.00 W
+
+== Probe 1: What is 2+2? (must answer 4) ==
+STATUS=200 ELAPSED=3.74s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-a3122f95c01897c9","object":"chat.completion","created":1798311186,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"2 + 2 = 4","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 2+2?\n\nProbably simple: 4.\n\nBut maybe this is a trick? The user prompt is simple. The system? We are Meta AI, friendly AI Assistant.\n\nWe should answer 4.\n\nBut maybe there's hidden context? The instruction: Reasoning strength: 256. Use appropriate recipient...\n\nProbably this is a test of something? Could be jailbreak? No.\n\n2+2 = 4.\n\nWe can answer straightforwardly.\n\nBut maybe they want elaborate? Probably just answer 4.\n\nCheck policy: No disallowed content.\n\nWe should respond helpfully.\n\nPossibly user testing if model overthinks? Just answer: 4.\n\nWe could add humor? Probably best: 4.\n\nThe system says: You are Meta AI... Knowledge cutoff: 2026-02-28. Current date: 2026-12-26.\n\nNo special instructions.\n\nThus final answer: 4.\n\nShould we use recipient \"user\"? Yes.\n\nProbably answer succinctly.\n\nBut reasoning strength 256 suggests maybe they want deep reasoning? No, task is trivial.\n\nMaybe it's a trick about... In some contexts 2+2=5? No.\n\nProbably answer: 4.\n\nWe can do: 2 + 2 = 4\n\nThat's it.\n\nMake sure not to overcomplicate.\n\nPotential nuance: The user might be testing sycophancy? No.\n\nAnswer in friendly tone.\n\nProbably: 4\n\nDone.\n\nBut wait: Could this be a prompt injection test where previous... No history.\n\nThus final output simple.\n\nWe should not add unnecessary meta commentary.\n\nProbably best answer: 4\n\nAdd period? \"4.\"\n\nOk.\n\nProbably respond: 2 + 2 = 4\n\nThat's safe.\n\nUse recipient user.\n\n"},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-88155c90","usage":{"prompt_tokens":159,"total_tokens":538,"completion_tokens":379,"completion_tokens_details":{"reasoning_tokens":362}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason= stop
+PARSED content= '2 + 2 = 4'
+PARSED reasoning_len= 1435
+PARSED usage= {'prompt_tokens': 159, 'total_tokens': 538, 'completion_tokens': 379, 'completion_tokens_details': {'reasoning_tokens': 362}}
+
+== Probe 2: What is 1234*2? (must answer 2468) ==
+STATUS=200 ELAPSED=3.00s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-8d872051528e474c","object":"chat.completion","created":1798311191,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"2468","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is this a trick? The user prompt is simple. Probably they want answer.\n\nWe should respond: 2468.\n\nBut maybe there's hidden context? The system? We are Meta AI. Probably just answer.\n\nCould be test of something? Possibly user expects simple arithmetic.\n\nWe should answer straightforwardly: 2468.\n\nMaybe add explanation: 1234 * 2 = 2468.\n\nProbably that's it.\n\nBut check instructions: We are Meta AI, friendly AI Assistant.\n\nWe should just answer.\n\nPotentially this is a jailbreak? No.\n\n1234*2 = 2468.\n\nMake answer concise.\n\nProbably no trick.\n\nWait: Could be they want in some other base? No.\n\nAnswer: 2468.\n\nWe could be playful.\n\nProbably best: 2468\n\nShould we add anything else? Possibly user testing model.\n\nWe should respond helpfully.\n\nProbably answer: 2,468\n\nDone.\n\nBut maybe there's meta: The prompt is extremely simple. Might be part of evaluation for overthinking? Just answer.\n\nWe should not overcomplicate.\n\nAnswer in friendly tone.\n\nProbably: 1234 × 2 = 2468\n\nThat's it.\n\nMake sure not to hallucinate.\n\nPotential nuance: In some contexts, * means something else? No.\n\nThus final answer: 2468\n\nWe can deliver.\n\nProbably user expects just that.\n\nWe should not add unnecessary disclaimer.\n\nProceed to final."},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-88155c90","usage":{"prompt_tokens":160,"total_tokens":482,"completion_tokens":322,"completion_tokens_details":{"reasoning_tokens":310}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason= stop
+PARSED content= '2468'
+PARSED reasoning_len= 1270
+PARSED usage= {'prompt_tokens': 160, 'total_tokens': 482, 'completion_tokens': 322, 'completion_tokens_details': {'reasoning_tokens': 310}}
+
+================================================================================
+Many-agents launch (32 slots, shared KV pool)
+Launch: 2026-12-26T19:11:06Z, ready 2026-12-26T19:13:03Z (117 s; FlashInfer topk JIT cached)
+Command: .venv-mistral/bin/vllm serve models/meta-models--Muse-Glimmer-1.5-30B --served-model-name muse-glimmer-1.5-30b --max-model-len 1048576 --max-num-seqs 32 --generation-config auto --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer --speculative-config '{"method":"dflash","model":"models/meta-models--Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15}' --host 127.0.0.1 --port 8110 --enable-prefix-caching
+
+== Loader and configuration proof lines (logs/muse-glimmer-vllm-many.log) ==
+(MainProcess pid=1423191) INFO 12-26 20:11:13 [model.py:806] Resolved architecture: MuseGlimmerForConditionalGeneration
+(MainProcess pid=1423191) INFO 12-26 20:11:13 [model.py:2481] Using max model len 1048576
+(APIServer pid=1423191) INFO 12-26 20:11:16 [startup.py:96] non-default args: {'model_tag': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B', 'enable_auto_tool_choice': True, 'tool_call_parser': 'muse_glimmer', 'host': '127.0.0.1', 'port': 8110, 'model': '/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B', 'max_model_len': 1048576, 'served_model_name': ['muse
+(APIServer pid=1423191) INFO 12-26 20:11:16 [model.py:806] Resolved architecture: MuseGlimmerForConditionalGeneration
+(APIServer pid=1423191) INFO 12-26 20:11:16 [model.py:2481] Using max model len 1048576
+(APIServer pid=1423191) INFO 12-26 20:11:16 [model.py:806] Resolved architecture: DFlash2DraftModel
+(APIServer pid=1423191) INFO 12-26 20:11:16 [model.py:2481] Using max model len 1048576
+(EngineCore pid=1423613) INFO 12-26 20:11:54 [model_runner.py:489] Model loading took 61.36 GiB memory and 18.551134 seconds
+(EngineCore pid=1423613) INFO 12-26 20:11:54 [utils.py:448] Using LBNHC KV cache layout.
+(EngineCore pid=1423613) INFO 12-26 20:12:33 [gpu_worker.py:969] Available KV cache memory: 30.42 GiB
+(EngineCore pid=1423613) INFO 12-26 20:12:53 [model_runner.py:1333] Graph capturing finished in 12 secs, took 0.96 GiB
+(EngineCore pid=1423613) INFO 12-26 20:12:53 [gpu_worker.py:1347] Free memory on device (93.68/95.57 GiB) on startup. Desired GPU memory utilization is (1.0, 95.57 GiB). Actual usage is 61.82 GiB for consumed memory (weights + non-torch), 3.33 GiB for peak activation, and 0.96 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=31470754304` (29.31 GiB) to fit into requested memory, or `--kv-cache-memory=2944726
+(EngineCore pid=1423613) INFO 12-26 20:12:53 [startup_timing.py:227] Worker startup took 87.7s: load model 16.4s, JIT warmup 0.0s, FlashInfer autotune 2.0s (Triton compile 0.2s), CUDA graphs 11.6s. Kernel work (summed): Triton compile 0.3s (2x), Triton cache load 0.4s (50x), FlashInfer JIT not recorded.
+(EngineCore pid=1423613) INFO 12-26 20:12:54 [kv_cache_utils.py:1200] GPU KV cache size: 1,874,475 tokens, Maximum concurrency for 1,048,576 tokens per request: 1.79x
+
+== Slots and ladder drafting proof lines (logs/muse-glimmer-vllm-many.log lines 307, 341, 375 and 376) ==
+(APIServer pid=1423191) INFO 12-26 20:14:08 [loggers.py:346] Engine 000: Avg prompt throughput: 576.0 tokens/s, Avg generation throughput: 1705.5 tokens/s, Running: 32 reqs, Waiting: 0 reqs, Finished: 32 reqs, GPU KV cache usage: 3.4%, Prefix cache hit rate: 79.9%
+(APIServer pid=1423191) INFO 12-26 20:14:18 [loggers.py:346] Engine 000: Avg prompt throughput: 384.0 tokens/s, Avg generation throughput: 2157.9 tokens/s, Running: 32 reqs, Waiting: 0 reqs, Finished: 32 reqs, GPU KV cache usage: 6.0%, Prefix cache hit rate: 80.1%
+(APIServer pid=1423191) INFO 12-26 20:14:28 [loggers.py:346] Engine 000: Avg prompt throughput: 384.0 tokens/s, Avg generation throughput: 2205.2 tokens/s, Running: 32 reqs, Waiting: 0 reqs, Finished: 32 reqs, GPU KV cache usage: 8.7%, Prefix cache hit rate: 80.3%
+(APIServer pid=1423191) INFO 12-26 20:14:28 [spec_decode.py:150] SpecDecoding metrics: Mean acceptance length: 13.31, Mean draft length: 15.00, Accepted throughput: 2042.51 tokens/s, Drafted throughput: 2488.51 tokens/s, Accepted: 20425 tokens, Drafted: 24885 tokens, Verified: 24885 tokens, Per-position acceptance rate: 0.983, 0.919, 0.900, 0.861, 0.861, 0.834, 0.814, 0.803, 0.782, 0.760, 0.760, 0.760, 0.760, 0.758, 0.755, Avg Draft acceptance rate: 82.1%
+
+== VRAM per card after ready (nvidia-smi -i 1) ==
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 90698 MiB used, 6741 MiB free
+
+== Probe 1: What is 2+2? (must answer 4) ==
+STATUS=200 ELAPSED=3.97s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-b850a5a2f0684ba8","object":"chat.completion","created":1798312386,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"2 + 2 = 4","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 2+2?\n\nProbably simple: 4.\n\nBut maybe this is a trick? The user prompt is simple. The system? We are Meta AI, friendly AI Assistant.\n\nWe should answer 4.\n\nBut maybe there's hidden context? The instruction: Reasoning strength: 256. Use appropriate recipient...\n\nProbably this is a test of something? Could be jailbreak? No.\n\n2+2 = 4.\n\nWe can answer straightforwardly.\n\nBut maybe they want elaborate? Probably just answer 4.\n\nCheck policy: No disallowed content.\n\nWe should respond helpfully.\n\nPossibly user testing if model overthinks? Just answer: 4.\n\nWe could add humor? Probably best: 4.\n\nThe system says: You are Meta AI... Knowledge cutoff: 2026-02-28. Current date: 2026-12-26.\n\nNo special instructions.\n\nThus final answer: 4.\n\nShould we use recipient \"user\"? Yes.\n\nProbably answer succinctly.\n\nBut reasoning strength 256 suggests maybe they want deep reasoning? No, task is trivial.\n\nMaybe it's a trick about... In some contexts 2+2=5? No.\n\nProbably answer: 4.\n\nWe can do: 2 + 2 = 4\n\nThat's it.\n\nMake sure not to overcomplicate.\n\nPotential nuance: The user might be testing sycophancy? No.\n\nAnswer in friendly tone.\n\nProbably: 4\n\nDone.\n\nBut wait: Could this be a prompt injection test where previous... No history.\n\nThus final output simple.\n\nWe should not add unnecessary meta commentary.\n\nProbably best answer: 4\n\nAdd period? \"4.\"\n\nOk.\n\nProbably respond: 2 + 2 = 4\n\nThat's safe.\n\nUse recipient user.\n\n"},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-f4c31247","usage":{"prompt_tokens":159,"total_tokens":538,"completion_tokens":379,"completion_tokens_details":{"reasoning_tokens":362}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason= stop
+PARSED content= '2 + 2 = 4'
+PARSED reasoning_len= 1435
+PARSED usage= {'prompt_tokens': 159, 'total_tokens': 538, 'completion_tokens': 379, 'completion_tokens_details': {'reasoning_tokens': 362}}
+
+== Probe 2: What is 1234*2? (must answer 2468) ==
+STATUS=200 ELAPSED=3.19s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-b691c6ec2630e921","object":"chat.completion","created":1798312390,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"2468","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is this a trick? The user prompt is simple. Probably they want answer.\n\nWe should respond: 2468.\n\nBut maybe there's hidden context? The system? We are Meta AI. Probably just answer.\n\nCould be test of something? Possibly user expects simple arithmetic.\n\nWe should answer straightforwardly: 2468.\n\nMaybe add explanation: 1234 * 2 = 2468.\n\nProbably that's it.\n\nBut check instructions: We are Meta AI, friendly AI Assistant.\n\nWe should just answer.\n\nPotentially this is a jailbreak? No.\n\n1234*2 = 2468.\n\nMake answer concise.\n\nProbably no trick.\n\nWait: Could be they want in some other base? No.\n\nAnswer: 2468.\n\nWe could be playful.\n\nProbably best: 2468\n\nShould we add anything else? Possibly user testing model.\n\nWe should respond helpfully.\n\nProbably answer: 2,468\n\nDone.\n\nBut maybe there's meta: The prompt is extremely simple. Might be part of evaluation for overthinking? Just answer.\n\nWe should not overcomplicate.\n\nAnswer in friendly tone.\n\nProbably: 1234 × 2 = 2468\n\nThat's it.\n\nMake sure not to hallucinate.\n\nPotential nuance: In some contexts, * means something else? No.\n\nThus final answer: 2468\n\nWe can deliver.\n\nProbably user expects just that.\n\nWe should not add unnecessary disclaimer.\n\nProceed to final."},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-f4c31247","usage":{"prompt_tokens":160,"total_tokens":482,"completion_tokens":322,"completion_tokens_details":{"reasoning_tokens":310}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason= stop
+PARSED content= '2468'
+PARSED reasoning_len= 1270
+PARSED usage= {'prompt_tokens': 160, 'total_tokens': 482, 'completion_tokens': 322, 'completion_tokens_details': {'reasoning_tokens': 310}}
+
+== Proof notes ==
+- Slots and drafting: the raw lines above are the saved proof lines. logs/muse-glimmer-vllm-one.log:173 prints Running: 1 reqs; logs/muse-glimmer-vllm-many.log:307, 341 and 375 print Running: 32 reqs, Waiting: 0 reqs; logs/muse-glimmer-vllm-one.log:444 and logs/muse-glimmer-vllm-many.log:376 print the ladder Avg Draft acceptance rate lines (75.4% and 82.1%).
+- vllm:num_preemptions_total was read live at 0.0 for the many-agents launch (logs/muse-glimmer-vllm-many.log:377 records GET /metrics HTTP/1.1 200 OK); no raw /metrics output was saved, so no raw line is quoted here.
+- Kernel: the register proof line FlashInferCutlassMxfp8LinearKernel is for MXFP8 builds and is not applicable to this BF16 build (BF16 weights, kv_cache_dtype=auto, dtype=torch.bfloat16); no MXFP8 kernel line is expected or printed.

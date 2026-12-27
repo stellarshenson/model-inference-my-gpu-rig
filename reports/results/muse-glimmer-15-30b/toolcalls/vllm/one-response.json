@@ -1,0 +1,51 @@
+{
+ "id": "chatcmpl-a0ae8ae3af3125b0",
+ "object": "chat.completion",
+ "created": 1798371501,
+ "model": "muse-glimmer-1.5-30b",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "I'll check the current weather in Warsaw.",
+    "refusal": null,
+    "audio": null,
+    "function_call": null,
+    "tool_calls": [
+     {
+      "id": "chatcmpl-tool-93cd5e30c80b516e",
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Warsaw\"}"
+      }
+     }
+    ],
+    "reasoning": "What is weather in Warsaw? Use get_weather tool.\n\nWe need to call tool.\n\nWe have recipient list: \"self\", \"commentary\", \"[func_name] (e.g., get_weather)\", \"user\".\n\nSo we need to emit tool call to get_weather.\n\nFormat example: <atem:function_calls> <atem:invoke name=\"example_tool_name_1.example_function_name_1\"> <atem:parameter name=\"example_parameter_1\">value_1</atem:parameter> </atem:invoke> </atem:function_calls>\n\nProbably need <atem:function_calls><atem:invoke name=\"get_weather\"><atem:parameter name=\"city\">Warsaw</atem:parameter></atem:invoke></atem:function_calls>\n\nUse recipient \"get_weather\"\n\n"
+   },
+   "logprobs": null,
+   "finish_reason": "tool_calls",
+   "stop_reason": 200008,
+   "token_ids": null,
+   "routed_experts": null,
+   "weight_versions": null
+  }
+ ],
+ "service_tier": null,
+ "system_fingerprint": "vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198",
+ "usage": {
+  "prompt_tokens": 672,
+  "total_tokens": 889,
+  "completion_tokens": 217,
+  "completion_tokens_details": {
+   "reasoning_tokens": 151
+  }
+ },
+ "prompt_logprobs": null,
+ "prompt_token_ids": null,
+ "prompt_text": null,
+ "kv_transfer_params": null,
+ "ec_transfer_params": null,
+ "metrics": null
+}

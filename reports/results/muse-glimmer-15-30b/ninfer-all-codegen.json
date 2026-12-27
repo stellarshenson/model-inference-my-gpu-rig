@@ -1,0 +1,123 @@
+{
+ "label": "ninfer-all-nvfp4",
+ "model": "muse-glimmer-1.5-30b",
+ "url": "http://127.0.0.1:8113",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 1.4523754219990224,
+   "prefill_tok_s": 6017.039305148667,
+   "completion_tokens": 14599,
+   "reasoning_tokens": 11998,
+   "finish_reason": "stop",
+   "decode_tok_s": 175.51264046857696,
+   "e2e_s": 84.62587199197151,
+   "files_written": [
+    ".eslintrc.js",
+    ".gitignore",
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_build_hook.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-nvfp4/run1"
+  },
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.04950885195285082,
+   "prefill_tok_s": 176513.88903791358,
+   "completion_tokens": 14599,
+   "reasoning_tokens": 11998,
+   "finish_reason": "stop",
+   "decode_tok_s": 174.47357785765368,
+   "e2e_s": 83.71833813400008,
+   "files_written": [
+    ".eslintrc.js",
+    ".gitignore",
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_build_hook.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-nvfp4/run2"
+  },
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.04122757102595642,
+   "prefill_tok_s": 211969.8003672839,
+   "completion_tokens": 14599,
+   "reasoning_tokens": 11998,
+   "finish_reason": "stop",
+   "decode_tok_s": 175.0260744365814,
+   "e2e_s": 83.44594339403557,
+   "files_written": [
+    ".eslintrc.js",
+    ".gitignore",
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_build_hook.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-nvfp4/run3"
+  }
+ ],
+ "decode_tok_s_median": 175.0260744365814
+}

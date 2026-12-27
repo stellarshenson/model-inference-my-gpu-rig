@@ -1,0 +1,53 @@
+session serve-2858294-1798372217984480 events 1131 requests 450 dones 450
+server_start flags: effort high preserve False thinking_budget None
+
+## JSON table
+| 1 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 188.3 | 0 | 0 | 0 | 0 | None | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-ninfer-nvfp4-hello-anim-run1-20261227-125031/muse-glimmer-jupyterlab-hello-an__PdVCsbc |
+| 2 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 222.8 | 0 | 0 | 0 | 0 | None | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-ninfer-nvfp4-hello-anim-run2-20261227-125340/muse-glimmer-jupyterlab-hello-an__jVKpTwD |
+| 3 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 167.4 | 0 | 0 | 0 | 0 | None | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-ninfer-nvfp4-hello-anim-run3-20261227-125723/muse-glimmer-jupyterlab-hello-an__Jk9ZsUB |
+| 4 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 197.3 | 0 | 0 | 0 | 0 | None | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-ninfer-nvfp4-hello-anim-run4-20261227-130010/muse-glimmer-jupyterlab-hello-an__ScVpQsw |
+| 5 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 208.6 | 0 | 0 | 0 | 0 | None | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-ninfer-nvfp4-hello-anim-run5-20261227-130327/muse-glimmer-jupyterlab-hello-an__CFqaV4m |
+| 6 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 205.8 | 0 | 0 | 0 | 0 | None | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-ninfer-nvfp4-hello-anim-run6-20261227-130656/muse-glimmer-jupyterlab-hello-an__qvXUwgn |
+| 7 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 162.7 | 0 | 0 | 0 | 0 | None | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-ninfer-nvfp4-hello-anim-run7-20261227-131022/muse-glimmer-jupyterlab-hello-an__JxWavG4 |
+| 8 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 177.7 | 0 | 0 | 0 | 0 | None | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-ninfer-nvfp4-hello-anim-run8-20261227-131305/muse-glimmer-jupyterlab-hello-an__ZyvfiJE |
+
+## per run: harbor window, relay, request log
+| Run | started_at | finished_at | agent_start | agent_end | relay_req | relay_status | ninfer_req | prompt | cached | gen | decode_s | decode_tok_s | max_prompt | tool_calls | finishes |
+| 1 | 2026-12-27T11:50:38.423986Z | 2026-12-27T11:53:38.950228Z | 2026-12-27T11:50:57.540824Z | 2026-12-27T11:53:19.600246Z | 41 | {200: 41} | 41 | 2012015 | 1954896 | 14207 | 80.2 | 177.2 | 69781 | 52 | {'output_limit': 1, 'stop_token': 40} |
+| 2 | 2026-12-27T11:53:43.686461Z | 2026-12-27T11:57:21.785012Z | 2026-12-27T11:53:49.065564Z | 2026-12-27T11:57:03.745422Z | 69 | {200: 69} | 69 | 4178776 | 4120243 | 19993 | 116.2 | 172.1 | 85109 | 82 | {'output_limit': 1, 'stop_token': 68} |
+| 3 | 2026-12-27T11:57:26.437738Z | 2026-12-27T12:00:09.267640Z | 2026-12-27T11:57:31.747102Z | 2026-12-27T11:59:49.535719Z | 54 | {200: 54} | 54 | 2265379 | 2228115 | 14233 | 74.8 | 190.3 | 58114 | 61 | {'output_limit': 1, 'stop_token': 53} |
+| 4 | 2026-12-27T12:00:14.184303Z | 2026-12-27T12:03:26.675935Z | 2026-12-27T12:00:20.009163Z | 2026-12-27T12:03:08.617500Z | 61 | {200: 61} | 61 | 3090144 | 3042747 | 17602 | 96.6 | 182.2 | 71963 | 71 | {'output_limit': 1, 'stop_token': 60} |
+| 5 | 2026-12-27T12:03:31.465879Z | 2026-12-27T12:06:55.338846Z | 2026-12-27T12:03:36.780674Z | 2026-12-27T12:06:37.374828Z | 53 | {200: 53} | 53 | 2867634 | 2806350 | 19637 | 119.5 | 164.3 | 87583 | 66 | {'output_limit': 1, 'stop_token': 52} |
+| 6 | 2026-12-27T12:07:00.046295Z | 2026-12-27T12:10:21.186228Z | 2026-12-27T12:07:05.618739Z | 2026-12-27T12:10:01.902164Z | 59 | {200: 59} | 59 | 2889223 | 2843130 | 18141 | 108.4 | 167.3 | 70901 | 67 | {'output_limit': 1, 'stop_token': 58} |
+| 7 | 2026-12-27T12:10:26.215687Z | 2026-12-27T12:13:03.982114Z | 2026-12-27T12:10:31.646153Z | 2026-12-27T12:12:46.067289Z | 53 | {200: 53} | 53 | 2166701 | 2126989 | 14142 | 70.0 | 202.0 | 60420 | 62 | {'output_limit': 1, 'stop_token': 52} |
+| 8 | 2026-12-27T12:13:08.614044Z | 2026-12-27T12:16:01.607096Z | 2026-12-27T12:13:13.889336Z | 2026-12-27T12:15:41.851690Z | 60 | {200: 60} | 60 | 3405485 | 3345184 | 15926 | 87.8 | 181.3 | 82736 | 71 | {'output_limit': 1, 'stop_token': 59} |
+TOTALS relay 450 ninfer 450 prompt 22875357 cached 22467654 gen 133881 decode_s 753.5 decode_tok_s 177.7 tool_calls 532
+
+## relay log overall
+lines 450 statuses {200: 450} paths {'/v1/chat/completions': 450} models {'muse-glimmer-1.5-30b': 450}
+client_temperature {None: 450} temperature {1.0: 450} max_tokens {64: 8, 65536: 442} stream {True: 450} tools {0: 8, 25: 442}
+first_t 2026-12-27T12:50:59 last_t 2026-12-27T13:15:41 max_s 23.76 sum_s 853.1
+
+## serve log startup/evidence
+ninfer-serve: CUDA 13 backend
+2026-12-27 12:50:17.985  INFO  starting engine
+2026-12-27 12:50:18.332  INFO  engine | device profile nvidia-rtx-pro-6000-blackwell-max-q-workstation-edition-sm120: 162 routed keys (built in: RTX PRO 6000 Blackwell Max-Q Workstation Edition at 300 W, 2026-11-23; MoE vector columns at 300 W, 2026-11-24; ternary small-T 33-64 columns at 300 W, 2026-11-28)
+2026-12-27 12:50:18.332  INFO  engine | device profile lacks 186 of the 348 route keys that ninfer-calibrate measures; they keep the compiled routes
+2026-12-27 12:50:19.005  INFO  loading weights | 16.3 GiB
+2026-12-27 12:50:20.835  INFO  weights ready | 16.3 GiB | 1.8s | 8.93 GiB/s
+2026-12-27 12:50:21.448  INFO  CUDA graphs ready | 103 ms
+2026-12-27 12:50:21.448  INFO  engine | Muse Glimmer: 1 sequence(s), prompt chunks of 2048 tokens, F16 KV 13481 MiB, workspace 4587 MiB
+2026-12-27 12:50:21.448  INFO  engine | Muse Glimmer: DFlash2 drafter, up to 7 drafts a round; weights 1784 MiB, ring, features and workspace 275 MiB
+2026-12-27 12:50:21.448  INFO  engine | Muse Glimmer drafts with its drafter and context lookup (--lookup-ngram); n-gram copy proposals (--ngram-draft-tokens) are not available for it
+2026-12-27 12:50:22.829  INFO  engine ready | Muse Glimmer 1.5 30B NVFP4 | total 4.8s | weights 16.1 GiB | CUDA sync auto | driver WSL2 (WDDM)
+2026-12-27 12:50:22.829  INFO  capacity | KV 1,048,576 tokens, fp16, explicit | pages 0/0 | runtime 17.9 GiB | free 59.5 GiB
+2026-12-27 12:50:22.829  INFO  context cache | host images 8.00 GiB, shared pages | disk tier off | prefix cache file off | slots 1
+READY 2026-12-27T11:50:23Z after 5645 ms; pid 2858294; nvidia-smi -i 1: 35736 MiB, 43.40, 2317 MHz
+
+serve log req done lines: 450 started lines: 450
+serve log last lines:
+2026-12-27 13:15:38.478  INFO  req#449 started | openai-chat stream | 130 messages | max output 65,536 | thinking template default | tools 25
+2026-12-27 13:15:38.881  INFO  req#449 done | openai-chat | tool calls 1 | prompt 82,538 | output 97 | cache 82,437 (99.9%, private endpoint) | TTFT 103 ms | total 464 ms | prefill 2.46k tok/s | decode 265.6 tok/s | dflash2 accepted 84/91 (92.3%)
+2026-12-27 13:15:38.983  INFO  req#450 started | openai-chat stream | 132 messages | max output 65,536 | thinking template default | tools 25
+2026-12-27 13:15:41.763  INFO  req#450 done | openai-chat | stop token | prompt 82,736 | output 320 | cache 82,634 (99.9%, private endpoint) | TTFT 110 ms | total 2.8s | prefill 2.48k tok/s | decode 116.5 tok/s | dflash2 accepted 225/665 (33.8%)
+2026-12-27 13:15:42.898  INFO  throughput | 5.0s | prefill 48.2 tok/s (241 tok) | decode 100.4 tok/s (502 tok) | running 0 | batch 1.00 | host 0.0% (0 us)

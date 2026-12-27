@@ -1,0 +1,9 @@
+Answer-length summary for vllm-nvfp4 (levels 8, three rounds per length, built-in prompt, temperature 0)
+length | mean tok/s | lowest round | highest round | spread | stopped early | rounds | notes
+128 | 2440.2 | 2288.6 | 2524.6 | 236.0 | 0 | round1=2288.6, round2=2524.6, round3=2507.5 | bench rc=0
+256 | 3077.0 | 2931.8 | 3173.5 | 241.7 | 0 | round1=3125.6, round2=3173.5, round3=2931.8 | bench rc=0
+384 | 3521.9 | 3466.2 | 3570.0 | 103.8 | 0 | round1=3466.2, round2=3529.4, round3=3570.0 | bench rc=0
+512 | 2954.4 | 2759.9 | 3057.2 | 297.3 | 0 | round1=3057.2, round2=3046.1, round3=2759.9 | bench rc=0
+768 | 2117.7 | 2015.0 | 2284.6 | 269.6 | 0 | round1=2284.6, round2=2053.5, round3=2015.0 | bench rc=0
+fastest length: 384 tokens
+verdict detail: fastest 384: mean 3521.9, next 256: mean 3077.0, lead 444.9; spread of 384 rounds 103.8; lead > spread

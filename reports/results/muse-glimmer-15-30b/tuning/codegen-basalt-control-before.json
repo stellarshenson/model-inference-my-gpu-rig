@@ -1,0 +1,123 @@
+{
+ "label": "basalt-tune-control-before",
+ "model": "muse-glimmer-1.5-30b",
+ "url": "http://127.0.0.1:8111",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 2.0627732559805736,
+   "prefill_tok_s": 4236.0448365645725,
+   "completion_tokens": 15775,
+   "reasoning_tokens": 12279,
+   "finish_reason": "stop",
+   "decode_tok_s": 144.40878723857838,
+   "e2e_s": 111.29435328399995,
+   "files_written": [
+    ".eslintrc.js",
+    ".prettierrc.json",
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_version.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-tune-control-before/run1"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.17700475599849597,
+   "prefill_tok_s": 49365.90517417649,
+   "completion_tokens": 15775,
+   "reasoning_tokens": 12279,
+   "finish_reason": "stop",
+   "decode_tok_s": 138.84457496445808,
+   "e2e_s": 113.78605288796825,
+   "files_written": [
+    ".eslintrc.js",
+    ".prettierrc.json",
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_version.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-tune-control-before/run2"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 8737,
+   "ttft_s": 0.10443970502819866,
+   "prefill_tok_s": 83665.4986495868,
+   "completion_tokens": 15775,
+   "reasoning_tokens": 12279,
+   "finish_reason": "stop",
+   "decode_tok_s": 139.35583050092225,
+   "e2e_s": 113.29668966901954,
+   "files_written": [
+    ".eslintrc.js",
+    ".prettierrc.json",
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_version.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-tune-control-before/run3"
+  }
+ ],
+ "decode_tok_s_median": 139.35583050092225
+}

@@ -1,0 +1,114 @@
+{
+ "label": "ninfer-all-tune-control-after",
+ "model": "muse-glimmer-1.5-30b",
+ "url": "http://127.0.0.1:8113",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 1.205681067018304,
+   "prefill_tok_s": 7248.1854771194885,
+   "completion_tokens": 7707,
+   "reasoning_tokens": 5210,
+   "finish_reason": "stop",
+   "decode_tok_s": 205.75994148278176,
+   "e2e_s": 38.65709140698891,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-tune-control-after/run1"
+  },
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.04697680700337514,
+   "prefill_tok_s": 186027.96906507778,
+   "completion_tokens": 7707,
+   "reasoning_tokens": 5210,
+   "finish_reason": "stop",
+   "decode_tok_s": 199.29977908554991,
+   "e2e_s": 38.71234831598122,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-tune-control-after/run2"
+  },
+  {
+   "prompt_tokens": 8739,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.04160128301009536,
+   "prefill_tok_s": 210065.63662662308,
+   "completion_tokens": 7707,
+   "reasoning_tokens": 5210,
+   "finish_reason": "stop",
+   "decode_tok_s": 196.35706674003578,
+   "e2e_s": 39.286432792956475,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/ninfer-all-tune-control-after/run3"
+  }
+ ],
+ "decode_tok_s_median": 199.29977908554991
+}

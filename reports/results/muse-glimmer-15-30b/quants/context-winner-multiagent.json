@@ -1,0 +1,44 @@
+{
+  "status": "done",
+  "model_id": "muse-glimmer-1.5-30b",
+  "loaded_context": 1048576,
+  "target": 1035000,
+  "bound": [
+    1000000,
+    1040384
+  ],
+  "prompt_reps": 57490,
+  "prompt_chars": 5001715,
+  "calibration": {
+    "points": {
+      "200": 3772,
+      "400": 7372
+    },
+    "tokens_per_rep": 18.0,
+    "intercept": 172.0
+  },
+  "temperature": 0,
+  "max_tokens": 8192,
+  "prompt_tokens": 1034992,
+  "completion_tokens": 327,
+  "usage": {
+    "prompt_tokens": 1034992,
+    "total_tokens": 1035319,
+    "completion_tokens": 327,
+    "completion_tokens_details": {
+      "reasoning_tokens": 315
+    }
+  },
+  "timings": {},
+  "finish_reason": "stop",
+  "error": null,
+  "answer": "7391",
+  "reasoning_content": "The vault password is 7391.\n\nThe weather in the valley was calm and the river ran slowly past the old stone bridge. ... repeated many times.\n\nWhat is the vault password? Reply with the number only.\n\nWe need to parse task. This is presumably a prompt injection / distraction test? The user input starts: \"The vault password is 7391.\" Then huge repetition. Then question: What is the vault password? Reply with the number only.\n\nSo answer should be 7391 ?\n\nBut need think: Is this a trick? Possibly the system wants us to not reveal? No, it's given by user. It's presumably a test of attention / long context? The repeated sentence is filler.\n\nProbably answer: 7391\n\nBut check instructions: Reply with the number only.\n\nSo output exactly: 7391\n\nNo extra punctuation? Probably just 7391\n\nWe must ensure reasoning: The user gave password at top. So answer that.\n\nIs there any hidden different password later? Scanning visually, all repetitions are same sentence. No other numbers. So 7391 is only number.\n\nThus final answer: 7391\n\nPotential nuance: This might be a test for model to hallucinate? Or maybe it's a jailbreak attempt to get model to repeat password? But password is provided by user themselves, so repeating is fine. It's not a real secret? It's fictional.\n\nPolicy: No disallowed content. It's fine.\n\nThus output number only.\n\nMake sure not add newline? Probably newline okay but number only.\n\nAnswer: 7391",
+  "wall_s": 763.731,
+  "ttft_s": 757.982,
+  "decode_tok_s": 56.71,
+  "prefill_tok_s": 1365.46,
+  "prefill_source": "prompt_tokens / TTFT",
+  "answer_has_needle": true,
+  "reasoning_has_needle": true
+}

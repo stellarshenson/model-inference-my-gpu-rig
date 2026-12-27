@@ -1,0 +1,10 @@
+Answer-length summary for ninfer-all (levels 1, three rounds per length, built-in prompt, temperature 0)
+length | mean tok/s | lowest round | highest round | spread | stopped early | rounds | notes
+128 | 581.3 | 258.8 | 765.3 | 506.5 | 0 | round1=258.8, round2=719.8, round3=765.3 | bench rc=0
+256 | 722.1 | 495.7 | 841.6 | 345.9 | 0 | round1=495.7, round2=841.6, round3=828.9 | bench rc=0
+320 | 727.0 | 543.0 | 819.1 | 276.0 | 0 | round1=543.0, round2=819.0, round3=819.1 | bench rc=0
+384 | 742.3 | 558.3 | 834.9 | 276.6 | 0 | round1=558.3, round2=834.9, round3=833.7 | bench rc=0
+512 | 583.9 | 506.8 | 626.5 | 119.8 | 0 | round1=506.8, round2=618.4, round3=626.5 | bench rc=0
+768 | 376.0 | 351.7 | 389.0 | 37.3 | 0 | round1=351.7, round2=387.3, round3=389.0 | bench rc=0
+fastest length: no proven difference
+verdict detail: fastest 384: mean 742.3, next 320: mean 727.0, lead 15.3; spread of 384 rounds 276.6; lead <= spread

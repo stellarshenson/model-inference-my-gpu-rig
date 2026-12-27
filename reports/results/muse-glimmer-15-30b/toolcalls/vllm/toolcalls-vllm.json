@@ -1,0 +1,113 @@
+{
+ "engine": "vllm",
+ "url": "http://127.0.0.1:8110",
+ "model": "muse-glimmer-1.5-30b",
+ "max_tokens": 65536,
+ "note": "no reasoning_effort and no sampling fields in any request; server defaults apply",
+ "tests": {
+  "one": {
+   "status": 200,
+   "finish_reason": "tool_calls",
+   "tool_calls": [
+    {
+     "id": "chatcmpl-tool-93cd5e30c80b516e",
+     "type": "function",
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Warsaw\"}"
+    }
+   ],
+   "content": "I'll check the current weather in Warsaw.",
+   "reasoning_field": "reasoning",
+   "reasoning_len": 604,
+   "usage": {
+    "prompt_tokens": 672,
+    "total_tokens": 889,
+    "completion_tokens": 217,
+    "completion_tokens_details": {
+     "reasoning_tokens": 151
+    }
+   }
+  },
+  "two": {
+   "status": 200,
+   "finish_reason": "tool_calls",
+   "tool_calls": [
+    {
+     "id": "chatcmpl-tool-8bc8f83184dbbe8f",
+     "type": "function",
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Warsaw\"}"
+    },
+    {
+     "id": "chatcmpl-tool-a2d75c345da8a8a9",
+     "type": "function",
+     "name": "get_time",
+     "arguments": "{\"city\": \"Tokyo\"}"
+    }
+   ],
+   "content": "I'll check the weather in Warsaw and the current time in Tokyo in parallel.",
+   "reasoning_field": "reasoning",
+   "reasoning_len": 472,
+   "usage": {
+    "prompt_tokens": 733,
+    "total_tokens": 949,
+    "completion_tokens": 216,
+    "completion_tokens_details": {
+     "reasoning_tokens": 98
+    }
+   }
+  },
+  "round": {
+   "status": 200,
+   "finish_reason": "stop",
+   "assistant_call_used": {
+    "id": "chatcmpl-tool-93cd5e30c80b516e",
+    "type": "function",
+    "name": "get_weather",
+    "arguments": "{\"city\": \"Warsaw\"}"
+   },
+   "tool_calls": [],
+   "content": "The weather in Warsaw is **12\u00b0C with light rain**.",
+   "uses_tool_result": true,
+   "reasoning_field": "reasoning",
+   "reasoning_len": 221,
+   "usage": {
+    "prompt_tokens": 742,
+    "total_tokens": 819,
+    "completion_tokens": 77,
+    "completion_tokens_details": {
+     "reasoning_tokens": 55
+    }
+   }
+  },
+  "stream": {
+   "status": 200,
+   "role": [
+    "assistant"
+   ],
+   "reasoning_chunks": 9,
+   "reasoning_chars": 118,
+   "content_chunks": 8,
+   "content_chars": 73,
+   "tool_call_chunks": [
+    {
+     "index": 0,
+     "id": "chatcmpl-tool-9cceb16dfd65d5de",
+     "name": "get_weather",
+     "arguments_piece": "{\"city\": \"Warsaw\"}"
+    }
+   ],
+   "finish_reason": "tool_calls",
+   "usage": {
+    "prompt_tokens": 672,
+    "total_tokens": 770,
+    "completion_tokens": 98,
+    "completion_tokens_details": {
+     "reasoning_tokens": 27
+    }
+   },
+   "n_lines": 21,
+   "usage_field_for_reasoning": "reasoning"
+  }
+ }
+}

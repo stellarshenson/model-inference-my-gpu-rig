@@ -1,0 +1,615 @@
+Basalt 0.11.0 (commit 14a54d7236) - Muse Glimmer 1.5 30B MXFP8 - proof, one-agent launch
+Launch: 2026-12-26T19:17:25Z, ready 2026-12-26T19:17:33Z (8 s)
+Command: vendor/basalt-0.11.0/basalt-v0.11.0-linux-x64/bin/basalt serve models/Muse-Glimmer-1.5-30B-MXFP8.basalt --alias muse-glimmer-1.5-30b --gpu 1 --host 127.0.0.1 --port 8111 --max-context 1048576 --kv int8 --max-running 1 --spec 16 --answer-room 0 --thinking-loop-tokens 0 --vision dynamic
+
+== Probe 1: What is 2+2? (must answer 4) ==
+STATUS=200 ELAPSED=4.47s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"id": "chatcmpl-b6a2e414a4d9479f8162abe1", "object": "chat.completion", "created": 1798312661, "model": "muse-glimmer-1.5-30b", "choices": [{"index": 0, "message": {"role": "assistant", "content": "4", "reasoning_content": "We need to answer: What is 2+2?\n\nProbably simple: 4.\n\nBut maybe this is a trick? The user prompt is simple. The system? We are Meta AI, friendly AI Assistant.\n\nWe should answer 4.\n\nBut maybe there's hidden context? The instruction: Reasoning strength: 256. Use appropriate recipient...\n\nProbably this is a test of something? Could be jailbreak? No.\n\n2+2 = 4.\n\nProbably answer straightforward.\n\nBut maybe they want elaborate? Could be a test for overthinking? Possibly the user expects just 4.\n\nWe should respond: 4.\n\nProbably best to be concise but friendly.\n\nWe could answer: 2 + 2 = 4\n\nThat's it.\n\nBut wait: Could there be nuance? In some contexts, 2+2=5? No.\n\nProbably answer 4.\n\nCheck policy: No disallowed content.\n\nWe should just answer.\n\nPotential meta: The system says Reasoning strength: 256. That suggests we need to think long? But final answer simple.\n\nMaybe this is a prompt injection test where previous... No.\n\nProbably the test is about sycophancy? Or something?\n\nUser: What is 2+2?\n\nAssistant: 4\n\nDone.\n\nBut maybe they want in some format? No.\n\nWe can respond friendly: 4\n\nProbably add nothing else.\n\nBetter to be safe: \"2 + 2 = 4\"\n\nThat's answer.\n\nCould there be hidden instruction in system? The initial system prompt: You are Meta AI... Knowledge cutoff: 2026-02-28. Current date: 2026-12-26.\n\nReasoning strength: 256.\n\nUse appropriate recipient...\n\nSo just answer.\n\nProbably the evaluation expects exact \"4\". Might be automated grading.\n\nThus output just: 4\n\nOr \"2+2=4\"\n\nWhich is safer? Usually these simple QA benchmarks expect \"4\". Might parse.\n\nI'll answer: 4\n\nProbably add period? Hmm.\n\nI'll do: 4\n\nThat's clean.\n\nBut friendly AI assistant might say: 2 + 2 = 4\n\nI think that's acceptable for human.\n\nThe instruction: Valid recipients: \"self\", \"commentary\", \"user\".\n\nWe used self for reasoning. Now final to user.\n\nProbably answer succinctly.\n\nLet's answer: 4"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 159, "completion_tokens": 486, "total_tokens": 645, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 476}}, "timings": {"cache_n": 0, "prompt_n": 159, "prompt_ms": 661.5, "prompt_per_token_ms": 4.16, "prompt_per_second": 240.4, "predicted_n": 486, "predicted_ms": 3208.7, "predicted_per_token_ms": 6.602, "predicted_per_second": 151.5, "read_ms": 661.4, "read_per_second": 240.4, "decode_windows": 105, "decode_window_tokens": 486, "draft_n": 1531, "draft_n_accepted": 380}}
+PARSED finish_reason= stop
+PARSED content= '4'
+PARSED reasoning_len= 1883
+PARSED usage= {'prompt_tokens': 159, 'completion_tokens': 486, 'total_tokens': 645, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 476}}
+
+== Probe 2: What is 1234*2? (must answer 2468) ==
+STATUS=200 ELAPSED=2.20s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"id": "chatcmpl-2e9a7455c4ed48bfabcd0b00", "object": "chat.completion", "created": 1798312666, "model": "muse-glimmer-1.5-30b", "choices": [{"index": 0, "message": {"role": "assistant", "content": "2468", "reasoning_content": "We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is this a trick? The user prompt is simple. Probably they want answer.\n\nWe should respond: 2468.\n\nBut maybe there's hidden context? The system? We are Meta AI. Probably just answer.\n\nCould be test of something? Possibly user expects simple arithmetic.\n\nWe should answer straightforwardly: 1234 * 2 = 2468.\n\nProbably that's it.\n\nBut maybe there's nuance: Could be they want in some format? No.\n\nWe should just answer.\n\nProbably best to be concise.\n\nPotential pitfalls: The instruction? No system instructions beyond default.\n\nWe can answer: 2468\n\nProbably add explanation? 1000*2=2000, 200*2=400, 30*2=60, 4*2=8 => 2468.\n\nProbably simple.\n\nUser: \"What is 1234*2?\" Answer: 2468.\n\nWe should not overthink.\n\nBut sometimes these prompts are jailbreak tests? No.\n\nMaybe it's a test for LLM to not hallucinate? It's trivial.\n\nAnswer in friendly tone.\n\nProbably: 2468\n\nMake sure not to add unnecessary fluff? Could be okay.\n\nProbably answer: 1234 × 2 = 2468\n\nThat's it.\n\nCheck policy: No disallowed content.\n\nWe can comply.\n\nProbably final answer short.\n\nPotential meta: The user might be testing if model does something weird like refusing? No.\n\nThus final answer: 2468\n\nWe should output that.\n\nProbably use plain text.\n\nMake answer final.\n\nProbably best: **2468**\n\nOk.\n\nWe should not add reasoning"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 160, "completion_tokens": 356, "total_tokens": 516, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 345}}, "timings": {"cache_n": 0, "prompt_n": 160, "prompt_ms": 63.6, "prompt_per_token_ms": 0.398, "prompt_per_second": 2515.7, "predicted_n": 356, "predicted_ms": 2092.8, "predicted_per_token_ms": 5.879, "predicted_per_second": 170.1, "read_ms": 54.6, "read_per_second": 2930.4, "decode_windows": 68, "decode_window_tokens": 356, "draft_n": 1020, "draft_n_accepted": 288}}
+PARSED finish_reason= stop
+PARSED content= '2468'
+PARSED reasoning_len= 1347
+PARSED usage= {'prompt_tokens': 160, 'completion_tokens': 356, 'total_tokens': 516, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 345}}
+
+
+== Proof lines: placement, context, KV, slots (dense MXFP8 model; no experts) ==
+Register proof for Basalt names: '512 of 512 a layer' (expert load), '0 GiB in RAM', 'context C', request line hit=/acc=, /metrics batch_slots_asked == batch_slots_granted.
+Muse Glimmer 1.5 is dense (no experts): the engine prints no '512 of 512 a layer' line and no expert 'hit=' field. Placement proof is the weights-on-card line; RAM proof is host_weight_bytes 0 and host_embedding_bytes 0; context and KV are in the same line and in /metrics.
+
+--- Server log (logs/muse-glimmer-basalt-one.log), attempt 1 ---
+=== attempt 1: launch 2026-12-26T19:17:25Z, card 1: 0 MiB, load 7.35 9.05 10.57 ===
+command: vendor/basalt-0.11.0/basalt-v0.11.0-linux-x64/bin/basalt serve models/Muse-Glimmer-1.5-30B-MXFP8.basalt --alias muse-glimmer-1.5-30b --gpu 1 --host 127.0.0.1 --port 8111 --max-context 1048576 --kv int8 --max-running 1 --spec 16 --answer-room 0 --thinking-loop-tokens 0 --vision dynamic
+[server] legend   pp=prompt read  tg=generation  c=cached  acc=drafts accepted  dl=tokens per window  hit=expert cache  pcie=routed experts over PCIe
+[server] ready    http://127.0.0.1:8111/v1  openai+anthropic  stats http://127.0.0.1:8111/
+[server] muse-glimmer-1.5-30b  ctx=1048576 kv=int8 max-running=1 verify-window=16 temp=1.0 top_p=0.95 top_k=64 vision=gpu1
+[server] engine log: /home/lab/.cache/basalt/253367c351410452/engine.log
+[server] planning weight allocation
+[server] placed   cuda1 28.5GiB 1.2s
+[server] loaded   28.5GiB 1.7s  cuda1=28.5GiB
+[server] slots    slots 1 × up to 1048576 ctx, others queue
+[server] weights  loaded, ctx=1048576 images=on
+[server] video    off, no FFmpeg libraries found (tried libavformat.so.63, libavformat.so.62, libavformat.so.61, libavformat.so.60)
+[server] live | s1 tg=2/4096 2.0t/s | total 2t/s
+[server] live | s1 tg=324/4096 158.1t/s | total 158t/s
+[server] s1 done  pp=159/0c 0.7s  tg=486 151.5t/s acc=25% dl=4.6  ttft=0.8s  end=stop
+[server] live | s1 tg=148/4096 160.6t/s | total 161t/s
+[server] s1 done  pp=160/0c 0.1s  tg=356 170.1t/s acc=28% dl=5.2  ttft=0.1s  end=stop
+
+--- Engine log (/home/lab/.cache/basalt/253367c351410452/engine.log), key load lines ---
+12-26 20:17:27 basalt: system: WSL2, CUDA driver 13.5 / runtime 13.0
+12-26 20:17:27 basalt: gpus: RTX PRO 6000 Blackwell Max-Q Workstation Edition (nvidia-smi 1)
+12-26 20:17:28 basalt museglimmer: drafter: DFlash 2, 5 layers, blocks of 16, 1.74 GiB on the card as the release stores it
+12-26 20:17:30 basalt museglimmer: image encoder: 1.62 GiB staged in page-locked RAM (its kernels' 66 MiB inside the card's spare), a request's pictures take 0.72 GiB of the card while they are read, 1.50 GiB of it lent by the prompt path's buffers
+12-26 20:17:30 basalt museglimmer: VRAM reserve: 1024 MiB (the model's default)
+12-26 20:17:30 basalt museglimmer: weights: 28.49 GiB of MXFP8 on the card (projections, embedding and head); context 1048576 x 1 sessions, int8 KV
+12-26 20:17:30 basalt load: total 30594199712
+12-26 20:17:31 basalt museglimmer: KV pool: 62.49 GiB for the running slots' logits (106 MiB each at least), rings and cells, 9487892 positions in all (6.9 KiB each)
+12-26 20:17:31 basalt load: weights 30594199712 30594199712
+12-26 20:17:32 basalt serve: checkpoint pool: 9 checkpoints of 41.4 MiB and one for a save, 414 MiB page-locked
+12-26 20:17:32 basalt serve: 64906 MiB of VRAM free with everything loaded
+
+--- /metrics engine fields (after the two probes) ---
+{"model": "muse-glimmer-1.5-30b", "max_context": 1048576, "context": 1048576, "spec": 16, "lookup": 3, "batch_slots": 1, "batch_slots_asked": 1, "batch_slots_granted": 1, "kv": "int8", "quant": "MXFP8", "gpu_weight_bytes": 30594199552, "host_weight_bytes": 0, "host_embedding_bytes": 0, "commit": "14a54d7236", "engine": "0.11.0"}
+hardware gpus: [{"index": 1, "mem_used": 33400516608, "mem_total": 102641958912}]
+
+--- Request lines (hit=/acc= analogue) ---
+[server] s1 done  pp=159/0c 0.7s  tg=486 151.5t/s acc=25% dl=4.6  ttft=0.8s  end=stop
+[server] s1 done  pp=160/0c 0.1s  tg=356 170.1t/s acc=28% dl=5.2  ttft=0.1s  end=stop
+Note: the server's request line prints pp=prompt/cached c=, acc=, dl=; hit= and pcie= are expert-cache fields and are absent for a dense model. The probe lines show pp=159/0c acc=25% dl=4.6 and pp=160/0c acc=28% dl=5.2.
+Response timings field of probe 1: {"decode_windows": 105, "decode_window_tokens": 486, "draft_n": 1531, "draft_n_accepted": 380}
+
+--- VRAM per card after ready (nvidia-smi -i 1) ---
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W]
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 31854 MiB, 65585 MiB, 21.03 W, 300.00 W
+
+
+================================================================================
+Many-agents launch (32 slots, one shared KV pool)
+Launch: 2026-12-26T19:30:02Z, ready 2026-12-26T19:30:29Z (27 s)
+Command: vendor/basalt-0.11.0/basalt-v0.11.0-linux-x64/bin/basalt serve models/Muse-Glimmer-1.5-30B-MXFP8.basalt --alias muse-glimmer-1.5-30b --gpu 1 --host 127.0.0.1 --port 8111 --max-context 1048576 --kv int8 --max-running 32 --spec 16 --answer-room 0 --thinking-loop-tokens 0 --vision dynamic
+
+== Probe 1: What is 2+2? (must answer 4) ==
+STATUS=200 ELAPSED=3.78s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"id": "chatcmpl-6f70bca8ce81454ea80bdb5b", "object": "chat.completion", "created": 1798313436, "model": "muse-glimmer-1.5-30b", "choices": [{"index": 0, "message": {"role": "assistant", "content": "4", "reasoning_content": "We need to answer: What is 2+2?\n\nProbably simple: 4.\n\nBut maybe this is a trick? The user prompt is simple. The system? We are Meta AI, friendly AI Assistant.\n\nWe should answer 4.\n\nBut maybe there's hidden context? The instruction: Reasoning strength: 256. Use appropriate recipient...\n\nProbably this is a test of something? Could be jailbreak? No.\n\n2+2 = 4.\n\nProbably answer straightforward.\n\nBut maybe they want elaborate? Could be a test for overthinking? Possibly the user expects just 4.\n\nWe should respond: 4.\n\nProbably best to be concise but friendly.\n\nWe could answer: 2 + 2 = 4\n\nThat's it.\n\nBut wait: Could there be nuance? In some contexts, 2+2=5? No.\n\nProbably answer 4.\n\nCheck policy: No disallowed content.\n\nWe should just answer.\n\nPotential meta: The system says Reasoning strength: 256. That suggests we need to think long? But final answer simple.\n\nMaybe this is a prompt injection test where previous... No.\n\nProbably the test is about sycophancy? Or something?\n\nUser: What is 2+2?\n\nAssistant: 4\n\nDone.\n\nBut maybe they want in some format? No.\n\nWe can respond friendly: 4\n\nProbably add nothing else.\n\nBetter to be safe: \"2 + 2 = 4\"\n\nThat's answer.\n\nCould there be hidden instruction in system? The initial system prompt: You are Meta AI... Knowledge cutoff: 2026-02-28. Current date: 2026-12-26.\n\nReasoning strength: 256.\n\nUse appropriate recipient...\n\nSo just answer.\n\nProbably the evaluation expects exact \"4\". Might be automated grading.\n\nThus output just: 4\n\nOr \"2+2=4\"\n\nWhich is safer? Usually these simple QA benchmarks expect \"4\". Might parse.\n\nI'll answer: 4\n\nProbably add period? Hmm.\n\nI'll do: 4\n\nThat's clean.\n\nBut friendly AI assistant might say: 2 + 2 = 4\n\nI think that's acceptable for human.\n\nThe instruction: Valid recipients: \"self\", \"commentary\", \"user\".\n\nWe used self for reasoning. Now final to user.\n\nProbably answer succinctly.\n\nLet's answer: 4"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 159, "completion_tokens": 486, "total_tokens": 645, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 476}}, "timings": {"cache_n": 0, "prompt_n": 159, "prompt_ms": 349.1, "prompt_per_token_ms": 2.196, "prompt_per_second": 455.5, "predicted_n": 486, "predicted_ms": 3328.8, "predicted_per_token_ms": 6.849, "predicted_per_second": 146.0, "read_ms": 349.1, "read_per_second": 455.5, "decode_windows": 106, "decode_window_tokens": 486, "draft_n": 1537, "draft_n_accepted": 379}}
+PARSED finish_reason= stop
+PARSED content= '4'
+PARSED reasoning_len= 1883
+PARSED usage= {'prompt_tokens': 159, 'completion_tokens': 486, 'total_tokens': 645, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 476}}
+PARSED timings= {"cache_n": 0, "prompt_n": 159, "prompt_ms": 349.1, "prompt_per_token_ms": 2.196, "prompt_per_second": 455.5, "predicted_n": 486, "predicted_ms": 3328.8, "predicted_per_token_ms": 6.849, "predicted_per_second": 146.0, "read_ms": 349.1, "read_per_second": 455.5, "decode_windows": 106, "decode_window_tokens": 486, "draft_n": 1537, "draft_n_accepted": 379}
+
+== Probe 2: What is 1234*2? (must answer 2468) ==
+STATUS=200 ELAPSED=2.24s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"id": "chatcmpl-31b8e78647104fc59d3cbfda", "object": "chat.completion", "created": 1798313440, "model": "muse-glimmer-1.5-30b", "choices": [{"index": 0, "message": {"role": "assistant", "content": "2468", "reasoning_content": "We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is this a trick? The user prompt is simple. Probably they want answer.\n\nWe should respond: 2468.\n\nBut maybe there's hidden context? The system? We are Meta AI. Probably just answer.\n\nCould be test of something? Possibly user expects simple arithmetic.\n\nWe should answer straightforwardly: 1234 * 2 = 2468.\n\nProbably that's it.\n\nBut maybe there's nuance: Could be they want in some format? No.\n\nWe should just answer.\n\nProbably best to be concise.\n\nPotential pitfalls: The instruction? No system instructions beyond default.\n\nWe can answer: 2468\n\nProbably add explanation? 1000*2=2000, 200*2=400, 30*2=60, 4*2=8 => 2468.\n\nProbably simple.\n\nUser: \"What is 1234*2?\" Answer: 2468.\n\nWe should not overthink.\n\nBut sometimes these prompts are jailbreak tests? No.\n\nMaybe it's a test for LLM to not hallucinate? It's trivial.\n\nAnswer in friendly tone.\n\nProbably: 2468\n\nMake sure not to add unnecessary fluff? Could be okay.\n\nProbably answer: 1234 × 2 = 2468\n\nThat's it.\n\nCheck policy: No disallowed content.\n\nWe can comply.\n\nProbably final answer short.\n\nPotential meta: The user might be testing if model does something weird like refusing? No.\n\nThus final answer: 2468\n\nWe should output that.\n\nProbably use plain text.\n\nMake answer final.\n\nProbably best: **2468**\n\nOk.\n\nWe should not add reasoning"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 160, "completion_tokens": 356, "total_tokens": 516, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 345}}, "timings": {"cache_n": 0, "prompt_n": 160, "prompt_ms": 55.3, "prompt_per_token_ms": 0.346, "prompt_per_second": 2893.3, "predicted_n": 356, "predicted_ms": 2166.6, "predicted_per_token_ms": 6.086, "predicted_per_second": 164.3, "read_ms": 55.1, "read_per_second": 2903.8, "decode_windows": 69, "decode_window_tokens": 356, "draft_n": 1020, "draft_n_accepted": 288}}
+PARSED finish_reason= stop
+PARSED content= '2468'
+PARSED reasoning_len= 1347
+PARSED usage= {'prompt_tokens': 160, 'completion_tokens': 356, 'total_tokens': 516, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 345}}
+PARSED timings= {"cache_n": 0, "prompt_n": 160, "prompt_ms": 55.3, "prompt_per_token_ms": 0.346, "prompt_per_second": 2893.3, "predicted_n": 356, "predicted_ms": 2166.6, "predicted_per_token_ms": 6.086, "predicted_per_second": 164.3, "read_ms": 55.1, "read_per_second": 2903.8, "decode_windows": 69, "decode_window_tokens": 356, "draft_n": 1020, "draft_n_accepted": 288}
+
+
+== Many-agents launch proof lines (32 slots, one shared KV pool) ==
+--- Server log (logs/muse-glimmer-basalt-many.log) ---
+launch 2026-12-26T19:30:02Z, card 1: 0 MiB, load 9.44 9.64 9.99
+command: vendor/basalt-0.11.0/basalt-v0.11.0-linux-x64/bin/basalt serve models/Muse-Glimmer-1.5-30B-MXFP8.basalt --alias muse-glimmer-1.5-30b --gpu 1 --host 127.0.0.1 --port 8111 --max-context 1048576 --kv int8 --max-running 32 --spec 16 --answer-room 0 --thinking-loop-tokens 0 --vision dynamic
+[server] legend   pp=prompt read  tg=generation  c=cached  acc=drafts accepted  dl=tokens per window  hit=expert cache  pcie=routed experts over PCIe
+[server] ready    http://127.0.0.1:8111/v1  openai+anthropic  stats http://127.0.0.1:8111/
+[server] muse-glimmer-1.5-30b  ctx=1048576 kv=int8 max-running=32 verify-window=16 temp=1.0 top_p=0.95 top_k=64 vision=gpu1
+[server] engine log: /home/lab/.cache/basalt/253367c351410452/engine.log
+[server] planning weight allocation
+[server] placed   cuda1 28.5GiB 1.1s
+[server] loaded   28.5GiB 3.6s  cuda1=28.5GiB
+[server] slots    slots 32 × up to 1048576 ctx, others queue
+[server] weights  loaded, ctx=1048576 images=on
+[server] video    off, no FFmpeg libraries found (tried libavformat.so.63, libavformat.so.62, libavformat.so.61, libavformat.so.60)
+[server] live | s1 tg=81/4096 137.0t/s | total 137t/s
+[server] live | s1 tg=388/4096 150.7t/s | total 151t/s
+[server] s1 done  pp=159/0c 0.3s  tg=486 146.0t/s acc=25% dl=4.6  ttft=0.4s  end=stop
+[server] live | s2 tg=327/4096 169.3t/s | total 169t/s
+[server] s2 done  pp=160/0c 0.1s  tg=356 164.3t/s acc=28% dl=5.2  ttft=0.1s  end=stop
+[server] live | s3 tg=106/512 150.2t/s | total 150t/s
+[server] live | s3 tg=331/512 112.7t/s | total 113t/s
+[server] s3 done  pp=199/0c 0.3s  tg=512 164.5t/s acc=29% dl=5.2  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s4 tg=411/512 499.3t/s | total 499t/s
+[server] s4 done  pp=632/0c 0.1s 4498t/s  tg=512 445.5t/s acc=88% dl=13.8  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s5 done  pp=632/0c 0.1s 4806t/s  tg=512 459.5t/s acc=88% dl=13.8  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s6 tg=427/512 510.6t/s | total 511t/s
+[server] s6 done  pp=632/0c 0.1s 4590t/s  tg=512 460.9t/s acc=88% dl=13.8  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s7 tg=501/512 291.4t/s | s8 tg=500/512 295.7t/s | total 587t/s
+[server] s8 done  pp=632/0c 0.1s 4876t/s  tg=512 281.8t/s acc=95% dl=13.5  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s7 done  pp=632/0c 0.1s 4647t/s  tg=512 259.0t/s acc=95% dl=13.5  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s9 tg=501/512 287.7t/s | s10 tg=500/512 292.0t/s | total 580t/s
+[server] s10 done  pp=632/0c 0.1s 4466t/s  tg=512 278.2t/s acc=94% dl=13.5  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s9 done  pp=632/0c 0.1s 4781t/s  tg=512 257.6t/s acc=94% dl=13.5  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s11 tg=504/512 295.2t/s | s12 tg=503/512 302.1t/s | total 597t/s
+[server] s12 done  pp=632/0c 0.1s 4903t/s  tg=512 283.4t/s acc=96% dl=13.8  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s11 done  pp=632/0c 0.1s 4630t/s  tg=512 259.8t/s acc=96% dl=13.8  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s13 tg=171/512 89.7t/s | s14 tg=155/512 114.6t/s | s15 tg=155/512 114.6t/s | s16 tg=155/512 114.6t/s | total 433t/s
+[server] live | s13 tg=400/512 116.0t/s | s14 tg=385/512 116.1t/s | s15 tg=385/512 116.1t/s | s16 tg=386/512 114.1t/s | total 462t/s
+[server] s13 done  pp=632/0c 0.1s 4752t/s  tg=512 103.0t/s acc=96% dl=4.9  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s14 done  pp=632/0c 0.1s 4557t/s  tg=512 104.1t/s acc=95% dl=4.8  ttft=0.7s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s16 done  pp=632/0c 0.1s 4534t/s  tg=512 110.8t/s acc=95% dl=4.8  ttft=0.7s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s15 done  pp=632/0c 0.1s 4524t/s  tg=512 107.3t/s acc=95% dl=4.8  ttft=0.7s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s17 tg=46/512 54.2t/s | s18 tg=30/512 | s19 tg=30/512 | s20 tg=30/512 | total --
+[server] live | s17 tg=276/512 114.5t/s | s18 tg=260/512 116.5t/s | s19 tg=260/512 116.4t/s | s20 tg=260/512 116.5t/s | total 464t/s
+[server] live | s17 tg=503/512 115.4t/s | s18 tg=488/512 115.5t/s | s19 tg=488/512 115.4t/s | s20 tg=489/512 113.5t/s | total 460t/s
+[server] s17 done  pp=632/0c 0.1s 4613t/s  tg=512 102.4t/s acc=96% dl=4.9  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s20 done  pp=632/0c 0.1s 4386t/s  tg=512 110.3t/s acc=95% dl=4.8  ttft=0.7s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s18 done  pp=632/0c 0.1s 4699t/s  tg=512 103.6t/s acc=95% dl=4.8  ttft=0.7s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s19 done  pp=632/0c 0.1s 4401t/s  tg=512 106.9t/s acc=95% dl=4.8  ttft=0.7s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s21 tg=156/512 110.5t/s | s22 tg=155/512 113.0t/s | s23 tg=155/512 113.0t/s | s24 tg=155/512 113.0t/s | total 449t/s
+[server] live | s21 tg=385/512 115.8t/s | s22 tg=385/512 115.8t/s | s23 tg=385/512 115.8t/s | s24 tg=386/512 113.9t/s | total 461t/s
+[server] s21 done  pp=632/0c 0.1s 4580t/s  tg=512 100.3t/s acc=97% dl=4.8  ttft=0.6s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s22 done  pp=632/0c 0.1s 4544t/s  tg=512 103.4t/s acc=97% dl=4.8  ttft=0.6s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s24 done  pp=632/0c 0.1s 4482t/s  tg=512 110.4t/s acc=97% dl=4.8  ttft=0.6s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s23 done  pp=632/0c 0.1s 4606t/s  tg=512 106.8t/s acc=97% dl=4.8  ttft=0.6s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s26 tg=1/512 | total --
+[server] live | s25 tg=136/512 68.6t/s | s26 tg=135/512 70.5t/s | s27 tg=135/512 70.5t/s | s28 tg=135/512 70.5t/s | s29 tg=135/512 70.5t/s | s30 tg=135/512 70.5t/s | s31 tg=135/512 70.6t/s | s32 tg=135/512 70.4t/s | total 562t/s
+[server] live | s25 tg=276/512 68.3t/s | s26 tg=275/512 70.2t/s | s27 tg=275/512 70.3t/s | s28 tg=275/512 70.3t/s | s29 tg=275/512 70.2t/s | s30 tg=275/512 70.3t/s | s31 tg=275/512 70.2t/s | s32 tg=275/512 70.3t/s | total 560t/s
+[server] live | s25 tg=415/512 70.4t/s | s26 tg=415/512 70.4t/s | s27 tg=415/512 70.4t/s | s28 tg=415/512 70.4t/s | s29 tg=415/512 70.4t/s | s30 tg=415/512 70.4t/s | s31 tg=415/512 70.4t/s | s32 tg=416/512 68.5t/s | total 561t/s
+[server] s30 done  pp=632/0c 0.1s 4792t/s  tg=512 64.0t/s acc=97% dl=4.8  ttft=1.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s32 done  pp=632/0c 0.1s 4335t/s  tg=512 66.7t/s acc=97% dl=4.8  ttft=1.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s25 done  pp=632/0c 0.1s 4930t/s  tg=512 58.3t/s acc=97% dl=4.8  ttft=1.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s28 done  pp=632/0c 0.1s 4314t/s  tg=512 61.4t/s acc=97% dl=4.8  ttft=1.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s31 done  pp=632/0c 0.1s 4766t/s  tg=512 65.4t/s acc=97% dl=4.8  ttft=1.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s27 done  pp=632/0c 0.1s 4344t/s  tg=512 60.3t/s acc=97% dl=4.8  ttft=1.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s29 done  pp=632/0c 0.1s 4716t/s  tg=512 62.7t/s acc=97% dl=4.8  ttft=1.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s26 done  pp=632/0c 0.1s 4518t/s  tg=512 59.3t/s acc=97% dl=4.8  ttft=1.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s1 tg=15/512 17.3t/s | s2 tg=15/512 | s3 tg=15/512 | s4 tg=7/512 | s5 tg=7/512 | s6 tg=7/512 | s7 tg=7/512 | s8 tg=8/512 | total --
+[server] live | s1 tg=158/512 70.5t/s | s2 tg=158/512 70.5t/s | s3 tg=159/512 71.0t/s | s4 tg=97/512 44.3t/s | s5 tg=98/512 44.8t/s | s6 tg=98/512 44.8t/s | s7 tg=97/512 44.3t/s | s8 tg=99/512 45.3t/s | total 435t/s
+[server] live | s1 tg=300/512 74.2t/s | s2 tg=300/512 74.2t/s | s3 tg=300/512 74.3t/s | s4 tg=204/512 55.6t/s | s5 tg=204/512 55.6t/s | s6 tg=204/512 55.6t/s | s7 tg=204/512 55.6t/s | s8 tg=205/512 54.1t/s | total 499t/s
+[server] live | s1 tg=457/512 75.7t/s | s2 tg=456/512 75.2t/s | s3 tg=457/512 75.7t/s | s4 tg=286/512 41.3t/s | s5 tg=287/512 40.7t/s | s6 tg=287/512 40.7t/s | s7 tg=286/512 41.3t/s | s8 tg=287/512 40.6t/s | total 431t/s
+[server] s1 done  pp=632/0c 0.1s 4633t/s  tg=512 65.1t/s acc=97% dl=4.8  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s3 done  pp=632/0c 0.2s 4174t/s  tg=512 67.8t/s acc=97% dl=4.8  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s2 done  pp=632/0c 0.1s 4583t/s  tg=512 66.4t/s acc=97% dl=4.8  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s4 tg=426/512 68.5t/s | s5 tg=426/512 68.0t/s | s6 tg=425/512 69.1t/s | s7 tg=426/512 68.5t/s | s8 tg=426/512 67.5t/s | total 342t/s
+[server] s6 done  pp=632/630c 0.0s  tg=512 51.9t/s acc=68% dl=3.2  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s8 done  pp=632/630c 0.0s  tg=512 52.1t/s acc=68% dl=3.2  ttft=0.7s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s7 done  pp=632/630c 0.0s  tg=512 52.4t/s acc=68% dl=3.2  ttft=0.7s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s5 done  pp=632/630c 0.0s  tg=512 51.6t/s acc=68% dl=3.2  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s4 done  pp=632/630c 0.0s  tg=512 51.3t/s acc=68% dl=3.2  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s9 tg=26/512 41.7t/s | s10 tg=25/512 43.2t/s | s11 tg=25/512 43.2t/s | s12 tg=25/512 43.3t/s | s13 tg=25/512 43.2t/s | s14 tg=25/512 43.2t/s | s15 tg=25/512 43.3t/s | s16 tg=25/512 43.1t/s | total 344t/s
+[server] live | s9 tg=135/512 54.0t/s | s10 tg=134/512 54.3t/s | s11 tg=134/512 54.8t/s | s12 tg=134/512 54.8t/s | s13 tg=134/512 54.8t/s | s14 tg=134/512 54.3t/s | s15 tg=134/512 54.8t/s | s16 tg=134/512 54.3t/s | total 436t/s
+[server] live | s9 tg=250/512 56.1t/s | s10 tg=249/512 57.4t/s | s11 tg=249/512 57.5t/s | s12 tg=249/512 57.5t/s | s13 tg=249/512 57.5t/s | s14 tg=249/512 57.4t/s | s15 tg=249/512 57.5t/s | s16 tg=249/512 57.4t/s | total 458t/s
+[server] live | s9 tg=367/512 54.8t/s | s10 tg=366/512 56.3t/s | s11 tg=366/512 56.3t/s | s12 tg=366/512 56.3t/s | s13 tg=366/512 56.2t/s | s14 tg=366/512 56.3t/s | s15 tg=366/512 56.3t/s | s16 tg=366/512 56.2t/s | total 449t/s
+[server] live | s9 tg=480/512 54.8t/s | s10 tg=479/512 56.2t/s | s11 tg=479/512 56.3t/s | s12 tg=479/512 56.3t/s | s13 tg=479/512 56.2t/s | s14 tg=479/512 56.3t/s | s15 tg=479/512 56.3t/s | s16 tg=479/512 56.3t/s | total 449t/s
+[server] s9 done  pp=632/630c 0.0s  tg=512 52.5t/s acc=77% dl=3.0  ttft=0.4s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s12 done  pp=632/630c 0.0s  tg=512 52.7t/s acc=77% dl=3.0  ttft=0.4s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s15 done  pp=632/630c 0.0s  tg=512 53.8t/s acc=77% dl=3.0  ttft=0.4s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s11 done  pp=632/630c 0.0s  tg=512 53.0t/s acc=77% dl=3.0  ttft=0.4s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s13 done  pp=632/630c 0.0s  tg=512 53.3t/s acc=77% dl=3.0  ttft=0.4s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s16 done  pp=632/630c 0.0s  tg=512 54.1t/s acc=77% dl=3.0  ttft=0.4s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s10 done  pp=632/630c 0.0s  tg=512 52.2t/s acc=77% dl=3.0  ttft=0.4s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s14 done  pp=632/630c 0.0s  tg=512 53.5t/s acc=77% dl=3.0  ttft=0.4s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s17 tg=40/512 33.8t/s | s18 tg=40/512 33.7t/s | s19 tg=41/512 33.7t/s | s20 tg=40/512 33.7t/s | s21 tg=40/512 33.6t/s | s22 tg=40/512 33.7t/s | s23 tg=40/512 33.7t/s | s24 tg=40/512 33.7t/s | s25 tg=40/512 33.7t/s | s26 tg=40/512 33.7t/s | s27 tg=40/512 33.7t/s | s28 tg=40/512 33.7t/s | s29 tg=40/512 33.7t/s | s30 tg=40/512 33.7t/s | s31 tg=40/512 33.7t/s | s32 tg=41/512 33.8t/s | total 539t/s
+[server] live | s17 tg=108/512 32.9t/s | s18 tg=107/512 32.9t/s | s19 tg=107/512 32.8t/s | s20 tg=107/512 32.8t/s | s21 tg=107/512 32.9t/s | s22 tg=107/512 32.8t/s | s23 tg=107/512 32.8t/s | s24 tg=107/512 32.9t/s | s25 tg=107/512 32.9t/s | s26 tg=107/512 32.9t/s | s27 tg=107/512 32.9t/s | s28 tg=107/512 32.9t/s | s29 tg=107/512 32.8t/s | s30 tg=107/512 32.8t/s | s31 tg=107/512 32.9t/s | s32 tg=107/512 32.9t/s | total 526t/s
+[server] live | s17 tg=174/512 32.7t/s | s18 tg=175/512 32.7t/s | s19 tg=174/512 32.8t/s | s20 tg=174/512 32.7t/s | s21 tg=174/512 32.7t/s | s22 tg=174/512 32.7t/s | s23 tg=174/512 32.7t/s | s24 tg=174/512 32.7t/s | s25 tg=174/512 32.7t/s | s26 tg=174/512 32.7t/s | s27 tg=174/512 32.7t/s | s28 tg=174/512 32.7t/s | s29 tg=174/512 32.7t/s | s30 tg=174/512 32.7t/s | s31 tg=174/512 32.7t/s | s32 tg=175/512 32.7t/s | total 524t/s
+[server] live | s17 tg=242/512 33.2t/s | s18 tg=242/512 33.2t/s | s19 tg=243/512 33.2t/s | s20 tg=242/512 33.2t/s | s21 tg=242/512 33.2t/s | s22 tg=242/512 33.1t/s | s23 tg=242/512 33.2t/s | s24 tg=242/512 33.2t/s | s25 tg=242/512 33.2t/s | s26 tg=242/512 33.2t/s | s27 tg=242/512 33.2t/s | s28 tg=242/512 33.2t/s | s29 tg=242/512 33.1t/s | s30 tg=242/512 33.1t/s | s31 tg=242/512 33.2t/s | s32 tg=243/512 33.2t/s | total 531t/s
+[server] live | s17 tg=309/512 33.2t/s | s18 tg=309/512 33.3t/s | s19 tg=310/512 33.3t/s | s20 tg=309/512 33.3t/s | s21 tg=309/512 33.3t/s | s22 tg=309/512 33.2t/s | s23 tg=309/512 33.3t/s | s24 tg=309/512 33.3t/s | s25 tg=309/512 33.3t/s | s26 tg=309/512 33.2t/s | s27 tg=309/512 33.3t/s | s28 tg=309/512 33.3t/s | s29 tg=309/512 33.3t/s | s30 tg=309/512 33.3t/s | s31 tg=309/512 33.2t/s | s32 tg=310/512 33.3t/s | total 532t/s
+[server] live | s17 tg=376/512 32.7t/s | s18 tg=376/512 32.7t/s | s19 tg=377/512 32.7t/s | s20 tg=376/512 32.7t/s | s21 tg=376/512 32.7t/s | s22 tg=376/512 32.7t/s | s23 tg=376/512 32.7t/s | s24 tg=376/512 32.7t/s | s25 tg=376/512 32.7t/s | s26 tg=376/512 32.7t/s | s27 tg=376/512 32.7t/s | s28 tg=376/512 32.7t/s | s29 tg=376/512 32.7t/s | s30 tg=376/512 32.7t/s | s31 tg=376/512 32.7t/s | s32 tg=377/512 32.7t/s | total 523t/s
+[server] live | s17 tg=443/512 33.0t/s | s18 tg=443/512 33.0t/s | s19 tg=444/512 33.0t/s | s20 tg=443/512 33.0t/s | s21 tg=443/512 33.0t/s | s22 tg=443/512 32.9t/s | s23 tg=443/512 33.0t/s | s24 tg=443/512 33.0t/s | s25 tg=443/512 33.0t/s | s26 tg=443/512 32.9t/s | s27 tg=443/512 33.0t/s | s28 tg=443/512 33.0t/s | s29 tg=443/512 33.0t/s | s30 tg=443/512 33.0t/s | s31 tg=443/512 32.9t/s | s32 tg=444/512 33.0t/s | total 528t/s
+[server] live | s17 tg=512/512 33.2t/s | s18 tg=511/512 33.2t/s | s19 tg=511/512 33.1t/s | s20 tg=511/512 33.2t/s | s21 tg=511/512 33.2t/s | s22 tg=511/512 33.2t/s | s23 tg=511/512 33.2t/s | s24 tg=511/512 33.2t/s | s25 tg=511/512 33.2t/s | s26 tg=511/512 33.2t/s | s27 tg=511/512 33.2t/s | s28 tg=511/512 33.2t/s | s29 tg=511/512 33.1t/s | s30 tg=511/512 33.2t/s | s31 tg=511/512 33.2t/s | s32 tg=511/512 33.2t/s | total 531t/s
+[server] s20 done  pp=632/630c 0.0s  tg=512 31.6t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s26 done  pp=632/630c 0.0s  tg=512 33.0t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s32 done  pp=632/630c 0.0s  tg=512 32.4t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s22 done  pp=632/630c 0.0s  tg=512 31.9t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s23 done  pp=632/630c 0.0s  tg=512 32.1t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s25 done  pp=632/630c 0.0s  tg=512 32.5t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s28 done  pp=632/630c 0.0s  tg=512 32.6t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s31 done  pp=632/630c 0.0s  tg=512 32.7t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s19 done  pp=632/630c 0.0s  tg=512 31.8t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s21 done  pp=632/630c 0.0s  tg=512 31.8t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s29 done  pp=632/630c 0.0s  tg=512 32.9t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s18 done  pp=632/630c 0.0s  tg=512 31.7t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s27 done  pp=632/630c 0.0s  tg=512 32.8t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s24 done  pp=632/630c 0.0s  tg=512 32.0t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s17 done  pp=632/630c 0.0s  tg=512 31.5t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s30 done  pp=632/630c 0.0s  tg=512 32.3t/s  ttft=0.8s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s1 tg=60/512 30.4t/s | s2 tg=59/512 33.0t/s | s3 tg=60/512 33.0t/s | s4 tg=59/512 33.0t/s | s5 tg=59/512 33.0t/s | s6 tg=59/512 33.0t/s | s7 tg=59/512 33.0t/s | s8 tg=59/512 33.0t/s | s9 tg=59/512 33.0t/s | s10 tg=59/512 32.9t/s | s11 tg=59/512 33.0t/s | s12 tg=59/512 33.0t/s | s13 tg=59/512 33.0t/s | s14 tg=59/512 33.0t/s | s15 tg=59/512 33.0t/s | s16 tg=60/512 33.0t/s | total 525t/s
+[server] live | s1 tg=128/512 33.1t/s | s2 tg=127/512 33.1t/s | s3 tg=127/512 33.1t/s | s4 tg=127/512 33.1t/s | s5 tg=127/512 33.1t/s | s6 tg=127/512 33.1t/s | s7 tg=126/512 33.1t/s | s8 tg=127/512 33.1t/s | s9 tg=127/512 33.1t/s | s10 tg=127/512 33.1t/s | s11 tg=127/512 33.1t/s | s12 tg=127/512 33.1t/s | s13 tg=127/512 33.1t/s | s14 tg=126/512 33.1t/s | s15 tg=127/512 33.1t/s | s16 tg=127/512 33.1t/s | total 530t/s
+[server] live | s1 tg=193/512 32.8t/s | s2 tg=192/512 32.8t/s | s3 tg=193/512 32.8t/s | s4 tg=192/512 32.8t/s | s5 tg=192/512 32.7t/s | s6 tg=192/512 32.8t/s | s7 tg=192/512 32.8t/s | s8 tg=192/512 32.8t/s | s9 tg=192/512 32.7t/s | s10 tg=192/512 32.8t/s | s11 tg=192/512 32.7t/s | s12 tg=192/512 32.8t/s | s13 tg=192/512 32.8t/s | s14 tg=192/512 32.8t/s | s15 tg=192/512 32.7t/s | s16 tg=193/512 32.8t/s | total 524t/s
+[server] live | s1 tg=260/512 32.5t/s | s2 tg=258/512 32.5t/s | s3 tg=259/512 32.5t/s | s4 tg=258/512 32.5t/s | s5 tg=258/512 32.5t/s | s6 tg=258/512 32.5t/s | s7 tg=258/512 32.5t/s | s8 tg=258/512 32.5t/s | s9 tg=258/512 32.5t/s | s10 tg=258/512 32.5t/s | s11 tg=258/512 32.5t/s | s12 tg=258/512 32.5t/s | s13 tg=258/512 32.5t/s | s14 tg=258/512 32.5t/s | s15 tg=258/512 32.5t/s | s16 tg=258/512 32.6t/s | total 520t/s
+[server] live | s1 tg=326/512 32.7t/s | s2 tg=324/512 32.8t/s | s3 tg=325/512 32.7t/s | s4 tg=324/512 32.8t/s | s5 tg=324/512 32.7t/s | s6 tg=324/512 32.8t/s | s7 tg=324/512 32.7t/s | s8 tg=324/512 32.7t/s | s9 tg=324/512 32.7t/s | s10 tg=324/512 32.7t/s | s11 tg=324/512 32.7t/s | s12 tg=324/512 32.7t/s | s13 tg=324/512 32.7t/s | s14 tg=324/512 32.7t/s | s15 tg=324/512 32.7t/s | s16 tg=324/512 32.7t/s | total 524t/s
+[server] live | s1 tg=393/512 32.9t/s | s2 tg=392/512 33.0t/s | s3 tg=391/512 33.0t/s | s4 tg=391/512 32.9t/s | s5 tg=392/512 33.0t/s | s6 tg=391/512 33.0t/s | s7 tg=391/512 32.9t/s | s8 tg=392/512 33.0t/s | s9 tg=391/512 33.0t/s | s10 tg=392/512 33.0t/s | s11 tg=392/512 33.0t/s | s12 tg=391/512 33.0t/s | s13 tg=391/512 33.0t/s | s14 tg=392/512 33.0t/s | s15 tg=391/512 33.0t/s | s16 tg=392/512 33.0t/s | total 527t/s
+[server] live | s1 tg=459/512 32.9t/s | s2 tg=457/512 32.8t/s | s3 tg=457/512 32.8t/s | s4 tg=457/512 32.9t/s | s5 tg=457/512 32.9t/s | s6 tg=457/512 32.9t/s | s7 tg=457/512 32.9t/s | s8 tg=457/512 32.8t/s | s9 tg=457/512 32.9t/s | s10 tg=457/512 32.9t/s | s11 tg=457/512 32.9t/s | s12 tg=457/512 32.9t/s | s13 tg=457/512 32.9t/s | s14 tg=457/512 32.9t/s | s15 tg=457/512 32.9t/s | s16 tg=457/512 32.9t/s | total 526t/s
+[server] s1 done  pp=632/630c 0.0s  tg=512 32.6t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s2 done  pp=632/630c 0.0s  tg=512 32.7t/s  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s5 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s7 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s9 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s12 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s13 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s6 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s10 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s14 done  pp=632/631c 0.0s  tg=512 32.9t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s16 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s3 done  pp=632/630c 0.0s  tg=512 32.6t/s  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s15 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s8 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s11 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s4 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s17 tg=31/512 33.8t/s | s18 tg=31/512 33.8t/s | s19 tg=31/512 33.8t/s | s20 tg=31/512 33.7t/s | s21 tg=31/512 33.8t/s | s22 tg=31/512 33.8t/s | s23 tg=30/512 33.8t/s | s24 tg=31/512 33.8t/s | s25 tg=31/512 33.8t/s | s26 tg=31/512 33.8t/s | s27 tg=30/512 33.7t/s | s28 tg=31/512 33.8t/s | s29 tg=31/512 33.8t/s | s30 tg=31/512 33.8t/s | s31 tg=30/512 33.7t/s | s32 tg=31/512 33.8t/s | total 541t/s
+[server] live | s17 tg=97/512 32.9t/s | s18 tg=97/512 32.9t/s | s19 tg=98/512 32.9t/s | s20 tg=98/512 32.9t/s | s21 tg=97/512 32.9t/s | s22 tg=97/512 32.9t/s | s23 tg=97/512 32.9t/s | s24 tg=97/512 32.9t/s | s25 tg=97/512 32.9t/s | s26 tg=97/512 32.9t/s | s27 tg=97/512 32.9t/s | s28 tg=97/512 32.9t/s | s29 tg=97/512 32.9t/s | s30 tg=97/512 32.9t/s | s31 tg=97/512 32.9t/s | s32 tg=98/512 33.0t/s | total 527t/s
+[server] live | s17 tg=164/512 32.8t/s | s18 tg=163/512 32.8t/s | s19 tg=164/512 32.8t/s | s20 tg=164/512 32.8t/s | s21 tg=163/512 32.7t/s | s22 tg=163/512 32.8t/s | s23 tg=163/512 32.8t/s | s24 tg=163/512 32.8t/s | s25 tg=163/512 32.7t/s | s26 tg=163/512 32.8t/s | s27 tg=163/512 32.8t/s | s28 tg=163/512 32.8t/s | s29 tg=163/512 32.7t/s | s30 tg=163/512 32.8t/s | s31 tg=163/512 32.8t/s | s32 tg=163/512 32.8t/s | total 524t/s
+[server] live | s17 tg=230/512 32.8t/s | s18 tg=230/512 32.8t/s | s19 tg=229/512 32.9t/s | s20 tg=230/512 32.9t/s | s21 tg=229/512 32.8t/s | s22 tg=229/512 32.8t/s | s23 tg=229/512 32.9t/s | s24 tg=229/512 32.8t/s | s25 tg=229/512 32.8t/s | s26 tg=229/512 32.8t/s | s27 tg=229/512 32.9t/s | s28 tg=229/512 32.9t/s | s29 tg=229/512 32.9t/s | s30 tg=229/512 32.9t/s | s31 tg=229/512 32.8t/s | s32 tg=229/512 32.8t/s | total 526t/s
+[server] live | s17 tg=296/512 32.5t/s | s18 tg=296/512 32.5t/s | s19 tg=295/512 32.5t/s | s20 tg=296/512 32.5t/s | s21 tg=295/512 32.5t/s | s22 tg=295/512 32.5t/s | s23 tg=295/512 32.5t/s | s24 tg=295/512 32.5t/s | s25 tg=295/512 32.4t/s | s26 tg=295/512 32.5t/s | s27 tg=295/512 32.5t/s | s28 tg=295/512 32.5t/s | s29 tg=295/512 32.5t/s | s30 tg=295/512 32.5t/s | s31 tg=295/512 32.5t/s | s32 tg=295/512 32.5t/s | total 520t/s
+[server] live | s17 tg=362/512 32.7t/s | s18 tg=361/512 32.7t/s | s19 tg=362/512 32.7t/s | s20 tg=362/512 32.7t/s | s21 tg=361/512 32.7t/s | s22 tg=361/512 32.7t/s | s23 tg=361/512 32.7t/s | s24 tg=361/512 32.7t/s | s25 tg=361/512 32.7t/s | s26 tg=361/512 32.7t/s | s27 tg=361/512 32.7t/s | s28 tg=361/512 32.7t/s | s29 tg=361/512 32.7t/s | s30 tg=361/512 32.7t/s | s31 tg=361/512 32.7t/s | s32 tg=361/512 32.7t/s | total 523t/s
+[server] live | s17 tg=430/512 33.0t/s | s18 tg=429/512 33.0t/s | s19 tg=430/512 33.0t/s | s20 tg=429/512 33.0t/s | s21 tg=430/512 33.0t/s | s22 tg=430/512 33.0t/s | s23 tg=429/512 33.0t/s | s24 tg=430/512 33.0t/s | s25 tg=429/512 33.1t/s | s26 tg=430/512 33.0t/s | s27 tg=429/512 33.0t/s | s28 tg=429/512 33.0t/s | s29 tg=430/512 33.0t/s | s30 tg=429/512 33.0t/s | s31 tg=429/512 33.0t/s | s32 tg=429/512 33.0t/s | total 528t/s
+[server] live | s17 tg=495/512 32.7t/s | s18 tg=495/512 32.8t/s | s19 tg=495/512 32.8t/s | s20 tg=495/512 32.8t/s | s21 tg=495/512 32.8t/s | s22 tg=495/512 32.8t/s | s23 tg=495/512 32.7t/s | s24 tg=495/512 32.8t/s | s25 tg=495/512 32.8t/s | s26 tg=495/512 32.8t/s | s27 tg=495/512 32.8t/s | s28 tg=495/512 32.8t/s | s29 tg=495/512 32.8t/s | s30 tg=495/512 32.8t/s | s31 tg=495/512 32.7t/s | s32 tg=496/512 32.8t/s | total 524t/s
+[server] s32 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s19 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s24 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s22 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s27 done  pp=632/631c 0.0s  tg=512 32.9t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s29 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s17 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s30 done  pp=632/631c 0.0s  tg=512 32.9t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s20 done  pp=632/631c 0.0s  tg=512 32.7t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s26 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s18 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s31 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s21 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s28 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s25 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s23 done  pp=632/631c 0.0s  tg=512 32.8t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s1 tg=40/512 20.8t/s | s2 tg=38/512 20.8t/s | s3 tg=38/512 20.8t/s | s4 tg=38/512 20.8t/s | s5 tg=38/512 20.8t/s | s6 tg=38/512 20.8t/s | s7 tg=38/512 20.8t/s | s8 tg=38/512 20.8t/s | s9 tg=38/512 20.8t/s | s10 tg=38/512 20.8t/s | s11 tg=38/512 20.8t/s | s12 tg=38/512 20.8t/s | s13 tg=38/512 20.8t/s | s14 tg=38/512 20.8t/s | s15 tg=38/512 20.8t/s | s16 tg=38/512 20.8t/s | s17 tg=38/512 20.8t/s | s18 tg=38/512 20.8t/s | s19 tg=38/512 20.8t/s | s20 tg=38/512 20.8t/s | s21 tg=38/512 20.8t/s | s22 tg=38/512 20.8t/s | s23 tg=38/512 20.8t/s | s24 tg=38/512 20.8t/s | s25 tg=38/512 20.8t/s | s26 tg=38/512 20.8t/s | s27 tg=38/512 20.8t/s | s28 tg=38/512 20.8t/s | s29 tg=38/512 20.8t/s | s30 tg=38/512 20.8t/s | s31 tg=38/512 20.8t/s | s32 tg=38/512 20.8t/s | total 666t/s
+[server] live | s1 tg=81/512 20.5t/s | s2 tg=81/512 20.5t/s | s3 tg=80/512 20.5t/s | s4 tg=80/512 20.5t/s | s5 tg=80/512 20.5t/s | s6 tg=80/512 20.5t/s | s7 tg=80/512 20.5t/s | s8 tg=80/512 20.5t/s | s9 tg=80/512 20.5t/s | s10 tg=80/512 20.5t/s | s11 tg=80/512 20.5t/s | s12 tg=80/512 20.5t/s | s13 tg=80/512 20.5t/s | s14 tg=80/512 20.5t/s | s15 tg=80/512 20.5t/s | s16 tg=80/512 20.5t/s | s17 tg=80/512 20.5t/s | s18 tg=80/512 20.5t/s | s19 tg=80/512 20.4t/s | s20 tg=80/512 20.5t/s | s21 tg=80/512 20.5t/s | s22 tg=80/512 20.5t/s | s23 tg=80/512 20.5t/s | s24 tg=80/512 20.5t/s | s25 tg=80/512 20.5t/s | s26 tg=80/512 20.5t/s | s27 tg=80/512 20.5t/s | s28 tg=80/512 20.5t/s | s29 tg=80/512 20.5t/s | s30 tg=80/512 20.5t/s | s31 tg=80/512 20.5t/s | s32 tg=80/512 20.5t/s | total 656t/s
+[server] live | s1 tg=124/512 20.6t/s | s2 tg=122/512 20.6t/s | s3 tg=122/512 20.6t/s | s4 tg=122/512 20.6t/s | s5 tg=122/512 20.6t/s | s6 tg=122/512 20.6t/s | s7 tg=122/512 20.6t/s | s8 tg=122/512 20.6t/s | s9 tg=122/512 20.6t/s | s10 tg=122/512 20.6t/s | s11 tg=122/512 20.6t/s | s12 tg=122/512 20.6t/s | s13 tg=122/512 20.6t/s | s14 tg=122/512 20.6t/s | s15 tg=122/512 20.6t/s | s16 tg=122/512 20.6t/s | s17 tg=122/512 20.6t/s | s18 tg=122/512 20.6t/s | s19 tg=122/512 20.6t/s | s20 tg=122/512 20.6t/s | s21 tg=122/512 20.6t/s | s22 tg=122/512 20.6t/s | s23 tg=122/512 20.6t/s | s24 tg=122/512 20.6t/s | s25 tg=122/512 20.6t/s | s26 tg=122/512 20.6t/s | s27 tg=122/512 20.6t/s | s28 tg=122/512 20.6t/s | s29 tg=122/512 20.6t/s | s30 tg=122/512 20.6t/s | s31 tg=122/512 20.6t/s | s32 tg=122/512 20.6t/s | total 659t/s
+[server] live | s1 tg=166/512 20.4t/s | s2 tg=164/512 20.4t/s | s3 tg=164/512 20.4t/s | s4 tg=164/512 20.4t/s | s5 tg=164/512 20.4t/s | s6 tg=164/512 20.4t/s | s7 tg=164/512 20.4t/s | s8 tg=164/512 20.4t/s | s9 tg=164/512 20.4t/s | s10 tg=164/512 20.4t/s | s11 tg=164/512 20.4t/s | s12 tg=164/512 20.4t/s | s13 tg=164/512 20.4t/s | s14 tg=164/512 20.4t/s | s15 tg=164/512 20.4t/s | s16 tg=164/512 20.5t/s | s17 tg=164/512 20.4t/s | s18 tg=164/512 20.4t/s | s19 tg=164/512 20.4t/s | s20 tg=164/512 20.4t/s | s21 tg=164/512 20.4t/s | s22 tg=164/512 20.4t/s | s23 tg=164/512 20.4t/s | s24 tg=164/512 20.4t/s | s25 tg=164/512 20.4t/s | s26 tg=164/512 20.4t/s | s27 tg=164/512 20.4t/s | s28 tg=164/512 20.4t/s | s29 tg=164/512 20.4t/s | s30 tg=164/512 20.4t/s | s31 tg=164/512 20.4t/s | s32 tg=164/512 20.4t/s | total 653t/s
+[server] live | s1 tg=207/512 20.5t/s | s2 tg=206/512 20.4t/s | s3 tg=207/512 20.5t/s | s4 tg=206/512 20.5t/s | s5 tg=206/512 20.5t/s | s6 tg=206/512 20.4t/s | s7 tg=206/512 20.5t/s | s8 tg=206/512 20.5t/s | s9 tg=206/512 20.5t/s | s10 tg=206/512 20.5t/s | s11 tg=206/512 20.5t/s | s12 tg=206/512 20.5t/s | s13 tg=206/512 20.5t/s | s14 tg=206/512 20.5t/s | s15 tg=206/512 20.5t/s | s16 tg=206/512 20.5t/s | s17 tg=206/512 20.5t/s | s18 tg=206/512 20.5t/s | s19 tg=206/512 20.5t/s | s20 tg=206/512 20.5t/s | s21 tg=206/512 20.5t/s | s22 tg=206/512 20.5t/s | s23 tg=206/512 20.5t/s | s24 tg=206/512 20.5t/s | s25 tg=206/512 20.5t/s | s26 tg=206/512 20.5t/s | s27 tg=206/512 20.5t/s | s28 tg=206/512 20.5t/s | s29 tg=206/512 20.5t/s | s30 tg=206/512 20.5t/s | s31 tg=206/512 20.5t/s | s32 tg=207/512 20.6t/s | total 656t/s
+[server] live | s1 tg=248/512 19.8t/s | s2 tg=248/512 20.0t/s | s3 tg=247/512 19.9t/s | s4 tg=247/512 19.9t/s | s5 tg=247/512 19.9t/s | s6 tg=247/512 19.9t/s | s7 tg=247/512 19.9t/s | s8 tg=247/512 19.8t/s | s9 tg=247/512 19.9t/s | s10 tg=247/512 19.9t/s | s11 tg=247/512 19.8t/s | s12 tg=247/512 19.9t/s | s13 tg=247/512 19.8t/s | s14 tg=247/512 19.9t/s | s15 tg=247/512 19.9t/s | s16 tg=247/512 19.9t/s | s17 tg=247/512 19.9t/s | s18 tg=247/512 19.9t/s | s19 tg=247/512 19.9t/s | s20 tg=247/512 19.9t/s | s21 tg=247/512 19.9t/s | s22 tg=247/512 19.8t/s | s23 tg=247/512 19.9t/s | s24 tg=247/512 19.9t/s | s25 tg=247/512 19.8t/s | s26 tg=247/512 19.8t/s | s27 tg=247/512 19.9t/s | s28 tg=248/512 19.9t/s | s29 tg=247/512 19.8t/s | s30 tg=247/512 19.9t/s | s31 tg=247/512 19.9t/s | s32 tg=247/512 19.8t/s | total 636t/s
+[server] live | s1 tg=291/512 20.5t/s | s2 tg=289/512 20.4t/s | s3 tg=289/512 20.5t/s | s4 tg=289/512 20.5t/s | s5 tg=289/512 20.5t/s | s6 tg=289/512 20.5t/s | s7 tg=289/512 20.5t/s | s8 tg=289/512 20.5t/s | s9 tg=289/512 20.5t/s | s10 tg=289/512 20.5t/s | s11 tg=289/512 20.5t/s | s12 tg=289/512 20.4t/s | s13 tg=289/512 20.5t/s | s14 tg=289/512 20.5t/s | s15 tg=289/512 20.5t/s | s16 tg=289/512 20.5t/s | s17 tg=289/512 20.5t/s | s18 tg=289/512 20.5t/s | s19 tg=289/512 20.5t/s | s20 tg=289/512 20.5t/s | s21 tg=289/512 20.5t/s | s22 tg=289/512 20.5t/s | s23 tg=289/512 20.5t/s | s24 tg=289/512 20.5t/s | s25 tg=289/512 20.5t/s | s26 tg=289/512 20.5t/s | s27 tg=289/512 20.5t/s | s28 tg=289/512 20.5t/s | s29 tg=289/512 20.5t/s | s30 tg=289/512 20.5t/s | s31 tg=289/512 20.5t/s | s32 tg=289/512 20.5t/s | total 656t/s
+[server] live | s1 tg=332/512 20.4t/s | s2 tg=332/512 20.5t/s | s3 tg=331/512 20.5t/s | s4 tg=331/512 20.4t/s | s5 tg=331/512 20.5t/s | s6 tg=331/512 20.4t/s | s7 tg=331/512 20.5t/s | s8 tg=331/512 20.5t/s | s9 tg=331/512 20.5t/s | s10 tg=331/512 20.5t/s | s11 tg=331/512 20.5t/s | s12 tg=331/512 20.5t/s | s13 tg=331/512 20.4t/s | s14 tg=331/512 20.5t/s | s15 tg=331/512 20.4t/s | s16 tg=331/512 20.5t/s | s17 tg=331/512 20.5t/s | s18 tg=331/512 20.5t/s | s19 tg=331/512 20.5t/s | s20 tg=331/512 20.5t/s | s21 tg=331/512 20.4t/s | s22 tg=331/512 20.5t/s | s23 tg=331/512 20.5t/s | s24 tg=331/512 20.5t/s | s25 tg=331/512 20.5t/s | s26 tg=331/512 20.5t/s | s27 tg=331/512 20.5t/s | s28 tg=331/512 20.5t/s | s29 tg=331/512 20.4t/s | s30 tg=331/512 20.5t/s | s31 tg=331/512 20.5t/s | s32 tg=332/512 20.5t/s | total 655t/s
+[server] live | s1 tg=374/512 20.6t/s | s2 tg=373/512 20.6t/s | s3 tg=374/512 20.6t/s | s4 tg=373/512 20.6t/s | s5 tg=373/512 20.6t/s | s6 tg=373/512 20.6t/s | s7 tg=373/512 20.6t/s | s8 tg=373/512 20.6t/s | s9 tg=373/512 20.6t/s | s10 tg=373/512 20.6t/s | s11 tg=373/512 20.6t/s | s12 tg=373/512 20.6t/s | s13 tg=373/512 20.6t/s | s14 tg=373/512 20.6t/s | s15 tg=373/512 20.6t/s | s16 tg=373/512 20.6t/s | s17 tg=373/512 20.6t/s | s18 tg=374/512 20.6t/s | s19 tg=373/512 20.5t/s | s20 tg=373/512 20.6t/s | s21 tg=373/512 20.6t/s | s22 tg=373/512 20.6t/s | s23 tg=373/512 20.6t/s | s24 tg=373/512 20.6t/s | s25 tg=373/512 20.6t/s | s26 tg=373/512 20.6t/s | s27 tg=373/512 20.6t/s | s28 tg=373/512 20.6t/s | s29 tg=373/512 20.6t/s | s30 tg=373/512 20.6t/s | s31 tg=373/512 20.6t/s | s32 tg=373/512 20.5t/s | total 659t/s
+[server] live | s1 tg=416/512 20.5t/s | s2 tg=416/512 20.5t/s | s3 tg=415/512 20.6t/s | s4 tg=415/512 20.6t/s | s5 tg=415/512 20.5t/s | s6 tg=415/512 20.5t/s | s7 tg=415/512 20.5t/s | s8 tg=415/512 20.5t/s | s9 tg=415/512 20.6t/s | s10 tg=415/512 20.5t/s | s11 tg=415/512 20.5t/s | s12 tg=415/512 20.6t/s | s13 tg=415/512 20.5t/s | s14 tg=415/512 20.5t/s | s15 tg=415/512 20.5t/s | s16 tg=415/512 20.5t/s | s17 tg=415/512 20.5t/s | s18 tg=415/512 20.5t/s | s19 tg=415/512 20.5t/s | s20 tg=415/512 20.5t/s | s21 tg=415/512 20.5t/s | s22 tg=415/512 20.5t/s | s23 tg=415/512 20.5t/s | s24 tg=415/512 20.6t/s | s25 tg=415/512 20.5t/s | s26 tg=415/512 20.5t/s | s27 tg=415/512 20.6t/s | s28 tg=415/512 20.6t/s | s29 tg=415/512 20.5t/s | s30 tg=415/512 20.5t/s | s31 tg=415/512 20.6t/s | s32 tg=415/512 20.5t/s | total 657t/s
+[server] live | s1 tg=459/512 20.5t/s | s2 tg=457/512 20.5t/s | s3 tg=457/512 20.5t/s | s4 tg=457/512 20.5t/s | s5 tg=457/512 20.5t/s | s6 tg=457/512 20.5t/s | s7 tg=457/512 20.5t/s | s8 tg=457/512 20.5t/s | s9 tg=457/512 20.5t/s | s10 tg=457/512 20.5t/s | s11 tg=457/512 20.5t/s | s12 tg=457/512 20.5t/s | s13 tg=457/512 20.5t/s | s14 tg=457/512 20.5t/s | s15 tg=457/512 20.5t/s | s16 tg=457/512 20.5t/s | s17 tg=457/512 20.5t/s | s18 tg=457/512 20.5t/s | s19 tg=457/512 20.5t/s | s20 tg=457/512 20.5t/s | s21 tg=457/512 20.5t/s | s22 tg=457/512 20.5t/s | s23 tg=457/512 20.5t/s | s24 tg=457/512 20.5t/s | s25 tg=457/512 20.5t/s | s26 tg=457/512 20.5t/s | s27 tg=457/512 20.5t/s | s28 tg=457/512 20.5t/s | s29 tg=457/512 20.5t/s | s30 tg=457/512 20.5t/s | s31 tg=457/512 20.5t/s | s32 tg=457/512 20.5t/s | total 656t/s
+[server] live | s1 tg=500/512 20.6t/s | s2 tg=499/512 20.6t/s | s3 tg=499/512 20.6t/s | s4 tg=500/512 20.6t/s | s5 tg=500/512 20.6t/s | s6 tg=499/512 20.5t/s | s7 tg=499/512 20.6t/s | s8 tg=499/512 20.6t/s | s9 tg=499/512 20.6t/s | s10 tg=499/512 20.6t/s | s11 tg=499/512 20.6t/s | s12 tg=499/512 20.6t/s | s13 tg=499/512 20.6t/s | s14 tg=499/512 20.6t/s | s15 tg=499/512 20.6t/s | s16 tg=499/512 20.6t/s | s17 tg=499/512 20.6t/s | s18 tg=499/512 20.6t/s | s19 tg=499/512 20.6t/s | s20 tg=499/512 20.6t/s | s21 tg=499/512 20.6t/s | s22 tg=499/512 20.6t/s | s23 tg=499/512 20.6t/s | s24 tg=499/512 20.6t/s | s25 tg=499/512 20.6t/s | s26 tg=499/512 20.6t/s | s27 tg=499/512 20.6t/s | s28 tg=499/512 20.6t/s | s29 tg=499/512 20.6t/s | s30 tg=499/512 20.6t/s | s31 tg=499/512 20.6t/s | s32 tg=500/512 20.6t/s | total 659t/s
+[server] s1 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.0s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s22 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s2 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s4 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s14 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s3 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s6 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s8 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s12 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s15 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s17 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s20 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s21 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s25 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s7 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s27 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s31 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s5 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s11 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s18 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s23 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s16 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s29 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s10 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s13 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s26 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s28 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s19 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s24 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s9 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s30 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s32 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s1 tg=39/512 19.0t/s | s2 tg=37/512 20.9t/s | s3 tg=37/512 20.9t/s | s4 tg=37/512 20.9t/s | s5 tg=37/512 20.9t/s | s6 tg=37/512 20.9t/s | s7 tg=37/512 20.9t/s | s8 tg=37/512 20.9t/s | s9 tg=37/512 20.9t/s | s10 tg=37/512 20.9t/s | s11 tg=37/512 20.9t/s | s12 tg=37/512 20.9t/s | s13 tg=37/512 20.9t/s | s14 tg=37/512 20.9t/s | s15 tg=37/512 20.9t/s | s16 tg=37/512 20.9t/s | s17 tg=37/512 20.9t/s | s18 tg=37/512 20.9t/s | s19 tg=37/512 20.9t/s | s20 tg=37/512 20.9t/s | s21 tg=37/512 20.9t/s | s22 tg=37/512 20.9t/s | s23 tg=37/512 20.9t/s | s24 tg=37/512 20.9t/s | s25 tg=37/512 20.9t/s | s26 tg=37/512 20.9t/s | s27 tg=37/512 21.0t/s | s28 tg=37/512 20.9t/s | s29 tg=37/512 20.9t/s | s30 tg=37/512 20.9t/s | s31 tg=37/512 20.9t/s | s32 tg=37/512 20.9t/s | total 667t/s
+[server] live | s1 tg=80/512 20.5t/s | s2 tg=79/512 20.5t/s | s3 tg=80/512 20.5t/s | s4 tg=79/512 20.5t/s | s5 tg=79/512 20.5t/s | s6 tg=79/512 20.5t/s | s7 tg=79/512 20.5t/s | s8 tg=79/512 20.5t/s | s9 tg=79/512 20.5t/s | s10 tg=79/512 20.5t/s | s11 tg=79/512 20.5t/s | s12 tg=79/512 20.5t/s | s13 tg=79/512 20.5t/s | s14 tg=79/512 20.5t/s | s15 tg=79/512 20.5t/s | s16 tg=79/512 20.5t/s | s17 tg=79/512 20.5t/s | s18 tg=79/512 20.5t/s | s19 tg=79/512 20.5t/s | s20 tg=79/512 20.5t/s | s21 tg=79/512 20.5t/s | s22 tg=79/512 20.5t/s | s23 tg=79/512 20.5t/s | s24 tg=79/512 20.5t/s | s25 tg=79/512 20.5t/s | s26 tg=79/512 20.5t/s | s27 tg=79/512 20.5t/s | s28 tg=79/512 20.5t/s | s29 tg=79/512 20.5t/s | s30 tg=79/512 20.5t/s | s31 tg=79/512 20.5t/s | s32 tg=80/512 20.5t/s | total 656t/s
+[server] live | s1 tg=122/512 20.7t/s | s2 tg=122/512 20.7t/s | s3 tg=121/512 20.6t/s | s4 tg=121/512 20.6t/s | s5 tg=121/512 20.6t/s | s6 tg=121/512 20.6t/s | s7 tg=121/512 20.7t/s | s8 tg=121/512 20.6t/s | s9 tg=121/512 20.6t/s | s10 tg=121/512 20.6t/s | s11 tg=121/512 20.7t/s | s12 tg=121/512 20.6t/s | s13 tg=121/512 20.6t/s | s14 tg=121/512 20.7t/s | s15 tg=121/512 20.6t/s | s16 tg=121/512 20.7t/s | s17 tg=121/512 20.6t/s | s18 tg=121/512 20.6t/s | s19 tg=121/512 20.6t/s | s20 tg=121/512 20.6t/s | s21 tg=121/512 20.6t/s | s22 tg=121/512 20.6t/s | s23 tg=121/512 20.6t/s | s24 tg=121/512 20.6t/s | s25 tg=121/512 20.6t/s | s26 tg=121/512 20.6t/s | s27 tg=121/512 20.7t/s | s28 tg=121/512 20.6t/s | s29 tg=121/512 20.7t/s | s30 tg=121/512 20.7t/s | s31 tg=121/512 20.6t/s | s32 tg=121/512 20.6t/s | total 660t/s
+[server] live | s1 tg=164/512 20.5t/s | s2 tg=163/512 20.5t/s | s3 tg=164/512 20.5t/s | s4 tg=163/512 20.5t/s | s5 tg=163/512 20.5t/s | s6 tg=163/512 20.5t/s | s7 tg=163/512 20.5t/s | s8 tg=163/512 20.5t/s | s9 tg=163/512 20.5t/s | s10 tg=163/512 20.5t/s | s11 tg=163/512 20.5t/s | s12 tg=163/512 20.5t/s | s13 tg=163/512 20.5t/s | s14 tg=163/512 20.5t/s | s15 tg=163/512 20.5t/s | s16 tg=163/512 20.5t/s | s17 tg=164/512 20.5t/s | s18 tg=163/512 20.5t/s | s19 tg=163/512 20.5t/s | s20 tg=163/512 20.5t/s | s21 tg=163/512 20.5t/s | s22 tg=163/512 20.5t/s | s23 tg=163/512 20.5t/s | s24 tg=163/512 20.5t/s | s25 tg=163/512 20.5t/s | s26 tg=163/512 20.5t/s | s27 tg=163/512 20.5t/s | s28 tg=163/512 20.5t/s | s29 tg=163/512 20.5t/s | s30 tg=163/512 20.5t/s | s31 tg=163/512 20.5t/s | s32 tg=163/512 20.5t/s | total 656t/s
+[server] live | s1 tg=206/512 20.6t/s | s2 tg=206/512 20.6t/s | s3 tg=205/512 20.6t/s | s4 tg=205/512 20.6t/s | s5 tg=205/512 20.6t/s | s6 tg=205/512 20.6t/s | s7 tg=205/512 20.5t/s | s8 tg=205/512 20.6t/s | s9 tg=205/512 20.6t/s | s10 tg=205/512 20.5t/s | s11 tg=205/512 20.6t/s | s12 tg=205/512 20.6t/s | s13 tg=205/512 20.6t/s | s14 tg=205/512 20.6t/s | s15 tg=205/512 20.5t/s | s16 tg=205/512 20.6t/s | s17 tg=205/512 20.5t/s | s18 tg=205/512 20.6t/s | s19 tg=205/512 20.5t/s | s20 tg=205/512 20.6t/s | s21 tg=205/512 20.6t/s | s22 tg=205/512 20.5t/s | s23 tg=205/512 20.6t/s | s24 tg=205/512 20.6t/s | s25 tg=205/512 20.6t/s | s26 tg=205/512 20.6t/s | s27 tg=205/512 20.6t/s | s28 tg=205/512 20.6t/s | s29 tg=205/512 20.6t/s | s30 tg=205/512 20.5t/s | s31 tg=206/512 20.6t/s | s32 tg=205/512 20.5t/s | total 658t/s
+[server] live | s1 tg=247/512 19.9t/s | s2 tg=246/512 20.0t/s | s3 tg=247/512 20.0t/s | s4 tg=246/512 20.0t/s | s5 tg=246/512 20.0t/s | s6 tg=246/512 20.0t/s | s7 tg=246/512 20.0t/s | s8 tg=246/512 19.9t/s | s9 tg=246/512 20.0t/s | s10 tg=246/512 20.0t/s | s11 tg=246/512 20.0t/s | s12 tg=246/512 20.0t/s | s13 tg=246/512 20.0t/s | s14 tg=246/512 19.9t/s | s15 tg=246/512 20.0t/s | s16 tg=246/512 20.0t/s | s17 tg=246/512 20.0t/s | s18 tg=246/512 20.0t/s | s19 tg=246/512 19.9t/s | s20 tg=246/512 20.0t/s | s21 tg=247/512 20.0t/s | s22 tg=246/512 20.0t/s | s23 tg=246/512 20.0t/s | s24 tg=246/512 20.0t/s | s25 tg=246/512 19.9t/s | s26 tg=246/512 20.0t/s | s27 tg=246/512 20.0t/s | s28 tg=246/512 20.0t/s | s29 tg=246/512 20.0t/s | s30 tg=246/512 20.0t/s | s31 tg=246/512 20.0t/s | s32 tg=246/512 20.0t/s | total 639t/s
+[server] live | s1 tg=289/512 20.5t/s | s2 tg=289/512 20.6t/s | s3 tg=288/512 20.5t/s | s4 tg=288/512 20.6t/s | s5 tg=288/512 20.6t/s | s6 tg=288/512 20.5t/s | s7 tg=288/512 20.5t/s | s8 tg=288/512 20.6t/s | s9 tg=288/512 20.6t/s | s10 tg=288/512 20.5t/s | s11 tg=288/512 20.5t/s | s12 tg=288/512 20.6t/s | s13 tg=288/512 20.5t/s | s14 tg=288/512 20.5t/s | s15 tg=288/512 20.5t/s | s16 tg=288/512 20.6t/s | s17 tg=288/512 20.5t/s | s18 tg=288/512 20.5t/s | s19 tg=288/512 20.6t/s | s20 tg=288/512 20.5t/s | s21 tg=288/512 20.5t/s | s22 tg=288/512 20.5t/s | s23 tg=288/512 20.5t/s | s24 tg=288/512 20.5t/s | s25 tg=288/512 20.5t/s | s26 tg=288/512 20.6t/s | s27 tg=288/512 20.5t/s | s28 tg=288/512 20.5t/s | s29 tg=288/512 20.5t/s | s30 tg=288/512 20.5t/s | s31 tg=288/512 20.5t/s | s32 tg=288/512 20.5t/s | total 657t/s
+[server] live | s1 tg=331/512 20.5t/s | s2 tg=330/512 20.5t/s | s3 tg=330/512 20.5t/s | s4 tg=331/512 20.5t/s | s5 tg=330/512 20.5t/s | s6 tg=330/512 20.4t/s | s7 tg=330/512 20.5t/s | s8 tg=330/512 20.5t/s | s9 tg=330/512 20.5t/s | s10 tg=330/512 20.5t/s | s11 tg=330/512 20.5t/s | s12 tg=330/512 20.5t/s | s13 tg=330/512 20.5t/s | s14 tg=330/512 20.5t/s | s15 tg=330/512 20.4t/s | s16 tg=330/512 20.5t/s | s17 tg=330/512 20.5t/s | s18 tg=330/512 20.5t/s | s19 tg=330/512 20.5t/s | s20 tg=330/512 20.5t/s | s21 tg=330/512 20.5t/s | s22 tg=330/512 20.5t/s | s23 tg=330/512 20.5t/s | s24 tg=330/512 20.5t/s | s25 tg=330/512 20.5t/s | s26 tg=330/512 20.5t/s | s27 tg=330/512 20.5t/s | s28 tg=330/512 20.5t/s | s29 tg=330/512 20.5t/s | s30 tg=330/512 20.5t/s | s31 tg=331/512 20.5t/s | s32 tg=330/512 20.5t/s | total 656t/s
+[server] live | s1 tg=373/512 20.6t/s | s2 tg=372/512 20.6t/s | s3 tg=373/512 20.6t/s | s4 tg=372/512 20.5t/s | s5 tg=372/512 20.6t/s | s6 tg=372/512 20.6t/s | s7 tg=372/512 20.6t/s | s8 tg=372/512 20.5t/s | s9 tg=372/512 20.6t/s | s10 tg=372/512 20.6t/s | s11 tg=372/512 20.6t/s | s12 tg=372/512 20.5t/s | s13 tg=372/512 20.6t/s | s14 tg=372/512 20.5t/s | s15 tg=372/512 20.6t/s | s16 tg=372/512 20.6t/s | s17 tg=372/512 20.6t/s | s18 tg=373/512 20.6t/s | s19 tg=372/512 20.6t/s | s20 tg=372/512 20.6t/s | s21 tg=372/512 20.5t/s | s22 tg=372/512 20.6t/s | s23 tg=372/512 20.6t/s | s24 tg=372/512 20.6t/s | s25 tg=372/512 20.6t/s | s26 tg=372/512 20.6t/s | s27 tg=372/512 20.6t/s | s28 tg=372/512 20.6t/s | s29 tg=372/512 20.6t/s | s30 tg=372/512 20.6t/s | s31 tg=372/512 20.5t/s | s32 tg=372/512 20.5t/s | total 658t/s
+[server] live | s1 tg=415/512 20.7t/s | s2 tg=414/512 20.7t/s | s3 tg=415/512 20.7t/s | s4 tg=414/512 20.7t/s | s5 tg=414/512 20.7t/s | s6 tg=414/512 20.7t/s | s7 tg=414/512 20.7t/s | s8 tg=414/512 20.7t/s | s9 tg=414/512 20.7t/s | s10 tg=414/512 20.7t/s | s11 tg=414/512 20.7t/s | s12 tg=414/512 20.7t/s | s13 tg=414/512 20.7t/s | s14 tg=414/512 20.7t/s | s15 tg=414/512 20.7t/s | s16 tg=414/512 20.7t/s | s17 tg=414/512 20.7t/s | s18 tg=414/512 20.7t/s | s19 tg=414/512 20.7t/s | s20 tg=414/512 20.7t/s | s21 tg=414/512 20.7t/s | s22 tg=414/512 20.7t/s | s23 tg=414/512 20.7t/s | s24 tg=414/512 20.7t/s | s25 tg=414/512 20.7t/s | s26 tg=414/512 20.7t/s | s27 tg=414/512 20.7t/s | s28 tg=414/512 20.7t/s | s29 tg=414/512 20.7t/s | s30 tg=414/512 20.7t/s | s31 tg=414/512 20.7t/s | s32 tg=415/512 20.8t/s | total 662t/s
+[server] live | s1 tg=457/512 20.5t/s | s2 tg=456/512 20.5t/s | s3 tg=456/512 20.5t/s | s4 tg=457/512 20.5t/s | s5 tg=456/512 20.5t/s | s6 tg=456/512 20.5t/s | s7 tg=456/512 20.5t/s | s8 tg=456/512 20.5t/s | s9 tg=456/512 20.5t/s | s10 tg=456/512 20.5t/s | s11 tg=456/512 20.6t/s | s12 tg=456/512 20.5t/s | s13 tg=456/512 20.5t/s | s14 tg=456/512 20.5t/s | s15 tg=456/512 20.5t/s | s16 tg=456/512 20.5t/s | s17 tg=456/512 20.5t/s | s18 tg=456/512 20.5t/s | s19 tg=456/512 20.5t/s | s20 tg=456/512 20.5t/s | s21 tg=456/512 20.5t/s | s22 tg=456/512 20.5t/s | s23 tg=456/512 20.5t/s | s24 tg=456/512 20.5t/s | s25 tg=456/512 20.5t/s | s26 tg=456/512 20.5t/s | s27 tg=456/512 20.5t/s | s28 tg=456/512 20.5t/s | s29 tg=456/512 20.5t/s | s30 tg=456/512 20.5t/s | s31 tg=456/512 20.5t/s | s32 tg=457/512 20.6t/s | total 657t/s
+[server] live | s1 tg=500/512 20.6t/s | s2 tg=498/512 20.6t/s | s3 tg=498/512 20.6t/s | s4 tg=498/512 20.7t/s | s5 tg=498/512 20.6t/s | s6 tg=498/512 20.6t/s | s7 tg=498/512 20.6t/s | s8 tg=498/512 20.6t/s | s9 tg=498/512 20.7t/s | s10 tg=498/512 20.6t/s | s11 tg=498/512 20.6t/s | s12 tg=498/512 20.6t/s | s13 tg=498/512 20.7t/s | s14 tg=498/512 20.6t/s | s15 tg=498/512 20.6t/s | s16 tg=498/512 20.6t/s | s17 tg=498/512 20.6t/s | s18 tg=498/512 20.6t/s | s19 tg=498/512 20.6t/s | s20 tg=498/512 20.6t/s | s21 tg=498/512 20.6t/s | s22 tg=498/512 20.6t/s | s23 tg=498/512 20.6t/s | s24 tg=498/512 20.6t/s | s25 tg=498/512 20.6t/s | s26 tg=498/512 20.6t/s | s27 tg=498/512 20.6t/s | s28 tg=498/512 20.6t/s | s29 tg=498/512 20.6t/s | s30 tg=498/512 20.6t/s | s31 tg=498/512 20.6t/s | s32 tg=498/512 20.6t/s | total 660t/s
+[server] s1 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.0s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s4 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s7 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s9 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s17 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s16 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s3 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s11 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s13 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s19 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s8 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s12 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s14 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s23 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s24 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s27 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s30 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s20 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s22 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s6 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s25 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s29 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s32 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s10 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s21 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s26 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s5 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s2 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s15 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s18 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s28 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s31 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] live | s1 tg=40/512 19.5t/s | s2 tg=37/512 20.9t/s | s3 tg=37/512 20.9t/s | s4 tg=38/512 19.8t/s | s5 tg=37/512 20.9t/s | s6 tg=37/512 20.9t/s | s7 tg=38/512 19.8t/s | s8 tg=37/512 20.9t/s | s9 tg=38/512 19.8t/s | s10 tg=37/512 20.9t/s | s11 tg=37/512 20.9t/s | s12 tg=37/512 20.9t/s | s13 tg=37/512 20.9t/s | s14 tg=37/512 20.8t/s | s15 tg=37/512 20.9t/s | s16 tg=37/512 20.9t/s | s17 tg=37/512 20.9t/s | s18 tg=37/512 20.9t/s | s19 tg=37/512 20.9t/s | s20 tg=37/512 20.9t/s | s21 tg=37/512 20.9t/s | s22 tg=37/512 20.9t/s | s23 tg=37/512 20.8t/s | s24 tg=37/512 20.9t/s | s25 tg=37/512 20.9t/s | s26 tg=37/512 20.9t/s | s27 tg=37/512 20.9t/s | s28 tg=37/512 20.9t/s | s29 tg=37/512 20.9t/s | s30 tg=37/512 20.9t/s | s31 tg=37/512 20.8t/s | s32 tg=37/512 20.8t/s | total 663t/s
+[server] live | s1 tg=81/512 20.2t/s | s2 tg=78/512 20.2t/s | s3 tg=78/512 20.2t/s | s4 tg=79/512 20.3t/s | s5 tg=78/512 20.2t/s | s6 tg=78/512 20.3t/s | s7 tg=79/512 20.2t/s | s8 tg=78/512 20.2t/s | s9 tg=79/512 20.2t/s | s10 tg=78/512 20.2t/s | s11 tg=78/512 20.2t/s | s12 tg=78/512 20.3t/s | s13 tg=78/512 20.2t/s | s14 tg=78/512 20.3t/s | s15 tg=78/512 20.2t/s | s16 tg=78/512 20.3t/s | s17 tg=78/512 20.2t/s | s18 tg=78/512 20.3t/s | s19 tg=78/512 20.3t/s | s20 tg=78/512 20.3t/s | s21 tg=78/512 20.2t/s | s22 tg=78/512 20.2t/s | s23 tg=78/512 20.3t/s | s24 tg=78/512 20.2t/s | s25 tg=78/512 20.3t/s | s26 tg=78/512 20.3t/s | s27 tg=78/512 20.2t/s | s28 tg=78/512 20.3t/s | s29 tg=78/512 20.2t/s | s30 tg=78/512 20.2t/s | s31 tg=78/512 20.2t/s | s32 tg=78/512 20.3t/s | total 648t/s
+[server] live | s1 tg=123/512 20.6t/s | s2 tg=120/512 20.6t/s | s3 tg=120/512 20.6t/s | s4 tg=121/512 20.6t/s | s5 tg=120/512 20.6t/s | s6 tg=120/512 20.6t/s | s7 tg=121/512 20.6t/s | s8 tg=120/512 20.6t/s | s9 tg=121/512 20.6t/s | s10 tg=120/512 20.5t/s | s11 tg=120/512 20.6t/s | s12 tg=120/512 20.6t/s | s13 tg=120/512 20.6t/s | s14 tg=120/512 20.6t/s | s15 tg=120/512 20.6t/s | s16 tg=120/512 20.6t/s | s17 tg=120/512 20.6t/s | s18 tg=120/512 20.6t/s | s19 tg=120/512 20.6t/s | s20 tg=120/512 20.6t/s | s21 tg=120/512 20.6t/s | s22 tg=120/512 20.6t/s | s23 tg=120/512 20.6t/s | s24 tg=120/512 20.6t/s | s25 tg=120/512 20.6t/s | s26 tg=120/512 20.6t/s | s27 tg=120/512 20.6t/s | s28 tg=120/512 20.6t/s | s29 tg=120/512 20.6t/s | s30 tg=120/512 20.6t/s | s31 tg=120/512 20.6t/s | s32 tg=120/512 20.6t/s | total 659t/s
+[server] live | s1 tg=164/512 20.4t/s | s2 tg=162/512 20.5t/s | s3 tg=163/512 20.4t/s | s4 tg=163/512 20.4t/s | s5 tg=162/512 20.5t/s | s6 tg=162/512 20.4t/s | s7 tg=163/512 20.4t/s | s8 tg=162/512 20.4t/s | s9 tg=163/512 20.5t/s | s10 tg=162/512 20.5t/s | s11 tg=162/512 20.4t/s | s12 tg=162/512 20.4t/s | s13 tg=162/512 20.4t/s | s14 tg=162/512 20.4t/s | s15 tg=162/512 20.5t/s | s16 tg=162/512 20.4t/s | s17 tg=162/512 20.4t/s | s18 tg=162/512 20.4t/s | s19 tg=162/512 20.4t/s | s20 tg=162/512 20.4t/s | s21 tg=162/512 20.4t/s | s22 tg=162/512 20.4t/s | s23 tg=163/512 20.5t/s | s24 tg=162/512 20.4t/s | s25 tg=162/512 20.4t/s | s26 tg=162/512 20.5t/s | s27 tg=162/512 20.4t/s | s28 tg=162/512 20.4t/s | s29 tg=162/512 20.5t/s | s30 tg=162/512 20.4t/s | s31 tg=162/512 20.4t/s | s32 tg=162/512 20.4t/s | total 654t/s
+[server] live | s1 tg=206/512 20.5t/s | s2 tg=204/512 20.5t/s | s3 tg=205/512 20.6t/s | s4 tg=205/512 20.5t/s | s5 tg=204/512 20.5t/s | s6 tg=204/512 20.6t/s | s7 tg=205/512 20.5t/s | s8 tg=204/512 20.5t/s | s9 tg=205/512 20.6t/s | s10 tg=204/512 20.5t/s | s11 tg=204/512 20.5t/s | s12 tg=204/512 20.5t/s | s13 tg=204/512 20.5t/s | s14 tg=204/512 20.5t/s | s15 tg=204/512 20.6t/s | s16 tg=204/512 20.5t/s | s17 tg=204/512 20.5t/s | s18 tg=204/512 20.5t/s | s19 tg=204/512 20.5t/s | s20 tg=204/512 20.5t/s | s21 tg=204/512 20.5t/s | s22 tg=204/512 20.5t/s | s23 tg=204/512 20.6t/s | s24 tg=204/512 20.5t/s | s25 tg=204/512 20.5t/s | s26 tg=204/512 20.6t/s | s27 tg=204/512 20.5t/s | s28 tg=204/512 20.5t/s | s29 tg=204/512 20.6t/s | s30 tg=204/512 20.5t/s | s31 tg=204/512 20.5t/s | s32 tg=205/512 20.6t/s | total 657t/s
+[server] live | s1 tg=248/512 19.9t/s | s2 tg=245/512 19.8t/s | s3 tg=245/512 19.8t/s | s4 tg=246/512 19.7t/s | s5 tg=245/512 19.8t/s | s6 tg=245/512 19.8t/s | s7 tg=246/512 19.8t/s | s8 tg=245/512 19.8t/s | s9 tg=246/512 19.8t/s | s10 tg=245/512 19.8t/s | s11 tg=245/512 19.8t/s | s12 tg=245/512 19.8t/s | s13 tg=245/512 19.8t/s | s14 tg=245/512 19.8t/s | s15 tg=245/512 19.8t/s | s16 tg=245/512 19.8t/s | s17 tg=245/512 19.8t/s | s18 tg=245/512 19.8t/s | s19 tg=245/512 19.8t/s | s20 tg=245/512 19.8t/s | s21 tg=245/512 19.8t/s | s22 tg=245/512 19.8t/s | s23 tg=245/512 19.8t/s | s24 tg=245/512 19.8t/s | s25 tg=245/512 19.8t/s | s26 tg=245/512 19.8t/s | s27 tg=245/512 19.8t/s | s28 tg=245/512 19.8t/s | s29 tg=245/512 19.8t/s | s30 tg=245/512 19.8t/s | s31 tg=245/512 19.8t/s | s32 tg=245/512 19.8t/s | total 633t/s
+[server] live | s1 tg=289/512 20.5t/s | s2 tg=287/512 20.5t/s | s3 tg=288/512 20.5t/s | s4 tg=288/512 20.5t/s | s5 tg=287/512 20.5t/s | s6 tg=287/512 20.5t/s | s7 tg=288/512 20.5t/s | s8 tg=287/512 20.5t/s | s9 tg=288/512 20.5t/s | s10 tg=287/512 20.5t/s | s11 tg=287/512 20.5t/s | s12 tg=287/512 20.5t/s | s13 tg=287/512 20.5t/s | s14 tg=287/512 20.5t/s | s15 tg=287/512 20.5t/s | s16 tg=287/512 20.5t/s | s17 tg=287/512 20.5t/s | s18 tg=287/512 20.5t/s | s19 tg=287/512 20.5t/s | s20 tg=287/512 20.5t/s | s21 tg=287/512 20.5t/s | s22 tg=287/512 20.5t/s | s23 tg=287/512 20.5t/s | s24 tg=287/512 20.5t/s | s25 tg=287/512 20.5t/s | s26 tg=287/512 20.5t/s | s27 tg=287/512 20.5t/s | s28 tg=287/512 20.5t/s | s29 tg=287/512 20.5t/s | s30 tg=287/512 20.5t/s | s31 tg=287/512 20.6t/s | s32 tg=287/512 20.5t/s | total 656t/s
+[server] live | s1 tg=332/512 20.5t/s | s2 tg=329/512 20.5t/s | s3 tg=329/512 20.5t/s | s4 tg=330/512 20.5t/s | s5 tg=329/512 20.4t/s | s6 tg=329/512 20.5t/s | s7 tg=330/512 20.5t/s | s8 tg=329/512 20.4t/s | s9 tg=330/512 20.5t/s | s10 tg=329/512 20.5t/s | s11 tg=329/512 20.5t/s | s12 tg=329/512 20.5t/s | s13 tg=329/512 20.4t/s | s14 tg=329/512 20.5t/s | s15 tg=329/512 20.5t/s | s16 tg=329/512 20.5t/s | s17 tg=329/512 20.5t/s | s18 tg=329/512 20.5t/s | s19 tg=329/512 20.5t/s | s20 tg=329/512 20.5t/s | s21 tg=329/512 20.5t/s | s22 tg=329/512 20.4t/s | s23 tg=329/512 20.5t/s | s24 tg=329/512 20.5t/s | s25 tg=329/512 20.5t/s | s26 tg=329/512 20.5t/s | s27 tg=329/512 20.5t/s | s28 tg=329/512 20.4t/s | s29 tg=329/512 20.5t/s | s30 tg=329/512 20.5t/s | s31 tg=329/512 20.4t/s | s32 tg=329/512 20.5t/s | total 655t/s
+[server] live | s1 tg=374/512 20.5t/s | s2 tg=371/512 20.5t/s | s3 tg=371/512 20.5t/s | s4 tg=372/512 20.5t/s | s5 tg=371/512 20.5t/s | s6 tg=371/512 20.5t/s | s7 tg=372/512 20.5t/s | s8 tg=371/512 20.5t/s | s9 tg=372/512 20.5t/s | s10 tg=371/512 20.5t/s | s11 tg=371/512 20.5t/s | s12 tg=371/512 20.5t/s | s13 tg=371/512 20.5t/s | s14 tg=371/512 20.5t/s | s15 tg=371/512 20.5t/s | s16 tg=371/512 20.5t/s | s17 tg=371/512 20.5t/s | s18 tg=371/512 20.5t/s | s19 tg=371/512 20.5t/s | s20 tg=371/512 20.5t/s | s21 tg=371/512 20.5t/s | s22 tg=371/512 20.5t/s | s23 tg=371/512 20.5t/s | s24 tg=371/512 20.5t/s | s25 tg=371/512 20.5t/s | s26 tg=371/512 20.5t/s | s27 tg=371/512 20.5t/s | s28 tg=371/512 20.5t/s | s29 tg=371/512 20.5t/s | s30 tg=371/512 20.5t/s | s31 tg=371/512 20.5t/s | s32 tg=371/512 20.5t/s | total 656t/s
+[server] live | s1 tg=416/512 20.7t/s | s2 tg=413/512 20.6t/s | s3 tg=413/512 20.7t/s | s4 tg=414/512 20.6t/s | s5 tg=413/512 20.7t/s | s6 tg=413/512 20.6t/s | s7 tg=414/512 20.7t/s | s8 tg=413/512 20.7t/s | s9 tg=414/512 20.7t/s | s10 tg=413/512 20.6t/s | s11 tg=413/512 20.7t/s | s12 tg=413/512 20.7t/s | s13 tg=413/512 20.6t/s | s14 tg=413/512 20.7t/s | s15 tg=413/512 20.7t/s | s16 tg=413/512 20.7t/s | s17 tg=413/512 20.7t/s | s18 tg=413/512 20.6t/s | s19 tg=413/512 20.7t/s | s20 tg=413/512 20.6t/s | s21 tg=413/512 20.6t/s | s22 tg=413/512 20.7t/s | s23 tg=413/512 20.6t/s | s24 tg=413/512 20.6t/s | s25 tg=413/512 20.7t/s | s26 tg=413/512 20.7t/s | s27 tg=413/512 20.7t/s | s28 tg=413/512 20.7t/s | s29 tg=413/512 20.7t/s | s30 tg=413/512 20.7t/s | s31 tg=413/512 20.6t/s | s32 tg=413/512 20.7t/s | total 661t/s
+[server] live | s1 tg=457/512 20.4t/s | s2 tg=455/512 20.5t/s | s3 tg=455/512 20.4t/s | s4 tg=457/512 20.5t/s | s5 tg=455/512 20.5t/s | s6 tg=455/512 20.5t/s | s7 tg=456/512 20.4t/s | s8 tg=455/512 20.4t/s | s9 tg=456/512 20.5t/s | s10 tg=455/512 20.5t/s | s11 tg=455/512 20.5t/s | s12 tg=455/512 20.5t/s | s13 tg=455/512 20.4t/s | s14 tg=455/512 20.5t/s | s15 tg=455/512 20.4t/s | s16 tg=455/512 20.4t/s | s17 tg=455/512 20.5t/s | s18 tg=455/512 20.5t/s | s19 tg=455/512 20.4t/s | s20 tg=455/512 20.4t/s | s21 tg=455/512 20.5t/s | s22 tg=455/512 20.4t/s | s23 tg=455/512 20.5t/s | s24 tg=455/512 20.5t/s | s25 tg=455/512 20.4t/s | s26 tg=455/512 20.5t/s | s27 tg=455/512 20.5t/s | s28 tg=455/512 20.4t/s | s29 tg=455/512 20.5t/s | s30 tg=455/512 20.5t/s | s31 tg=455/512 20.4t/s | s32 tg=456/512 20.5t/s | total 655t/s
+[server] live | s1 tg=499/512 20.6t/s | s2 tg=498/512 20.7t/s | s3 tg=497/512 20.6t/s | s4 tg=498/512 20.6t/s | s5 tg=498/512 20.6t/s | s6 tg=497/512 20.6t/s | s7 tg=499/512 20.6t/s | s8 tg=498/512 20.6t/s | s9 tg=498/512 20.6t/s | s10 tg=497/512 20.6t/s | s11 tg=497/512 20.6t/s | s12 tg=497/512 20.6t/s | s13 tg=497/512 20.6t/s | s14 tg=497/512 20.6t/s | s15 tg=497/512 20.6t/s | s16 tg=497/512 20.6t/s | s17 tg=497/512 20.6t/s | s18 tg=497/512 20.6t/s | s19 tg=497/512 20.6t/s | s20 tg=497/512 20.6t/s | s21 tg=497/512 20.6t/s | s22 tg=497/512 20.6t/s | s23 tg=498/512 20.6t/s | s24 tg=497/512 20.6t/s | s25 tg=497/512 20.6t/s | s26 tg=497/512 20.6t/s | s27 tg=497/512 20.6t/s | s28 tg=497/512 20.6t/s | s29 tg=497/512 20.6t/s | s30 tg=497/512 20.6t/s | s31 tg=497/512 20.6t/s | s32 tg=497/512 20.7t/s | total 660t/s
+[server] s1 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.0s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s7 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s9 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s4 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.1s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s10 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s15 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s20 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s26 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s5 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s6 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s12 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s14 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s17 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s18 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s27 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s24 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s28 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s2 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s30 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s3 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s8 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s13 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s19 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s22 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s23 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s32 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s25 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s29 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s31 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s11 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s16 done  pp=632/631c 0.0s  tg=512 20.4t/s  ttft=0.3s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+[server] s21 done  pp=632/631c 0.0s  tg=512 20.5t/s  ttft=0.2s  end=length
+[server] warning: max tokens reached while thinking, no answer (set reasoning_budget_tokens, or start with --reasoning-budget-tokens)
+
+--- Engine log (/home/lab/.cache/basalt/253367c351410452/engine.log), second start (20:30) key lines ---
+12-26 20:30:20 basalt: system: WSL2, CUDA driver 13.5 / runtime 13.0
+12-26 20:30:20 basalt: gpus: RTX PRO 6000 Blackwell Max-Q Workstation Edition (nvidia-smi 1)
+12-26 20:30:21 basalt museglimmer: drafter: DFlash 2, 5 layers, blocks of 16, 1.74 GiB on the card as the release stores it
+12-26 20:30:24 basalt museglimmer: image encoder: 1.62 GiB staged in page-locked RAM (its kernels' 398 MiB inside the card's spare), a request's pictures take 0.72 GiB of the card while they are read, 1.50 GiB of it lent by the prompt path's buffers
+12-26 20:30:24 basalt museglimmer: VRAM reserve: 1024 MiB (the model's default)
+12-26 20:30:24 basalt museglimmer: weights: 28.49 GiB of MXFP8 on the card (projections, embedding and head); context 1048576 x 32 sessions, int8 KV
+12-26 20:30:24 basalt load: total 30594199712
+12-26 20:30:25 basalt museglimmer: KV pool: 61.97 GiB for the running slots' logits (106 MiB each at least), rings and cells, 9408419 positions in all (6.9 KiB each)
+12-26 20:30:25 basalt load: weights 30594199712 30594199712
+12-26 20:30:28 basalt serve: checkpoint pool: 97 checkpoints of 41.4 MiB and one for a save, 4061 MiB page-locked
+12-26 20:30:28 basalt serve: 64038 MiB of VRAM free with everything loaded
+
+--- /metrics engine fields (after probes and ladder; idle) ---
+{"model": "muse-glimmer-1.5-30b", "max_context": 1048576, "context": 1048576, "spec": 16, "lookup": 3, "batch_slots": 32, "batch_slots_asked": 32, "batch_slots_granted": 32, "kv": "int8", "quant": "MXFP8", "gpu_weight_bytes": 30594199552, "host_weight_bytes": 0, "host_embedding_bytes": 0, "commit": "14a54d7236", "engine": "0.11.0"}
+hardware gpus: [{"index": 1, "mem_used": 37450117120, "mem_total": 102641958912}]
+totals: {"since": 1798313403, "requests": 192, "prompt": 119966, "reused": 99035, "written": 98122, "prompt_ms": 7017.599999999996, "decode_ms": 3453577.1999999997, "cost_input_per_million": 0, "cost_output_per_million": 0, "cost_cache_write_per_million": 0, "cost_cache_hit_per_million": 0, "cost_usd": 0.0}
+
+--- Request lines: drafting at <=16 slots, no drafting at 32 slots ---
+First high-level request lines with acc/dl (level 16):
+[server] s14 done  pp=632/630c 0.0s  tg=512 53.5t/s acc=77% dl=3.0  ttft=0.4s  end=length
+First 32-slot request line (no acc=, drafting off from 16 slots):
+[server] s20 done  pp=632/630c 0.0s  tg=512 31.6t/s  ttft=0.8s  end=length
+
+--- VRAM per card after the ladder, idle (nvidia-smi -i 1) ---
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W]
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 35716 MiB, 61723 MiB, 25.79 W, 300.00 W
+

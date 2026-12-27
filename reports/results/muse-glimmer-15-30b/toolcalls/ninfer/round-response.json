@@ -1,0 +1,45 @@
+{
+ "choices": [
+  {
+   "finish_reason": "stop",
+   "index": 0,
+   "logprobs": null,
+   "message": {
+    "content": "The weather in Warsaw is 12 C, light rain.",
+    "reasoning_content": "What is weather in Warsaw? Use get_weather tool.\n\nWe called tool, got 12 C, light rain.\n\nWe need to answer user. Probably just report.\n\nProbably this is test? Might be simple.\n\nWe should respond: The weather in Warsaw is 12 C, light rain.\n\nThat's it.\n\nNo policy issues.\n\nProbably need follow format? Simple answer.\n\nPotentially the system expects... This is straightforward.\n\nWe should output final answer.\n\n",
+    "refusal": null,
+    "role": "assistant"
+   }
+  }
+ ],
+ "created": 1798371311,
+ "id": "chatcmpl-b6be3b168d333350",
+ "id_slot": 0,
+ "model": "muse-glimmer-1.5-30b",
+ "object": "chat.completion",
+ "session_digest": "3bf8fc728d2aa91e",
+ "timings": {
+  "cache_n": 0,
+  "draft_n": 245,
+  "draft_n_accepted": 76,
+  "predicted_ms": 591.492095,
+  "predicted_n": 111,
+  "predicted_per_second": 185.97036364450486,
+  "predicted_per_token_ms": 5.3772008636363635,
+  "prompt_ms": 114.95333500000001,
+  "prompt_n": 743,
+  "prompt_per_second": 6463.492337999589,
+  "prompt_per_token_ms": 0.15471512113055183
+ },
+ "usage": {
+  "completion_tokens": 111,
+  "completion_tokens_details": {
+   "reasoning_tokens": 90
+  },
+  "prompt_tokens": 743,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "total_tokens": 854
+ }
+}

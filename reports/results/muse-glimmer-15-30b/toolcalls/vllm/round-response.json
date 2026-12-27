@@ -1,0 +1,41 @@
+{
+ "id": "chatcmpl-9bda536f286ac9db",
+ "object": "chat.completion",
+ "created": 1798371506,
+ "model": "muse-glimmer-1.5-30b",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "The weather in Warsaw is **12\u00b0C with light rain**.",
+    "refusal": null,
+    "audio": null,
+    "function_call": null,
+    "reasoning": "We need to respond? The user asked what is weather in Warsaw? Use get_weather tool. We called tool, got result: 12 C, light rain.\n\nNow we should answer user: The weather in Warsaw is 12 C, light rain.\n\nProbably that's it."
+   },
+   "logprobs": null,
+   "finish_reason": "stop",
+   "stop_reason": 200008,
+   "token_ids": null,
+   "routed_experts": null,
+   "weight_versions": null
+  }
+ ],
+ "service_tier": null,
+ "system_fingerprint": "vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198",
+ "usage": {
+  "prompt_tokens": 742,
+  "total_tokens": 819,
+  "completion_tokens": 77,
+  "completion_tokens_details": {
+   "reasoning_tokens": 55
+  }
+ },
+ "prompt_logprobs": null,
+ "prompt_token_ids": null,
+ "prompt_text": null,
+ "kv_transfer_params": null,
+ "ec_transfer_params": null,
+ "metrics": null
+}

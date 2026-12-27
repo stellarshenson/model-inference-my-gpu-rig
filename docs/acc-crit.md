@@ -1289,3 +1289,154 @@ The list of current inference engines and how to run each one correctly on this 
   - log: 2026-12-24T12:31:23Z @cc added
   - log: 2026-12-24T23:43:50Z @cc closed
 
+## Muse Glimmer 1.5 30B `MUSE`
+
+Benchmark campaign for Muse Glimmer 1.5 30B on the RTX PRO 6000, RTX PRO 5000 and RTX PRO 4000: engines, builds, single thread, multiagent, coding
+
+- log: 2026-12-26T13:00:09Z @cc category created
+
+- [x] `ACC-MUSE-176-BRIEF` **Brief approved** - HIGH; the brief fills every field of stage 1: question, targets, allowed quality difference, coding task, effort, cards and engines to screen; the Star Colonel approved it before the first download
+  - evidence: brief.md fills question, targets, 2-of-60 bar, coding task (Harness, 262,144, 8 runs, 7 of 8, effort high), cards and five engines; journal entry 166 records approval 2026-12-26 before first download (verify.md stage 1 PASS)
+  - test: read brief.md in the campaign folder against the stage 1 fields; the journal entry of 2026-12-26 records the approval before the first download
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:09Z @cc added
+  - log: 2026-12-27T14:05:18Z @cc closed
+- [x] `ACC-MUSE-177-HYPOTHESES` **E01 batch registered before runs** - HIGH; docs/experiments/muse-glimmer-15-30b-experiments.md holds batch E01 with a prediction and acceptance bar per hypothesis, each registered before its run, and docs/experiments/README.md lists the document
+  - evidence: hypothesis-tools check prints OK: 14 hypotheses, no errors, 0 warnings; E01-H1 to E01-H14 registered 2026-12-26 in hypotheses.md before runs (verify.md: 13:57, before survey 14:33, estimate 14:41); docs/experiments/README.md line 11 lists it
+  - test: run hypothesis-tools check docs/experiments/muse-glimmer-15-30b-experiments.md; compare each E01 registration date with its run date
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:17Z @cc added
+  - log: 2026-12-27T14:05:26Z @cc closed
+- [x] `ACC-MUSE-178-RIG` **Rig check recorded** - HIGH; the rig check records cards, driver, CUDA free memory, host RAM, free disk, NAS mount and booking end, and the RTX PRO 6000 and RTX PRO 5000 are free for the campaign
+  - evidence: rig.md records cards, driver 621.14, CUDA free memory, RAM 503 GB, disk 743G, NAS 11T, mount, booking end, docker/unshare, preload, holders; hard bookings 260/262; holder ended before 13:42Z, card free (verify.md stage 2 PASS)
+  - test: read rig.md in the campaign folder; every stage 2 field is filled and both cards show free for the booking
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:17Z @cc added
+  - log: 2026-12-27T14:05:26Z @cc closed
+- [x] `ACC-MUSE-179-SURVEY` **Engine survey has an exit-check line per engine** - HIGH; survey.md gives every TEST engine of the register one exit-check line: eligible with a build that fits a placement, or left out with a valid reason; versions, builds, sizes, context, sampling and published speeds are recorded
+  - evidence: survey.md section 7 has 35 exit-check lines matching the 35 TEST rows of inference-engines.md: 5 brief engines eligible with a build, 21 eligible left out by the approved brief, 9 not supported; versions, builds, sizes, context, sampling, speeds in sections 3-6; verify.md PASS
+  - test: compare every TEST row of docs/recipes/shared/inference-engines.md with the engine lines of survey.md; each has eligible with a build or a valid reason
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:18Z @cc added
+  - log: 2026-12-27T14:05:26Z @cc closed
+- [x] `ACC-MUSE-180-ACQUIRE` **Builds acquired with checksums** - HIGH; builds.md states the revision, size, checksum and path of each build; the size and checksum of each downloaded file match the publisher and the weights are served from models/
+  - evidence: builds.md gives revision, size, sha256 and models/ path per build; local re-hash of 130 files, 281,336,053,228 B against the saved HF tree manifests: 130 of 130 match, 0 failures; MXFP8 pack 32,362,396,252 B sha256 e28fd4b8...
+  - test: read builds.md; compare each file's size and sha256 in models/ with the publisher's values
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:18Z @cc added
+  - log: 2026-12-27T14:05:26Z @cc closed
+- [x] `ACC-MUSE-181-CREATED` **Created products recorded** - MEDIUM; created.md has one line with path, reason, date and size for each environment, vendor/ folder and build/ folder the campaign creates
+  - evidence: created.md has one path-reason-date-size line for each new product: .venv-mistral, vendor/basalt-0.11.0, vendor/basalt-src-0.11.0, vendor/flare-0.7.11, vendor/ninfer-all-2026-12-26.16, vendor/hyperflare-recipes-e9ca40c4, build/cuda13-toolkit, build/llama-cpp-b13721; all exist
+  - test: read created.md; each new .venv-<name>, vendor/ and build/ path the campaign made has one line in the plan's format
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:18Z @cc added
+  - log: 2026-12-27T14:05:26Z @cc closed
+- [x] `ACC-MUSE-182-ENGINES` **Every eligible engine screened** - HIGH; each eligible engine on the RTX PRO 6000 has two ladders (one agent and many agents), or one for an engine with one slot, with passed proof checks, a quality score and three coding runs, or an exact error text after the load ladder
+  - evidence: screen.md screens the five eligible engines (vLLM, Basalt, Flare, NInfer-all, llama.cpp); each has one-agent and many-agents ladders (189 rows, levels 1-32, 3 rounds, 0 failed), quality 60/60, and 3 qbench_codegen runs (5 of 5 checks, stop)
+  - test: read screen.md; for each eligible engine of survey.md find both ladders, quality score and three qbench_codegen runs, or the exact error text
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:18Z @cc added
+  - log: 2026-12-27T14:05:26Z @cc closed
+- [x] `ACC-MUSE-183-PROOF` **Correct operation shown per engine** - CRITICAL; every screened engine has the proof checks and log lines of the register for placement, context, slot count and drafting stored beside its result CSV
+  - evidence: screen-{vllm,basalt,flare,ninfer-all,llama-cpp}-proof.txt beside the ladder CSVs in reports/results/muse-glimmer-15-30b; each names placement, context (1,048,576; Flare 262,144), slot count and drafting; verify-screen-repair-2.md PASS
+  - test: open the proof file of each screened engine beside its ladder CSV; each line matches its source and names the four values
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:18Z @cc added
+  - log: 2026-12-27T14:05:26Z @cc closed
+- [x] `ACC-MUSE-184-CTX1M` **Measured at 1,048,576 context** - CRITICAL; every recipe speed row states 1,048,576 context, or the largest context that loaded with every load-ladder attempt listed with context, flags, outcome and exact error
+  - evidence: recipe names 1,048,576 context in every Measured section; Flare fallback 262,144 is recorded in screen-flare-load.md (1,048,576 refused: unrecognized arguments --context 1048576; 786,432 to 524,288 not selectable; 262,144 loaded); load records for all five in screen-*-load.md
+  - test: read the context column of every speed row; compare it with the server log and the load-ladder record of the run
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:18Z @cc added
+  - log: 2026-12-27T14:05:27Z @cc closed
+- [x] `ACC-MUSE-185-LADDER` **Full ladder on every speed measurement** - CRITICAL; each setup runs src/scripts/bench_saturation.py at 512 tokens: levels 1, 2, 4, 8, 16, 32 up to its engine's request limit, three rounds, temperature 0, 0 failed, peak total, its level and half-rate point; the recipe names a limit below 32
+  - evidence: 19 kept *ladder-512.csv: 189 rows, levels 1-32, 3 rounds, 512 tokens, 0 errors; .md peak/half-rate match recipe (669.1 L2 half 4; 4,547.0 L32 half 8; 389.2 L4); recipe has bench_saturation.py --levels 1,2,4,8,16,32 --max-tokens 512 --repeats 3 --timeout 3600 and slot limits
+  - test: recount rows without error in each ladder CSV; check levels 1 to 32, 512 tokens, three rounds, peak total, its level, half-rate point and the bench_saturation.py command with --timeout 3600
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:19Z @cc added
+  - log: 2026-12-27T14:05:32Z @cc closed
+- [x] `ACC-MUSE-186-QUALITY` **Within 2 of 60 of the BF16 reference** - CRITICAL; each recommended setup scores at most 2 of 60 questions below the BF16 reference on src/scripts/quality_items.jsonl, measured with src/scripts/run_quality.py
+  - evidence: 8 quality CSVs in reports/results/muse-glimmer-15-30b: 60 rows each, 60/60 correct; BF16 reference vllm-quality.csv 60/60 written first 2026-12-26T19:04:36Z; recommended NInfer-all NVFP4, vLLM NVFP4 and Basalt STQ 60/60, difference 0 within 2 of 60
+  - test: read the quality result of each recommended setup and of the BF16 reference; compare the counts on 60 questions
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:19Z @cc added
+  - log: 2026-12-27T14:05:27Z @cc closed
+- [x] `ACC-MUSE-187-CODING` **Coding agent task passes 7 of 8** - HIGH; the coding setup passes at least 7 of 8 runs of the E30 task jupyterlab-hello-anim with DeepSeek Harness at context 262,144 and effort high
+  - evidence: reports/results/muse-glimmer-15-30b/agent-ninfer-nvfp4.json: 8 trials, reward 1.0 in 8 of 8, 6 of 6 checks, pass_rate 1.00; jupyterlab-hello-anim, DeepSeek Harness 0.1.5-rc.1, context 262,144, effort high; bar 7 of 8 met; verify-coding.md PASS
+  - test: read the eight runs written by src/scripts/qbench_agent.py for the coding setup; count those with reward 1
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:19Z @cc added
+  - log: 2026-12-27T14:05:27Z @cc closed
+- [x] `ACC-MUSE-188-PRO4000` **Smaller build runs on the PRO 4000** - HIGH; a smaller build of about 13 GB with drafter and 4-bit KV cache loads on the RTX PRO 4000 at 1,048,576 context and scores within 2 of 60 questions of the BF16 reference
+  - evidence: campaign quants-pro4000.md and recipe Setup 3: Basalt STQ-2.50bpw-Attn3.00 build 13,305,826,627 B (13.306 GB), drafter and --kv nvfp4, loads on RTX PRO 4000 at 1,048,576 (9,727 MiB free); ladder 189 rows 0 failed; context1m answers 7391; quality 60/60 vs BF16 60/60
+  - test: read the PRO 4000 section of the recipe and the smaller build's ladder and quality files; check 1,048,576 context and the score
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:19Z @cc added
+  - log: 2026-12-27T14:05:27Z @cc closed
+- [x] `ACC-MUSE-189-ANSWERLEN` **Answer-length table for each winner** - HIGH; the recipe has an answer-length table for the single-thread winner and one for the multiagent winner over 128, 256, 512 and 768 tokens, three rounds each, and names the fastest length or no proven difference
+  - evidence: recipe Setup 1 and Setup 2 answer-length tables: single thread 128/192/256/512/768, no proven difference (lead 38.2 < spread 166.9); multiagent 128/256/384/512/768, fastest 384 at 3,521.9 (lead 444.9 > spread 103.8); each lists mean, low, high, stopped early; 3 rounds per length in 10 CSVs, 0 stopped
+  - test: read both tables in the recipe; each lists length, mean, lowest and highest round, early stops, and fastest length or no proven difference
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:24Z @cc added
+  - log: 2026-12-27T14:05:27Z @cc closed
+- [x] `ACC-MUSE-190-RECIPE` **Recipe written and result rows filled** - HIGH; docs/recipes/models/muse-glimmer-15-30b.md follows TEMPLATE.md, names a winner with its start command for single thread, multiagent and coding, and fills every row of Results of a campaign with a number, no proven difference, or not measured and its reason
+  - evidence: docs/recipes/models/muse-glimmer-15-30b.md follows TEMPLATE.md (Pick, Model, Setups 1-8 with Serve/Measured/Traps, Tested no gain, Under test, Not measured, Sources); Start gives one-agent, coding and multiagent commands matching Serve; every Results of a campaign row filled; trace-repair.md PASS
+  - test: compare the headings with docs/recipes/TEMPLATE.md; run each start command; check each row of Results of a campaign
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:24Z @cc added
+  - log: 2026-12-27T14:05:27Z @cc closed
+- [x] `ACC-MUSE-191-REPORT` **Campaign report written** - HIGH; one numbered report in reports/research/muse-glimmer-15-30b/ has Scope, Protocol, Results, Half-rate point and Limitations, and its numbers equal the recipe
+  - evidence: reports/research/muse-glimmer-15-30b/01-muse-glimmer-15-30b-2026-12-27.md has Scope, Protocol, Results, Half-rate point and Limitations; numbers equal the recipe; trace-repair.md PASS
+  - test: open the report folder; check the five sections and compare each number with the recipe
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:24Z @cc added
+  - log: 2026-12-27T14:05:28Z @cc closed
+- [x] `ACC-MUSE-192-VERDICTS` **Verdict per hypothesis recorded** - HIGH; docs/experiments/muse-glimmer-15-30b-experiments.md gives a result and a verdict for every hypothesis of E01
+  - evidence: hypothesis-tools list --verdict none docs/experiments/muse-glimmer-15-30b-experiments.md prints no hypotheses match, exit 0; hypothesis-tools check prints OK: 14 hypotheses, no errors, 0 warnings; E01-H1 to E01-H14 have Result and Verdict (9 Confirmed, 5 Refuted)
+  - test: run hypothesis-tools list --verdict none docs/experiments/muse-glimmer-15-30b-experiments.md; it prints no hypothesis
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:24Z @cc added
+  - log: 2026-12-27T14:05:28Z @cc closed
+- [x] `ACC-MUSE-193-SOTA` **SOTA entry written** - HIGH; docs/quantized-inference-sota.md has a Muse Glimmer 1.5 30B section and chooser rows whose numbers equal the recipe
+  - evidence: docs/quantized-inference-sota.md Muse Glimmer 1.5 30B section and chooser rows match the recipe (644.8, 2,928.2 at level 8, 4,547.0 at level 32, 38.83 s and 8 of 8, 340.5, 594.2, 2,668.4); trace-repair.md PASS
+  - test: compare every Muse Glimmer 1.5 30B number in docs/quantized-inference-sota.md with the recipe
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:24Z @cc added
+  - log: 2026-12-27T14:05:28Z @cc closed
+- [x] `ACC-MUSE-194-INDEX` **Recipe index entry written** - MEDIUM; docs/recipes/README.md links models/muse-glimmer-15-30b.md and its Muse Glimmer 1.5 30B line carries the recipe's winners and numbers
+  - evidence: docs/recipes/README.md line 15 links models/muse-glimmer-15-30b.md and carries winners and numbers: 644.8 single, 2,928.2 at level 8, 3,937.2/4,547.0 excluded by half-speed rule, 38.83 s and 8 of 8, 594.2, 2,668.4, 13.306 GB and 340.5, 60/60, 384, no proven difference single thread
+  - test: open docs/recipes/README.md; check the link and compare the Muse Glimmer line with the recipe
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:25Z @cc added
+  - log: 2026-12-27T14:05:28Z @cc closed
+- [x] `ACC-MUSE-195-TRACE` **Every number traced before the close** - HIGH; an independent verifier traced every number of the recipe, report and SOTA to a CSV or a saved result, and the trace has no open number
+  - evidence: trace-repair.md verdict PASS: all 30 findings M1 to M30 resolved at source, recomputed values match, no new wrong number, no mustFix stands
+  - test: read the trace file and its verdict; every recipe number has a source and no item stays open
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:25Z @cc added
+  - log: 2026-12-27T14:05:28Z @cc closed
+- [x] `ACC-MUSE-196-PLACES` **Place check passes after the removal** - HIGH; python3 .claude/skills/research-model/scripts/check_places.py muse-glimmer-15-30b-1225 muse-glimmer-15-30b --closed exits 0 and its line products that no recipe names shows no product of this campaign
+  - evidence: check_places --closed exited 0: PASS removal of the campaign products and archived build path; unnamed products are Dec 14-16 paths, not campaign products.
+  - test: run python3 .claude/skills/research-model/scripts/check_places.py muse-glimmer-15-30b-1225 muse-glimmer-15-30b --closed from the project root
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:25Z @cc added
+  - log: 2026-12-27T14:35:23Z @cc closed
+- [x] `ACC-MUSE-197-ARCHIVE` **Best build archived to the NAS** - HIGH; the best build is copied to /mnt/nas-shared/models/<org>--<name>/, the recipe names that path, and the checksums of the copy and the source are equal
+  - evidence: NAS 5 files, 19,305,494,646 B, sidecar full sha256 equals recipe build sha256; ARCHIVE_PASS; first and last 64 MiB re-read match archive log.
+  - test: compare the checksum of the archived build in /mnt/nas-shared/models with the recipe's build checksum
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:25Z @cc added
+  - log: 2026-12-27T14:35:26Z @cc closed
+- [x] `ACC-MUSE-198-EXPORT` **Skill export matches the recipes** - HIGH; the my-gpu skill is exported after check_places.py --closed passes, and diff -r docs/recipes .claude/skills/my-gpu/references/recipes -x .ipynb_checkpoints shows no difference
+  - evidence: diff -r docs/recipes .claude/skills/my-gpu/references/recipes -x .ipynb_checkpoints exited 0; local skill copy exists; export ran 15:27 after final check_places 15:23.
+  - test: run diff -r docs/recipes .claude/skills/my-gpu/references/recipes -x .ipynb_checkpoints; confirm the export ran after the check
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:25Z @cc added
+  - log: 2026-12-27T14:35:26Z @cc closed
+- [x] `ACC-MUSE-199-JOURNAL` **Journal entry written** - MEDIUM; the project journal has an entry for the campaign that names the recipe and the disk space freed
+  - evidence: journal-tools check .claude/JOURNAL.md exited 0: OK: 167 entries, no violations; last entry 167 names docs/recipes/models/muse-glimmer-15-30b.md and 330.2 GiB freed.
+  - test: read the newest entry of .agents/JOURNAL.md; it names docs/recipes/models/muse-glimmer-15-30b.md and the freed disk
+  - test-tags: MANUAL
+  - log: 2026-12-26T13:00:26Z @cc added
+  - log: 2026-12-27T14:35:26Z @cc closed
+

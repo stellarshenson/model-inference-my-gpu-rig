@@ -1,0 +1,29 @@
+{
+    "id": "26cc1a3a-393c-41f3-b9e9-c13c4c6fa67d",
+    "started_at": "2026-12-27T13:37:27.361004",
+    "finished_at": "2026-12-27T13:41:02.957113",
+    "n_total_trials": 1,
+    "stats": {
+        "n_trials": 1,
+        "n_errors": 0,
+        "evals": {
+            "deepseek-harness__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 1.0
+                    }
+                ],
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "muse-glimmer-jupyterlab-hello-an__eZgCnMV"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        }
+    }
+}

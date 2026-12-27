@@ -1,0 +1,59 @@
+{
+ "id": "chatcmpl-b9a72977ebf1b195",
+ "object": "chat.completion",
+ "created": 1798371504,
+ "model": "muse-glimmer-1.5-30b",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "I'll check the weather in Warsaw and the current time in Tokyo in parallel.",
+    "refusal": null,
+    "audio": null,
+    "function_call": null,
+    "tool_calls": [
+     {
+      "id": "chatcmpl-tool-8bc8f83184dbbe8f",
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Warsaw\"}"
+      }
+     },
+     {
+      "id": "chatcmpl-tool-a2d75c345da8a8a9",
+      "type": "function",
+      "function": {
+       "name": "get_time",
+       "arguments": "{\"city\": \"Tokyo\"}"
+      }
+     }
+    ],
+    "reasoning": "We need to answer: What is the weather in Warsaw and the current time in Tokyo? Use the get_weather and get_time tools.\n\nWe need to invoke tools. We have tools: get_weather with city param, get_time with city param.\n\nWe need parallel calls. Emit each call as own message in consecutive messages.\n\nSo first message: commentary? Probably should send tool calls. The instruction: emit them across separate messages in same assistant turn, one per message.\n\nSo we should do:\n\n"
+   },
+   "logprobs": null,
+   "finish_reason": "tool_calls",
+   "stop_reason": 200008,
+   "token_ids": null,
+   "routed_experts": null,
+   "weight_versions": null
+  }
+ ],
+ "service_tier": null,
+ "system_fingerprint": "vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198",
+ "usage": {
+  "prompt_tokens": 733,
+  "total_tokens": 949,
+  "completion_tokens": 216,
+  "completion_tokens_details": {
+   "reasoning_tokens": 98
+  }
+ },
+ "prompt_logprobs": null,
+ "prompt_token_ids": null,
+ "prompt_text": null,
+ "kv_transfer_params": null,
+ "ec_transfer_params": null,
+ "metrics": null
+}

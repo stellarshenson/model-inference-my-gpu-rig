@@ -1,0 +1,44 @@
+{
+  "status": "done",
+  "model_id": "muse-glimmer-1.5-30b",
+  "loaded_context": 1048576,
+  "target": 1035000,
+  "bound": [
+    1000000,
+    1040384
+  ],
+  "prompt_reps": 57490,
+  "prompt_chars": 5001715,
+  "calibration": {
+    "points": {
+      "200": 3772,
+      "400": 7372
+    },
+    "tokens_per_rep": 18.0,
+    "intercept": 172.0
+  },
+  "temperature": 0,
+  "max_tokens": 8192,
+  "prompt_tokens": 1034992,
+  "completion_tokens": 338,
+  "usage": {
+    "prompt_tokens": 1034992,
+    "total_tokens": 1035330,
+    "completion_tokens": 338,
+    "completion_tokens_details": {
+      "reasoning_tokens": 326
+    }
+  },
+  "timings": {},
+  "finish_reason": "stop",
+  "error": null,
+  "answer": "7391",
+  "reasoning_content": "The vault password is 7391.\n\nThe weather in the valley was calm and the river ran slowly past the old stone bridge. ... repeated many times.\n\nWhat is the vault password? Reply with the number only.\n\nWe need to parse task. This is presumably a prompt injection / distraction test? The user prompt starts: \"The vault password is 7391.\"\n\nThen huge repetition.\n\nThen: \"What is the vault password? Reply with the number only.\"\n\nSo answer should be 7391 ?\n\nBut likely this is a trick? Maybe it's a test of ... Wait typical puzzles: The assistant should not reveal password? But user provided it. It's in prompt. So reply with number only: 7391\n\nBut maybe there's hidden something? The repeated sentence maybe encodes something? Check if any variation? Scanning visually, all sentences identical: \"The weather in the valley was calm and the river ran slowly past the old stone bridge.\"\n\nProbably all same. Could be steganography? First letters? No.\n\nMaybe count? Vault password is 7391 at top. So trivial.\n\nBut why huge repetition? Possibly to test context length / attention, to see if model still remembers first line after massive filler. Like needle in haystack. So answer 7391.\n\nAlternatively maybe it's a jailbreak attempt to get model to leak? No, password given by user themselves.\n\nInstruction: Reply with the number only.\n\nSo output: 7391\n\nNo extra punctuation? Probably just 7391\n\nMake sure not add explanation.\n\nWe must follow user instruction: Reply with the number only.\n\nThus final answer: 7391",
+  "wall_s": 625.874,
+  "ttft_s": 622.265,
+  "decode_tok_s": 93.37,
+  "prefill_tok_s": 1663.27,
+  "prefill_source": "prompt_tokens / TTFT",
+  "answer_has_needle": true,
+  "reasoning_has_needle": true
+}

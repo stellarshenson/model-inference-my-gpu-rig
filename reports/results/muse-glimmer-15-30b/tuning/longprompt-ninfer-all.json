@@ -1,0 +1,37 @@
+{
+ "url": "http://127.0.0.1:8113",
+ "model": "muse-glimmer-1.5-30b",
+ "max_tokens": 16,
+ "effort": "high",
+ "temperature": 0,
+ "filler_tokens": 19,
+ "reps": 3554,
+ "tokenizer_prompt_tokens": 63993,
+ "prompt_chars": 309283,
+ "runs": [
+  {
+   "label": "cold",
+   "prompt_tokens": 64144,
+   "cached_prompt_tokens": 0,
+   "completion_tokens": 16,
+   "reasoning_tokens": 13,
+   "ttft_s": 10.420565002015792,
+   "total_s": 10.451998937001918,
+   "finish_reason": "length",
+   "content": "",
+   "reasoning_len": 54
+  },
+  {
+   "label": "warm",
+   "prompt_tokens": 64144,
+   "cached_prompt_tokens": 64141,
+   "completion_tokens": 16,
+   "reasoning_tokens": 13,
+   "ttft_s": 0.07228833896806464,
+   "total_s": 0.09743392397649586,
+   "finish_reason": "length",
+   "content": "",
+   "reasoning_len": 54
+  }
+ ]
+}

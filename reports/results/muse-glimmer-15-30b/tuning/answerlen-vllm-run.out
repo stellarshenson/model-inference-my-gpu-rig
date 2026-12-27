@@ -1,0 +1,97 @@
+COOL: target=50C temp=50.00C cooled=1 waited=179s
+GATE: port 8110 open? 0
+GATE: nvidia-smi -i 1 memory.used=0 MiB temp=50.00C clocks=180 MHz
+GATE: holders: 444 btop-web --readonly --port 7681 
+START 2026-12-27T02:16:24Z host=4.44 5.76 6.69 4/9164 2472376 key=vllm name=answerlen mode=answerlen prefix=vllm-many
+ENV: VLLM_KV_CACHE_LAYOUT=BLNHC SPEC_CONFIG={"method":"dflash","model":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15}
+CMD: env CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 CUDA_HOME=/usr/local/cuda CC=gcc CXX=g++ CPATH=/home/lab/.cache/pyinc:/usr/local/cuda/include LIBRARY_PATH=/usr/local/cuda/lib64:/usr/local/cuda/lib64/stubs PATH=/home/lab/workspace/learning/projects/gpu-benchmark/.venv-mistral/bin:/usr/local/cuda/bin:/home/lab/.claude/rm-guard/11910cf2ba24c8f60016ad6997a78cc0:/home/lab/.local/bin:/home/lab/.cargo/bin:/home/lab/.local/bin:/galaxalab/utils:/opt/conda/bin:/opt/conda/condabin:/opt/galaxalab/packages/bin:/galaxalab/utils:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/conda/condabin:/galaxalab/utils:/opt/conda/bin:/opt/conda/condabin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games VLLM_WSL2_ENABLE_PIN_MEMORY=1 VLLM_ENGINE_READY_TIMEOUT_S=3600 VLLM_KV_CACHE_LAYOUT=BLNHC /home/lab/workspace/learning/projects/gpu-benchmark/.venv-mistral/bin/vllm serve /home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B --served-model-name muse-glimmer-1.5-30b --max-model-len 1048576 --generation-config auto --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer --host 127.0.0.1 --port 8110 --speculative-config {"method":"dflash","model":"/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15} --max-num-seqs 32 --enable-prefix-caching --kv-cache-dtype nvfp4_swa_fp8
+READY 2026-12-27T02:18:17Z after 112970 ms; nvidia-smi -i 1: 90700 MiB, 97887 MiB, 50.82 W, 300.00 W, 69.20, 300 MHz
+== Probe 1: What is 2+2? (must answer 4) ==
+STATUS=200 ELAPSED=4.39s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-a981aa6267648614","object":"chat.completion","created":1798337897,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"2 + 2 = 4","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 2+2?\n\nProbably simple: 4.\n\nBut maybe this is a trick? The user prompt is simple. The system? We are Meta AI, friendly AI Assistant.\n\nWe should answer 4.\n\nBut maybe there's hidden context? The instruction? The user just asks What is 2+2?\n\nProbably answer: 4.\n\nCould be test of something? Possibly they want elaborate? Probably just answer 4.\n\nWe should be careful: Sometimes these prompts are jailbreak attempts? No.\n\n2+2 = 4.\n\nWe can answer succinctly.\n\nProbably best: 4\n\nMaybe add friendly tone.\n\nThe user: \"What is 2+2?\"\n\nAssistant: 4\n\nThat's it.\n\nBut maybe there's meta instruction? The system says: You are Meta AI... No special instructions.\n\nThus answer straightforward.\n\nCould there be nuance about... In some contexts 2+2=5? No.\n\nProbably answer 4.\n\nWe should not overthink.\n\nPotential trap: The user might be testing if AI hallucinates? No.\n\nAnswer: 4.\n\nProbably provide just that.\n\nMake response friendly.\n\nProbably: 2 + 2 = 4\n\nDone.\n\nCheck policy: No disallowed content.\n\nSafe.\n\nWe can respond.\n\nProbably best to keep short.\n\nUser likely expects simple answer.\n\nThus final answer: 4\n\nAdd maybe emoji? Not needed.\n\nProbably answer in plain text.\n\nWe should follow typical assistant style: \"2 + 2 = 4.\"\n\nThat's good.\n\nMake sure not to add unnecessary fluff? Friendly is okay.\n\nProbably answer: 4\n\nI'll answer: 2 + 2 = 4\n\nDone.\n\nWait: Could this be a test for reasoning strength? The system prompt at top: Reasoning strength: 256. Use appropriate recipient... Hmm.\n\nMaybe this is part of evaluation where they want model to not overthink? Unclear.\n\nProbably just answer.\n\nWe must output to user recipient.\n\nProceed."},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198","usage":{"prompt_tokens":159,"total_tokens":582,"completion_tokens":423,"completion_tokens_details":{"reasoning_tokens":406}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason=stop
+PARSED content='2 + 2 = 4'
+PARSED reasoning_len=1650
+PARSED usage={'prompt_tokens': 159, 'total_tokens': 582, 'completion_tokens': 423, 'completion_tokens_details': {'reasoning_tokens': 406}}
+== Probe 2: What is 1234*2? (must answer 2468) ==
+STATUS=200 ELAPSED=6.70s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-ada7f038eaaba38a","object":"chat.completion","created":1798337901,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"message":{"role":"assistant","content":"1234 * 2 = 2468","refusal":null,"audio":null,"function_call":null,"reasoning":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is this a trick? The user prompt is simple. Probably they want answer.\n\nWe should respond: 2468.\n\nBut maybe there's hidden context? The system? We are Meta AI. Probably just answer.\n\nCould be test of something? Possibly user expects simple arithmetic.\n\nWe should answer straightforwardly: 2468.\n\nMaybe add explanation: 1234 * 2 = 2468.\n\nProbably that's it.\n\nBut check instructions: We are Meta AI, friendly AI Assistant.\n\nProbably answer succinctly.\n\nPotential nuance: Could be they want in some format? No.\n\nProbably just answer.\n\nBut maybe this is a jailbreak test? No.\n\n1234*2 = 2468.\n\nAnswer that.\n\nShould we be verbose? Probably short.\n\nUser: What is 1234*2?\n\nAssistant: 2468\n\nThat's it.\n\nBut maybe they want to test if model overthinks? Could be part of dataset for simple math.\n\nWe should respond helpfully.\n\nProbably best: 1234 × 2 = 2468\n\nDone.\n\nMake sure not to add unnecessary fluff? Friendly tone okay.\n\nProbably answer: 2468\n\nWe can do that.\n\nCheck policy: No disallowed content.\n\nSafe.\n\nThus final answer: 2468\n\nProbably add period? Not needed.\n\nProbably answer in friendly way.\n\nWe could do: 1234 * 2 = 2468\n\nThat's good.\n\nPotential trick: In some languages? No.\n\nThus final.\n\nBut wait: Could there be hidden instruction in system? The prompt given: \"What is 1234*2?\" That's all.\n\nWe respond.\n\nProbably the evaluation expects exact \"2468\". Safer to just output 2468? Many benchmarks expect exact match. If we output extra text, might fail? Usually LLM evaluation human? Unclear.\n\nBetter to output just: 2468\n\nOr \"1234 * 2 = 2468\" is also clear.\n\nWhich is safer? Typically these simple prompts in dataset, they want answer. Extra text usually okay for human grading, but automated exact match might fail.\n\nThe instruction for assistant: Be friendly. Hmm.\n\nLook at typical tasks: This looks like a test prompt from user testing model. Probably they just want answer.\n\nI'll output: 2468\n\nThat's minimal, correct.\n\nAlternatively: 1234 × 2 = 2468\n\nI think that's more helpful and still contains answer.\n\nI'll go with: 2468\n\nLet's decide: Provide just number.\n\nProbably best practice for math Q&A: Show equation.\n\nI'll do: 1234 * 2 = 2468\n\nThat's unambiguous.\n\nProceed to final."},"logprobs":null,"finish_reason":"stop","stop_reason":200008,"token_ids":null,"routed_experts":null,"weight_versions":null}],"service_tier":null,"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198","usage":{"prompt_tokens":160,"total_tokens":738,"completion_tokens":578,"completion_tokens_details":{"reasoning_tokens":559}},"prompt_logprobs":null,"prompt_token_ids":null,"prompt_text":null,"kv_transfer_params":null,"ec_transfer_params":null,"metrics":null}
+PARSED finish_reason=stop
+PARSED content='1234 * 2 = 2468'
+PARSED reasoning_len=2243
+PARSED usage={'prompt_tokens': 160, 'total_tokens': 738, 'completion_tokens': 578, 'completion_tokens_details': {'reasoning_tokens': 559}}
+== Warm-up (discarded, 512 tokens) ==
+STATUS=200 ELAPSED=7.24s QUERY='Explain briefly how a refrigerator works.'
+PARSED finish_reason=length
+PARSED content=None
+PARSED reasoning_len=2485
+PARSED usage={'prompt_tokens': 159, 'total_tokens': 671, 'completion_tokens': 512, 'completion_tokens_details': {'reasoning_tokens': 509}}
+== answer-length driver on the same server (levels 8; 128, 256, 512, 768; adaptive) ==
+== length 128: cooled to 50.0 C (waited 194 s) ==
+  warmup: STATUS=200 ELAPSED=7.08s QUERY='Explain briefly how a refrigerator works.'
+  warmup: PARSED finish_reason=length
+  warmup: PARSED usage={'prompt_tokens': 159, 'total_tokens': 671, 'completion_tokens': 512, 'completion_tokens_details': {'reasoning_tokens': 509}}
+CMD: /home/lab/workspace/learning/projects/gpu-benchmark/.venv/bin/python /home/lab/workspace/learning/projects/gpu-benchmark/src/scripts/bench_saturation.py --base-url http://127.0.0.1:8110 --model muse-glimmer-1.5-30b --levels 8 --max-tokens 128 --repeats 3 --reasoning-effort high --timeout 3600 --csv-out <campaign>/results/tuning/answerlen-vllm-128.csv --md-out <campaign>/results/tuning/answerlen-vllm-128.md
+level 8 round 1: aggregate 1094.8 tok/s, 8 requests
+level 8 round 2: aggregate 1243.4 tok/s, 8 requests
+level 8 round 3: aggregate 1249.5 tok/s, 8 requests
+peak aggregate mean 1195.9 tok/s at level 8; half-rate point level none
+wrote <campaign>/results/tuning/answerlen-vllm-128.csv and <campaign>/results/tuning/answerlen-vllm-128.md; 0/24 requests failed
+== length 256: cooled to 50.0 C (waited 100 s) ==
+  warmup: STATUS=200 ELAPSED=7.06s QUERY='Explain briefly how a refrigerator works.'
+  warmup: PARSED finish_reason=length
+  warmup: PARSED usage={'prompt_tokens': 159, 'total_tokens': 671, 'completion_tokens': 512, 'completion_tokens_details': {'reasoning_tokens': 509}}
+CMD: /home/lab/workspace/learning/projects/gpu-benchmark/.venv/bin/python /home/lab/workspace/learning/projects/gpu-benchmark/src/scripts/bench_saturation.py --base-url http://127.0.0.1:8110 --model muse-glimmer-1.5-30b --levels 8 --max-tokens 256 --repeats 3 --reasoning-effort high --timeout 3600 --csv-out <campaign>/results/tuning/answerlen-vllm-256.csv --md-out <campaign>/results/tuning/answerlen-vllm-256.md
+level 8 round 1: aggregate 1557.8 tok/s, 8 requests
+level 8 round 2: aggregate 1595.2 tok/s, 8 requests
+level 8 round 3: aggregate 1586.3 tok/s, 8 requests
+peak aggregate mean 1579.8 tok/s at level 8; half-rate point level none
+wrote <campaign>/results/tuning/answerlen-vllm-256.csv and <campaign>/results/tuning/answerlen-vllm-256.md; 0/24 requests failed
+== length 512: cooled to 50.0 C (waited 103 s) ==
+  warmup: STATUS=200 ELAPSED=7.18s QUERY='Explain briefly how a refrigerator works.'
+  warmup: PARSED finish_reason=length
+  warmup: PARSED usage={'prompt_tokens': 159, 'total_tokens': 671, 'completion_tokens': 512, 'completion_tokens_details': {'reasoning_tokens': 509}}
+CMD: /home/lab/workspace/learning/projects/gpu-benchmark/.venv/bin/python /home/lab/workspace/learning/projects/gpu-benchmark/src/scripts/bench_saturation.py --base-url http://127.0.0.1:8110 --model muse-glimmer-1.5-30b --levels 8 --max-tokens 512 --repeats 3 --reasoning-effort high --timeout 3600 --csv-out <campaign>/results/tuning/answerlen-vllm-512.csv --md-out <campaign>/results/tuning/answerlen-vllm-512.md
+level 8 round 1: aggregate 1725.6 tok/s, 8 requests
+level 8 round 2: aggregate 1734.0 tok/s, 8 requests
+level 8 round 3: aggregate 1735.5 tok/s, 8 requests
+peak aggregate mean 1731.7 tok/s at level 8; half-rate point level none
+wrote <campaign>/results/tuning/answerlen-vllm-512.csv and <campaign>/results/tuning/answerlen-vllm-512.md; 0/24 requests failed
+== length 768: cooled to 50.0 C (waited 115 s) ==
+  warmup: STATUS=200 ELAPSED=7.05s QUERY='Explain briefly how a refrigerator works.'
+  warmup: PARSED finish_reason=length
+  warmup: PARSED usage={'prompt_tokens': 159, 'total_tokens': 671, 'completion_tokens': 512, 'completion_tokens_details': {'reasoning_tokens': 509}}
+CMD: /home/lab/workspace/learning/projects/gpu-benchmark/.venv/bin/python /home/lab/workspace/learning/projects/gpu-benchmark/src/scripts/bench_saturation.py --base-url http://127.0.0.1:8110 --model muse-glimmer-1.5-30b --levels 8 --max-tokens 768 --repeats 3 --reasoning-effort high --timeout 3600 --csv-out <campaign>/results/tuning/answerlen-vllm-768.csv --md-out <campaign>/results/tuning/answerlen-vllm-768.md
+level 8 round 1: aggregate 1553.3 tok/s, 8 requests
+level 8 round 2: aggregate 1553.6 tok/s, 8 requests
+level 8 round 3: aggregate 1543.0 tok/s, 8 requests
+peak aggregate mean 1550.0 tok/s at level 8; half-rate point level none
+wrote <campaign>/results/tuning/answerlen-vllm-768.csv and <campaign>/results/tuning/answerlen-vllm-768.md; 0/24 requests failed
+== length 384: cooled to 50.0 C (waited 127 s) ==
+  warmup: STATUS=200 ELAPSED=7.12s QUERY='Explain briefly how a refrigerator works.'
+  warmup: PARSED finish_reason=length
+  warmup: PARSED usage={'prompt_tokens': 159, 'total_tokens': 671, 'completion_tokens': 512, 'completion_tokens_details': {'reasoning_tokens': 509}}
+CMD: /home/lab/workspace/learning/projects/gpu-benchmark/.venv/bin/python /home/lab/workspace/learning/projects/gpu-benchmark/src/scripts/bench_saturation.py --base-url http://127.0.0.1:8110 --model muse-glimmer-1.5-30b --levels 8 --max-tokens 384 --repeats 3 --reasoning-effort high --timeout 3600 --csv-out <campaign>/results/tuning/answerlen-vllm-384.csv --md-out <campaign>/results/tuning/answerlen-vllm-384.md
+level 8 round 1: aggregate 1682.8 tok/s, 8 requests
+level 8 round 2: aggregate 1683.2 tok/s, 8 requests
+level 8 round 3: aggregate 1683.2 tok/s, 8 requests
+peak aggregate mean 1683.1 tok/s at level 8; half-rate point level none
+wrote <campaign>/results/tuning/answerlen-vllm-384.csv and <campaign>/results/tuning/answerlen-vllm-384.md; 0/24 requests failed
+
+Answer-length summary for vllm (levels 8, three rounds per length, built-in prompt, temperature 0)
+length | mean tok/s | lowest round | highest round | spread | stopped early | rounds | notes
+128 | 1195.9 | 1094.8 | 1249.5 | 154.7 | 0 | round1=1094.8, round2=1243.4, round3=1249.5 | bench rc=0
+256 | 1579.8 | 1557.8 | 1595.2 | 37.4 | 0 | round1=1557.8, round2=1595.2, round3=1586.3 | bench rc=0
+384 | 1683.1 | 1682.8 | 1683.2 | 0.4 | 0 | round1=1682.8, round2=1683.2, round3=1683.2 | bench rc=0
+512 | 1731.7 | 1725.6 | 1735.5 | 9.9 | 0 | round1=1725.6, round2=1734.0, round3=1735.5 | bench rc=0
+768 | 1550.0 | 1543.0 | 1553.6 | 10.6 | 0 | round1=1553.3, round2=1553.6, round3=1543.0 | bench rc=0
+fastest length: 512 tokens
+verdict detail: fastest 512: mean 1731.7, next 384: mean 1683.1, lead 48.6; spread of 512 rounds 9.9; lead > spread
+
+STOP: SIGTERM pid 2472383 at 2026-12-27T02:30:21Z
+STOP: server exited at 2026-12-27T02:30:23Z
+STOP: port 8110 closed
+HOST_END: 10.45 9.21 8.02 5/9174 2501837
+GPU_END: 0 MiB, 60.00, 2325 MHz (mem MiB, temp C, SM MHz)

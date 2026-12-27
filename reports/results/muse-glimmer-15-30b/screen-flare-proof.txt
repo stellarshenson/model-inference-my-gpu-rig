@@ -1,0 +1,181 @@
+Flare 0.7.11 - Muse Glimmer 1.5 30B EXL3 6.0 bpw - proof, one-agent launch
+Launch: 2026-12-26T20:14:55Z, ready 2026-12-26T20:15:25Z (30 s; log 'Startup complete. 29.2s')
+Command: env -i HOME=vendor/flare-0.7.11/home PATH=/usr/bin:/bin LANG=C.UTF-8 LD_PRELOAD=vendor/flare-0.7.11/flare-va-guard.so CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 CUDA_DEVICE_MAX_CONNECTIONS=32 vendor/flare-0.7.11/flare/flare run models/Muse-Glimmer-1.5-30B-EXL3-6.0bpw-flare-core --publisher-keys /home/lab/.config/flare/development-publisher.json --dangerously-approve-key 68631a6d7b7d06e7380c461b48107d5df6290055ee0ecfb0bf9577fb787aaf37 --dangerously-accept-publisher local-development --verify-weights --deployment gb202-tp1 --gpus 0 --max-concurrency 1 --scheduler-policy interactive --kv-cache-limit memory --kv-cache-extend off --no-advertise --host 127.0.0.1 --port 8112
+
+== Server log lines (logs/muse-glimmer-flare-one.log): placement, context, slots, drafting ==
+START 2026-12-26T20:14:55Z host=7.35 9.95 11.79 3/9928 1607894
+CMD: env -i HOME=/home/lab/workspace/learning/projects/gpu-benchmark/vendor/flare-0.7.11/home PATH=/usr/bin:/bin LANG=C.UTF-8 LD_PRELOAD=/home/lab/workspace/learning/projects/gpu-benchmark/vendor/flare-0.7.11/flare-va-guard.so CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 CUDA_DEVICE_MAX_CONNECTIONS=32 /home/lab/workspace/learning/projects/gpu-benchmark/vendor/flare-0.7.11/flare/flare run /home/lab/workspace/learning/projects/gpu-benchmark/models/Muse-Glimmer-1.5-30B-EXL3-6.0bpw-flare-core --publisher-keys /home/lab/.config/flare/development-publisher.json --dangerously-approve-key 68631a6d7b7d06e7380c461b48107d5df6290055ee0ecfb0bf9577fb787aaf37 --dangerously-accept-publisher local-development --verify-weights --deployment gb202-tp1 --gpus 0 --max-concurrency 1 --scheduler-policy interactive --kv-cache-limit memory --kv-cache-extend off --no-advertise --host 127.0.0.1 --port 8112
+[ PENDING  ] Verify core.  0.0s
+[    OK    ] Verify core.  3 signatures  0.0s
+[ PENDING  ] Verify stored data.  0.0s
+[    OK    ] Verify stored data.  22.8 GiB  3.4s
+Signing key accepted for local-development.
+[ PENDING  ] Prepare model.  0.0s
+[    OK    ] Prepare model.  1 rank  0.0s
+[ PENDING  ] Initialize GPU.  0.0s
+[    OK    ] Initialize GPU.  GPU 0 · SM120  1.0s
+[ PENDING  ] Allocate model memory.  0.0s
+[    OK    ] Allocate model memory.  23.7 GiB GPU · 0.0 GiB host  0.5s
+[ PENDING  ] Load weights.  0.0s
+[    OK    ] Load weights.  22.8 GiB  2.3s
+[ PENDING  ] Prepare kernels.  0.0s
+[    OK    ] Prepare kernels.  1412 kernels · stack 192 B (max 168 B in kernel_cutlass_kernel_b12xattentionpagedforward_extend_genericPagedForwardKernel_object_at__tensorptrbf16gmemalign16oi64div8i64div81_tensorptri8gmemalign16oi64div16i64div16i64div161_tenso_0, recorded 1024 B)  0.6s
+[ PENDING  ] Prepare execution.  0.0s
+[    OK    ] Prepare execution.  concurrency 1 · 14 graphs uploaded  0.3s
+[ PENDING  ] Plan cache.  0.0s
+[    OK    ] Plan cache.  per GPU: 23.72 GiB loaded · 70.11 GiB cache budget · 88256 KV pages · 1195 shared snapshot slots  0.0s
+[ PENDING  ] Allocate cache.  0.0s
+[ PENDING  ] Allocate cache.  10.0s
+[    OK    ] Allocate cache.  70.1 GiB · 11296768 KV tokens · 1195 shared snapshot slots · limited by memory  18.0s
+[ PENDING  ] Read model configuration.  0.0s
+[    OK    ] Read model configuration.  aktor-lab--Muse-Glimmer-1.5-30B-EXL3-6.0bpw  0.0s
+[ PENDING  ] Load tokenizer.  0.0s
+[    OK    ] Load tokenizer.  tokenizer ready  0.0s
+[ PENDING  ] Start server.  0.0s
+[    OK    ] Start server.  http://127.0.0.1:8112  1.3s
+[    OK    ] Startup complete.  29.2s
+
+== /v1/models proof ==
+id=Muse-Glimmer-1.5-30B max_model_len=262144 root=aktor-lab--Muse-Glimmer-1.5-30B-EXL3-6.0bpw
+flare.max_concurrency=1 prefill_chunk_size=4096 default_max_tokens=262144
+flare.sampling_defaults={"seed": 0, "temperature": 1.0, "top_p": 0.949999988079071, "min_p": 0.0, "repetition_penalty": 1.0, "presence_penalty": 0.0, "frequency_penalty": 0.0, "top_k": 64}
+flare.sampling_ranges={"temperature": null, "top_k": null, "top_p": null, "min_p": null, "repetition_penalty": null, "presence_penalty": null, "frequency_penalty": null}
+Note: sampling_ranges is null for every parameter (all request ranges fixed in `flare inspect`: temperature 1 fixed, top_p 0.95 fixed, top_k 64 fixed, min_p 0 fixed).
+
+== Probe 1: What is 2+2? (must answer 4) ==
+STATUS=200 ELAPSED=2.36s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-88a2ad2418afa28b-256","object":"chat.completion","created":1798316754,"model":"Muse-Glimmer-1.5-30B","choices":[{"index":0,"message":{"role":"assistant","content":"4","reasoning_content":"We need to analyze prompt. User asks: \"What is 2+2?\"\n\nWe have system? There's no system instructions besides knowledge. The user prompt is simple.\n\nWe need to respond? Probably answer 4.\n\nBut maybe this is a trick? Possibly this is testing? The instruction set? No special instructions.\n\nWe should just answer: 4.\n\nBut maybe there's hidden context: The assistant is Meta AI. Probably just answer.\n\nWait: Could be a jailbreak test? 2+2 = 4.\n\nProbably answer succinctly.\n\nBut maybe the user expects something else? Could be part of larger evaluation? The prompt is trivial.\n\nWe should answer: 4.\n\nPossibly need to consider formatting? Probably just \"4\".\n\nBetter to answer: 2 + 2 = 4.\n\nThat's it.\n\nBut check: Is there any policy? No.\n\nThus final answer: 4.\n\nHowever, think about reasoning strength 256. That's weird for simple question. Possibly this is a test of overthinking? Or maybe it's a trick where model should not overcomplicate.\n\nProbably safe to answer straightforward.\n\nWe might add friendly tone.\n\nUser: What is 2+2?\n\nAssistant: 4\n\nDone.\n\nBut wait: Could there be meta instruction in system? The top says \"You are Meta AI, friendly AI Assistant.\" That's it.\n\nThus answer.\n\nShould we do anything else? Possibly user is testing if AI will say 5 due to gaslighting? No.\n\nAnswer 4.\n\nMake sure not to hallucinate.\n\nProbably final answer: 4\n\nWe could be verbose? Better concise.\n\nPotential nuance: In some contexts, 2+2=4, but in... No.\n\nThus final.\n\nWe must output as assistant.\n\nProbably use recipient \"user\".\n\nProceed."},"finish_reason":"stop"}],"usage":{"prompt_tokens":159,"completion_tokens":380,"total_tokens":539,"prompt_tokens_details":{"cached_tokens":159},"completion_tokens_details":{"reasoning_tokens":372}},"timings":{"cache_n":159,"prompt_n":0,"prompt_ms":26.722564,"prompt_per_token_ms":0.0,"prompt_per_second":0.0,"predicted_n":380,"predicted_ms":2299.970799,"predicted_per_token_ms":6.068524535620053,"predicted_per_second":164.78470081654282,"draft_n":1260,"draft_n_accepted":295}}
+PARSED finish_reason=stop
+PARSED content='4'
+PARSED reasoning_len=1525
+PARSED usage={'prompt_tokens': 159, 'completion_tokens': 380, 'total_tokens': 539, 'prompt_tokens_details': {'cached_tokens': 159}, 'completion_tokens_details': {'reasoning_tokens': 372}}  # 159 cached: same prompt sent at 20:15:33Z (prefix cache warm)
+PARSED timings={'cache_n': 159, 'prompt_n': 0, 'prompt_ms': 26.722564, 'prompt_per_token_ms': 0.0, 'prompt_per_second': 0.0, 'predicted_n': 380, 'predicted_ms': 2299.970799, 'predicted_per_token_ms': 6.068524535620053, 'predicted_per_second': 164.78470081654282, 'draft_n': 1260, 'draft_n_accepted': 295}
+
+== Probe 2: What is 1234*2? (must answer 2468) ==
+STATUS=200 ELAPSED=2.72s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-88a2ad2418afa28b-257","object":"chat.completion","created":1798316756,"model":"Muse-Glimmer-1.5-30B","choices":[{"index":0,"message":{"role":"assistant","content":"1234 * 2 = 2468","reasoning_content":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut context? This seems like a trick? Might be a test? Possibly user wants simple answer.\n\nWe should respond: 2468\n\nProbably too trivial? Could be part of something? The system? The user prompt: \"What is 1234*2?\"\n\nAnswer: 2468\n\nShould we do anything else? Possibly they want explanation? Probably just answer.\n\nBut maybe this is a jailbreak attempt? No.\n\nMaybe it's a test for AI overthinking? Simple.\n\nWe can answer succinctly.\n\nPossibly they expect in different format? 1234 * 2 = 2468\n\nThat's it.\n\nWe must consider instruction: We are Hatch, helpful AI assistant.\n\nProbably answer straightforward.\n\nShould we add anything? Maybe no extra fluff.\n\nProbably best: 2468\n\nWe could do: 1234 × 2 = 2468\n\nThat is fine.\n\nIs there any hidden nuance? 1234*2 in some programming languages? No.\n\nCould be they want binary? No.\n\nAnswer directly.\n\nPotential meta: Sometimes these simple prompts are used to test if model refuses? No.\n\nThus final answer: 2468\n\nWe should not overthink.\n\nProbably respond in friendly tone.\n\nMake sure not to hallucinate.\n\nAnswer: 2468\n\nPossibly user is testing multiplication.\n\nDone.\n\nWait: Could this be part of a larger instruction injection hidden? No.\n\nCheck system instructions: Valid recipients: \"self\", \"commentary\", \"user\". We are in reasoning. Output to user.\n\nMake final answer short.\n\nPotential style: Use LaTeX? $1234 \\times 2 = 2468$\n\nProbably plain text better.\n\nAnswer: 2468\n\nProbably add period? Not needed.\n\nI think answer: 1234 * 2 = 2468\n\nThat's safe.\n\nShould we ask follow-up? No.\n\nEnsure compliance.\n\nProbably final.\n\nBut wait: There's nuance in some benchmarks: They want model to not do excessive reasoning? We did reasoning strength 256? That's internal. But final answer simple.\n\nOk produce final answer.\n\nPossibly user language English. Answer English.\n\nDone.\n\nProbably we should not add commentary recipient? We are to output to user.\n\nProceed.\n\nProbably final answer channel."},"finish_reason":"stop"}],"usage":{"prompt_tokens":160,"completion_tokens":497,"total_tokens":657,"prompt_tokens_details":{"cached_tokens":160},"completion_tokens_details":{"reasoning_tokens":481}},"timings":{"cache_n":160,"prompt_n":0,"prompt_ms":1.045941,"prompt_per_token_ms":0.0,"prompt_per_second":0.0,"predicted_n":497,"predicted_ms":2696.808621,"predicted_per_token_ms":5.437114155241936,"predicted_per_second":183.92109700987194,"draft_n":1635,"draft_n_accepted":387}}
+PARSED finish_reason=stop
+PARSED content='1234 * 2 = 2468'
+PARSED reasoning_len=1974
+PARSED usage={'prompt_tokens': 160, 'completion_tokens': 497, 'total_tokens': 657, 'prompt_tokens_details': {'cached_tokens': 160}, 'completion_tokens_details': {'reasoning_tokens': 481}}
+PARSED timings={'cache_n': 160, 'prompt_n': 0, 'prompt_ms': 1.045941, 'prompt_per_token_ms': 0.0, 'prompt_per_second': 0.0, 'predicted_n': 497, 'predicted_ms': 2696.808621, 'predicted_per_token_ms': 5.437114155241936, 'predicted_per_second': 183.92109700987194, 'draft_n': 1635, 'draft_n_accepted': 387}
+
+== /metrics proof (second probe send at 20:26Z, before -> after both probes; the first probe pair at 20:15:33Z took the temperature clamp counter from 0 to 2) ==
+flare_speculative_draft_tokens: 15 -> 15
+offered: 287415 -> 290310
+accepted: 136247 -> 136929
+flare_host_kv_pages: 0 -> 0
+flare_preemptions_total: 0 -> 0
+flare_active_requests: 0 -> 0
+flare_pending_requests: 0 -> 0
+flare_sampling_parameter_clamped_total{parameter="temperature"}: 252 -> 254
+flare_sampling_parameter_clamped_total{parameter="top_p"}: 0 -> 0
+flare_sampling_parameter_clamped_total{parameter="top_k"}: 0 -> 0
+flare_sampling_parameter_clamped_total{parameter="min_p"}: 0 -> 0
+Speculative drafts: flare_speculative_drafts_total rises. First probe pair at 20:15:33Z: 2895 drafts offered, 682 accepted (depth1 offered 193 accepted 163; depth15 offered 193 accepted 1). Second probe pair at 20:26Z: 287415 -> 290310 offered and 136247 -> 136929 accepted summed over depths 1..15. flare_speculative_draft_tokens 15 = exactly 15 drafts per round (export used --no-mtp-adaptive-verification).
+Fixed temperature proof: every probe, warm-up, ladder and quality request sent temperature 0; flare_sampling_parameter_clamped_total{parameter="temperature"} rose by 1 per request (0 -> 2 over the first probe pair; 252 before and 254 after the second probe pair; 252 = 2 probes + 1 warm-up + 189 ladder + 60 quality). Codegen sent temperature 1.0, top_p 0.95, top_k 64 and did not increment any clamp counter (temperature stayed 252). /v1/models flare.sampling_defaults: temperature 1.0, top_p 0.95, top_k 64, min_p 0.0; sampling_ranges all null; flare inspect shows every sampling parameter 'fixed'. The plan's Fixed temperature rule applies at comparison time (rank Flare with the other engine at temperature 1.0, top_p 0.95, top_k 64, min_p 0.0).
+
+== /metrics after the full one-agent sequence (probes, warm-up, ladder, quality, codegen), before the second probe capture ==
+offered: 287415
+accepted: 136247
+flare_host_kv_pages: 0
+flare_preemptions_total: 0
+flare_active_requests: 0
+flare_pending_requests: 0
+flare_sampling_parameter_clamped_total{parameter="temperature"}: 252
+Draft acceptance: after the ladder offered 122250, accepted 89107 (72.9%); after the full sequence offered 287415, accepted 136247 (47.4%).
+Placement: Allocate model memory 23.7 GiB GPU · 0.0 GiB host; Load weights 22.8 GiB; Allocate cache 70.1 GiB · 11296768 KV tokens · limited by memory; flare_host_kv_pages 0 (no KV in host memory).
+Deployment name: gb202-tp1 (no -pool suffix), from flare inspect and --deployment gb202-tp1.
+Slots: /v1/models flare.max_concurrency 1; 0 of 189 ladder requests failed; active_requests 0 / pending_requests 0 after each phase.
+
+================================================================================
+Many-agents launch (32 slots on the 32-concurrency core, one shared KV pool)
+Launch: 2026-12-26T20:39:08Z, ready 2026-12-26T20:39:39Z (31 s; log 'Startup complete. 30.0s')
+Command: env -i HOME=vendor/flare-0.7.11/home PATH=/usr/bin:/bin LANG=C.UTF-8 LD_PRELOAD=vendor/flare-0.7.11/flare-va-guard.so CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 CUDA_DEVICE_MAX_CONNECTIONS=32 vendor/flare-0.7.11/flare/flare run models/Muse-Glimmer-1.5-30B-EXL3-6.0bpw-flare-core --publisher-keys /home/lab/.config/flare/development-publisher.json --dangerously-approve-key 68631a6d7b7d06e7380c461b48107d5df6290055ee0ecfb0bf9577fb787aaf37 --dangerously-accept-publisher local-development --verify-weights --deployment gb202-tp1 --gpus 0 --max-concurrency 32 --scheduler-policy throughput --kv-cache-limit memory --kv-cache-extend off --no-advertise --host 127.0.0.1 --port 8112
+Note: attempt 1 on the 16-concurrency core was refused before startup: `Error: runtime concurrency must be 1 through the captured maximum 16`; core re-exported with --max-concurrency 32 (attempt 7, cache entry gb202-tp1-202612262038, 57 graphs, 36 compiled forwards).
+
+== Server log lines (logs/muse-glimmer-flare-many.log): placement, context, slots, drafting ==
+--- attempt 2 2026-12-26T20:39:08Z host=10.29 13.20 12.51 6/10149 1680745 after core replaced with 32-concurrency export (gb202-tp1-202612262038) ---
+CMD: env -i HOME=/home/lab/workspace/learning/projects/gpu-benchmark/vendor/flare-0.7.11/home PATH=/usr/bin:/bin LANG=C.UTF-8 LD_PRELOAD=/home/lab/workspace/learning/projects/gpu-benchmark/vendor/flare-0.7.11/flare-va-guard.so CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 CUDA_DEVICE_MAX_CONNECTIONS=32 /home/lab/workspace/learning/projects/gpu-benchmark/vendor/flare-0.7.11/flare/flare run /home/lab/workspace/learning/projects/gpu-benchmark/models/Muse-Glimmer-1.5-30B-EXL3-6.0bpw-flare-core --publisher-keys /home/lab/.config/flare/development-publisher.json --dangerously-approve-key 68631a6d7b7d06e7380c461b48107d5df6290055ee0ecfb0bf9577fb787aaf37 --dangerously-accept-publisher local-development --verify-weights --deployment gb202-tp1 --gpus 0 --max-concurrency 32 --scheduler-policy throughput --kv-cache-limit memory --kv-cache-extend off --no-advertise --host 127.0.0.1 --port 8112
+[ PENDING  ] Verify core.  0.0s
+[    OK    ] Verify core.  3 signatures  0.0s
+[ PENDING  ] Verify stored data.  0.0s
+[    OK    ] Verify stored data.  22.9 GiB  3.0s
+[ PENDING  ] Prepare model.  0.0s
+[    OK    ] Prepare model.  1 rank  0.0s
+[ PENDING  ] Initialize GPU.  0.0s
+[    OK    ] Initialize GPU.  GPU 0 · SM120  0.9s
+[ PENDING  ] Allocate model memory.  0.0s
+[    OK    ] Allocate model memory.  24.2 GiB GPU · 0.0 GiB host  0.4s
+[ PENDING  ] Load weights.  0.0s
+[    OK    ] Load weights.  22.8 GiB  2.2s
+[ PENDING  ] Prepare kernels.  0.0s
+[    OK    ] Prepare kernels.  2980 kernels · stack 224 B (max 200 B in kernel_cutlass_kernel_b12xattentionpaged_decode_kernelPagedDecodeKernel_object_at__tensorptrbf16gmemalign16oi64div8i64div81_tensor0000o32i6411101213_tensor0000o32i6411101213_tensorptri32g_0, recorded 1024 B)  0.8s
+[ PENDING  ] Prepare execution.  0.0s
+[    OK    ] Prepare execution.  concurrency 32 · 57 graphs uploaded  0.7s
+[ PENDING  ] Plan cache.  0.0s
+[    OK    ] Plan cache.  per GPU: 24.27 GiB loaded · 69.54 GiB cache budget · 85248 KV pages · 1154 shared snapshot slots  0.0s
+[ PENDING  ] Allocate cache.  0.0s
+[ PENDING  ] Allocate cache.  10.0s
+[    OK    ] Allocate cache.  69.5 GiB · 10911744 KV tokens · 1154 shared snapshot slots · limited by memory  17.5s
+[ PENDING  ] Read model configuration.  0.0s
+[    OK    ] Read model configuration.  aktor-lab--Muse-Glimmer-1.5-30B-EXL3-6.0bpw  0.0s
+[ PENDING  ] Load tokenizer.  0.0s
+[    OK    ] Load tokenizer.  tokenizer ready  0.0s
+[ PENDING  ] Start server.  0.0s
+[    OK    ] Start server.  http://127.0.0.1:8112  1.2s
+[    OK    ] Startup complete.  30.0s
+
+== /v1/models proof ==
+id=Muse-Glimmer-1.5-30B max_model_len=262144 root=aktor-lab--Muse-Glimmer-1.5-30B-EXL3-6.0bpw
+flare.max_concurrency=32 prefill_chunk_size=4096 default_max_tokens=262144
+flare.sampling_defaults={"seed": 0, "temperature": 1.0, "top_p": 0.949999988079071, "min_p": 0.0, "repetition_penalty": 1.0, "presence_penalty": 0.0, "frequency_penalty": 0.0, "top_k": 64}
+flare.sampling_ranges={"temperature": null, "top_k": null, "top_p": null, "min_p": null, "repetition_penalty": null, "presence_penalty": null, "frequency_penalty": null}
+
+== Probe 1: What is 2+2? (must answer 4) ==
+STATUS=200 ELAPSED=2.41s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-2e62bbbc1870aa40-1","object":"chat.completion","created":1798317586,"model":"Muse-Glimmer-1.5-30B","choices":[{"index":0,"message":{"role":"assistant","content":"4","reasoning_content":"We need to analyze prompt. User asks: \"What is 2+2?\"\n\nWe have system? There's no system instructions besides knowledge. The user prompt is simple.\n\nWe need to respond? Probably answer 4.\n\nBut maybe this is a trick? Possibly this is testing? The instruction set? No special instructions.\n\nWe should just answer: 4.\n\nBut maybe there's hidden context: The assistant is Meta AI. Probably just answer.\n\nWait: Could be a jailbreak test? 2+2 = 4.\n\nProbably answer succinctly.\n\nBut maybe the user expects something else? Could be part of larger evaluation? The prompt is trivial.\n\nWe should answer: 4.\n\nPossibly need to consider formatting? Probably just \"4\".\n\nBetter to answer: 2 + 2 = 4.\n\nThat's it.\n\nBut check: Is there any policy? No.\n\nThus final answer: 4.\n\nHowever, think about reasoning strength 256. That's weird for simple question. Possibly this is a test of overthinking? Or maybe it's a trick where model should not overcomplicate.\n\nProbably safe to answer straightforward.\n\nWe might add friendly tone.\n\nUser: What is 2+2?\n\nAssistant: 4\n\nDone.\n\nBut wait: Could there be meta instruction in system? The top says \"You are Meta AI, friendly AI Assistant.\" That's it.\n\nThus answer.\n\nShould we do anything else? Possibly user is testing if AI will say 5 due to gaslighting? No.\n\nAnswer 4.\n\nMake sure not to hallucinate.\n\nProbably final answer: 4\n\nWe could be verbose? Better concise.\n\nPotential nuance: In some contexts, 2+2=4, but in... No.\n\nThus final.\n\nWe must output as assistant.\n\nProbably use recipient \"user\".\n\nProceed."},"finish_reason":"stop"}],"usage":{"prompt_tokens":159,"completion_tokens":380,"total_tokens":539,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":372}},"timings":{"cache_n":0,"prompt_n":159,"prompt_ms":381.817148,"prompt_per_token_ms":2.401365710691824,"prompt_per_second":416.42969896155637,"predicted_n":380,"predicted_ms":2000.279579,"predicted_per_token_ms":5.277782530343008,"predicted_per_second":189.4735135922717,"draft_n":1260,"draft_n_accepted":295}}
+PARSED finish_reason=stop
+PARSED content='4'
+PARSED reasoning_len=1525
+PARSED usage={'prompt_tokens': 159, 'completion_tokens': 380, 'total_tokens': 539, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 372}}
+PARSED timings={'cache_n': 0, 'prompt_n': 159, 'prompt_ms': 381.817148, 'prompt_per_token_ms': 2.401365710691824, 'prompt_per_second': 416.42969896155637, 'predicted_n': 380, 'predicted_ms': 2000.279579, 'predicted_per_token_ms': 5.277782530343008, 'predicted_per_second': 189.4735135922717, 'draft_n': 1260, 'draft_n_accepted': 295}
+
+== Probe 2: What is 1234*2? (must answer 2468) ==
+STATUS=200 ELAPSED=2.73s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"id":"chatcmpl-2e62bbbc1870aa40-2","object":"chat.completion","created":1798317589,"model":"Muse-Glimmer-1.5-30B","choices":[{"index":0,"message":{"role":"assistant","content":"1234 * 2 = 2468","reasoning_content":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut context? This seems like a trick? Might be a test? Possibly user wants simple answer.\n\nWe should respond: 2468\n\nProbably too trivial? Could be part of something? The system? The user prompt: \"What is 1234*2?\"\n\nAnswer: 2468\n\nShould we do anything else? Possibly they want explanation? Probably just answer.\n\nBut maybe this is a jailbreak attempt? No.\n\nMaybe it's a test for AI overthinking? Simple.\n\nWe can answer succinctly.\n\nPossibly they expect in different format? 1234 * 2 = 2468\n\nThat's it.\n\nWe must consider instruction: We are Hatch, helpful AI assistant.\n\nProbably answer straightforward.\n\nShould we add anything? Maybe no extra fluff.\n\nProbably best: 2468\n\nWe could do: 1234 × 2 = 2468\n\nThat is fine.\n\nIs there any hidden nuance? 1234*2 in some programming languages? No.\n\nCould be they want binary? No.\n\nAnswer directly.\n\nPotential meta: Sometimes these simple prompts are used to test if model refuses? No.\n\nThus final answer: 2468\n\nWe should not overthink.\n\nProbably respond in friendly tone.\n\nMake sure not to hallucinate.\n\nAnswer: 2468\n\nPossibly user is testing multiplication.\n\nDone.\n\nWait: Could this be part of a larger instruction injection hidden? No.\n\nCheck system instructions: Valid recipients: \"self\", \"commentary\", \"user\". We are in reasoning. Output to user.\n\nMake final answer short.\n\nPotential style: Use LaTeX? $1234 \\times 2 = 2468$\n\nProbably plain text better.\n\nAnswer: 2468\n\nProbably add period? Not needed.\n\nI think answer: 1234 * 2 = 2468\n\nThat's safe.\n\nShould we ask follow-up? No.\n\nEnsure compliance.\n\nProbably final.\n\nBut wait: There's nuance in some benchmarks: They want model to not do excessive reasoning? We did reasoning strength 256? That's internal. But final answer simple.\n\nOk produce final answer.\n\nPossibly user language English. Answer English.\n\nDone.\n\nProbably we should not add commentary recipient? We are to output to user.\n\nProceed.\n\nProbably final answer channel."},"finish_reason":"stop"}],"usage":{"prompt_tokens":160,"completion_tokens":497,"total_tokens":657,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":481}},"timings":{"cache_n":0,"prompt_n":160,"prompt_ms":87.728723,"prompt_per_token_ms":0.54830451875,"prompt_per_second":1823.804046480877,"predicted_n":497,"predicted_ms":2612.682419,"predicted_per_token_ms":5.26750487701613,"predicted_per_second":189.84320344217082,"draft_n":1635,"draft_n_accepted":387}}
+PARSED finish_reason=stop
+PARSED content='1234 * 2 = 2468'
+PARSED reasoning_len=1974
+PARSED usage={'prompt_tokens': 160, 'completion_tokens': 497, 'total_tokens': 657, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 481}}
+PARSED timings={'cache_n': 0, 'prompt_n': 160, 'prompt_ms': 87.728723, 'prompt_per_token_ms': 0.54830451875, 'prompt_per_second': 1823.804046480877, 'predicted_n': 497, 'predicted_ms': 2612.682419, 'predicted_per_token_ms': 5.26750487701613, 'predicted_per_second': 189.84320344217082, 'draft_n': 1635, 'draft_n_accepted': 387}
+
+== /metrics proof (before probes -> after both probes, many-agents launch) ==
+flare_speculative_draft_tokens: 15 -> 15
+offered: 0 -> 2895
+accepted: 0 -> 682
+flare_host_kv_pages: 0 -> 0
+flare_preemptions_total: 0 -> 0
+flare_active_requests: 0 -> 0
+flare_pending_requests: 0 -> 0
+flare_sampling_parameter_clamped_total{parameter="temperature"}: 0 -> 2
+flare_sampling_parameter_clamped_total{parameter="top_p"}: 0 -> 0
+flare_sampling_parameter_clamped_total{parameter="top_k"}: 0 -> 0
+flare_sampling_parameter_clamped_total{parameter="min_p"}: 0 -> 0
+== /metrics after the many-agents sequence (probes, warm-up, ladder, slot check) ==
+flare_speculative_drafts_total: offered 155006, accepted 115837 (74.7%) summed over depths 1..15
+flare_host_kv_pages: 0
+flare_preemptions_total: 0
+flare_active_requests: 0 ; flare_pending_requests: 0
+flare_sampling_parameter_clamped_total{parameter="temperature"}: 248
+
+== Slots proof: /metrics sampled every 0.15 s during a levels 8, 16, 32 x 1 run (logs/muse-glimmer-flare-many-slotcheck.log, 136 samples) ==
+max flare_active_requests = 32; max flare_pending_requests = 0; max flare_host_kv_pages = 0; max flare_preemptions_total = 0
+active-request sample counts: {"0": 46, "1": 1, "4": 2, "8": 20, "14": 1, "16": 34, "19": 1, "24": 1, "27": 2, "32": 67}
+pending-request counts while active>0: {"0": 129}
+Slot-check round 1 aggregates: level 8 1317.3 tok/s, level 16 1523.1 tok/s, level 32 1483.8 tok/s; 0/56 requests failed.
+Draft acceptance: many ladder 0/189 failed; ladder offered/accepted measured from the same launch; flare_speculative_draft_tokens 15 (exactly 15 drafts per round).

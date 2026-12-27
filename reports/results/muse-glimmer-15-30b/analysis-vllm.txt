@@ -1,0 +1,59 @@
+## JSON table
+| 1 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 204.3 | 41 | 1947016 | 1867904 | 11663 | 114.28579638689081 | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-vllm-bf16-hello-anim-run1-20261227-132142/muse-glimmer-jupyterlab-hello-an__HNrP65a |
+| 2 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 225.2 | 48 | 1905296 | 1856512 | 13048 | 103.38316820376065 | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-vllm-bf16-hello-anim-run2-20261227-132507/muse-glimmer-jupyterlab-hello-an__ck2dtRr |
+| 3 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 259.0 | 66 | 3977920 | 3902720 | 16432 | 114.25784110613203 | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-vllm-bf16-hello-anim-run3-20261227-132852/muse-glimmer-jupyterlab-hello-an__aN3iy8D |
+| 4 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 254.1 | 54 | 2844481 | 2779136 | 14710 | 102.1338475926514 | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-vllm-bf16-hello-anim-run4-20261227-133311/muse-glimmer-jupyterlab-hello-an__aXjGreD |
+| 5 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 218.6 | 42 | 1867007 | 1808576 | 12465 | 103.0948112025779 | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-vllm-bf16-hello-anim-run5-20261227-133725/muse-glimmer-jupyterlab-hello-an__eZgCnMV |
+| 6 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 239.4 | 56 | 2834103 | 2769792 | 14159 | 111.03266539398719 | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-vllm-bf16-hello-anim-run6-20261227-134104/muse-glimmer-jupyterlab-hello-an__jdQrTCT |
+| 7 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 222.4 | 52 | 2761390 | 2690624 | 13489 | 111.64499101537876 | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-vllm-bf16-hello-anim-run7-20261227-134503/muse-glimmer-jupyterlab-hello-an__BgWB4yq |
+| 8 | 1.0 | {'reward': 1, 'build_ok': True, 'package_json_valid': True, 'pyproject_toml': True, 'index_ts_plugin': True, 'css_keyframes': True, 'reduced_motion': True} | 243.8 | 54 | 2468692 | 2411456 | 14263 | 105.32214964148562 | None | extension install failed | <campaign>/agent-jobs/muse-glimmer-vllm-bf16-hello-anim-run8-20261227-134846/muse-glimmer-jupyterlab-hello-an__EU2JBTG |
+
+## per run: harbor window, agent execution, exit, relay, json counters
+| Run | started_at | finished_at | env_setup_s | agent_setup_s | agent_exec_s | verifier_s | dsh_exit | relay_req | relay_status | json_req | json_prompt | json_cached | json_gen | json_decode_s | max_s |
+| 1 | 2026-12-27T12:21:46.072579Z | 2026-12-27T12:25:05.919335Z | 1.6 | 3.6 | 174.9 | 16.0 | 0 | 41 | {200: 41} | 41 | 1947016 | 1867904 | 11663 | 102.05 | 33.53 |
+| 2 | 2026-12-27T12:25:10.592746Z | 2026-12-27T12:28:51.120778Z | 1.7 | 3.9 | 196.9 | 14.5 | 0 | 48 | {200: 48} | 48 | 1905296 | 1856512 | 13048 | 126.21 | 47.41 |
+| 3 | 2026-12-27T12:28:55.760701Z | 2026-12-27T12:33:10.174022Z | 1.6 | 3.7 | 229.2 | 16.3 | 0 | 66 | {200: 66} | 66 | 3977920 | 3902720 | 16432 | 143.82 | 27.59 |
+| 4 | 2026-12-27T12:33:15.093610Z | 2026-12-27T12:37:24.419688Z | 1.9 | 3.9 | 225.9 | 14.6 | 0 | 54 | {200: 54} | 54 | 2844481 | 2779136 | 14710 | 144.03 | 35.63 |
+| 5 | 2026-12-27T12:37:29.070655Z | 2026-12-27T12:41:02.954941Z | 1.6 | 3.7 | 189.1 | 15.8 | 0 | 42 | {200: 42} | 42 | 1867007 | 1808576 | 12465 | 120.91 | 36.93 |
+| 6 | 2026-12-27T12:41:07.846120Z | 2026-12-27T12:45:02.507187Z | 1.7 | 3.8 | 210.9 | 14.6 | 0 | 56 | {200: 56} | 56 | 2834103 | 2769792 | 14159 | 127.52 | 25.38 |
+| 7 | 2026-12-27T12:45:07.269604Z | 2026-12-27T12:48:44.893135Z | 1.7 | 3.6 | 194.5 | 14.3 | 0 | 52 | {200: 52} | 52 | 2761390 | 2690624 | 13489 | 120.82 | 41.01 |
+| 8 | 2026-12-27T12:48:49.691090Z | 2026-12-27T12:52:48.876061Z | 1.6 | 3.7 | 215.8 | 14.6 | 0 | 54 | {200: 54} | 54 | 2468692 | 2411456 | 14263 | 135.42 | 30.02 |
+TOTALS relay=413 json_req=413 prompt=20605905 cached=20086720 gen=110229
+
+## relay log overall
+lines 413 statuses {200: 413} paths {'/v1/chat/completions': 413} models {'muse-glimmer-1.5-30b': 413}
+client_temperature {None: 413} temperature {1.0: 413} max_tokens {64: 8, 65536: 405} stream {True: 413} tools {0: 8, 25: 405}
+first_t 2026-12-27T13:21:54 last_t 2026-12-27T13:52:30 max_s 47.41 sum_s 1243.0
+
+## serve log access lines
+POST /v1/chat/completions statuses: {'200': 413} total 413
+
+## serve log startup/evidence
+START 2026-12-27T12:19:39Z host=6.84 7.27 7.22 5/9198 2872841
+CMD: env CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 CUDA_HOME=/usr/local/cuda CC=gcc CXX=g++ CPATH=/home/lab/.cache/pyinc:/usr/local/cuda/include LIBRARY_PATH=/usr/local/cuda/lib64:/usr/local/cuda/lib64/stubs PATH=/home/lab/workspace/learning/projects/gpu-benchmark/.venv-mistral/bin:/usr/local/cuda/bin:/home/lab/.claude/rm-guard/11910cf2ba24c8f60016ad6997a78cc0:/home/lab/.local/bin:/home/lab/.cargo/bin:/home
+[0;36m(EngineCore pid=2873198)[0;0m [32mINFO[0m [90m12-27 13:20:30[0m [90m[model_runner.py:489][0m Model loading took 61.36 GiB memory and 27.218839 seconds
+[0;36m(EngineCore pid=2873198)[0;0m [32mINFO[0m [90m12-27 13:20:30[0m [90m[utils.py:448][0m Using BLNHC KV cache layout.
+[0;36m(EngineCore pid=2873198)[0;0m [32mINFO[0m [90m12-27 13:21:06[0m [90m[encoder_runner.py:176][0m Encoder cache can hold 76800 tokens of video embeddings across requests (0.95 GiB, taken from the KV cache).
+[0;36m(EngineCore pid=2873198)[0;0m [32mINFO[0m [90m12-27 13:21:09[0m [90m[gpu_worker.py:969][0m Available KV cache memory: 30.41 GiB
+[0;36m(EngineCore pid=2873198)[0;0m [32mINFO[0m [90m12-27 13:21:30[0m [90m[model_runner.py:1333][0m Graph capturing finished in 13 secs, took 0.97 GiB
+[0;36m(EngineCore pid=2873198)[0;0m [32mINFO[0m [90m12-27 13:21:31[0m [90m[extensible_kv_cache.py:718][0m Memory after warmup: 29.18 GiB free, 0.0 GiB committed to the KV cache, 3.33 GiB kept for transient activations (3.33 GiB allocated at peak, 2.32 GiB of torch reservation growth); 104631 KV cache blocks (23.35 GiB) fit within the requested 95.57 GiB. Torch may reserve up to 69.46 GiB.
+[0;36m(EngineCore pid=2873198)[0;0m [32mINFO[0m [90m12-27 13:21:31[0m [90m[kv_cache_utils.py:1200][0m GPU KV cache size: 5,890,660 tokens, Maximum concurrency for 1,048,576 tokens per request: 5.62x
+[0;36m(EngineCore pid=2873198)[0;0m [32mINFO[0m [90m12-27 13:21:32[0m [90m[extensible_kv_cache.py:561][0m Extended KV cache to 104631 blocks (23.35 GiB).
+[0;36m(APIServer pid=2872846)[0;0m [33mWARNING[0m [90m12-27 13:21:33[0m [90m[model.py:2208][0m Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 1.0, 'top_k': 64, 'top_p': 0.95}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+READY 2026-12-27T12:21:34Z after 114944 ms; pid 2872846; nvidia-smi -i 1: 90700 MiB, 71.40, 2325 MHz
+STOP: SIGTERM pid 2872846 at 2026-12-27T12:53:02Z
+STOP: server exited at 2026-12-27T12:53:04Z
+STOP: port 8110 closed
+GPU_END: 0 MiB, 65.40, 180 MHz (mem MiB, temp C, SM MHz)
+
+## serve log errors/warnings
+error lines: 0
+warning lines: 12 first: [0;36m(APIServer pid=2872846)[0;0m [33mWARNING[0m [90m12-27 13:19:48[0m [90m[vllm.py:2572][0m Auto-initialization of reasoning token IDs failed. Please check whether your reasoning parser has implemented the `reasoning_start_str` and `reasoni
+
+## /metrics before/after
+vllm:prompt_tokens_total: before 0 after 20605905 delta 20605905.00
+vllm:prompt_tokens_cached_total: before 0 after 20086720 delta 20086720.00
+vllm:generation_tokens_total: before 0 after 110229 delta 110229.00
+vllm:request_success_total: before 0 after 413 delta 413.00
+vllm:request_prefill_time_seconds_sum: before 0 after 178 delta 178.21
+vllm:request_decode_time_seconds_sum: before 0 after 1021 delta 1020.78

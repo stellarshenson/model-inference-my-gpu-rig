@@ -1,0 +1,241 @@
+{
+ "results": {
+  "128": {
+   "length": 128,
+   "valid": true,
+   "mean": 581.3,
+   "min": 258.82,
+   "max": 765.31,
+   "spread": 506.48999999999995,
+   "stopped_early": 0,
+   "rounds": [
+    {
+     "round": 1,
+     "request": 0,
+     "completion_tokens": 128,
+     "tok_per_s": 258.82,
+     "error": "",
+     "source": "round1"
+    },
+    {
+     "round": 2,
+     "request": 0,
+     "completion_tokens": 128,
+     "tok_per_s": 719.77,
+     "error": "",
+     "source": "round2"
+    },
+    {
+     "round": 3,
+     "request": 0,
+     "completion_tokens": 128,
+     "tok_per_s": 765.31,
+     "error": "",
+     "source": "round3"
+    }
+   ],
+   "notes": [
+    "bench rc=0"
+   ],
+   "csv": "<campaign>/results/tuning/answerlen-ninfer-all-128.csv"
+  },
+  "256": {
+   "length": 256,
+   "valid": true,
+   "mean": 722.0866666666667,
+   "min": 495.74,
+   "max": 841.63,
+   "spread": 345.89,
+   "stopped_early": 0,
+   "rounds": [
+    {
+     "round": 1,
+     "request": 0,
+     "completion_tokens": 256,
+     "tok_per_s": 495.74,
+     "error": "",
+     "source": "round1"
+    },
+    {
+     "round": 2,
+     "request": 0,
+     "completion_tokens": 256,
+     "tok_per_s": 841.63,
+     "error": "",
+     "source": "round2"
+    },
+    {
+     "round": 3,
+     "request": 0,
+     "completion_tokens": 256,
+     "tok_per_s": 828.89,
+     "error": "",
+     "source": "round3"
+    }
+   ],
+   "notes": [
+    "bench rc=0"
+   ],
+   "csv": "<campaign>/results/tuning/answerlen-ninfer-all-256.csv"
+  },
+  "512": {
+   "length": 512,
+   "valid": true,
+   "mean": 583.8933333333333,
+   "min": 506.78,
+   "max": 626.55,
+   "spread": 119.76999999999998,
+   "stopped_early": 0,
+   "rounds": [
+    {
+     "round": 1,
+     "request": 0,
+     "completion_tokens": 512,
+     "tok_per_s": 506.78,
+     "error": "",
+     "source": "round1"
+    },
+    {
+     "round": 2,
+     "request": 0,
+     "completion_tokens": 512,
+     "tok_per_s": 618.35,
+     "error": "",
+     "source": "round2"
+    },
+    {
+     "round": 3,
+     "request": 0,
+     "completion_tokens": 512,
+     "tok_per_s": 626.55,
+     "error": "",
+     "source": "round3"
+    }
+   ],
+   "notes": [
+    "bench rc=0"
+   ],
+   "csv": "<campaign>/results/tuning/answerlen-ninfer-all-512.csv"
+  },
+  "768": {
+   "length": 768,
+   "valid": true,
+   "mean": 375.99333333333334,
+   "min": 351.7,
+   "max": 388.96,
+   "spread": 37.25999999999999,
+   "stopped_early": 0,
+   "rounds": [
+    {
+     "round": 1,
+     "request": 0,
+     "completion_tokens": 768,
+     "tok_per_s": 351.7,
+     "error": "",
+     "source": "round1"
+    },
+    {
+     "round": 2,
+     "request": 0,
+     "completion_tokens": 768,
+     "tok_per_s": 387.32,
+     "error": "",
+     "source": "round2"
+    },
+    {
+     "round": 3,
+     "request": 0,
+     "completion_tokens": 768,
+     "tok_per_s": 388.96,
+     "error": "",
+     "source": "round3"
+    }
+   ],
+   "notes": [
+    "bench rc=0"
+   ],
+   "csv": "<campaign>/results/tuning/answerlen-ninfer-all-768.csv"
+  },
+  "384": {
+   "length": 384,
+   "valid": true,
+   "mean": 742.32,
+   "min": 558.32,
+   "max": 834.91,
+   "spread": 276.5899999999999,
+   "stopped_early": 0,
+   "rounds": [
+    {
+     "round": 1,
+     "request": 0,
+     "completion_tokens": 384,
+     "tok_per_s": 558.32,
+     "error": "",
+     "source": "round1"
+    },
+    {
+     "round": 2,
+     "request": 0,
+     "completion_tokens": 384,
+     "tok_per_s": 834.91,
+     "error": "",
+     "source": "round2"
+    },
+    {
+     "round": 3,
+     "request": 0,
+     "completion_tokens": 384,
+     "tok_per_s": 833.73,
+     "error": "",
+     "source": "round3"
+    }
+   ],
+   "notes": [
+    "bench rc=0"
+   ],
+   "csv": "<campaign>/results/tuning/answerlen-ninfer-all-384.csv"
+  },
+  "320": {
+   "length": 320,
+   "valid": true,
+   "mean": 727.0366666666665,
+   "min": 543.01,
+   "max": 819.06,
+   "spread": 276.04999999999995,
+   "stopped_early": 0,
+   "rounds": [
+    {
+     "round": 1,
+     "request": 0,
+     "completion_tokens": 320,
+     "tok_per_s": 543.01,
+     "error": "",
+     "source": "round1"
+    },
+    {
+     "round": 2,
+     "request": 0,
+     "completion_tokens": 320,
+     "tok_per_s": 819.04,
+     "error": "",
+     "source": "round2"
+    },
+    {
+     "round": 3,
+     "request": 0,
+     "completion_tokens": 320,
+     "tok_per_s": 819.06,
+     "error": "",
+     "source": "round3"
+    }
+   ],
+   "notes": [
+    "bench rc=0"
+   ],
+   "csv": "<campaign>/results/tuning/answerlen-ninfer-all-320.csv"
+  }
+ },
+ "notes": [],
+ "fastest": "no proven difference",
+ "detail": "fastest 384: mean 742.3, next 320: mean 727.0, lead 15.3; spread of 384 rounds 276.6; lead <= spread"
+}

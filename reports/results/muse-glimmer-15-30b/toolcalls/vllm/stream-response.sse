@@ -1,0 +1,44 @@
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"role":"assistant","content":""},"logprobs":null,"finish_reason":null}],"prompt_token_ids":null,"prompt_text":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"reasoning":"What"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"reasoning":" is weather in Warsaw? Use get_weather tool.\n\nWe need to call"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"reasoning":" tool"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"reasoning":".\n\n"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"reasoning":"Parameters"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"reasoning":": city:"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"reasoning":" Warsaw\n\nWe should"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"reasoning":" invoke"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"reasoning":".\n\n"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"content":"Checking"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"content":" the current"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"content":" weather in"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"content":" Warsaw —"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"content":" pulling"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"content":" the latest"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"content":" forecast"},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"content":" now."},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{"tool_calls":[{"id":"chatcmpl-tool-9cceb16dfd65d5de","type":"function","index":0,"function":{"name":"get_weather","arguments":"{\"city\": \"Warsaw\"}"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[{"index":0,"delta":{},"logprobs":null,"finish_reason":"tool_calls","stop_reason":200008,"token_ids":null,"weight_versions":null}],"kv_transfer_params":null}
+
+data: {"id":"chatcmpl-9b62b325482f006b","object":"chat.completion.chunk","created":1798371506,"model":"muse-glimmer-1.5-30b","choices":[],"usage":{"prompt_tokens":672,"total_tokens":770,"completion_tokens":98,"completion_tokens_details":{"reasoning_tokens":27}},"system_fingerprint":"vllm-0.36.0rc1.dev801+g3f73d2829-b9e1e198"}
+
+data: [DONE]
+

@@ -1,0 +1,63 @@
+{
+ "choices": [
+  {
+   "finish_reason": "tool_calls",
+   "index": 0,
+   "logprobs": null,
+   "message": {
+    "content": "I'll check the weather in Warsaw and the current time in Tokyo for you.",
+    "reasoning_content": "We need to parse task: user wants weather in Warsaw and current time in Tokyo. Use get_weather and get_time tools.\n\nWe have tools defined: get_weather(city), get_time(city)\n\nWe need to invoke both. According to instructions: You can invoke one tool call in a single message. To invoke multiple tools in parallel, emit them across separate messages in same assistant turn, one per message.\n\nSo we need to produce two messages: first to get_weather with city Warsaw, second to get_time with city Tokyo.\n\nProbably need commentary? The system says valid recipients: \"self\", \"commentary\", \"[func_name] (e.g., get_weather)\", \"user\".\n\nWe should first do self reasoning, then commentary maybe, then tool calls.\n\nProbably ideal: send commentary: \"I'll check the weather in Warsaw and the current time in Tokyo.\" Then tool calls.\n\nBut need to ensure format: Each tool call is a message to recipient being function name.\n\nExample given:\n\nto=example_tool_name_1.example_function_name_1\n\nBut our functions are get_weather and get_time . Likely recipient is exactly \"get_weather\" and \"get_time\".\n\nCheck description: Valid recipients: \"self\", \"commentary\", \"[func_name] (e.g., get_weather)\", \"user\".\n\nSo recipient should be get_weather.\n\nParameter block: <atem:function_calls><atem:invoke name=\"get_weather\"><atem:parameter name=\"city\">Warsaw</atem:parameter></atem:invoke></atem:function_calls>\n\nSimilarly for get_time Tokyo.\n\nWe need to emit them across separate messages in same assistant turn. That means consecutive assistant messages.\n\nSo do that.\n\nProbably no extra text between? Commentary before is okay? Might be separate message. Probably safe to just do tool calls directly after self reasoning. But commentary is user-visible intermediate update. Could do.\n\nThe instruction: You can only invoke one tool call in a single message. To invoke multiple tools in parallel, emit them across separate messages in the same assistant turn, one per message.\n\nThus we should output two tool call messages back-to-back.\n\nLet's do that.\n\n",
+    "refusal": null,
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "function": {
+       "arguments": "{\"city\":\"Warsaw\"}",
+       "name": "get_weather"
+      },
+      "id": "call_8cee77fd857e170c",
+      "type": "function"
+     },
+     {
+      "function": {
+       "arguments": "{\"city\":\"Tokyo\"}",
+       "name": "get_time"
+      },
+      "id": "call_0e37130542139fa2",
+      "type": "function"
+     }
+    ]
+   }
+  }
+ ],
+ "created": 1798371309,
+ "id": "chatcmpl-395fe4d2e237e040",
+ "id_slot": 0,
+ "model": "muse-glimmer-1.5-30b",
+ "object": "chat.completion",
+ "session_digest": "f91ae59b24b433e3",
+ "timings": {
+  "cache_n": 0,
+  "draft_n": 903,
+  "draft_n_accepted": 409,
+  "predicted_ms": 2262.6674470000003,
+  "predicted_n": 543,
+  "predicted_per_second": 239.54028273956953,
+  "predicted_per_token_ms": 4.174663186346864,
+  "prompt_ms": 112.549475,
+  "prompt_n": 734,
+  "prompt_per_second": 6521.5764000676145,
+  "prompt_per_token_ms": 0.15333715940054496
+ },
+ "usage": {
+  "completion_tokens": 543,
+  "completion_tokens_details": {
+   "reasoning_tokens": 426
+  },
+  "prompt_tokens": 734,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "total_tokens": 1277
+ }
+}

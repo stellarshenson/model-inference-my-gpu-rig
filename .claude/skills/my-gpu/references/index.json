@@ -3,7 +3,7 @@
   {
    "kind": "skill",
    "name": "my-gpu",
-   "description": "GPU and CUDA quirks plus benchmarked fast-inference recipes for the WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries per-model SOTA and job routes, benchmark tables, recipe copies and a finder for every model: DeepSeek V4.1 Flash-1017 and Flash-1214, Qwen 4 35B-A3B, Mistral 5 Nano, Qwen3.8-Flash-Next, GLM-5.3-Flash, Jev-Style 2B v4 typed decisions, calibration refits and hallucination fine-tuning, FLUX 3 Klein, SeedVR2, LivePortrait, MiniMax H3, LTX-2.5, Nemotron 3.5 Transcribe, Fish Audio S2 Pro. Use when finding a recipe, a benchmark or a model for a purpose, choosing a decision model or inference engine, quantizing or checking quantized quality, serving MoE or models above 96 GB, typed decisions, CPU hallucination checks or fine-tuning, running Claude Code or an agent harness on a local model, serving media or voice models, or debugging CUDA ordering, Blackwell torch wheels, device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS storage, hangs and flaky downloads.",
+   "description": "GPU and CUDA quirks plus benchmarked fast-inference recipes for the WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries per-model SOTA and job routes, benchmark tables, recipe copies and a finder: DeepSeek V4.1 Flash-1017/1214, Qwen 4 35B-A3B, Mistral 5 Nano, Muse Glimmer 1.5 30B, Qwen3.8-Flash-Next, GLM-5.3-Flash, Jev-Style 2B v4 typed decisions, calibration and hallucination fine-tuning, FLUX 3 Klein, SeedVR2, LivePortrait, MiniMax H3, LTX-2.5, Nemotron 3.5 Transcribe, Fish Audio S2 Pro. Use when finding a recipe, benchmark or model for a purpose, choosing a decision model or inference engine, quantizing or checking quantized quality, serving MoE, dense 30B on 24 GB or models above 96 GB, typed decisions, CPU hallucination checks or fine-tuning, running Claude Code or an agent harness on a local model, serving media or voice models, or debugging CUDA ordering, Blackwell torch wheels, device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS storage, hangs and flaky downloads.",
    "path": "SKILL.md"
   },
   {
@@ -41,6 +41,12 @@
    "name": "mistral-5-nano-experiments",
    "description": "Mistral 5 Nano - engine screen on one card",
    "path": "references/experiments/mistral-5-nano-experiments.md"
+  },
+  {
+   "kind": "page",
+   "name": "muse-glimmer-15-30b-experiments",
+   "description": "Muse Glimmer 1.5 30B - engine screen on one card",
+   "path": "references/experiments/muse-glimmer-15-30b-experiments.md"
   },
   {
    "kind": "page",
@@ -149,6 +155,12 @@
    "name": "mmbert-base",
    "description": "Use when encoder throughput, the fastest encoder, long sequences, single-batch latency or a package with no compile warmup is needed with mmBERT-base (mmBERT, mmBERT-150M, ModernBERT encoder): torchao int8-dynamic + sdpa + compile on the PRO 6000, the MXFP8-dynamic throughput record, bf16 flex_attention for long sequences, and the AOTInductor .pt2 package.",
    "path": "references/recipes/models/mmbert-base.md"
+  },
+  {
+   "kind": "page",
+   "name": "muse-glimmer-15-30b",
+   "description": "Use when serving Muse Glimmer 1.5 30B (meta-models/Muse-Glimmer-1.5-30B, Muse Glimmer, 29.6B dense, DFlash-2 drafter) at 1,048,576 context for one agent at the highest speed (NInfer-all 2026-12-26.16+f52abfe with the WaveCut NVFP4 build, one RTX PRO 6000, 644.8 tok/s), for several agents at once (vLLM 0.36.0rc1.dev801+g3f73d2829 with the Meta NVFP4 checkpoint and NVFP4 assistant, 2,928.2 tok/s total at level 8, one RTX PRO 6000), for coding work with DeepSeek Harness (NInfer-all NVFP4 at 7 drafts, 38.83 s mean), or for the RTX PRO 5000 (NInfer-all 594.2 tok/s, vLLM 2,668.4 tok/s total at level 8) and the 24 GB RTX PRO 4000 (Basalt 0.11.0 STQ-2.50bpw-Attn3.00 build, 340.5 tok/s); also holds the vLLM BF16 reference, the Basalt MXFP8 pack, Flare 0.7.11 at fallback context 262,144, llama.cpp b13721 BF16 GGUF and the NInfer-all IQ3_XXS build.",
+   "path": "references/recipes/models/muse-glimmer-15-30b.md"
   },
   {
    "kind": "page",

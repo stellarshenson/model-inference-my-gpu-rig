@@ -1,0 +1,123 @@
+{
+ "label": "basalt-tune-prompt-cache-0",
+ "model": "muse-glimmer-1.5-30b",
+ "url": "http://127.0.0.1:8111",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 1.9211728799855337,
+   "prefill_tok_s": 4548.263246390297,
+   "completion_tokens": 15775,
+   "reasoning_tokens": 12279,
+   "finish_reason": "stop",
+   "decode_tok_s": 143.2010571762086,
+   "e2e_s": 112.07399096002337,
+   "files_written": [
+    ".eslintrc.js",
+    ".prettierrc.json",
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_version.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-tune-prompt-cache-0/run1"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 2.24476843100274,
+   "prefill_tok_s": 3892.6064173562563,
+   "completion_tokens": 15775,
+   "reasoning_tokens": 12279,
+   "finish_reason": "stop",
+   "decode_tok_s": 139.52527925307396,
+   "e2e_s": 115.29955021996284,
+   "files_written": [
+    ".eslintrc.js",
+    ".prettierrc.json",
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_version.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-tune-prompt-cache-0/run2"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 2.2124548150459304,
+   "prefill_tok_s": 3949.4591892122326,
+   "completion_tokens": 15775,
+   "reasoning_tokens": 12279,
+   "finish_reason": "stop",
+   "decode_tok_s": 139.7216839717335,
+   "e2e_s": 115.10831715801032,
+   "files_written": [
+    ".eslintrc.js",
+    ".prettierrc.json",
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_version.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-tune-prompt-cache-0/run3"
+  }
+ ],
+ "decode_tok_s_median": 139.7216839717335
+}

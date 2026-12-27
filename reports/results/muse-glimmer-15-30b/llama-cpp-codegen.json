@@ -1,0 +1,119 @@
+{
+ "label": "llama-cpp-bf16",
+ "model": "muse-glimmer-1.5-30b",
+ "url": "http://127.0.0.1:8114",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 3.1311150289839134,
+   "prefill_tok_s": 2790.6991340511663,
+   "completion_tokens": 13035,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "decode_tok_s": 71.66213020643107,
+   "e2e_s": 185.0123954549781,
+   "files_written": [
+    ".eslintrc.js",
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/llama-cpp-bf16/run1"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 8733,
+   "ttft_s": 0.8730764189967886,
+   "prefill_tok_s": 10008.287716716057,
+   "completion_tokens": 10053,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "decode_tok_s": 69.86779438892827,
+   "e2e_s": 144.74479997798335,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_version.py",
+    "package.json",
+    "pyproject.toml",
+    "src/css.d.ts",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/llama-cpp-bf16/run2"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 8733,
+   "ttft_s": 0.5539082249742933,
+   "prefill_tok_s": 15775.176475138149,
+   "completion_tokens": 10053,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "decode_tok_s": 70.03741273779804,
+   "e2e_s": 144.0771996639669,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "jupyterlab_hello_anim/_version.py",
+    "package.json",
+    "pyproject.toml",
+    "src/css.d.ts",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/llama-cpp-bf16/run3"
+  }
+ ],
+ "decode_tok_s_median": 70.03741273779804
+}

@@ -1,0 +1,125 @@
+{
+ "engine": "ninfer",
+ "url": "http://127.0.0.1:8113",
+ "model": "muse-glimmer-1.5-30b",
+ "max_tokens": 65536,
+ "note": "no reasoning_effort and no sampling fields in any request; server defaults apply",
+ "tests": {
+  "one": {
+   "status": 200,
+   "finish_reason": "tool_calls",
+   "tool_calls": [
+    {
+     "id": "call_f9a6b713f4de08f5",
+     "type": "function",
+     "name": "get_weather",
+     "arguments": "{\"city\":\"Warsaw\"}"
+    }
+   ],
+   "content": "",
+   "reasoning_field": "reasoning_content",
+   "reasoning_len": 442,
+   "usage": {
+    "completion_tokens": 140,
+    "completion_tokens_details": {
+     "reasoning_tokens": 91
+    },
+    "prompt_tokens": 673,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 813
+   }
+  },
+  "two": {
+   "status": 200,
+   "finish_reason": "tool_calls",
+   "tool_calls": [
+    {
+     "id": "call_8cee77fd857e170c",
+     "type": "function",
+     "name": "get_weather",
+     "arguments": "{\"city\":\"Warsaw\"}"
+    },
+    {
+     "id": "call_0e37130542139fa2",
+     "type": "function",
+     "name": "get_time",
+     "arguments": "{\"city\":\"Tokyo\"}"
+    }
+   ],
+   "content": "I'll check the weather in Warsaw and the current time in Tokyo for you.",
+   "reasoning_field": "reasoning_content",
+   "reasoning_len": 2023,
+   "usage": {
+    "completion_tokens": 543,
+    "completion_tokens_details": {
+     "reasoning_tokens": 426
+    },
+    "prompt_tokens": 734,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 1277
+   }
+  },
+  "round": {
+   "status": 200,
+   "finish_reason": "stop",
+   "assistant_call_used": {
+    "id": "call_f9a6b713f4de08f5",
+    "type": "function",
+    "name": "get_weather",
+    "arguments": "{\"city\":\"Warsaw\"}"
+   },
+   "tool_calls": [],
+   "content": "The weather in Warsaw is 12 C, light rain.",
+   "uses_tool_result": true,
+   "reasoning_field": "reasoning_content",
+   "reasoning_len": 408,
+   "usage": {
+    "completion_tokens": 111,
+    "completion_tokens_details": {
+     "reasoning_tokens": 90
+    },
+    "prompt_tokens": 743,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 854
+   }
+  },
+  "stream": {
+   "status": 200,
+   "role": [
+    "assistant"
+   ],
+   "reasoning_chunks": 7,
+   "reasoning_chars": 92,
+   "content_chunks": 3,
+   "content_chars": 39,
+   "tool_call_chunks": [
+    {
+     "index": 0,
+     "id": "call_e9176cf0794cd6be",
+     "name": "get_weather",
+     "arguments_piece": "{\"city\":\"Warsaw\"}"
+    }
+   ],
+   "finish_reason": "tool_calls",
+   "usage": {
+    "completion_tokens": 87,
+    "completion_tokens_details": {
+     "reasoning_tokens": 22
+    },
+    "prompt_tokens": 673,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 760
+   },
+   "n_lines": 14,
+   "usage_field_for_reasoning": "reasoning_content"
+  }
+ }
+}

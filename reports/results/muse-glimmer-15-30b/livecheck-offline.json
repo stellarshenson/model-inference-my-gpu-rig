@@ -1,0 +1,131 @@
+{
+ "tokenizer": "/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B/tokenizer.json",
+ "model_template": "/home/lab/workspace/learning/projects/gpu-benchmark/models/meta-models--Muse-Glimmer-1.5-30B/chat_template.jinja",
+ "campaign_template": "<campaign>/coding/chat_template.preserve_thinking.jinja",
+ "cases": {
+  "earlier_no_thinking": {
+   "model_template": {
+    "tokens": 184,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": false,
+    "text_sha256": "32a7649bc98746c177cc45433d3b9463bd9f7c373d89a1245fbbe1cd339be31d"
+   },
+   "campaign_default_true": {
+    "tokens": 184,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": false,
+    "text_sha256": "32a7649bc98746c177cc45433d3b9463bd9f7c373d89a1245fbbe1cd339be31d"
+   },
+   "campaign_true": {
+    "tokens": 184,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": false,
+    "text_sha256": "32a7649bc98746c177cc45433d3b9463bd9f7c373d89a1245fbbe1cd339be31d"
+   },
+   "campaign_false": {
+    "tokens": 184,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": false,
+    "text_sha256": "32a7649bc98746c177cc45433d3b9463bd9f7c373d89a1245fbbe1cd339be31d"
+   },
+   "campaign_default_true_equals_model_template": true
+  },
+  "earlier_with_thinking": {
+   "model_template": {
+    "tokens": 211,
+    "has_256": true,
+    "has_earlier_marker": true,
+    "has_active_marker": false,
+    "text_sha256": "fc113d6c13cca4756d26f15ff6926a1c742a02f9b96e8078bc6444ed93d0c1fe"
+   },
+   "campaign_default_true": {
+    "tokens": 211,
+    "has_256": true,
+    "has_earlier_marker": true,
+    "has_active_marker": false,
+    "text_sha256": "fc113d6c13cca4756d26f15ff6926a1c742a02f9b96e8078bc6444ed93d0c1fe"
+   },
+   "campaign_true": {
+    "tokens": 211,
+    "has_256": true,
+    "has_earlier_marker": true,
+    "has_active_marker": false,
+    "text_sha256": "fc113d6c13cca4756d26f15ff6926a1c742a02f9b96e8078bc6444ed93d0c1fe"
+   },
+   "campaign_false": {
+    "tokens": 184,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": false,
+    "text_sha256": "32a7649bc98746c177cc45433d3b9463bd9f7c373d89a1245fbbe1cd339be31d"
+   },
+   "campaign_default_true_equals_model_template": true
+  },
+  "active_no_thinking": {
+   "model_template": {
+    "tokens": 749,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": false,
+    "text_sha256": "89377e3a595fc1af083d69b1818a3a3a5ef6ef188b50646880396d80ef5fc552"
+   },
+   "campaign_default_true": {
+    "tokens": 749,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": false,
+    "text_sha256": "89377e3a595fc1af083d69b1818a3a3a5ef6ef188b50646880396d80ef5fc552"
+   },
+   "campaign_true": {
+    "tokens": 749,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": false,
+    "text_sha256": "89377e3a595fc1af083d69b1818a3a3a5ef6ef188b50646880396d80ef5fc552"
+   },
+   "campaign_false": {
+    "tokens": 749,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": false,
+    "text_sha256": "89377e3a595fc1af083d69b1818a3a3a5ef6ef188b50646880396d80ef5fc552"
+   },
+   "campaign_default_true_equals_model_template": true
+  },
+  "active_with_thinking": {
+   "model_template": {
+    "tokens": 779,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": true,
+    "text_sha256": "4b5336c5a62dc3710d3ca06d23c70eefab92cc23a371d346f9b127755a5afb1f"
+   },
+   "campaign_default_true": {
+    "tokens": 779,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": true,
+    "text_sha256": "4b5336c5a62dc3710d3ca06d23c70eefab92cc23a371d346f9b127755a5afb1f"
+   },
+   "campaign_true": {
+    "tokens": 779,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": true,
+    "text_sha256": "4b5336c5a62dc3710d3ca06d23c70eefab92cc23a371d346f9b127755a5afb1f"
+   },
+   "campaign_false": {
+    "tokens": 779,
+    "has_256": true,
+    "has_earlier_marker": false,
+    "has_active_marker": true,
+    "text_sha256": "4b5336c5a62dc3710d3ca06d23c70eefab92cc23a371d346f9b127755a5afb1f"
+   },
+   "campaign_default_true_equals_model_template": true
+  }
+ }
+}

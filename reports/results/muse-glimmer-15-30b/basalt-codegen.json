@@ -1,0 +1,114 @@
+{
+ "label": "basalt-mxfp8",
+ "model": "muse-glimmer-1.5-30b",
+ "url": "http://127.0.0.1:8111",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 2.3175953229656443,
+   "prefill_tok_s": 3770.287208216605,
+   "completion_tokens": 10408,
+   "reasoning_tokens": 7973,
+   "finish_reason": "stop",
+   "decode_tok_s": 141.1934101544708,
+   "e2e_s": 76.02500127494568,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-mxfp8/run1"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.16864180797711015,
+   "prefill_tok_s": 51813.96063534859,
+   "completion_tokens": 10408,
+   "reasoning_tokens": 7973,
+   "finish_reason": "stop",
+   "decode_tok_s": 140.10524644314572,
+   "e2e_s": 74.4485154330032,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-mxfp8/run2"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 8737,
+   "ttft_s": 0.1067723729647696,
+   "prefill_tok_s": 81837.64917244251,
+   "completion_tokens": 10408,
+   "reasoning_tokens": 7973,
+   "finish_reason": "stop",
+   "decode_tok_s": 140.9610595671932,
+   "e2e_s": 73.935672580963,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-mxfp8/run3"
+  }
+ ],
+ "decode_tok_s_median": 140.9610595671932
+}

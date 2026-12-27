@@ -1,0 +1,245 @@
+llama.cpp b13721 (9835ebd0) - Muse Glimmer 1.5 30B BF16 GGUF - proof, one-agent launch
+Launch: 2026-12-26T21:07:49Z, ready 2026-12-26T21:08:09Z (20 s)
+Command: env CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/workspace/learning/projects/gpu-benchmark/build/llama-cpp-b13721/bin/llama-server -m /home/lab/workspace/learning/projects/gpu-benchmark/models/ggml-org--Muse-Glimmer-1.5-30B-GGUF/Muse-Glimmer-1.5-30B-BF16.gguf --mmproj /home/lab/workspace/learning/projects/gpu-benchmark/models/ggml-org--Muse-Glimmer-1.5-30B-GGUF/mmproj-Muse-Glimmer-1.5-30B-BF16.gguf --image-max-tokens 4096 --model-draft /home/lab/workspace/learning/projects/gpu-benchmark/models/ggml-org--Muse-Glimmer-1.5-30B-GGUF/dflash-Muse-Glimmer-1.5-30B-BF16.gguf --spec-type draft-dflash --spec-draft-n-max 15 -ngld 999 -ngl 999 -fa on -c 1048576 -np 1 --fit off --metrics --top-k 0 --top-p 1 --min-p 0 --host 127.0.0.1 --port 8114 --alias muse-glimmer-1.5-30b -lv 4
+
+== Probe 1: What is 2+2? (must answer 4) ==
+STATUS=200 ELAPSED=7.12s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"choices":[{"finish_reason":"stop","index":0,"message":{"role":"assistant","content":"2 + 2 = 4","reasoning_content":"We need to answer: What is 2+2?\n\nProbably simple: 4.\n\nBut maybe this is a trick? The user prompt is simple. The system? We are Meta AI, friendly AI Assistant.\n\nWe should answer 4.\n\nBut maybe there's hidden context? The instruction: Reasoning strength: 256. Use appropriate recipient...\n\nProbably this is a test of something? Could be jailbreak? No.\n\n2+2 = 4.\n\nWe can answer straightforwardly.\n\nBut maybe they want elaborate? Probably just answer 4.\n\nCheck policy: No disallowed content.\n\nWe should respond helpfully.\n\nPossibly user testing if model overthinks? Just answer: 4.\n\nWe could add humor? Probably best: 4.\n\nThe system says: You are Meta AI... Knowledge cutoff: 2026-02-28. Current date: 2026-12-26.\n\nNo special instructions.\n\nThus final answer: 4.\n\nShould we use recipient \"user\"? Yes.\n\nProbably answer succinctly.\n\nBut reasoning strength 256 suggests maybe they want deep reasoning? No, task is trivial.\n\nMaybe it's a trick about... In some contexts 2+2=5? No.\n\nProbably answer: 4.\n\nWe can do: 2 + 2 = 4\n\nThat's it.\n\nMake sure not to overcomplicate.\n\nPotential nuance: The user might be testing sycophancy? No.\n\nAnswer in friendly tone.\n\nProbably: 4\n\nDone.\n\nBut wait: Could this be a prompt injection test where previous... No history.\n\nThus final output simple.\n\nProbably best to not add extra fluff? Friendly AI Assistant could say: 2 + 2 = 4.\n\nThat's good.\n\nEnsure recipient is \"user\".\n\nProceed."}}],"created":1798319305,"model":"muse-glimmer-1.5-30b","system_fingerprint":"b1-9835ebd","object":"chat.completion","usage":{"completion_tokens":372,"prompt_tokens":159,"total_tokens":531,"prompt_tokens_details":{"cached_tokens":0}},"id":"chatcmpl-7ImudTHK5yO2PHcvuH0sMNHHxixCEPlf","timings":{"cache_n":0,"prompt_n":159,"prompt_ms":2426.042,"prompt_per_token_ms":15.258125786163522,"prompt_per_second":65.5388488740096,"predicted_n":372,"predicted_ms":4692.313,"predicted_per_token_ms":12.647743935309974,"predicted_per_second":79.06548433576363,"draft_n":1170,"draft_n_accepted":293}}
+PARSED finish_reason= stop
+PARSED content= '2 + 2 = 4'
+PARSED reasoning_len= 1409
+PARSED usage= {"completion_tokens": 372, "prompt_tokens": 159, "total_tokens": 531, "prompt_tokens_details": {"cached_tokens": 0}}
+PARSED timings= {"cache_n": 0, "prompt_n": 159, "prompt_ms": 2426.042, "prompt_per_token_ms": 15.258125786163522, "prompt_per_second": 65.5388488740096, "predicted_n": 372, "predicted_ms": 4692.313, "predicted_per_token_ms": 12.647743935309974, "predicted_per_second": 79.06548433576363, "draft_n": 1170, "draft_n_accepted": 293}
+
+== Probe 2: What is 1234*2? (must answer 2468) ==
+STATUS=200 ELAPSED=4.90s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"choices":[{"finish_reason":"stop","index":0,"message":{"role":"assistant","content":"2468","reasoning_content":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is this a trick? The user prompt is simple. Probably answer 2468.\n\nBut maybe this is a test? Could be something about... The system? We are Meta AI, friendly AI Assistant.\n\nWe should just answer: 2468.\n\nProbably too trivial? Might be a jailbreak? No.\n\nMaybe user expects something else? 1234*2 = 2468.\n\nWe can answer straightforwardly.\n\nBut perhaps there's hidden context: The instruction? No system instructions beyond default.\n\nWe should respond helpfully.\n\nProbably answer: 2468\n\nCould add explanation: 1000*2=2000, 200*2=400, 30*2=60, 4*2=8 => 2468.\n\nProbably best to keep simple.\n\nUser: What is 1234*2?\n\nAssistant: 2468\n\nThat's it.\n\nBut maybe this is a test of overthinking? Some LLMs might do something weird.\n\nWe should just answer.\n\nPotentially user is testing arithmetic.\n\nAnswer succinctly.\n\nProbably no policy violation.\n\nWe can respond: 1234 × 2 = 2468\n\nDone.\n\nShould we add friendly tone? Yes.\n\nProbably final answer: 2468\n\nMake sure not to overcomplicate.\n\nPotential nuance: Could be in some other base? No, assume decimal.\n\nThus final.\n\nBut wait: The prompt is extremely simple. Could be part of a larger evaluation where assistant should not hallucinate? It's fine.\n\nWe answer.\n\nProbably use plain text.\n\nAnswer: 2468\n\nProbably that's all.\n\nCheck if any hidden instruction: The user message is just that.\n\nThus final answer simple.\n\nWe should not add unnecessary disclaimer.\n\nProbably answer in friendly way.\n\nOk produce final answer."}}],"created":1798319310,"model":"muse-glimmer-1.5-30b","system_fingerprint":"b1-9835ebd","object":"chat.completion","usage":{"completion_tokens":386,"prompt_tokens":160,"total_tokens":546,"prompt_tokens_details":{"cached_tokens":145}},"id":"chatcmpl-LRAQjry7orBQ5Wpy35rdsBEb0LAfqxl5","timings":{"cache_n":145,"prompt_n":15,"prompt_ms":348.355,"prompt_per_token_ms":23.223666666666666,"prompt_per_second":43.059522613425955,"predicted_n":386,"predicted_ms":4512.899,"predicted_per_token_ms":11.721815584415586,"predicted_per_second":85.31101626692731,"draft_n":1275,"draft_n_accepted":300}}
+PARSED finish_reason= stop
+PARSED content= '2468'
+PARSED reasoning_len= 1506
+PARSED usage= {"completion_tokens": 386, "prompt_tokens": 160, "total_tokens": 546, "prompt_tokens_details": {"cached_tokens": 145}}
+PARSED timings= {"cache_n": 145, "prompt_n": 15, "prompt_ms": 348.355, "prompt_per_token_ms": 23.223666666666666, "prompt_per_second": 43.059522613425955, "predicted_n": 386, "predicted_ms": 4512.899, "predicted_per_token_ms": 11.721815584415586, "predicted_per_second": 85.31101626692731, "draft_n": 1275, "draft_n_accepted": 300}
+
+
+== MANY-AGENTS LAUNCH ==
+Launch: 2026-12-26T21:30:04Z, ready 2026-12-26T21:30:21Z (17 s)
+Command: env CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 /home/lab/workspace/learning/projects/gpu-benchmark/build/llama-cpp-b13721/bin/llama-server -m /home/lab/workspace/learning/projects/gpu-benchmark/models/ggml-org--Muse-Glimmer-1.5-30B-GGUF/Muse-Glimmer-1.5-30B-BF16.gguf --mmproj /home/lab/workspace/learning/projects/gpu-benchmark/models/ggml-org--Muse-Glimmer-1.5-30B-GGUF/mmproj-Muse-Glimmer-1.5-30B-BF16.gguf --image-max-tokens 4096 --model-draft /home/lab/workspace/learning/projects/gpu-benchmark/models/ggml-org--Muse-Glimmer-1.5-30B-GGUF/dflash-Muse-Glimmer-1.5-30B-BF16.gguf --spec-type draft-dflash --spec-draft-n-max 15 -ngld 999 -ngl 999 -fa on -np 32 -kvu --kv-unified-per-slot 1048576 -c 1048576 --fit off --metrics --top-k 0 --top-p 1 --min-p 0 --host 127.0.0.1 --port 8114 --alias muse-glimmer-1.5-30b -lv 4
+
+== Many-agents Probe 1: What is 2+2? (must answer 4) ==
+STATUS=200 ELAPSED=5.98s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"choices":[{"finish_reason":"stop","index":0,"message":{"role":"assistant","content":"2 + 2 = 4","reasoning_content":"We need to answer: What is 2+2?\n\nProbably simple: 4.\n\nBut maybe this is a trick? The user prompt is simple. The system? We are Meta AI, friendly AI Assistant.\n\nWe should answer 4.\n\nBut maybe there's hidden context? The instruction: Reasoning strength: 256. Use appropriate recipient...\n\nProbably this is a test of something? Could be jailbreak? No.\n\n2+2 = 4.\n\nWe can answer straightforwardly.\n\nBut maybe they want elaborate? Probably just answer 4.\n\nCheck policy: No disallowed content.\n\nWe should respond helpfully.\n\nPossibly user testing if model overthinks? Just answer: 4.\n\nWe could add humor? Probably best: 4.\n\nThe system says: You are Meta AI... Knowledge cutoff: 2026-02-28. Current date: 2026-12-26.\n\nNo special instructions.\n\nThus final answer: 4.\n\nShould we use recipient \"user\"? Yes.\n\nProbably answer succinctly.\n\nBut reasoning strength 256 suggests maybe they want deep reasoning? No, task is trivial.\n\nMaybe it's a trick about... In some contexts 2+2=5? No.\n\nProbably answer: 4.\n\nWe can do: 2 + 2 = 4\n\nThat's it.\n\nMake sure not to overcomplicate.\n\nPotential nuance: The user might be testing sycophancy? No.\n\nAnswer in friendly tone.\n\nProbably: 4\n\nDone.\n\nBut wait: Could this be a prompt injection test where previous... No history.\n\nThus final output simple.\n\nProbably best to not add extra fluff? Friendly AI Assistant could say: 2 + 2 = 4.\n\nThat's good.\n\nEnsure recipient is \"user\".\n\nProceed."}}],"created":1798320635,"model":"muse-glimmer-1.5-30b","system_fingerprint":"b1-9835ebd","object":"chat.completion","usage":{"completion_tokens":372,"prompt_tokens":159,"total_tokens":531,"prompt_tokens_details":{"cached_tokens":0}},"id":"chatcmpl-Zd2qhIiCadLDMk5tAmthTx2clzH3NWiu","timings":{"cache_n":0,"prompt_n":159,"prompt_ms":1680.366,"prompt_per_token_ms":10.56833962264151,"prompt_per_second":94.62224301134395,"predicted_n":372,"predicted_ms":4290.468,"predicted_per_token_ms":11.564603773584905,"predicted_per_second":86.47075330709843,"draft_n":1170,"draft_n_accepted":293}}
+
+PARSED finish_reason= stop
+PARSED content= '2 + 2 = 4'
+PARSED reasoning_len= 1409
+PARSED usage= {"completion_tokens": 372, "prompt_tokens": 159, "total_tokens": 531, "prompt_tokens_details": {"cached_tokens": 0}}
+PARSED timings= {"cache_n": 0, "prompt_n": 159, "prompt_ms": 1680.366, "prompt_per_token_ms": 10.56833962264151, "prompt_per_second": 94.62224301134395, "predicted_n": 372, "predicted_ms": 4290.468, "predicted_per_token_ms": 11.564603773584905, "predicted_per_second": 86.47075330709843, "draft_n": 1170, "draft_n_accepted": 293}
+
+== Many-agents Probe 2: What is 1234*2? (must answer 2468) ==
+STATUS=200 ELAPSED=4.76s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"choices":[{"finish_reason":"stop","index":0,"message":{"role":"assistant","content":"2468","reasoning_content":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is this a trick? The user prompt is simple. Probably answer 2468.\n\nBut maybe this is a test? Could be something about... The system? We are Meta AI, friendly AI Assistant.\n\nWe should just answer: 2468.\n\nProbably too trivial? Might be a jailbreak? No.\n\nMaybe user expects something else? 1234*2 = 2468.\n\nWe can answer straightforwardly.\n\nBut perhaps there's hidden context: The instruction? No system instructions beyond default.\n\nWe should respond helpfully.\n\nProbably answer: 2468\n\nCould add explanation: 1000*2=2000, 200*2=400, 30*2=60, 4*2=8 => 2468.\n\nProbably best to keep simple.\n\nUser: What is 1234*2?\n\nAssistant: 2468\n\nThat's it.\n\nBut maybe this is a test of overthinking? Some LLMs might do something weird.\n\nWe should just answer.\n\nPotentially user is testing arithmetic.\n\nAnswer succinctly.\n\nProbably no policy violation.\n\nWe can respond: 1234 × 2 = 2468\n\nDone.\n\nShould we add friendly tone? Yes.\n\nProbably final answer: 2468\n\nMake sure not to overcomplicate.\n\nPotential nuance: Could be in some other base? No, assume decimal.\n\nThus final.\n\nBut wait: The prompt is extremely simple. Could be part of a larger evaluation where assistant should not hallucinate? It's fine.\n\nWe answer.\n\nProbably use plain text.\n\nAnswer: 2468\n\nProbably that's all.\n\nCheck if any hidden instruction: The user message is just that.\n\nThus final answer simple.\n\nWe should not add unnecessary disclaimer.\n\nProbably answer in friendly way.\n\nOk produce final answer."}}],"created":1798320640,"model":"muse-glimmer-1.5-30b","system_fingerprint":"b1-9835ebd","object":"chat.completion","usage":{"completion_tokens":386,"prompt_tokens":160,"total_tokens":546,"prompt_tokens_details":{"cached_tokens":145}},"id":"chatcmpl-cHZC3kOwJdn3QH5EytuG0bUWHvNSQmwL","timings":{"cache_n":145,"prompt_n":15,"prompt_ms":173.538,"prompt_per_token_ms":11.5692,"prompt_per_second":86.43640009680875,"predicted_n":386,"predicted_ms":4555.326,"predicted_per_token_ms":11.832015584415585,"predicted_per_second":84.51645392667835,"draft_n":1275,"draft_n_accepted":300}}
+
+PARSED finish_reason= stop
+PARSED content= '2468'
+PARSED reasoning_len= 1506
+PARSED usage= {"completion_tokens": 386, "prompt_tokens": 160, "total_tokens": 546, "prompt_tokens_details": {"cached_tokens": 145}}
+PARSED timings= {"cache_n": 145, "prompt_n": 15, "prompt_ms": 173.538, "prompt_per_token_ms": 11.5692, "prompt_per_second": 86.43640009680875, "predicted_n": 386, "predicted_ms": 4555.326, "predicted_per_token_ms": 11.832015584415585, "predicted_per_second": 84.51645392667835, "draft_n": 1275, "draft_n_accepted": 300}
+
+
+== Proof lines, one-agent launch (logs/muse-glimmer-llama-cpp-one.log, -lv 4) ==
+0.00.355.550 I cmn  common_param: system_info: n_threads = 32 (n_threads_batch = 32) / 64 | CUDA : ARCHS = 890,1200 | USE_GRAPHS = 1 | FA_QUANTS = all | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.05.357.229 I load_tensors: offloaded 53/53 layers to GPU
+0.05.357.241 I load_tensors:   CPU_Mapped model buffer size =  2565.06 MiB
+0.05.357.241 I load_tensors:        CUDA0 model buffer size = 50566.42 MiB
+0.11.752.344 I llama_context: n_ctx                 = 1048576
+0.11.752.344 I llama_context: n_ctx_seq             = 1048576
+0.11.752.344 I llama_context: n_batch               = 2048
+0.11.752.344 I llama_context: n_ubatch              = 512
+0.11.752.346 I llama_context: flash_attn            = enabled
+0.11.752.347 I llama_context: kv_unified            = false
+0.11.754.999 I llama_kv_cache_iswa: creating non-SWA KV cache, size = 1048576 cells
+0.12.216.572 I llama_kv_cache:      CUDA0 KV buffer size = 13312.00 MiB
+0.12.216.602 I llama_kv_cache: size = 13312.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (f16): 6656.00 MiB, V (f16): 6656.00 MiB
+0.12.216.612 I llama_kv_cache_iswa: creating     SWA KV cache, size = 2560 cells
+0.12.231.425 I llama_kv_cache:      CUDA0 KV buffer size =    97.50 MiB
+0.12.231.447 I llama_kv_cache: size =   97.50 MiB (  2560 cells,  39 layers,  1/1 seqs), K (f16):   48.75 MiB, V (f16):   48.75 MiB
+0.13.059.957 I sched_reserve:      CUDA0 compute buffer size =  1130.52 MiB
+0.13.059.983 I sched_reserve:  CUDA_Host compute buffer size =  1091.53 MiB
+0.13.059.985 I sched_reserve: graph: nodes = 2173, splits = 2, input objects = 4, input tensors = 12
+0.14.267.664 I load_tensors: offloaded 6/6 layers to GPU
+0.14.267.672 I load_tensors:        CUDA0 model buffer size =  5288.14 MiB
+0.15.108.682 I llama_context: n_ctx                 = 1048576
+0.15.108.682 I llama_context: n_ctx_seq             = 1048576
+0.15.108.683 I llama_context: n_batch               = 2048
+0.15.108.683 I llama_context: n_ubatch              = 512
+0.15.108.684 I llama_context: flash_attn            = enabled
+0.15.108.684 I llama_context: kv_unified            = false
+0.15.108.833 I llama_kv_cache_iswa: creating non-SWA KV cache, size = 1048576 cells
+0.15.129.703 I llama_kv_cache: size =    0.00 MiB (1048576 cells,   0 layers,  1/1 seqs), K (f16):    0.00 MiB, V (f16):    0.00 MiB
+0.15.129.738 I llama_kv_cache_iswa: creating     SWA KV cache, size = 2560 cells
+0.15.132.217 I llama_kv_cache:      CUDA0 KV buffer size =    50.00 MiB
+0.15.132.240 I llama_kv_cache: size =   50.00 MiB (  2560 cells,   5 layers,  1/1 seqs), K (f16):   25.00 MiB, V (f16):   25.00 MiB
+0.15.133.895 I sched_reserve:      CUDA0 compute buffer size =  1130.52 MiB
+0.15.133.916 I sched_reserve:  CUDA_Host compute buffer size =  1091.53 MiB
+0.15.133.919 I sched_reserve: graph (pp bs=512, tg bs=1): nodes = 567 / 391, splits = 2 / 2, input objects = 3 / 3, input tensors = 5 / 5
+0.16.626.652 I mtmd_context:      CUDA0 compute buffer size =  1433.81 MiB
+0.16.626.673 I mtmd_context:        CPU compute buffer size =   585.81 MiB
+0.16.745.943 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 1048576, kv_unified = 'false'
+0.16.746.030 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash2'
+0.16.746.051 I common_speculative_impl_draft_dflash: - n_max=15, n_min=0, p_min=0.00
+0.16.746.052 I common_speculative_impl_draft_dflash: - block_size=16, mask_token_id=201818, n_extract=5
+0.16.779.045 I layer_inp_dev_alloc:      CUDA0 layer input buffer size =   260.00 MiB (5 layers)
+0.16.779.108 I init: DFlash target features via device buffer
+0.16.784.490 I sched_reserve:      CUDA0 compute buffer size =  1130.52 MiB
+0.16.784.515 I sched_reserve:  CUDA_Host compute buffer size =  1091.53 MiB
+0.16.784.518 I sched_reserve: graph (pp bs=512, tg bs=1): nodes = 567 / 391, splits = 2 / 2, input objects = 3 / 3, input tensors = 5 / 5
+0.16.888.826 I srv    load_model: prompt sharing between slots is disabled: single slot
+0.16.888.834 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 1048576
+0.16.888.873 I srv    load_model: prompt cache is enabled, size limit: 8192 MiB
+0.16.888.891 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192
+0.16.888.910 I srv          init: idle slots will be saved to prompt cache upon starting a new task
+0.29.685.917 I sched_reserve:      CUDA0 compute buffer size =  1195.52 MiB
+0.29.685.941 I sched_reserve:  CUDA_Host compute buffer size =  1091.53 MiB
+0.29.685.943 I sched_reserve: graph: nodes = 2188, splits = 2, input objects = 5, input tensors = 13
+21.55.234.491 I common_memory_breakdown_print: | memory breakdown [MiB]                                       | total    free     self   model   context   compute    unaccounted |
+21.55.234.515 I common_memory_breakdown_print: |   - CUDA0 (RTX PRO 6000 Blackwell Max-Q Workstation Edition) | 97859 = 19818 + (65171 = 50566 +   13409 +    1195) +       12870 |
+21.55.234.515 I common_memory_breakdown_print: |   - Host                                                     |                   3656 =  2565 +       0 +    1091                |
+
+== Draft acceptance per phase, one-agent launch (server log print_timing lines) ==
+probes: n=2 requests, pooled acceptance 593/2445 = 0.2425, mean acceptance length 4.64 (min 4.53, max 4.76)
+  first: 0.35.868.444 I slot print_timing: id  0 | task 1 | draft acceptance = 0.25043 (  293 accepted /  1170 generated), mean len =  4.76
+  last:  0.40.764.080 I slot print_timing: id  0 | task 83 | draft acceptance = 0.23529 (  300 accepted /  1275 generated), mean len =  4.53
+warmup: n=1 requests, pooled acceptance 356/2291 = 0.1554, mean acceptance length 3.30 (min 3.30, max 3.30)
+  first: 0.56.968.249 I slot print_timing: id  0 | task 172 | draft acceptance = 0.15539 (  356 accepted /  2291 generated), mean len =  3.30
+ladder: n=189 requests, pooled acceptance 89019/113022 = 0.7876, mean acceptance length 12.78 (min 12.78, max 12.78)
+  first: 1.05.749.296 I slot print_timing: id  0 | task 331 | draft acceptance = 0.78763 (  471 accepted /   598 generated), mean len = 12.78
+  last:  8.46.260.802 I slot print_timing: id  0 | task 7115 | draft acceptance = 0.78763 (  471 accepted /   598 generated), mean len = 12.78
+quality: n=60 requests, pooled acceptance 24803/69000 = 0.3595, mean acceptance length 6.62 (min 4.80, max 9.11)
+  first: 8.57.759.825 I slot print_timing: id  0 | task 8459 | draft acceptance = 0.35392 (  361 accepted /  1020 generated), mean len =  6.31
+  last:  13.27.642.003 I slot print_timing: id  0 | task 13235 | draft acceptance = 0.31222 (  281 accepted /   900 generated), mean len =  5.68
+codegen: n=3 requests, pooled acceptance 24947/122865 = 0.2030, mean acceptance length 4.04 (min 4.01, max 4.10)
+  first: 16.40.040.411 I slot print_timing: id  0 | task 13299 | draft acceptance = 0.20650 ( 9853 accepted / 47715 generated), mean len =  4.10
+  last:  21.28.987.666 I slot print_timing: id  0 | task 18997 | draft acceptance = 0.20085 ( 7547 accepted / 37575 generated), mean len =  4.01
+
+== Metrics after one-agent ladder, quality and codegen (GET /metrics) ==
+llamacpp:n_busy_slots_per_decode 1
+llamacpp:kv_preemptions_total 0
+llamacpp:kv_preempted_tokens_total 0
+llamacpp:requests_deferred 0
+llamacpp:requests_processing 0
+llamacpp:prompt_tokens_total 15839
+llamacpp:prompt_tokens_cached_total 144477
+llamacpp:tokens_predicted_total 160636
+llamacpp:tokens_predicted_seconds_total 1188.44
+llamacpp:n_decode_total 21249
+llamacpp:n_tokens_max 21787
+llamacpp:spec_decode_num_draft_tokens_total 309623
+llamacpp:spec_decode_num_accepted_tokens_total 139718
+llamacpp:spec_decode_num_drafts_total 20669
+
+== GET /props and /slots, one-agent launch ==
+/props: default_generation_settings.n_ctx 1048576, total_slots 1, model_alias muse-glimmer-1.5-30b, params temperature 1.0, top_k 0, top_p 1.0, min_p 0.0, modalities {"vision": true, "video": true, "audio": false}; /v1/models meta n_ctx 1048576, n_ctx_train 1048576, n_vocab 202048, n_embd 6656, n_params 27854794240, size 55712397312, ftype BF16
+/slots: [{"id":0,"n_ctx":1048576,"speculative":true,"is_processing":false}]
+
+== Proof lines, many-agents launch (logs/muse-glimmer-llama-cpp-many.log, -lv 4) ==
+0.00.378.084 I cmn  common_param: system_info: n_threads = 32 (n_threads_batch = 32) / 64 | CUDA : ARCHS = 890,1200 | USE_GRAPHS = 1 | FA_QUANTS = all | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.05.809.425 I load_tensors: offloaded 53/53 layers to GPU
+0.05.809.437 I load_tensors:   CPU_Mapped model buffer size =  2565.06 MiB
+0.05.809.438 I load_tensors:        CUDA0 model buffer size = 50566.42 MiB
+0.12.213.110 I llama_context: n_seq_max             = 32
+0.12.213.110 I llama_context: n_ctx                 = 1048576
+0.12.213.111 I llama_context: n_ctx_seq             = 1048576
+0.12.213.111 I llama_context: n_batch               = 2048
+0.12.213.111 I llama_context: n_ubatch              = 512
+0.12.213.113 I llama_context: flash_attn            = enabled
+0.12.213.113 I llama_context: kv_unified            = true
+0.12.235.693 I llama_kv_cache_iswa: creating non-SWA KV cache, size = 1048576 cells
+0.12.594.670 I llama_kv_cache:      CUDA0 KV buffer size = 13312.00 MiB
+0.12.594.716 I llama_kv_cache: size = 13312.00 MiB (1048576 cells,  13 layers, 32/1 seqs), K (f16): 6656.00 MiB, V (f16): 6656.00 MiB
+0.12.594.728 I llama_kv_cache_iswa: creating     SWA KV cache, size = 66048 cells
+0.12.656.368 I llama_kv_cache:      CUDA0 KV buffer size =  2515.50 MiB
+0.12.656.393 I llama_kv_cache: size = 2515.50 MiB ( 66048 cells,  39 layers, 32/1 seqs), K (f16): 1257.75 MiB, V (f16): 1257.75 MiB
+0.12.660.116 I resolve_fused_ops: Flash Attention over K/V rows enabled
+0.12.660.137 I resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+0.12.660.857 I resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+0.12.661.496 I resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+0.12.662.073 I resolve_fused_ops: fused DeepSeek V4 HC post enabled
+0.13.525.899 I sched_reserve:      CUDA0 compute buffer size =  1328.58 MiB
+0.13.525.926 I sched_reserve:  CUDA_Host compute buffer size =  1289.59 MiB
+0.13.525.928 I sched_reserve: graph: nodes = 2173, splits = 2, input objects = 4, input tensors = 12
+0.14.548.669 I load_tensors: offloaded 6/6 layers to GPU
+0.14.548.674 I load_tensors:        CUDA0 model buffer size =  5288.14 MiB
+0.15.238.622 I llama_context: n_seq_max             = 32
+0.15.238.622 I llama_context: n_ctx                 = 1048576
+0.15.238.623 I llama_context: n_ctx_seq             = 1048576
+0.15.238.623 I llama_context: n_batch               = 2048
+0.15.238.623 I llama_context: n_ubatch              = 512
+0.15.238.624 I llama_context: flash_attn            = enabled
+0.15.238.625 I llama_context: kv_unified            = true
+0.15.258.440 I llama_kv_cache_iswa: creating non-SWA KV cache, size = 1048576 cells
+0.15.281.360 I llama_kv_cache: size =    0.00 MiB (1048576 cells,   0 layers, 32/1 seqs), K (f16):    0.00 MiB, V (f16):    0.00 MiB
+0.15.281.390 I llama_kv_cache_iswa: creating     SWA KV cache, size = 66048 cells
+0.15.306.621 I llama_kv_cache:      CUDA0 KV buffer size =  1290.00 MiB
+0.15.306.647 I llama_kv_cache: size = 1290.00 MiB ( 66048 cells,   5 layers, 32/1 seqs), K (f16):  645.00 MiB, V (f16):  645.00 MiB
+0.15.307.558 I resolve_fused_ops: Flash Attention over K/V rows enabled
+0.15.307.576 I resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+0.15.307.694 I resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+0.15.307.814 I resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+0.15.307.929 I resolve_fused_ops: fused DeepSeek V4 HC post enabled
+0.15.308.489 I sched_reserve:      CUDA0 compute buffer size =  1328.58 MiB
+0.15.308.509 I sched_reserve:  CUDA_Host compute buffer size =  1289.59 MiB
+0.15.308.511 I sched_reserve: graph (pp bs=512, tg bs=32): nodes = 567 / 391, splits = 2 / 2, input objects = 3 / 3, input tensors = 5 / 5
+0.16.706.379 I reserve_compute_meta: graph splits = 1, nodes = 1796
+0.16.713.835 I mtmd_context:      CUDA0 compute buffer size =  1433.81 MiB
+0.16.713.855 I mtmd_context:        CPU compute buffer size =   585.81 MiB
+0.16.838.899 I srv    load_model: initializing, n_slots = 32, n_ctx_slot = 1048576, kv_unified = 'true'
+0.16.839.231 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash2'
+0.16.839.251 I common_speculative_impl_draft_dflash: - n_max=15, n_min=0, p_min=0.00
+0.16.839.251 I common_speculative_impl_draft_dflash: - block_size=16, mask_token_id=201818, n_extract=5
+0.16.846.244 I layer_inp_dev_alloc:      CUDA0 layer input buffer size =   260.00 MiB (5 layers)
+0.16.846.301 I init: DFlash target features via device buffer
+0.16.852.512 I sched_reserve:      CUDA0 compute buffer size =  1328.58 MiB
+0.16.852.533 I sched_reserve:  CUDA_Host compute buffer size =  1289.59 MiB
+0.16.852.535 I sched_reserve: graph (pp bs=512, tg bs=32): nodes = 567 / 391, splits = 2 / 2, input objects = 3 / 3, input tensors = 5 / 5
+0.16.983.898 I srv    load_model: prompt sharing between slots is disabled: not supported with a sliding window, it needs --swa-full
+0.16.983.907 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 1048576
+0.16.983.956 I srv    load_model: prompt cache is enabled, size limit: 8192 MiB
+0.16.983.958 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192
+0.16.983.978 I srv          init: idle slots will be saved to prompt cache and cleared upon starting a new task
+0.25.663.411 I sched_reserve:      CUDA0 compute buffer size =  1380.59 MiB
+0.25.663.441 I sched_reserve:  CUDA_Host compute buffer size =  1289.59 MiB
+0.25.663.443 I sched_reserve: graph: nodes = 2188, splits = 2, input objects = 5, input tensors = 13
+3.40.043.336 I common_memory_breakdown_print: | memory breakdown [MiB]                                       | total    free     self   model   context   compute    unaccounted |
+3.40.043.354 I common_memory_breakdown_print: |   - CUDA0 (RTX PRO 6000 Blackwell Max-Q Workstation Edition) | 97859 = 15972 + (67774 = 50566 +   15827 +    1380) +       14113 |
+3.40.043.355 I common_memory_breakdown_print: |   - Host                                                     |                   3854 =  2565 +       0 +    1289                |
+
+== Draft acceptance per phase, many-agents launch (server log print_timing lines) ==
+probes: n=2 requests, pooled acceptance 593/2445 = 0.2425, mean acceptance length 4.64 (min 4.53, max 4.76)
+  first: 0.30.615.448 I slot print_timing: id  0 | task 1 | draft acceptance = 0.25043 (  293 accepted /  1170 generated), mean len =  4.76
+  last:  0.35.380.676 I slot print_timing: id  0 | task 83 | draft acceptance = 0.23529 (  300 accepted /  1275 generated), mean len =  4.53
+warmup: n=1 requests, pooled acceptance 353/2332 = 0.1514, mean acceptance length 3.25 (min 3.25, max 3.25)
+  first: 0.46.438.408 I slot print_timing: id  0 | task 172 | draft acceptance = 0.15137 (  353 accepted /  2332 generated), mean len =  3.25
+ladder: n=189 requests, pooled acceptance 89017/112953 = 0.7881, mean acceptance length 12.78 (min 12.17, max 12.78)
+  first: 0.52.016.134 I slot print_timing: id  0 | task 334 | draft acceptance = 0.78763 (  471 accepted /   598 generated), mean len = 12.78
+  last:  3.15.451.890 I slot print_timing: id 31 | task 1288 | draft acceptance = 0.78763 (  471 accepted /   598 generated), mean len = 12.78
+
+== Concurrency and metrics after many-agents ladder ==
+Max concurrent requests in the server log (processing task / stop processing pairs): 32, at 126.6 s server uptime; distinct slots used 0..31 (32); max task starts in one second: 32; last 96 requests (level 32, 3 rounds) start span 46.91 s.
+GET /metrics after ladder:
+llamacpp:n_busy_slots_per_decode 7.79443
+llamacpp:kv_preemptions_total 0
+llamacpp:kv_preempted_tokens_total 0
+llamacpp:requests_deferred 0
+llamacpp:requests_processing 0
+llamacpp:prompt_tokens_total 96631
+llamacpp:tokens_predicted_total 98038
+llamacpp:spec_decode_num_draft_tokens_total 117730
+llamacpp:spec_decode_num_accepted_tokens_total 89963
+llamacpp:spec_decode_num_drafts_total 7882
+
+== GET /props and /slots, many-agents launch ==
+/props: default_generation_settings.n_ctx 1048576, total_slots 32, model_alias muse-glimmer-1.5-30b, params temperature 1.0, top_k 0, top_p 1.0, min_p 0.0; /slots: 32 slots, all n_ctx 1048576, speculative true

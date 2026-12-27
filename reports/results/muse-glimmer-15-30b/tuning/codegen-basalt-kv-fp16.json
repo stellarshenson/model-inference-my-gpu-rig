@@ -1,0 +1,114 @@
+{
+ "label": "basalt-tune-kv-fp16",
+ "model": "muse-glimmer-1.5-30b",
+ "url": "http://127.0.0.1:8111",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 1.976675076992251,
+   "prefill_tok_s": 4420.554547232881,
+   "completion_tokens": 8310,
+   "reasoning_tokens": 5802,
+   "finish_reason": "stop",
+   "decode_tok_s": 159.95068226853837,
+   "e2e_s": 53.92393708397867,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-tune-kv-fp16/run1"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 8736,
+   "ttft_s": 0.16126659204019234,
+   "prefill_tok_s": 54183.571993771875,
+   "completion_tokens": 8310,
+   "reasoning_tokens": 5802,
+   "finish_reason": "stop",
+   "decode_tok_s": 153.9540653712556,
+   "e2e_s": 54.13191023800755,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-tune-kv-fp16/run2"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 8737,
+   "ttft_s": 0.10776648699538782,
+   "prefill_tok_s": 81082.72101672915,
+   "completion_tokens": 8310,
+   "reasoning_tokens": 5802,
+   "finish_reason": "stop",
+   "decode_tok_s": 151.99436140450987,
+   "e2e_s": 54.774268081004266,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/basalt-tune-kv-fp16/run3"
+  }
+ ],
+ "decode_tok_s_median": 153.9540653712556
+}

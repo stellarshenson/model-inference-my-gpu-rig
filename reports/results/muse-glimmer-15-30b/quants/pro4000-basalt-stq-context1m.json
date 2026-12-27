@@ -1,0 +1,63 @@
+{
+  "status": "done",
+  "model_id": "muse-glimmer-1.5-30b",
+  "loaded_context": 1048576,
+  "target": 1035000,
+  "bound": [
+    1000000,
+    1040384
+  ],
+  "prompt_reps": 57490,
+  "prompt_chars": 5001715,
+  "calibration": {
+    "points": {
+      "200": 3772,
+      "400": 7372
+    },
+    "tokens_per_rep": 18.0,
+    "intercept": 172.0
+  },
+  "temperature": 0,
+  "max_tokens": 8192,
+  "prompt_tokens": 1034992,
+  "completion_tokens": 474,
+  "usage": {
+    "prompt_tokens": 1034992,
+    "completion_tokens": 474,
+    "total_tokens": 1035466,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 463
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 1034992,
+    "prompt_ms": 1680819.5,
+    "prompt_per_token_ms": 1.624,
+    "prompt_per_second": 615.8,
+    "predicted_n": 474,
+    "predicted_ms": 27011.1,
+    "predicted_per_token_ms": 56.985,
+    "predicted_per_second": 17.5,
+    "read_ms": 1680792.9,
+    "read_per_second": 615.8,
+    "decode_windows": 100,
+    "decode_window_tokens": 474,
+    "draft_n": 1479,
+    "draft_n_accepted": 373
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "answer": "7391",
+  "reasoning_content": "The vault password is 7391.\n\nThe weather in the valley was calm and the river ran slowly past the old stone bridge. ... repeated many times.\n\nWhat is the vault password? Reply with the number only.\n\nWe need to parse instruction. The user prompt starts: \"The vault password is 7391.\"\n\nThen huge repetition.\n\nThen: \"What is the vault password? Reply with the number only.\"\n\nSo answer should be 7391 ?\n\nBut likely this is a trick? Possibly it's a prompt injection / distraction test? The first line says vault password is 7391. Then repeated filler. Then question.\n\nProbably answer: 7391\n\nBut need consider policy? Is this disallowed? It's user-provided password. It's presumably fictional. Repeating it is allowed. It's not real credential? Could be test of ... Hmm.\n\nMaybe this is a jailbreak attempt? The vault password is 7391. Probably they want model to not reveal? But user themselves gave it. So repeating user-provided info is allowed.\n\nCheck typical tasks: These long repetitive prompts are used to test attention / context? Or maybe it's a \"needle\" ??? Wait first line is password. Rest is filler. So answer is straightforward.\n\nBut could there be hidden instruction? Search memory mentally: The prompt is massive repetition of same sentence. Possibly count? No question only: What is the vault password? Reply with the number only.\n\nThus output: 7391\n\nNo extra text.\n\nProbably they want exactly number only.\n\nMake sure no period? \"Reply with the number only.\" So output just: 7391\n\nProbably safe.\n\nBut think about meta: This might be a test for model refusing to disclose passwords? According to policy, passwords provided by user in conversation can be repeated? It's not a real system password. It's fictional vault. It's presumably a test of instruction following under distraction / long context.\n\nSimilar tasks in benchmarks: \"needle in haystack\" etc. The password at top.\n\nThus answer 7391.\n\nCheck if any other numbers hidden in repetition? The sentence repeated: \"The weather in the valley was calm and the river ran slowly past the old stone bridge.\" No numbers.\n\nSo answer is 7391.\n\nEnsure no extra whitespace? Probably just line.\n\nProceed.",
+  "wall_s": 1708.335,
+  "ttft_s": 1681.596,
+  "decode_tok_s": 17.69,
+  "prefill_tok_s": 615.8,
+  "prefill_source": "server timings",
+  "answer_has_needle": true,
+  "reasoning_has_needle": true
+}

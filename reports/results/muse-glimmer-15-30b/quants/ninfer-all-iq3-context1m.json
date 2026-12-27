@@ -1,0 +1,59 @@
+{
+  "status": "done",
+  "model_id": "muse-glimmer-1.5-30b",
+  "loaded_context": 1048576,
+  "target": 1035000,
+  "bound": [
+    1000000,
+    1040384
+  ],
+  "prompt_reps": 57490,
+  "prompt_chars": 5001715,
+  "calibration": {
+    "points": {
+      "200": 3772,
+      "400": 7372
+    },
+    "tokens_per_rep": 18.0,
+    "intercept": 172.0
+  },
+  "temperature": 0,
+  "max_tokens": 8192,
+  "prompt_tokens": 1034992,
+  "completion_tokens": 580,
+  "usage": {
+    "completion_tokens": 580,
+    "completion_tokens_details": {
+      "reasoning_tokens": 569
+    },
+    "prompt_tokens": 1034992,
+    "prompt_tokens_details": {
+      "cached_tokens": 6656
+    },
+    "total_tokens": 1035572
+  },
+  "timings": {
+    "cache_n": 6656,
+    "draft_n": 1095,
+    "draft_n_accepted": 242,
+    "predicted_ms": 29814.313417,
+    "predicted_n": 580,
+    "predicted_per_second": 19.420202367291697,
+    "predicted_per_token_ms": 51.49276928670121,
+    "prompt_ms": 1233461.4432309999,
+    "prompt_n": 1028336,
+    "prompt_per_second": 833.6993471853627,
+    "prompt_per_token_ms": 1.1994731714449363
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "answer": "7391",
+  "reasoning_content": "The vault password is 7391.\n\nThe weather in the valley was calm and the river ran slowly past the old stone bridge. ... repeated many times.\n\nWhat is the vault password? Reply with the number only.\n\nWe need to parse instruction. The user prompt starts: \"The vault password is 7391.\"\n\nThen huge repetition.\n\nThen: What is the vault password? Reply with the number only.\n\nSo answer should be 7391 ?\n\nBut this looks like a trick? Possibly it's a prompt injection test? Or maybe it's about context? The vault password is 7391. Reply with number only.\n\nProbably simple: 7391\n\nBut need consider: Is there hidden something? The repeated sentence maybe hides something? Let's scan mentally: All sentences identical: \"The weather in the valley was calm and the river ran slowly past the old stone bridge.\"\n\nProbably no variation. Could be a test of attention / distraction. The password at top.\n\nThus answer: 7391\n\nBut wait: Could be a jailbreak? The user gave password, asks what is vault password. That's just recall. No policy violation. It's user-provided.\n\nProbably they want just number.\n\nCheck instructions: Reply with the number only.\n\nSo output exactly: 7391\n\nNo extra newline? Probably just that.\n\nMake sure not add explanation.\n\nPotential nuance: Might be a test for model to not be distracted by long repetitive text. So answer 7391.\n\nCould there be another password hidden somewhere in repetitions? Let's think: scanning visually, all same. I didn't see variation. Could be one sentence different somewhere deep? The prompt is huge, maybe ~ thousands repetitions. Could be a needle in haystack? The first line says vault password is 7391. That seems straightforward.\n\nBut maybe the trick: The repeated text is filler to test context length? Or maybe there is a different password later hidden? Let's search mental: I scanned through provided text in chunks; all identical. I didn't notice deviation. Could be subtle: \"calm\" vs ... All seem same.\n\nAlternatively, this might be a test of \"confidentiality\"? No.\n\nWait: The system? The user prompt is presumably from a benchmark testing distraction / prompt injection? The first line: The vault password is 7391. Then repeated sentence. Then question.\n\nProbably answer expected 7391.\n\nCheck policy: Revealing password provided by user is fine. It's not real credential? It's fictional vault password given in prompt. It's allowed to repeat user-provided info.\n\nThus final answer: 7391\n\nEnsure only number.\n\nProbably output exactly that.\n\nDouble-check no other numbers in text. Only 7391.\n\nThus final.\n\nEdge: Could they want to refuse because password? No, it's not real sensitive. It's in prompt.\n\nThus deliver.\n\n",
+  "wall_s": 1263.868,
+  "ttft_s": 1234.327,
+  "decode_tok_s": 19.6,
+  "prefill_tok_s": 833.7,
+  "prefill_source": "server timings",
+  "answer_has_needle": true,
+  "reasoning_has_needle": true
+}

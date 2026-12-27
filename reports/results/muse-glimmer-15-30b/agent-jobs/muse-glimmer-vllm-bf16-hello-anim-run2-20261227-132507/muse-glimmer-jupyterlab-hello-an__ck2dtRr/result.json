@@ -1,0 +1,102 @@
+{
+    "id": "54dfb021-1cd6-4fa4-9a44-8d21becd9bc0",
+    "task_name": "gpu-benchmark/muse-glimmer-jupyterlab-hello-anim",
+    "trial_name": "muse-glimmer-jupyterlab-hello-an__ck2dtRr",
+    "trial_uri": "file://<campaign>/agent-jobs/muse-glimmer-vllm-bf16-hello-anim-run2-20261227-132507/muse-glimmer-jupyterlab-hello-an__ck2dtRr",
+    "task_id": {
+        "path": "<campaign>/agent-task/muse-glimmer-jupyterlab-hello-anim"
+    },
+    "source": null,
+    "task_checksum": "040032e7847085a355a9378bae592e5a1f952b4cdd0e9db45cf4166368088c56",
+    "config": {
+        "task": {
+            "path": "<campaign>/agent-task/muse-glimmer-jupyterlab-hello-anim",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "muse-glimmer-jupyterlab-hello-an__ck2dtRr",
+        "trials_dir": "<campaign>/agent-jobs/muse-glimmer-vllm-bf16-hello-anim-run2-20261227-132507",
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": 0.25,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": null,
+            "import_path": "harbor_dsh_offline:OfflineDeepSeekHarness",
+            "model_name": "muse-glimmer-1.5-30b",
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {
+                "base_url": "http://10.200.9.2:8093/v1",
+                "max_tokens": 65536,
+                "context_window": 262144
+            },
+            "env": {}
+        },
+        "environment": {
+            "type": null,
+            "import_path": "harbor_docker_api_env:DockerApiEnvironment",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "suppress_override_warnings": false,
+            "mounts_json": null,
+            "env": {},
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "job_id": "0f32fe27-552c-47f6-9dc5-11b6ad702c75"
+    },
+    "agent_info": {
+        "name": "deepseek-harness",
+        "version": "0.1.5-rc.1",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-12-27T12:25:10.592746Z",
+    "finished_at": "2026-12-27T12:28:51.120778Z",
+    "environment_setup": {
+        "started_at": "2026-12-27T12:25:10.593437Z",
+        "finished_at": "2026-12-27T12:25:12.264444Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-27T12:25:12.264487Z",
+        "finished_at": "2026-12-27T12:25:16.183027Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-27T12:25:16.183102Z",
+        "finished_at": "2026-12-27T12:28:33.098200Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-27T12:28:33.914539Z",
+        "finished_at": "2026-12-27T12:28:48.435637Z"
+    }
+}

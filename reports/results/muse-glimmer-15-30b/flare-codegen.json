@@ -1,0 +1,114 @@
+{
+ "label": "flare-exl3-6.0bpw",
+ "model": "Muse-Glimmer-1.5-30B",
+ "url": "http://127.0.0.1:8112",
+ "concurrency": 1,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 64,
+  "reasoning_effort": "high"
+ },
+ "seed": 1,
+ "max_tokens": 32768,
+ "prompt_sha256": "0025016c0dc0d4462ef5f797a0dc6a5648a13f0d2345d9980d68c420cd3f2614",
+ "runs": [
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 0,
+   "ttft_s": 2.979142961965408,
+   "prefill_tok_s": 2933.058302860143,
+   "completion_tokens": 8786,
+   "reasoning_tokens": 6652,
+   "finish_reason": "stop",
+   "decode_tok_s": 180.39815664920366,
+   "e2e_s": 51.67697980895173,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/flare-exl3-6.0bpw/run1"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 8738,
+   "ttft_s": 0.030294556985609233,
+   "prefill_tok_s": 288434.65194591874,
+   "completion_tokens": 8786,
+   "reasoning_tokens": 6652,
+   "finish_reason": "stop",
+   "decode_tok_s": 179.05482326283604,
+   "e2e_s": 49.09348000999307,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/flare-exl3-6.0bpw/run2"
+  },
+  {
+   "prompt_tokens": 8738,
+   "cached_prompt_tokens": 8738,
+   "ttft_s": 0.030523743014782667,
+   "prefill_tok_s": 286268.9544912032,
+   "completion_tokens": 8786,
+   "reasoning_tokens": 6652,
+   "finish_reason": "stop",
+   "decode_tok_s": 178.61126666075404,
+   "e2e_s": 49.21555089298636,
+   "files_written": [
+    "README.md",
+    "install.json",
+    "jupyterlab_hello_anim/__init__.py",
+    "package.json",
+    "pyproject.toml",
+    "src/index.ts",
+    "style/base.css",
+    "style/index.css",
+    "style/index.js",
+    "tsconfig.json"
+   ],
+   "checks": {
+    "package_json_valid": true,
+    "pyproject_toml": true,
+    "index_ts_plugin": true,
+    "css_keyframes": true,
+    "reduced_motion": true
+   },
+   "checks_passed": 5,
+   "out_dir": "<campaign>/codegen/flare-exl3-6.0bpw/run3"
+  }
+ ],
+ "decode_tok_s_median": 179.05482326283604
+}

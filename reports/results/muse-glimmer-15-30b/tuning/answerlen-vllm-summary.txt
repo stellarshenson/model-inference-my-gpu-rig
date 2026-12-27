@@ -1,0 +1,9 @@
+Answer-length summary for vllm (levels 8, three rounds per length, built-in prompt, temperature 0)
+length | mean tok/s | lowest round | highest round | spread | stopped early | rounds | notes
+128 | 1195.9 | 1094.8 | 1249.5 | 154.7 | 0 | round1=1094.8, round2=1243.4, round3=1249.5 | bench rc=0
+256 | 1579.8 | 1557.8 | 1595.2 | 37.4 | 0 | round1=1557.8, round2=1595.2, round3=1586.3 | bench rc=0
+384 | 1683.1 | 1682.8 | 1683.2 | 0.4 | 0 | round1=1682.8, round2=1683.2, round3=1683.2 | bench rc=0
+512 | 1731.7 | 1725.6 | 1735.5 | 9.9 | 0 | round1=1725.6, round2=1734.0, round3=1735.5 | bench rc=0
+768 | 1550.0 | 1543.0 | 1553.6 | 10.6 | 0 | round1=1553.3, round2=1553.6, round3=1543.0 | bench rc=0
+fastest length: 512 tokens
+verdict detail: fastest 512: mean 1731.7, next 384: mean 1683.1, lead 48.6; spread of 512 rounds 9.9; lead > spread

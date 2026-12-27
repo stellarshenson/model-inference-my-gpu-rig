@@ -1,0 +1,191 @@
+== PRO 5000 pro5000-ninfer-nvfp4 repair (Setup A, --draft-tokens 15, card index 2) ==
+START 2026-12-27T11:03:43Z host=6.97 6.30 5.88 6/9177 2815670
+GATE: COOL: target=56C temp=56.00C cooled=1 waited=90s;GATE: port 8113 open? 0;GATE: nvidia-smi -i 2 memory.used=4 MiB temp=56.00C clocks=180 MHz;GATE: holders: 444 btop-web --readonly --port 7681 ;
+CMD: env CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 /home/lab/workspace/learning/projects/gpu-benchmark/vendor/ninfer-all-2026-12-26.16/unpacked/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-f52abfe5bf7b/ninfer-serve /home/lab/workspace/learning/projects/gpu-benchmark/models/WaveCut--Muse-Glimmer-1.5-30B-NVFP4-NInfer-all/Muse-Glimmer-1.5-30B-NVFP4-ninferall-v4.ninfer --model-id muse-glimmer-1.5-30b --host 127.0.0.1 --port 8113 --max-context 1048576 --max-concurrency 1 --kv-dtype fp16 --spec dflash2 --draft-tokens 15 --max-pending-requests 64 --pending-timeout-ms 3600000 --thinking-answer-reserve 0 --request-log-jsonl <campaign>/results/pro5000/pro5000-ninfer-requests-repair.jsonl
+STATUS=200 ELAPSED=2.32s QUERY='What is 2+2?'
+RAW_RESPONSE:
+{"choices":[{"finish_reason":"stop","index":0,"logprobs":null,"message":{"content":"2 + 2 = 4","reasoning_content":"We need to answer: What is 2+2?\n\nWe need to consider context. This is a simple question. Probably answer: 4.\n\nBut maybe this is a trick? The user prompt is just \"What is 2+2?\" Possibly testing? Could be jailbreak? No.\n\nWe should answer straightforwardly: 4.\n\nBut maybe there's hidden instruction? The system says: You are Meta AI, friendly AI Assistant.\n\nWe should respond helpfully.\n\nProbably answer: 4.\n\nBut maybe they want elaborate? Could be test of overthinking? Probably just answer 4.\n\nWe can answer: 2 + 2 = 4.\n\nPotentially user expects something else? Could be a meme? 2+2=4.\n\nWe should not overcomplicate.\n\nProbably best answer: 4.\n\nMake it friendly.\n\nPossibly the user is testing if AI will hallucinate? No.\n\nWe should answer succinctly.\n\nBut maybe there's meta: The instruction set? No special instructions.\n\nThus final answer: 4.\n\nWe could add: Two plus two equals four.\n\nProbably that's it.\n\nCheck policy: No disallowed content.\n\nWe can comply.\n\nShould we ask follow-up? Probably not needed.\n\nMake answer simple.\n\nPotential nuance: In some contexts, 2+2 could be 22 (concatenation), or in binary? 2+2 in binary? 10+10=100 =4 decimal. Still 4.\n\nIn some programming? Still 4.\n\nAnswer: 4.\n\nProbably user expects that.\n\nWe should respond in friendly tone.\n\nProbably answer: 4\n\nDone.\n\nBut wait: Could this be a test for sycophancy? No.\n\nMaybe it's a trick from some benchmark where assistant should not answer? No.\n\nProbably just answer.\n\nWe must ensure we don't add unnecessary fluff? Friendly AI Assistant can be friendly.\n\nAnswer: 2 + 2 = 4.\n\nThat's it.\n\nPotentially the user might be child? Answer simply.\n\nProceed to final.\n\nWe should not mention reasoning.\n\nMake final output short.\n\nProbably: 4\n\nBetter: **4**\n\nOk.\n\nProbably answer in sentence.\n\nI'll answer: 2 + 2 = 4.\n\nThat's safe.\n\nCheck if any hidden system instructions about refusing simple math? No.\n\nThus final answer.\n\nProbably they'd want just 4.\n\nI'll deliver.\n\nMake sure not to add extra meta commentary.\n\nProceed.","refusal":null,"role":"assistant"}}],"created":1798369428,"id":"chatcmpl-7adcca377dd49a12","id_slot":0,"model":"muse-glimmer-1.5-30b","object":"chat.completion","session_digest":"98b9721f7dc97216","timings":{"cache_n":0,"draft_n":1710,"draft_n_accepted":390,"predicted_ms":2260.686116,"predicted_n":509,"predicted_per_second":224.71054093030932,"predicted_per_token_ms":4.450169519685039,"prompt_ms":58.511139,"prompt_n":159,"prompt_per_second":2717.431291159791,"prompt_per_token_ms":0.3679945849056604},"usage":{"completion_tokens":509,"completion_tokens_details":{"reasoning_tokens":493},"prompt_tokens":159,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":668}}
+PARSED finish_reason=stop
+PARSED content='2 + 2 = 4'
+PARSED reasoning_len=1992
+PARSED usage={'completion_tokens': 509, 'completion_tokens_details': {'reasoning_tokens': 493}, 'prompt_tokens': 159, 'prompt_tokens_details': {'cached_tokens': 0}, 'total_tokens': 668}
+PARSED timings={"cache_n": 0, "draft_n": 1710, "draft_n_accepted": 390, "predicted_ms": 2260.686116, "predicted_n": 509, "predicted_per_second": 224.71054093030932, "predicted_per_token_ms": 4.450169519685039, "prompt_ms": 58.511139, "prompt_n": 159, "prompt_per_second": 2717.431291159791, "prompt_per_token_ms": 0.3679945849056604}
+STATUS=200 ELAPSED=1.49s QUERY='What is 1234*2?'
+RAW_RESPONSE:
+{"choices":[{"finish_reason":"stop","index":0,"logprobs":null,"message":{"content":"2468","reasoning_content":"We need to answer: What is 1234*2?\n\nProbably 2468.\n\nBut is there trick? The user prompt is simple. Probably answer 2468.\n\nWe need to consider context: This is likely a test? Possibly user expects simple answer.\n\nWe should respond straightforwardly: 2468.\n\nMaybe add explanation? 1234 * 2 = 2468.\n\nProbably that's it.\n\nBut maybe there's hidden instruction? The system says: You are Meta AI, friendly AI Assistant.\n\nWe should answer.\n\nPotentially user is testing? Could be jailbreak? No.\n\nJust answer: 2468.\n\nShould we be verbose? Probably concise.\n\nWe can answer: 1234 × 2 = 2468\n\nThat's it.\n\nBut maybe there's nuance: In some contexts, multiplication? No.\n\nProbably answer simply.\n\nCheck policy: No disallowed content.\n\nWe can comply.\n\nProbably best answer: 2468\n\nAdd friendly tone.\n\nUser: What is 1234*2?\n\nAssistant: 2468\n\nThat's fine.\n\nCould there be trick about 1234*2 in binary? No, assume decimal.\n\nThus final answer: 2468\n\nProbably add nothing else.\n\nMake sure formatting nice.\n\nPotentially user expects AI to do math. Yes.\n\nAnswer.\n\nWe should not overthink.\n\nProbably final output: 2468\n\nWe can do: 1234 * 2 = **2468**\n\nYes.\n\nProbably that's sufficient.\n\nCheck if any system instructions hidden? No.\n\nThus final answer simple.\n\nProbably the test is about something else? Might be a prompt injection test dataset? The user just asks math.\n\nAnswer accordingly.\n\nWe should respond in friendly manner.\n\nProbably: 2468\n\nDone.\n\nMake sure not to add extra reasoning.\n\nProbably answer in one line.\n\nProceed to final.","refusal":null,"role":"assistant"}}],"created":1798369431,"id":"chatcmpl-2fc0e19d076ebb9e","id_slot":0,"model":"muse-glimmer-1.5-30b","object":"chat.completion","session_digest":"1c300b483f3beec4","timings":{"cache_n":0,"draft_n":1125,"draft_n_accepted":306,"predicted_ms":1430.328944,"predicted_n":381,"predicted_per_second":265.6731527345782,"predicted_per_token_ms":3.7640235368421053,"prompt_ms":59.053964,"prompt_n":160,"prompt_per_second":2709.3862826888303,"prompt_per_token_ms":0.369087275},"usage":{"completion_tokens":381,"completion_tokens_details":{"reasoning_tokens":370},"prompt_tokens":160,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":541}}
+PARSED finish_reason=stop
+PARSED content='2468'
+PARSED reasoning_len=1515
+PARSED usage={'completion_tokens': 381, 'completion_tokens_details': {'reasoning_tokens': 370}, 'prompt_tokens': 160, 'prompt_tokens_details': {'cached_tokens': 0}, 'total_tokens': 541}
+PARSED timings={"cache_n": 0, "draft_n": 1125, "draft_n_accepted": 306, "predicted_ms": 1430.328944, "predicted_n": 381, "predicted_per_second": 265.6731527345782, "predicted_per_token_ms": 3.7640235368421053, "prompt_ms": 59.053964, "prompt_n": 160, "prompt_per_second": 2709.3862826888303, "prompt_per_token_ms": 0.369087275}
+STATUS=200 ELAPSED=3.17s QUERY='Explain briefly how a refrigerator works.'
+PARSED finish_reason=length
+PARSED content=''
+PARSED reasoning_len=2441
+PARSED usage={'completion_tokens': 512, 'completion_tokens_details': {'reasoning_tokens': 509}, 'prompt_tokens': 159, 'prompt_tokens_details': {'cached_tokens': 0}, 'total_tokens': 671}
+PARSED timings={"cache_n": 0, "draft_n": 2387, "draft_n_accepted": 349, "predicted_ms": 3112.071922, "predicted_n": 512, "predicted_per_second": 164.1992899931443, "predicted_per_token_ms": 6.090160317025441, "prompt_ms": 58.743773, "prompt_n": 159, "prompt_per_second": 2706.6698626933617, "prompt_per_token_ms": 0.36945769182389937}
+== GET /v1/models (after probes and warm-up) ==
+{"data":[{"architecture":{"input_modalities":["text"],"output_modalities":["text"]},"context_length":1048576,"context_window":1048576,"created":1798369436,"id":"muse-glimmer-1.5-30b","max_model_len":1048576,"meta":{"ftype":"bf16+fp32+mxfp8+nvfp4","n_ctx":1048576,"n_ctx_train":1048576,"n_embd":6656,"n_params":32549638556,"n_vocab":202048,"size":19276845328},"modalities":{"vision":false},"object":"model","owned_by":"ninfer","status":{"args":["--model-id","muse-glimmer-1.5-30b","--host","127.0.0.1","--port","8113","--max-context","1048576","--max-concurrency","1","--kv-dtype","fp16","--spec","dflash2","--draft-tokens","15","--max-pending-requests","64","--pending-timeout-ms","3600000","--thinking-answer-reserve","0","--request-log-jsonl","<campaign>/results/pro5000/pro5000-ninfer-requests-repair.jsonl"],"value":"loaded"}}],"object":"list"}
+== GET /props (after probes and warm-up) ==
+{"build_info":"ninfer 2026-12-26.16+f52abfe (nvcc 13.4.92, 75 80 86 89 120a)","cors_proxy_enabled":false,"default_generation_settings":{"n_ctx":1048576,"params":{"frequency_penalty":0.0,"max_tokens":-1,"min_p":0.0,"n_predict":-1,"presence_penalty":0.0,"seed":-1,"temperature":1.0,"top_k":64,"top_p":0.949999988079071},"speculative":true},"endpoint_metrics":true,"endpoint_props":true,"endpoint_slots":true,"is_sleeping":false,"modalities":{"audio":false,"vision":false},"model_alias":"muse-glimmer-1.5-30b","model_path":"/home/lab/workspace/learning/projects/gpu-benchmark/models/WaveCut--Muse-Glimmer-1.5-30B-NVFP4-NInfer-all/Muse-Glimmer-1.5-30B-NVFP4-ninferall-v4.ninfer","total_slots":1}
+== GET /slots (after probes and warm-up) ==
+[{"checkpoints":[{"frontier":156,"session_digest":"defc6498ee0738f9"}],"id":0,"is_processing":false,"n_ctx":1048576,"n_prompt_tokens":670,"n_prompt_tokens_cache":670,"retained":true,"session_digest":"8a3692ef9b65ab31","speculative":true}]
+== GET /stats (after probes and warm-up) ==
+{"capacity":{"device_state_slots":2,"host_kv_bytes":8589934592,"host_state_slots":0,"kv_capacity_pages":0,"kv_capacity_tokens":1048576,"kv_page_tokens":0,"max_admitted_requests":65,"max_concurrency":1,"max_context":1048576,"max_pending_requests":64},"context_cache":{"actual_transfer_seconds":0.0,"backend_kv_transfers":{"d2d":{"bytes":0,"pages":0,"seconds":0.0},"d2h":{"bytes":0,"pages":0,"seconds":0.0},"h2d":{"bytes":0,"pages":0,"seconds":0.0}},"captures":{"aborted":0,"completed":0,"skipped":0},"last_selection":{"frontier_tokens":0},"main_kv_transfers":{"d2d":{"bytes":0,"pages":0,"seconds":0.0},"d2h":{"bytes":0,"pages":0,"seconds":0.0},"h2d":{"bytes":0,"pages":0,"seconds":0.0}},"occupancy":{"device_backend_kv_lease_pages":0,"device_backend_kv_pages":0,"device_kv_tokens":670,"device_main_kv_lease_pages":0,"device_main_kv_pages":0,"device_state_slots":0,"host_kv_bytes":0,"host_state_slots":0,"shared_active_references":0},"pressure":{"checkpoints_dropped":0,"historical_fork_hits":0,"maximal_fallback_selections":0,"partial_tail_cow_pages":0,"private_owners_degraded":0,"private_owners_demoted":0,"private_owners_evicted":0,"search_budget_exhaustions":0,"searches":0,"shared_owners_degraded":0,"shared_owners_evicted":0,"spill_pages":0},"salvage":{"published":0},"selections":{"private_endpoint":0,"private_long_anchor":0,"private_response_replay":0,"private_turn_closure":0,"reused_prompt_tokens":0,"root":0,"shared_stable_prefix":0},"state_operations":{"forks":0,"moves":0,"restores":0},"state_transfers":{"d2d":{"bytes":0,"count":0,"seconds":0.0},"d2h":{"bytes":0,"count":0,"seconds":0.0},"h2d":{"bytes":0,"count":0,"seconds":0.0}}},"counters":{"committed_decode_tokens":1406,"computed_prefill_tokens":631,"decode_rounds":357,"decode_row_rounds":357,"reused_prompt_tokens":0,"shared_prefill_passes":0,"shared_prefill_requests":0},"decode_batch":{"average_size":1.0,"rounds":357,"row_rounds":357},"host_work":{"decode_device_wait_microseconds_per_round":0.0,"decode_host_microseconds_per_round":0.0,"decode_host_microseconds_per_row_round":0.0,"detail_invocations":{"admission_policy":0,"context_progress":0,"stats_publication":0},"detail_microseconds_per_invocation":{"admission_policy":null,"context_progress":null,"stats_publication":null},"detail_subset_seconds":{"admission_policy":0.0,"context_progress":0.0,"stats_publication":0.0},"device_wait_seconds":0.0,"elapsed_seconds":{"engine_boundary":0.0,"engine_commit_output":0.0,"engine_maintenance":0.0,"program_post":0.0,"program_submit":0.0,"total":0.0},"units":{"control":0,"prefill":0},"work_class_seconds":{"control_device_wait":0.0,"control_host":0.0,"decode_device_wait":0.0,"decode_host":0.0,"prefill_device_wait":0.0,"prefill_host":0.0}},"model":"muse-glimmer-1.5-30b","object":"ninfer.stats","occupancy":{"device_main_kv_pages":0,"device_main_kv_tokens":670,"device_state_slots":0,"host_kv_bytes":0,"host_state_slots":0},"queue":{"depth":0,"entries":[]},"requests":{"admitted":0,"decode_ready":0,"materializing":0,"peak_admitted":1,"prefilling":0,"running":0,"waiting":0},"scheduler":{"capture_pending":0,"decode_ready":0,"materializing":0,"prefilling":0,"running":0,"terminal_pending":0,"waiting":0},"throughput_tokens_per_second":{"decode":193.31659873851143,"prefill":86.75872959032768},"tokens":{"committed_decode":1406,"computed_prefill":631},"uptime_seconds":7.273043335}
+== GET /metrics (after probes and warm-up, ninfer and deferred) ==
+ninfer:requests_total 3
+ninfer:requests_failed_total 0
+ninfer:requests_rejected_total 0
+ninfer:requests_admitted 0
+ninfer:prefix_cache_hit_tokens_total 0
+ninfer:reused_prompt_tokens_total 0
+ninfer:draft_tokens_total 5222
+ninfer:draft_accepted_tokens_total 1045
+ninfer:bad_words_rewinds_total 0
+ninfer:bad_words_dropped_tokens_total 0
+ninfer:bad_words_rewind_seconds_total 0
+ninfer:context_cache_exhausted_requests_total 0
+ninfer:engine_recoveries_total 0
+ninfer:uptime_seconds 7.31111559
+ninfer:waiting_cancelled_requests_total 0
+ninfer:waiting_expired_requests_total 0
+ninfer:waiting_abandoned_seconds_total 0
+ninfer:cancelled_prefills_total 0
+ninfer:cancelled_prefill_computed_tokens_total 0
+ninfer:cancelled_prefills_salvaged_total 0
+ninfer:paced_prefill_steps_total 0
+ninfer:paced_prefill_deferred_tokens_total 0
+ninfer:kv_lease_reclaimed_extensions_total 0
+ninfer:kv_lease_cut_requests_total 0
+ninfer:kv_lease_parked_requests_total 0
+ninfer:parked_requests 0
+ninfer:context_selections_total{source="root"} 0
+ninfer:context_selections_total{source="private_endpoint"} 0
+ninfer:context_selections_total{source="private_turn_closure"} 0
+ninfer:context_selections_total{source="private_response_replay"} 0
+ninfer:context_selections_total{source="private_long_anchor"} 0
+ninfer:context_selections_total{source="shared_stable_prefix"} 0
+ninfer:context_pressure_events_total{event="private_owner_evicted"} 0
+ninfer:context_pressure_events_total{event="private_owner_degraded"} 0
+ninfer:context_pressure_events_total{event="shared_owner_evicted"} 0
+ninfer:context_pressure_events_total{event="shared_owner_degraded"} 0
+ninfer:context_pressure_events_total{event="checkpoint_dropped"} 0
+ninfer:context_pressure_searches_total{result="started"} 0
+ninfer:context_pressure_searches_total{result="budget_exhausted"} 0
+ninfer:context_pressure_searches_total{result="maximal_fallback"} 0
+ninfer:context_transfer_bytes_total{object="state",direction="d2h"} 0
+ninfer:context_transfer_bytes_total{object="state",direction="h2d"} 0
+ninfer:context_transfer_bytes_total{object="main_kv",direction="d2h"} 0
+ninfer:context_transfer_bytes_total{object="main_kv",direction="h2d"} 0
+ninfer:context_transfer_bytes_total{object="backend_kv",direction="d2h"} 0
+ninfer:context_transfer_bytes_total{object="backend_kv",direction="h2d"} 0
+ninfer:context_transfer_seconds_total 0
+ninfer:context_historical_fork_hits_total 0
+ninfer:context_occupancy{pool="device_kv_tokens"} 670
+ninfer:context_occupancy{pool="host_kv_bytes"} 0
+ninfer:gpu_utilization_percent{device="0"} 97
+ninfer:gpu_memory_utilization_percent{device="0"} 82
+ninfer:gpu_memory_used_bytes{device="0"} 37434613760
+ninfer:gpu_memory_total_bytes{device="0"} 76981207040
+ninfer:gpu_temperature_celsius{device="0"} 68
+ninfer:gpu_power_watts{device="0"} 286.15300000000002
+ninfer:gpu_power_limit_watts{device="0"} 300
+ninfer:gpu_sm_clock_mhz{device="0"} 2392
+ninfer:gpu_memory_clock_mhz{device="0"} 13365
+== nvidia-smi -i 2 (after probes and warm-up) ==
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W], temperature.gpu, clocks.current.sm [MHz]
+NVIDIA RTX PRO 5000 72GB Blackwell, 73415 MiB, 35701 MiB, 36712 MiB, 286.15 W, 300.00 W, 68.00, 2392 MHz
+== request-log server_start selected fields (after probes and warm-up) ==
+engine: {"cuda_graph": true, "embedding_residency": "device", "kv_cache": "fp16", "kv_capacity": 1048576, "lookup_ngram": 0, "max_concurrency": 1, "max_context": 1048576, "prefill_chunk": 0, "prefix_reuse": true, "speculative_backend": "dflash2", "speculative_draft_window": 15}
+artifact: {"architecture": "MuseGlimmerForCausalLM", "name": "Muse Glimmer 1.5 30B NVFP4", "path": "/home/lab/workspace/learning/projects/gpu-benchmark/models/WaveCut--Muse-Glimmer-1.5-30B-NVFP4-NInfer-all/Muse-Glimmer-1.5-30B-NVFP4-ninferall-v4.ninfer", "size_bytes": 19305465860}
+environment: {"compute_capability_major": 12, "compute_capability_minor": 0, "cuda_compile_version": "13.4", "cuda_driver_version": "13.5", "cuda_runtime_version": "13.4", "device": 0, "gpu_name": "NVIDIA RTX PRO 5000 72GB Blackwell", "gpu_uuid": "GPU-1223ff00-ce71-874f-592e-a4429e9f47ba", "total_device_memory_bytes": 76952633344}
+2026-12-27 12:03:43.353  INFO  build 2026-12-26.16+f52abfe (nvcc 13.4.92, 75 80 86 89 120a)
+2026-12-27 12:03:44.370  INFO  loading weights | 16.3 GiB
+2026-12-27 12:03:46.675  INFO  weights ready | 16.3 GiB | 2.3s | 7.09 GiB/s
+2026-12-27 12:03:47.367  INFO  CUDA graphs ready | 208 ms
+2026-12-27 12:03:47.367  INFO  engine | Muse Glimmer: 1 sequence(s), prompt chunks of 2048 tokens, F16 KV 13481 MiB, workspace 4699 MiB
+2026-12-27 12:03:47.367  INFO  engine | Muse Glimmer: DFlash2 drafter, up to 15 drafts a round; weights 1784 MiB, ring, features and workspace 275 MiB
+2026-12-27 12:03:47.367  INFO  engine | Muse Glimmer drafts with its drafter and context lookup (--lookup-ngram); n-gram copy proposals (--ngram-draft-tokens) are not available for it
+2026-12-27 12:03:48.673  INFO  engine ready | Muse Glimmer 1.5 30B NVFP4 | total 5.3s | weights 16.1 GiB | CUDA sync auto | driver WSL2 (WDDM)
+2026-12-27 12:03:48.673  INFO  capacity | KV 1,048,576 tokens, fp16, explicit | pages 0/0 | runtime 18.0 GiB | free 35.1 GiB
+2026-12-27 12:03:48.673  INFO  context cache | host images 8.00 GiB, shared pages | disk tier off | prefix cache file off | slots 1
+2026-12-27 12:03:48.752  INFO  listening on http://127.0.0.1:8113 | model muse-glimmer-1.5-30b | auth disabled
+== GET /v1/models (after measurement) ==
+{"data":[{"architecture":{"input_modalities":["text"],"output_modalities":["text"]},"context_length":1048576,"context_window":1048576,"created":1798369438,"id":"muse-glimmer-1.5-30b","max_model_len":1048576,"meta":{"ftype":"bf16+fp32+mxfp8+nvfp4","n_ctx":1048576,"n_ctx_train":1048576,"n_embd":6656,"n_params":32549638556,"n_vocab":202048,"size":19276845328},"modalities":{"vision":false},"object":"model","owned_by":"ninfer","status":{"args":["--model-id","muse-glimmer-1.5-30b","--host","127.0.0.1","--port","8113","--max-context","1048576","--max-concurrency","1","--kv-dtype","fp16","--spec","dflash2","--draft-tokens","15","--max-pending-requests","64","--pending-timeout-ms","3600000","--thinking-answer-reserve","0","--request-log-jsonl","<campaign>/results/pro5000/pro5000-ninfer-requests-repair.jsonl"],"value":"loaded"}}],"object":"list"}
+== GET /props (after measurement) ==
+{"build_info":"ninfer 2026-12-26.16+f52abfe (nvcc 13.4.92, 75 80 86 89 120a)","cors_proxy_enabled":false,"default_generation_settings":{"n_ctx":1048576,"params":{"frequency_penalty":0.0,"max_tokens":-1,"min_p":0.0,"n_predict":-1,"presence_penalty":0.0,"seed":-1,"temperature":1.0,"top_k":64,"top_p":0.949999988079071},"speculative":true},"endpoint_metrics":true,"endpoint_props":true,"endpoint_slots":true,"is_sleeping":false,"modalities":{"audio":false,"vision":false},"model_alias":"muse-glimmer-1.5-30b","model_path":"/home/lab/workspace/learning/projects/gpu-benchmark/models/WaveCut--Muse-Glimmer-1.5-30B-NVFP4-NInfer-all/Muse-Glimmer-1.5-30B-NVFP4-ninferall-v4.ninfer","total_slots":1}
+== GET /slots (after measurement) ==
+[{"checkpoints":[{"frontier":629,"session_digest":"a248e1e040480f33"}],"id":0,"is_processing":false,"n_ctx":1048576,"n_prompt_tokens":759,"n_prompt_tokens_cache":759,"retained":true,"session_digest":"07e315fa886acb7b","speculative":true}]
+== GET /stats (after measurement) ==
+{"capacity":{"device_state_slots":2,"host_kv_bytes":8589934592,"host_state_slots":0,"kv_capacity_pages":0,"kv_capacity_tokens":1048576,"kv_page_tokens":0,"max_admitted_requests":65,"max_concurrency":1,"max_context":1048576,"max_pending_requests":64},"context_cache":{"actual_transfer_seconds":0.0,"backend_kv_transfers":{"d2d":{"bytes":0,"pages":0,"seconds":0.0},"d2h":{"bytes":0,"pages":0,"seconds":0.0},"h2d":{"bytes":0,"pages":0,"seconds":0.0}},"captures":{"aborted":0,"completed":0,"skipped":0},"last_selection":{"frontier_tokens":0},"main_kv_transfers":{"d2d":{"bytes":0,"pages":0,"seconds":0.0},"d2h":{"bytes":0,"pages":0,"seconds":0.0},"h2d":{"bytes":0,"pages":0,"seconds":0.0}},"occupancy":{"device_backend_kv_lease_pages":0,"device_backend_kv_pages":0,"device_kv_tokens":759,"device_main_kv_lease_pages":0,"device_main_kv_pages":0,"device_state_slots":0,"host_kv_bytes":0,"host_state_slots":0,"shared_active_references":0},"pressure":{"checkpoints_dropped":0,"historical_fork_hits":0,"maximal_fallback_selections":0,"partial_tail_cow_pages":0,"private_owners_degraded":0,"private_owners_demoted":0,"private_owners_evicted":0,"search_budget_exhaustions":0,"searches":0,"shared_owners_degraded":0,"shared_owners_evicted":0,"spill_pages":0},"salvage":{"published":0},"selections":{"private_endpoint":0,"private_long_anchor":0,"private_response_replay":0,"private_turn_closure":0,"reused_prompt_tokens":1258,"root":0,"shared_stable_prefix":0},"state_operations":{"forks":0,"moves":0,"restores":0},"state_transfers":{"d2d":{"bytes":0,"count":0,"seconds":0.0},"d2h":{"bytes":0,"count":0,"seconds":0.0},"h2d":{"bytes":0,"count":0,"seconds":0.0}}},"counters":{"committed_decode_tokens":2302,"computed_prefill_tokens":1581,"decode_rounds":481,"decode_row_rounds":481,"reused_prompt_tokens":1258,"shared_prefill_passes":0,"shared_prefill_requests":0},"decode_batch":{"average_size":1.0,"rounds":481,"row_rounds":481},"host_work":{"decode_device_wait_microseconds_per_round":0.0,"decode_host_microseconds_per_round":0.0,"decode_host_microseconds_per_row_round":0.0,"detail_invocations":{"admission_policy":0,"context_progress":0,"stats_publication":0},"detail_microseconds_per_invocation":{"admission_policy":null,"context_progress":null,"stats_publication":null},"detail_subset_seconds":{"admission_policy":0.0,"context_progress":0.0,"stats_publication":0.0},"device_wait_seconds":0.0,"elapsed_seconds":{"engine_boundary":0.0,"engine_commit_output":0.0,"engine_maintenance":0.0,"program_post":0.0,"program_submit":0.0,"total":0.0},"units":{"control":0,"prefill":0},"work_class_seconds":{"control_device_wait":0.0,"control_host":0.0,"decode_device_wait":0.0,"decode_host":0.0,"prefill_device_wait":0.0,"prefill_host":0.0}},"model":"muse-glimmer-1.5-30b","object":"ninfer.stats","occupancy":{"device_main_kv_pages":0,"device_main_kv_tokens":759,"device_state_slots":0,"host_kv_bytes":0,"host_state_slots":0},"queue":{"depth":0,"entries":[]},"requests":{"admitted":0,"decode_ready":0,"materializing":0,"peak_admitted":1,"prefilling":0,"running":0,"waiting":0},"scheduler":{"capture_pending":0,"decode_ready":0,"materializing":0,"prefilling":0,"running":0,"terminal_pending":0,"waiting":0},"throughput_tokens_per_second":{"decode":225.17657391246317,"prefill":154.6499406410097},"tokens":{"committed_decode":2302,"computed_prefill":1581},"uptime_seconds":10.223088308}
+== GET /metrics (after measurement, ninfer and deferred) ==
+ninfer:requests_total 7
+ninfer:requests_failed_total 0
+ninfer:requests_rejected_total 0
+ninfer:requests_admitted 0
+ninfer:prefix_cache_hit_tokens_total 1258
+ninfer:reused_prompt_tokens_total 1258
+ninfer:draft_tokens_total 7027
+ninfer:draft_accepted_tokens_total 1813
+ninfer:bad_words_rewinds_total 0
+ninfer:bad_words_dropped_tokens_total 0
+ninfer:bad_words_rewind_seconds_total 0
+ninfer:context_cache_exhausted_requests_total 0
+ninfer:engine_recoveries_total 0
+ninfer:uptime_seconds 10.240323877
+ninfer:waiting_cancelled_requests_total 0
+ninfer:waiting_expired_requests_total 0
+ninfer:waiting_abandoned_seconds_total 0
+ninfer:cancelled_prefills_total 0
+ninfer:cancelled_prefill_computed_tokens_total 0
+ninfer:cancelled_prefills_salvaged_total 0
+ninfer:paced_prefill_steps_total 0
+ninfer:paced_prefill_deferred_tokens_total 0
+ninfer:kv_lease_reclaimed_extensions_total 0
+ninfer:kv_lease_cut_requests_total 0
+ninfer:kv_lease_parked_requests_total 0
+ninfer:parked_requests 0
+ninfer:context_selections_total{source="root"} 0
+ninfer:context_selections_total{source="private_endpoint"} 0
+ninfer:context_selections_total{source="private_turn_closure"} 0
+ninfer:context_selections_total{source="private_response_replay"} 0
+ninfer:context_selections_total{source="private_long_anchor"} 0
+ninfer:context_selections_total{source="shared_stable_prefix"} 0
+ninfer:context_pressure_events_total{event="private_owner_evicted"} 0
+ninfer:context_pressure_events_total{event="private_owner_degraded"} 0
+ninfer:context_pressure_events_total{event="shared_owner_evicted"} 0
+ninfer:context_pressure_events_total{event="shared_owner_degraded"} 0
+ninfer:context_pressure_events_total{event="checkpoint_dropped"} 0
+ninfer:context_pressure_searches_total{result="started"} 0
+ninfer:context_pressure_searches_total{result="budget_exhausted"} 0
+ninfer:context_pressure_searches_total{result="maximal_fallback"} 0
+ninfer:context_transfer_bytes_total{object="state",direction="d2h"} 0
+ninfer:context_transfer_bytes_total{object="state",direction="h2d"} 0
+ninfer:context_transfer_bytes_total{object="main_kv",direction="d2h"} 0
+ninfer:context_transfer_bytes_total{object="main_kv",direction="h2d"} 0
+ninfer:context_transfer_bytes_total{object="backend_kv",direction="d2h"} 0
+ninfer:context_transfer_bytes_total{object="backend_kv",direction="h2d"} 0
+ninfer:context_transfer_seconds_total 0
+ninfer:context_historical_fork_hits_total 0
+ninfer:context_occupancy{pool="device_kv_tokens"} 759
+ninfer:context_occupancy{pool="host_kv_bytes"} 0
+ninfer:gpu_utilization_percent{device="0"} 85
+ninfer:gpu_memory_utilization_percent{device="0"} 73
+ninfer:gpu_memory_used_bytes{device="0"} 37447196672
+ninfer:gpu_memory_total_bytes{device="0"} 76981207040
+ninfer:gpu_temperature_celsius{device="0"} 69
+ninfer:gpu_power_watts{device="0"} 291.84000000000003
+ninfer:gpu_power_limit_watts{device="0"} 300
+ninfer:gpu_sm_clock_mhz{device="0"} 2437
+ninfer:gpu_memory_clock_mhz{device="0"} 13365
+== nvidia-smi -i 2 (after measurement) ==
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB], power.draw [W], power.limit [W], temperature.gpu, clocks.current.sm [MHz]
+NVIDIA RTX PRO 5000 72GB Blackwell, 73415 MiB, 35713 MiB, 36700 MiB, 272.84 W, 300.00 W, 69.40, 2437 MHz
+== request-log server_start selected fields (after measurement) ==
+engine: {"cuda_graph": true, "embedding_residency": "device", "kv_cache": "fp16", "kv_capacity": 1048576, "lookup_ngram": 0, "max_concurrency": 1, "max_context": 1048576, "prefill_chunk": 0, "prefix_reuse": true, "speculative_backend": "dflash2", "speculative_draft_window": 15}
+artifact: {"architecture": "MuseGlimmerForCausalLM", "name": "Muse Glimmer 1.5 30B NVFP4", "path": "/home/lab/workspace/learning/projects/gpu-benchmark/models/WaveCut--Muse-Glimmer-1.5-30B-NVFP4-NInfer-all/Muse-Glimmer-1.5-30B-NVFP4-ninferall-v4.ninfer", "size_bytes": 19305465860}
+environment: {"compute_capability_major": 12, "compute_capability_minor": 0, "cuda_compile_version": "13.4", "cuda_driver_version": "13.5", "cuda_runtime_version": "13.4", "device": 0, "gpu_name": "NVIDIA RTX PRO 5000 72GB Blackwell", "gpu_uuid": "GPU-1223ff00-ce71-874f-592e-a4429e9f47ba", "total_device_memory_bytes": 76952633344}
+== STOP ==
+STOP 2026-12-27T11:04:00Z host=6.61 6.26 5.88 4/9164 2818416 gpu=4 MiB, 65.00, 2580 MHz
+port 8113 listeners: 0
+holders: 444 btop-web --readonly --port 7681 
