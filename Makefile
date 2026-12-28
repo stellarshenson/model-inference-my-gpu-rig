@@ -37,6 +37,7 @@ VENV_PATH = $(PROJECT_DIR)/.venv
 TRAIN_VENV_PATH = $(PROJECT_DIR)/.venv-train
 SERVE_VENV_PATH = $(PROJECT_DIR)/.venv-serve
 MISTRAL_VENV_PATH = $(PROJECT_DIR)/.venv-mistral
+AUDIO_VENV_PATH = $(PROJECT_DIR)/.venv-audio
 CPU_VENV_PATH = $(PROJECT_DIR)/.venv-cpu
 VLLM_CPU_VENV_PATH = $(PROJECT_DIR)/.venv-vllm-cpu
 UV_OPTS =
@@ -165,6 +166,13 @@ mistral_environment: preflight
 	@echo "$(MSG_PREFIX) creating Mistral 5 Nano serving environment at $(HIGHLIGHT_STYLE).venv-mistral$(NO_STYLE)"
 	@echo "$(MSG_PREFIX) syncing Mistral 5 Nano serving requirements"
 	UV_PROJECT_ENVIRONMENT=$(MISTRAL_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra mistral
+
+## Create the audio enhancement environment
+audio_environment: preflight
+	@echo "$(MSG_PREFIX) creating audio environment at $(HIGHLIGHT_STYLE).venv-audio$(NO_STYLE)"
+	@echo "$(MSG_PREFIX) syncing audio requirements"
+	UV_PROJECT_ENVIRONMENT=$(AUDIO_VENV_PATH) uv $(UV_OPTS) sync --python $(PYTHON_VERSION) --extra audio
+	uv $(UV_OPTS) pip install --python $(AUDIO_VENV_PATH)/bin/python "git+https://github.com/fakerybakery/overtone.git"
 
 ## Create the ONNX Runtime CPU environment (input: requirements/cpu.in)
 cpu_environment: preflight
