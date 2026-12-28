@@ -1,4 +1,4 @@
-![Language models and coders, decision models, media models and voice models](.images_model_inference_my_gpu_rig/model_inference_my_gpu_rig.svg)
+![Language models and coders, decision models, media models, voice models and music models](.images_model_inference_my_gpu_rig/model_inference_my_gpu_rig.svg)
 
 # model-inference-my-gpu-rig
 
@@ -92,6 +92,15 @@ One row per model, grouped by type. The job, the setup and every measured number
 | NVIDIA Nemotron 3.5 Transcribe 30B-A4B | Batch transcription | bf16 through Transformers 5.23.0.dev0 on the RTX PRO 5000; OpenMDW 1.1, the Hub tag says other | 4.19x real time (3,747 s of audio in 895 s), 62.4 GiB peak, second-pass mean WER 0.020 | [recipe](docs/recipes/models/nemotron-35-transcribe-30b-a4b.md), [experiments](docs/experiments/speech-experiments.md) |
 | Fish Audio S2 Pro | Text to speech | One fixed voice request per sentence; 11 GB and gated; Fish Audio Research License for research and non-commercial use | Chosen by ear from an 18-render trial; WER 0.0-0.4%, own-voice ECAPA similarity 0.782, real-time factor 2.55, peak 18.4 GiB | [experiments](docs/experiments/speech-experiments.md) |
 | Ming-3.0-TTS 0.5B | Text to speech, MIT control | MIT, 0.5B parameters | WER 0.019 and 0.009, ECAPA similarity 0.773 and 0.757, 3.0 GiB peak, real-time factor 1.81-1.97 uncontended | [experiments](docs/experiments/speech-experiments.md) |
+
+### Music models
+
+**Promoted** - ACE-Step 1.5 for text-prompted music accompaniment (measured generation time, key match and stem isolation), and NVIDIA A2SB short-gap inpainting for music artefact repair (measured thump-band removal on the 56.5 s solo flute recording), with the DSP 160 Hz high-pass control as the deterministic reference.
+
+| Model | Job | Setup | Measured here | Source |
+|---|---|---|---|---|
+| ACE-Step 1.5 | Text-prompted music accompaniment | `acestep-v15-base` (2B DiT), tasks `lego` and `complete`, one RTX PRO 5000 72 GB (nvidia-smi index 2); MIT | `lego` 19.7 s and `complete` 23.9 s generation for a 56.5 s flute backing; isolated 48 kHz stereo stems with no flute; C major Krumhansl r 0.9264, pitch-class cosine 0.945; no beat lock | [recipe](docs/recipes/models/ace-step-15.md) |
+| NVIDIA A2SB short-gap inpainting | Music artefact repair, local gap | Single-channel 44.1 kHz, mask 53.092-53.301 s, one RTX PRO 5000 72 GB; NVIDIA OneWay NonCommercial licence | 110-125 Hz thump peak -19.3 dB; output equal to the source outside the mask; synthetic hand-off inside the mask | [experiments](docs/experiments/music-experiments.md) |
 
 ## Project structure
 

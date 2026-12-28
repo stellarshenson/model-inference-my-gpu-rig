@@ -3,7 +3,7 @@
   {
    "kind": "skill",
    "name": "my-gpu",
-   "description": "GPU and CUDA quirks plus benchmarked fast-inference recipes for the WSL2 workstation (RTX PRO 4000/5000/6000 Blackwell). Carries per-model SOTA and job routes, benchmark tables, recipe copies and a finder: DeepSeek V4.1 Flash-1017/1214, Qwen 4 35B-A3B, Mistral 5 Nano, Muse Glimmer 1.5 30B, Qwen3.8-Flash-Next, GLM-5.3-Flash, Jev-Style 2B v4 typed decisions, calibration and hallucination fine-tuning, FLUX 3 Klein, SeedVR2, LivePortrait, MiniMax H3, LTX-2.5, Nemotron 3.5 Transcribe, Fish Audio S2 Pro. Use when finding a recipe, benchmark or model for a purpose, choosing a decision model or inference engine, quantizing or checking quantized quality, serving MoE, dense 30B on 24 GB or models above 96 GB, typed decisions, CPU hallucination checks or fine-tuning, running Claude Code or an agent harness on a local model, serving media or voice models, or debugging CUDA ordering, Blackwell torch wheels, device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS storage, hangs and flaky downloads.",
+   "description": "GPU/CUDA quirks, benchmarked inference recipes for WSL2 (RTX PRO 4000/5000/6000 Blackwell). Per-model SOTA, routes, benchmarks, recipes, finder: DeepSeek V4.1 Flash-1017/1214, Qwen 4 35B-A3B, Mistral 5 Nano, Muse Glimmer 1.5 30B, Qwen3.8-Flash-Next, GLM-5.3-Flash, Jev-Style 2B v4 decisions, calibration, hallucination fine-tuning, FLUX 3 Klein, SeedVR2, LivePortrait, MiniMax H3, LTX-2.5, Nemotron 3.5 Transcribe, Fish Audio S2 Pro, ACE-Step 1.5, NVIDIA A2SB. Use when finding a recipe, benchmark or model for a purpose, choosing a decision model or engine, quantizing or checking quantized quality, serving MoE, dense 30B on 24 GB or above 96 GB, typed decisions, CPU hallucination checks, fine-tuning, running Claude Code or agent harness locally, serving media, voice, music models, music accompaniment, backing track under a solo recording, music restoration, A2SB, debugging CUDA ordering, Blackwell torch wheels, device-side asserts, ModernBERT compile hangs, HF Hub stalls, WSL2 VRAM, NAS storage, flaky downloads.",
    "path": "SKILL.md"
   },
   {
@@ -50,6 +50,12 @@
   },
   {
    "kind": "page",
+   "name": "music-experiments",
+   "description": "Music models - text-prompted accompaniment and artefact repair",
+   "path": "references/experiments/music-experiments.md"
+  },
+  {
+   "kind": "page",
    "name": "quantized-inference-experiments",
    "description": "Quantized Transformer Inference - making it truly faster on Ada + Blackwell",
    "path": "references/experiments/quantized-inference-experiments.md"
@@ -89,6 +95,12 @@
    "name": "recipe-template",
    "description": "Use when writing a new model recipe or shared recipe in docs/recipes, or checking the recipe format: the model-recipe and shared-recipe templates with their headings, the Pick table, and the name and description frontmatter that every recipe opens with.",
    "path": "references/recipes/TEMPLATE.md"
+  },
+  {
+   "kind": "page",
+   "name": "ace-step-15",
+   "description": "Use when generating text-prompted music accompaniment and backing tracks under a solo recording with ACE-Step 1.5 (ACE-Music, acestep-v15-base, lego and complete, music generation): Diffusion Transformer 2B on the RTX PRO 5000 72 GB.",
+   "path": "references/recipes/models/ace-step-15.md"
   },
   {
    "kind": "page",

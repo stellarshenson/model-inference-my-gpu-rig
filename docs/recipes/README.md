@@ -19,6 +19,7 @@ Every speed measurement runs at the model's maximum supported context that loads
 - [Jev-Style 2B hallucination fine-tune](models/jev-style-2b-hallucination-finetune.md) - binary claim-support specialist on the groundrails 120,000-row pool; jevstyle-sharp 0.8561 accuracy and 0.0443 ECE (+15.30 points over base, no unseen-source drop), decider-sharp 0.0036 ECE with a 12.3-point unseen-source drop (2026-12-10)
 - [gpt-oss-120b](models/gpt-oss-120b.md) - 120B MoE in native MXFP4; 242 tok/s one user and 387 aggregate at 8 slots on the PRO 6000, with expert spill on the 24 GB card
 - [NVIDIA-Nemotron-3.5-Transcribe-30B-A4B](models/nemotron-35-transcribe-30b-a4b.md) - 30B MoE speech transcription; 4.19x real time in bf16 on the PRO 5000, word-level timestamps from the same run
+- [ACE-Step 1.5](models/ace-step-15.md) - 2B DiT music generation model (MIT); `acestep-v15-base` `lego` and `complete` return isolated 48 kHz stereo accompaniment stems for a 56.5 s solo flute in 19.7 s and 23.9 s generation on the RTX PRO 5000 72 GB; C major Krumhansl r 0.9264 / 0.8076, pitch-class cosine 0.945 / 0.925, no beat or phrase lock
 - [mmBERT-base](models/mmbert-base.md) - 150M encoder; MXFP8 record 771k tok/s, int8-dynamic 748k, flex_attention 701k at s1024, AOTI `.pt2` 747k with no JIT warmup
 - [bge-m3](models/bge-m3.md) - 560M encoder; fp8-dynamic + compile at 386,240 tok/s (1.33x compiled bf16)
 - [XLM-R base](models/xlm-roberta-base.md) - 278M encoder, the fp8-versus-int8 crossover probe; fp8-dynamic at 1,234,927 tok/s
